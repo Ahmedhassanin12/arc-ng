@@ -2,16 +2,30 @@
   "name": "arc-ng-mcp",
   "version": "0.0.1",
   "type": "module",
-  "main": "../../dist/mcp/index.js",
-  "types": "../../dist/mcp/index.d.ts",
+  "description": "Model Context Protocol server for Arc-NG Angular 22 dashboard blocks and design tokens.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "bin": {
-    "arc-ng-mcp": "../../dist/mcp/index.js"
+    "arc-ng-mcp": "./dist/index.js"
   },
   "files": [
+    "dist",
+    "registry-public",
+    "assets",
     "README.md"
   ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build && node ../../scripts/stage-tool-assets.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

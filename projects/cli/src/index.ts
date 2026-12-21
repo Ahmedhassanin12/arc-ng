@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -100,13 +100,17 @@ function parseArgs(argv: readonly string[]): {
 function resolvePublicRegistryDir(flags: Record<string, string | boolean>): string {
   if (typeof flags['registry'] === 'string') return resolve(flags['registry']);
   if (process.env['ARC_NG_REGISTRY']) return resolve(process.env['ARC_NG_REGISTRY']);
-  return resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'registry', 'public');
+  const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const bundled = join(pkgRoot, 'registry-public');
+  if (existsSync(join(bundled, 'index.json'))) return bundled;
+  return resolve(pkgRoot, '..', '..', 'registry', 'public');
 }
 
 function resolvePrivateRegistryDir(flags: Record<string, string | boolean>): string {
   if (typeof flags['private-registry'] === 'string') return resolve(flags['private-registry']);
   if (process.env['ARC_NG_PRIVATE_REGISTRY']) return resolve(process.env['ARC_NG_PRIVATE_REGISTRY']);
-  return resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'registry', 'private');
+  const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  return resolve(pkgRoot, '..', '..', 'registry', 'private');
 }
 
 function readArcConfig(cwd: string): ArcConfig {
@@ -480,10 +484,16 @@ export async function runCli(argv: readonly string[]): Promise<number> {
   }
 }
 
-const isMain =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+function isEntrypoint(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    return import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+  }
+}
 
-if (isMain) {
+if (isEntrypoint()) {
   runCli(process.argv.slice(2)).then((code) => {
     process.exitCode = code;
   });

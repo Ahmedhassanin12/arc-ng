@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -139,14 +139,23 @@ function resolveWorkspacePaths(): {
   privateRegistryDir: string;
   agentsPath: string;
 } {
-  const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const defaultRoot = resolve(pkgRoot, '..', '..');
+
+  const bundledRegistry = join(pkgRoot, 'registry-public');
   const publicRegistryDir = process.env['ARC_NG_REGISTRY']
     ? resolve(process.env['ARC_NG_REGISTRY'])
-    : join(defaultRoot, 'registry', 'public');
+    : existsSync(join(bundledRegistry, 'index.json'))
+      ? bundledRegistry
+      : join(defaultRoot, 'registry', 'public');
+
   const privateRegistryDir = process.env['ARC_NG_PRIVATE_REGISTRY']
     ? resolve(process.env['ARC_NG_PRIVATE_REGISTRY'])
     : join(defaultRoot, 'registry', 'private');
-  const agentsPath = join(defaultRoot, 'AGENTS.md');
+
+  const bundledAgents = join(pkgRoot, 'assets', 'AGENTS.md');
+  const agentsPath = existsSync(bundledAgents) ? bundledAgents : join(defaultRoot, 'AGENTS.md');
+
   return { root: defaultRoot, publicRegistryDir, privateRegistryDir, agentsPath };
 }
 
@@ -566,10 +575,16 @@ export async function startMcpServer(): Promise<void> {
   console.error(`${MCP_SERVER_NAME} MCP server v${MCP_SERVER_VERSION} running on stdio.`);
 }
 
-const isMain =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+function isEntrypoint(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    return import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+  }
+}
 
-if (isMain) {
+if (isEntrypoint()) {
   startMcpServer().catch((err) => {
     console.error('Fatal MCP server error:', err);
     process.exit(1);

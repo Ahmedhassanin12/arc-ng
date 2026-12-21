@@ -2,15 +2,28 @@
   "name": "arc-ng",
   "version": "0.0.1",
   "type": "module",
-  "main": "../../dist/cli/index.js",
-  "types": "../../dist/cli/index.d.ts",
+  "description": "CLI for installing Arc-NG Angular 22 dashboard blocks and design tokens.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "bin": {
-    "arc-ng": "../../dist/cli/index.js"
+    "arc-ng": "./dist/index.js"
   },
   "files": [
+    "dist",
+    "registry-public",
     "README.md"
   ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build && node ../../scripts/stage-tool-assets.mjs"
   }
 }
