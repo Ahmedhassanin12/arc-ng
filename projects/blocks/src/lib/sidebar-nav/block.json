@@ -1,0 +1,10 @@
+{
+  "name": "sidebar-nav",
+  "title": "Sidebar Navigation",
+  "description": "Collapsible sidebar navigation with nested submenus, tooltips when collapsed, badge counts, mobile slide-over drawer with focus trap, skeleton loading, and empty state.",
+  "tier": "free",
+  "category": "navigation",
+  "files": ["sidebar-nav.ts"],
+  "uiDependencies": ["button", "skeleton", "tooltip", "utils"],
+  "npmDependencies": ["@angular/cdk", "@spartan-ng/brain", "@ng-icons/core", "@ng-icons/lucide"]
+}

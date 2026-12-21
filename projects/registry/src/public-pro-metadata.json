@@ -1,0 +1,1275 @@
+{
+  "blocks": [
+    {
+      "name": "area-chart-card",
+      "title": "Area / Line Chart Card",
+      "description": "Responsive SVG area and line chart card with range switcher, series toggles, draw-in motion, hover/keyboard crosshair tooltip, skeleton loading, and empty state.",
+      "tier": "pro",
+      "category": "analytics",
+      "preview": "previews/area-chart-card.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "count-up",
+          "segmented",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-area-chart-card /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "headlineValue",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "headlineFormat",
+          "kind": "input",
+          "required": false,
+          "type": "NumberFormat",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "headlineDelta",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "series",
+          "kind": "input",
+          "required": true,
+          "type": "readonly AreaChartSeries[]",
+          "description": "Required input binding."
+        },
+        {
+          "name": "ranges",
+          "kind": "input",
+          "required": false,
+          "type": "SegmentOption<R>[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "valueFormat",
+          "kind": "input",
+          "required": false,
+          "type": "NumberFormat",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "currency",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "locale",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "mode",
+          "kind": "input",
+          "required": false,
+          "type": "'area' | 'line'",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "height",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyTitle",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyDescription",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "range",
+          "kind": "model",
+          "required": false,
+          "type": "R",
+          "description": "Optional model binding."
+        }
+      ]
+    },
+    {
+      "name": "bar-chart-card",
+      "title": "Bar Chart Card",
+      "description": "Grouped bar chart card comparing current vs previous period with animated bars, total KPI delta, comparison toggle, hover/focus tooltip, skeleton loading, and empty state.",
+      "tier": "pro",
+      "category": "analytics",
+      "preview": "previews/bar-chart-card.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "count-up",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-bar-chart-card /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "data",
+          "kind": "input",
+          "required": true,
+          "type": "readonly BarChartDatum[]",
+          "description": "Required input binding."
+        },
+        {
+          "name": "currentLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "previousLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "valueFormat",
+          "kind": "input",
+          "required": false,
+          "type": "NumberFormat",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "currency",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "locale",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "height",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyTitle",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyDescription",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "showComparison",
+          "kind": "model",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "barSelect",
+          "kind": "output",
+          "required": false,
+          "type": "BarChartDatum",
+          "description": "Emits barSelect events."
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "title": "Data Table",
+      "description": "Searchable, filterable, sortable data table with column visibility, row selection, bulk actions, row actions, pagination, and skeleton loading.",
+      "tier": "pro",
+      "category": "data",
+      "preview": "previews/data-table.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "checkbox",
+          "dropdown-menu",
+          "input",
+          "select",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-data-table /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "rows",
+          "kind": "input",
+          "required": true,
+          "type": "readonly T[]",
+          "description": "Required input binding."
+        },
+        {
+          "name": "columns",
+          "kind": "input",
+          "required": true,
+          "type": "readonly DataTableColumn<T>[]",
+          "description": "Required input binding."
+        },
+        {
+          "name": "filters",
+          "kind": "input",
+          "required": false,
+          "type": "readonly DataTableFilter<T>[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "bulkActions",
+          "kind": "input",
+          "required": false,
+          "type": "readonly DataTableBulkAction[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "rowActions",
+          "kind": "input",
+          "required": false,
+          "type": "readonly DataTableRowAction<T>[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "selectable",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "searchPlaceholder",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "pageSizeOptions",
+          "kind": "input",
+          "required": false,
+          "type": "readonly number[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "skeletonRows",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyTitle",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyDescription",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "locale",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "search",
+          "kind": "model",
+          "required": false,
+          "type": "string",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "sort",
+          "kind": "model",
+          "required": false,
+          "type": "DataTableSort | null",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "page",
+          "kind": "model",
+          "required": false,
+          "type": "number",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "pageSize",
+          "kind": "model",
+          "required": false,
+          "type": "number",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "selectedIds",
+          "kind": "model",
+          "required": false,
+          "type": "readonly string[]",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "bulkAction",
+          "kind": "output",
+          "required": false,
+          "type": "DataTableBulkActionEvent<T>",
+          "description": "Emits bulkAction events."
+        },
+        {
+          "name": "rowAction",
+          "kind": "output",
+          "required": false,
+          "type": "DataTableRowActionEvent<T>",
+          "description": "Emits rowAction events."
+        },
+        {
+          "name": "rowClick",
+          "kind": "output",
+          "required": false,
+          "type": "T",
+          "description": "Emits rowClick events."
+        }
+      ]
+    },
+    {
+      "name": "date-range-picker",
+      "title": "Date-Range Picker Card",
+      "description": "Interactive month calendar with quick-select presets, live hover range preview, min/max bounds, day counter, clear/apply footer, and loading skeleton.",
+      "tier": "pro",
+      "category": "forms",
+      "preview": "previews/date-range-picker.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-date-range-picker /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "presets",
+          "kind": "input",
+          "required": false,
+          "type": "readonly DateRangePreset[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "minDate",
+          "kind": "input",
+          "required": false,
+          "type": "Date",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "maxDate",
+          "kind": "input",
+          "required": false,
+          "type": "Date",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "locale",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "range",
+          "kind": "model",
+          "required": false,
+          "type": "DateRangeValue",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "rangeApply",
+          "kind": "output",
+          "required": false,
+          "type": "DateRangeValue",
+          "description": "Emits rangeApply events."
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "title": "File Upload with Progress List",
+      "description": "Drag-and-drop file uploader with size/count validation alerts, accessible browse trigger, progress bars, retry/remove actions, skeleton mode, and empty state.",
+      "tier": "pro",
+      "category": "forms",
+      "preview": "previews/file-upload.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-file-upload /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "accept",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "multiple",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "maxSizeMb",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "maxFiles",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyHint",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "files",
+          "kind": "model",
+          "required": false,
+          "type": "readonly UploadFileItem[]",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "filesAdded",
+          "kind": "output",
+          "required": false,
+          "type": "readonly File[]",
+          "description": "Emits filesAdded events."
+        },
+        {
+          "name": "fileRemove",
+          "kind": "output",
+          "required": false,
+          "type": "UploadFileItem",
+          "description": "Emits fileRemove events."
+        },
+        {
+          "name": "fileRetry",
+          "kind": "output",
+          "required": false,
+          "type": "UploadFileItem",
+          "description": "Emits fileRetry events."
+        }
+      ]
+    },
+    {
+      "name": "kanban-board",
+      "title": "Kanban Board",
+      "description": "Drag-and-drop task board powered by Angular CDK with cross-column moves, keyboard Move To menu, inline quick-add cards, priority badges, skeletons, and empty state.",
+      "tier": "pro",
+      "category": "productivity",
+      "preview": "previews/kanban-board.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "dropdown-menu",
+          "input",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-kanban-board /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "allowAdd",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyTitle",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyDescription",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "cardMove",
+          "kind": "output",
+          "required": false,
+          "type": "KanbanMoveEvent",
+          "description": "Emits cardMove events."
+        },
+        {
+          "name": "cardClick",
+          "kind": "output",
+          "required": false,
+          "type": "KanbanCard",
+          "description": "Emits cardClick events."
+        },
+        {
+          "name": "cardAdd",
+          "kind": "output",
+          "required": false,
+          "type": "{ readonly columnId: string; readonly title: string }",
+          "description": "Emits cardAdd events."
+        },
+        {
+          "name": "cardDelete",
+          "kind": "output",
+          "required": false,
+          "type": "{ readonly columnId: string; readonly card: KanbanCard }",
+          "description": "Emits cardDelete events."
+        }
+      ]
+    },
+    {
+      "name": "multi-step-form",
+      "title": "Multi-Step Form",
+      "description": "Guided multi-step wizard form with animated progress bar, clickable completed steps, per-step validation, inline accessible errors, loading skeletons, and empty state.",
+      "tier": "pro",
+      "category": "forms",
+      "preview": "previews/multi-step-form.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "checkbox",
+          "input",
+          "select",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-multi-step-form /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "steps",
+          "kind": "input",
+          "required": true,
+          "type": "readonly MultiStepConfig[]",
+          "description": "Required input binding."
+        },
+        {
+          "name": "submitLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "submitting",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyTitle",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyDescription",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "activeStep",
+          "kind": "model",
+          "required": false,
+          "type": "number",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "values",
+          "kind": "model",
+          "required": false,
+          "type": "Readonly<Record<string, string | boolean>>",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "stepChange",
+          "kind": "output",
+          "required": false,
+          "type": "number",
+          "description": "Emits stepChange events."
+        },
+        {
+          "name": "completed",
+          "kind": "output",
+          "required": false,
+          "type": "Readonly<Record<string, string | boolean>>",
+          "description": "Emits completed events."
+        }
+      ]
+    },
+    {
+      "name": "settings-sections",
+      "title": "Settings Page Sections",
+      "description": "Tabbed workspace settings with Profile editor, Team invites & roles, Billing seat usage, Danger zone delete confirmation dialog, and skeleton loading.",
+      "tier": "pro",
+      "category": "settings",
+      "preview": "previews/settings-sections.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "checkbox",
+          "dialog",
+          "input",
+          "select",
+          "skeleton",
+          "tabs",
+          "utils"
+        ]
+      },
+      "example": "<arc-settings-sections /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "workspaceName",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "profile",
+          "kind": "input",
+          "required": true,
+          "type": "SettingsProfile",
+          "description": "Required input binding."
+        },
+        {
+          "name": "team",
+          "kind": "input",
+          "required": false,
+          "type": "readonly SettingsTeamMember[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "billing",
+          "kind": "input",
+          "required": false,
+          "type": "SettingsBillingInfo",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "saving",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "activeTab",
+          "kind": "model",
+          "required": false,
+          "type": "SettingsTabId",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "profileSave",
+          "kind": "output",
+          "required": false,
+          "type": "SettingsProfile",
+          "description": "Emits profileSave events."
+        },
+        {
+          "name": "inviteMember",
+          "kind": "output",
+          "required": false,
+          "type": "{ readonly email: string; readonly role: SettingsTeamMember['role'] }",
+          "description": "Emits inviteMember events."
+        },
+        {
+          "name": "removeMember",
+          "kind": "output",
+          "required": false,
+          "type": "SettingsTeamMember",
+          "description": "Emits removeMember events."
+        },
+        {
+          "name": "manageBilling",
+          "kind": "output",
+          "required": false,
+          "type": "void",
+          "description": "Emits manageBilling events."
+        },
+        {
+          "name": "deleteWorkspace",
+          "kind": "output",
+          "required": false,
+          "type": "string",
+          "description": "Emits deleteWorkspace events."
+        }
+      ]
+    },
+    {
+      "name": "team-members",
+      "title": "Team Members Table",
+      "description": "Team management table with seat counter, search, role filter, inline role switching, invite dialog, resend/remove actions menu, loading skeletons, and empty states.",
+      "tier": "pro",
+      "category": "team",
+      "preview": "previews/team-members.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "dialog",
+          "dropdown-menu",
+          "input",
+          "select",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-team-members /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "members",
+          "kind": "input",
+          "required": true,
+          "type": "readonly TeamMember[]",
+          "description": "Required input binding."
+        },
+        {
+          "name": "seatLimit",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyTitle",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "emptyDescription",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "memberInvite",
+          "kind": "output",
+          "required": false,
+          "type": "TeamInvitePayload",
+          "description": "Emits memberInvite events."
+        },
+        {
+          "name": "roleChange",
+          "kind": "output",
+          "required": false,
+          "type": "{ readonly member: TeamMember; readonly role: TeamRole }",
+          "description": "Emits roleChange events."
+        },
+        {
+          "name": "resendInvite",
+          "kind": "output",
+          "required": false,
+          "type": "TeamMember",
+          "description": "Emits resendInvite events."
+        },
+        {
+          "name": "memberRemove",
+          "kind": "output",
+          "required": false,
+          "type": "TeamMember",
+          "description": "Emits memberRemove events."
+        }
+      ]
+    },
+    {
+      "name": "top-bar",
+      "title": "Top Bar",
+      "description": "Application top bar with breadcrumbs, ⌘K command palette dialog, notifications popover with unread badge, user account dropdown menu, and skeleton loading.",
+      "tier": "pro",
+      "category": "navigation",
+      "preview": "previews/top-bar.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "dialog",
+          "dropdown-menu",
+          "input",
+          "popover",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-top-bar /* see documentation for bindings */ />",
+      "api": [
+        {
+          "name": "breadcrumbs",
+          "kind": "input",
+          "required": false,
+          "type": "readonly TopBarBreadcrumb[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "commands",
+          "kind": "input",
+          "required": false,
+          "type": "readonly TopBarCommand[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "notifications",
+          "kind": "input",
+          "required": false,
+          "type": "readonly TopBarNotification[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "user",
+          "kind": "input",
+          "required": true,
+          "type": "TopBarUser",
+          "description": "Required input binding."
+        },
+        {
+          "name": "userMenuItems",
+          "kind": "input",
+          "required": false,
+          "type": "readonly TopBarMenuItem[]",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "showMenuButton",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "searchPlaceholder",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "enableShortcut",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional input binding."
+        },
+        {
+          "name": "commandOpen",
+          "kind": "model",
+          "required": false,
+          "type": "boolean",
+          "description": "Optional model binding."
+        },
+        {
+          "name": "menuToggle",
+          "kind": "output",
+          "required": false,
+          "type": "void",
+          "description": "Emits menuToggle events."
+        },
+        {
+          "name": "breadcrumbSelect",
+          "kind": "output",
+          "required": false,
+          "type": "TopBarBreadcrumb",
+          "description": "Emits breadcrumbSelect events."
+        },
+        {
+          "name": "commandSelect",
+          "kind": "output",
+          "required": false,
+          "type": "TopBarCommand",
+          "description": "Emits commandSelect events."
+        },
+        {
+          "name": "notificationSelect",
+          "kind": "output",
+          "required": false,
+          "type": "TopBarNotification",
+          "description": "Emits notificationSelect events."
+        },
+        {
+          "name": "markAllRead",
+          "kind": "output",
+          "required": false,
+          "type": "void",
+          "description": "Emits markAllRead events."
+        },
+        {
+          "name": "userMenuSelect",
+          "kind": "output",
+          "required": false,
+          "type": "TopBarMenuItem",
+          "description": "Emits userMenuSelect events."
+        }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "name": "saas-admin",
+      "title": "SaaS Admin",
+      "description": "Multi-view administration dashboard for revenue, customers, team access, settings, and plans.",
+      "route": "/templates/saas-admin",
+      "blocks": [
+        "sidebar-nav",
+        "top-bar",
+        "stats-overview",
+        "area-chart-card",
+        "activity-feed",
+        "data-table",
+        "team-members",
+        "settings-sections",
+        "pricing-picker"
+      ],
+      "wiring": "Shared activeSection signal switches views from both ArcSidebarNav and ArcTopBar ⌘K commands; shared period signal syncs ArcStatsOverview and ArcAreaChartCard."
+    },
+    {
+      "name": "analytics",
+      "title": "Analytics",
+      "description": "Telemetry and growth analytics dashboard with dual-series traffic charts, comparisons, channels, and exports.",
+      "route": "/templates/analytics",
+      "blocks": [
+        "sidebar-nav",
+        "top-bar",
+        "stats-overview",
+        "area-chart-card",
+        "bar-chart-card",
+        "date-range-picker",
+        "activity-feed",
+        "data-table",
+        "file-upload"
+      ],
+      "wiring": "ArcSidebarNav and ArcTopBar drive Overview, Channels & Revenue, and Exports & Reports views; shared period signal drives KPIs and traffic chart."
+    },
+    {
+      "name": "crm",
+      "title": "CRM Workspace",
+      "description": "Sales pipeline workspace featuring drag-and-drop deal stages, accounts table, onboarding wizard, and team directory.",
+      "route": "/templates/crm",
+      "blocks": [
+        "sidebar-nav",
+        "top-bar",
+        "stats-overview",
+        "kanban-board",
+        "activity-feed",
+        "data-table",
+        "multi-step-form",
+        "file-upload",
+        "team-members"
+      ],
+      "wiring": "ArcSidebarNav switches between Pipeline (Kanban + stats + touchpoints), Accounts (DataTable), New Deal (MultiStepForm + FileUpload), and Sales Team (TeamMembers)."
+    }
+  ]
+}

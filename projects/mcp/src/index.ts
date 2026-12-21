@@ -1,0 +1,577 @@
+#!/usr/bin/env node
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { z } from 'zod';
+
+export const MCP_SERVER_NAME = 'arc-ng';
+export const MCP_SERVER_VERSION = '0.0.1';
+
+interface RegistryFile {
+  readonly path: string;
+  readonly content: string;
+}
+
+interface RegistryIndexBlock {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly tier: 'free' | 'pro';
+  readonly category: string;
+  readonly preview: string;
+  readonly dependencies: {
+    readonly npm: readonly string[];
+    readonly ui: readonly string[];
+  };
+}
+
+interface PublicTemplateMeta {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly route: string;
+  readonly blocks: readonly string[];
+  readonly wiring: string;
+}
+
+interface RegistryIndex {
+  readonly generatedAt: string;
+  readonly blocks: readonly RegistryIndexBlock[];
+  readonly templates: readonly PublicTemplateMeta[];
+}
+
+interface BlockRegistryEntry extends RegistryIndexBlock {
+  readonly example: string;
+  readonly api: readonly {
+    readonly name: string;
+    readonly kind: 'input' | 'model' | 'output';
+    readonly required: boolean;
+    readonly type: string;
+    readonly defaultValue?: string;
+    readonly description: string;
+  }[];
+  readonly files: readonly RegistryFile[];
+}
+
+interface UiRegistryEntry {
+  readonly name: string;
+  readonly kind: 'primitive' | 'helm';
+  readonly files: readonly RegistryFile[];
+  readonly uiDependencies: readonly string[];
+  readonly npmDependencies: readonly string[];
+}
+
+interface TokensRegistry {
+  readonly spartanPresetImport: string;
+  readonly tokensCss: string;
+  readonly fullTokensCss: string;
+}
+
+interface TemplateRegistryEntry {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly route: string;
+  readonly blocks: readonly string[];
+  readonly wiring: string;
+  readonly file: string;
+  readonly source: string;
+}
+
+const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+  kpi: ['stats', 'overview', 'metric', 'revenue', 'sparkline'],
+  metric: ['stats', 'overview', 'kpi', 'analytics'],
+  table: ['data-table', 'grid', 'rows', 'sort', 'filter', 'pagination', 'team'],
+  grid: ['data-table', 'kanban', 'pricing'],
+  chart: ['area-chart-card', 'bar-chart-card', 'analytics', 'trend', 'graph'],
+  graph: ['area-chart-card', 'bar-chart-card', 'chart'],
+  nav: ['sidebar-nav', 'top-bar', 'navigation', 'menu'],
+  sidebar: ['sidebar-nav', 'drawer', 'navigation'],
+  drawer: ['sidebar-nav', 'mobile'],
+  command: ['top-bar', 'palette', 'cmdk', 'search'],
+  cmdk: ['top-bar', 'command', 'palette'],
+  feed: ['activity-feed', 'timeline', 'audit', 'events'],
+  timeline: ['activity-feed', 'feed', 'events'],
+  wizard: ['multi-step-form', 'stepper', 'onboarding'],
+  stepper: ['multi-step-form', 'wizard'],
+  settings: ['settings-sections', 'profile', 'billing', 'danger'],
+  pricing: ['pricing-picker', 'plans', 'subscription', 'billing'],
+  billing: ['pricing-picker', 'settings-sections', 'plans'],
+  empty: ['empty-states', 'blank', 'offline', 'error'],
+  kanban: ['kanban-board', 'drag', 'pipeline', 'sprint', 'board'],
+  drag: ['kanban-board', 'file-upload', 'drop'],
+  calendar: ['date-range-picker', 'date', 'range', 'picker'],
+  date: ['date-range-picker', 'calendar'],
+  upload: ['file-upload', 'dropzone', 'attachment', 'file'],
+  file: ['file-upload', 'upload'],
+  auth: ['auth-screens', 'login', 'signin', 'signup', 'reset', 'password'],
+  login: ['auth-screens', 'sign-in', 'auth'],
+  signup: ['auth-screens', 'register', 'auth'],
+  team: ['team-members', 'roles', 'invite', 'members'],
+  members: ['team-members', 'users', 'roles'],
+  invite: ['team-members', 'settings-sections'],
+};
+
+const DESIGN_TOKEN_TABLE = `# Arc-NG Design Tokens & Usage Rules
+
+| Use | Utilities |
+|---|---|
+| Surfaces | \`bg-background\`, \`bg-card\`, \`bg-muted\`, \`bg-accent\`, \`bg-popover\` |
+| Text | \`text-foreground\`, \`text-muted-foreground\`, \`text-card-foreground\`, \`text-popover-foreground\` |
+| Status | \`text-success\`, \`bg-success-soft\`, \`text-warning\`, \`bg-warning-soft\`, \`text-danger\`, \`bg-danger-soft\` |
+| Charts | \`--chart-1\` .. \`--chart-5\` (use via \`var(--chart-N)\`) |
+| Lines | \`border\` (color comes from \`--border\`), \`border-input\`, \`ring-ring\` |
+| Shape | \`rounded-md\`, \`rounded-lg\`, \`rounded-xl\` |
+| Elevation | \`shadow-card\`, \`hover:shadow-card-hover\` |
+| Motion | \`duration-(--duration-fast|base|slow)\`, \`ease-out\`, \`ease-spring\`, \`arc-rise\`, \`arc-reveal\` |
+
+Rules:
+- Never use raw hex, rgb, or oklch colors inside components.
+- Never use \`dark:\` color overrides — dark mode swaps tokens via \`.dark\` on \`document.documentElement\`.
+- Always toggle \`.dark\` on \`document.documentElement\` so CDK overlay portals inherit dark-mode tokens.
+`;
+
+function resolveWorkspacePaths(): {
+  root: string;
+  publicRegistryDir: string;
+  privateRegistryDir: string;
+  agentsPath: string;
+} {
+  const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const publicRegistryDir = process.env['ARC_NG_REGISTRY']
+    ? resolve(process.env['ARC_NG_REGISTRY'])
+    : join(defaultRoot, 'registry', 'public');
+  const privateRegistryDir = process.env['ARC_NG_PRIVATE_REGISTRY']
+    ? resolve(process.env['ARC_NG_PRIVATE_REGISTRY'])
+    : join(defaultRoot, 'registry', 'private');
+  const agentsPath = join(defaultRoot, 'AGENTS.md');
+  return { root: defaultRoot, publicRegistryDir, privateRegistryDir, agentsPath };
+}
+
+function readJsonFile<T>(filePath: string): T {
+  return JSON.parse(readFileSync(filePath, 'utf8')) as T;
+}
+
+const licenseCache = new Map<string, { valid: boolean; error?: string }>();
+
+async function validateProLicense(): Promise<{ valid: boolean; error?: string }> {
+  const key = process.env['ARC_NG_LICENSE_KEY']?.trim();
+  if (!key) {
+    return {
+      valid: false,
+      error:
+        'Pro block access requires a valid Lemon Squeezy license key in ARC_NG_LICENSE_KEY.',
+    };
+  }
+  const cached = licenseCache.get(key);
+  if (cached?.valid) return cached;
+
+  try {
+    const response = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({ license_key: key }).toString(),
+    });
+    const data = (await response.json()) as { valid?: boolean; error?: string };
+    const result =
+      response.ok && data.valid
+        ? { valid: true }
+        : { valid: false, error: data.error ?? `License validation failed (HTTP ${response.status}).` };
+    if (result.valid) licenseCache.set(key, result);
+    return result;
+  } catch (err) {
+    return {
+      valid: false,
+      error: err instanceof Error ? err.message : 'Unable to reach Lemon Squeezy license API.',
+    };
+  }
+}
+
+function resolveUiDependencies(
+  registryDir: string,
+  initial: readonly string[],
+): UiRegistryEntry[] {
+  const map = new Map<string, UiRegistryEntry>();
+  const queue = [...initial];
+  while (queue.length > 0) {
+    const name = queue.shift()!;
+    if (map.has(name)) continue;
+    const p = join(registryDir, 'ui', `${name}.json`);
+    if (!existsSync(p)) continue;
+    const entry = readJsonFile<UiRegistryEntry>(p);
+    map.set(name, entry);
+    for (const dep of entry.uiDependencies) {
+      if (!map.has(dep)) queue.push(dep);
+    }
+  }
+  return [...map.values()];
+}
+
+function rankBlocks(blocks: readonly RegistryIndexBlock[], query: string) {
+  const rawTokens = query
+    .toLowerCase()
+    .split(/[^a-z0-9-]+/)
+    .filter((t) => t.length > 1);
+  const expanded = new Set<string>(rawTokens);
+  for (const token of rawTokens) {
+    for (const syn of SEARCH_SYNONYMS[token] ?? []) {
+      expanded.add(syn);
+    }
+  }
+
+  return blocks
+    .map((block) => {
+      const haystack = `${block.name} ${block.title} ${block.category} ${block.description}`.toLowerCase();
+      let score = 0;
+      const matched: string[] = [];
+      for (const term of expanded) {
+        if (block.name.includes(term)) {
+          score += 5;
+          matched.push(term);
+        } else if (block.title.toLowerCase().includes(term)) {
+          score += 4;
+          matched.push(term);
+        } else if (block.category.toLowerCase().includes(term)) {
+          score += 3;
+          matched.push(term);
+        } else if (haystack.includes(term)) {
+          score += 2;
+          matched.push(term);
+        }
+      }
+      return { block, score, matched: [...new Set(matched)] };
+    })
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score || a.block.name.localeCompare(b.block.name));
+}
+
+export function createMcpServer(): McpServer {
+  const { publicRegistryDir, privateRegistryDir, agentsPath } = resolveWorkspacePaths();
+  const registryDir = publicRegistryDir;
+  const server = new McpServer({
+    name: MCP_SERVER_NAME,
+    version: MCP_SERVER_VERSION,
+  });
+
+  // Resource 1: conventions
+  server.registerResource(
+    'conventions',
+    'arc-ng://conventions',
+    {
+      title: 'Arc-NG Coding Conventions',
+      description: 'Rules and coding standards from AGENTS.md.',
+      mimeType: 'text/markdown',
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: 'text/markdown',
+          text: existsSync(agentsPath) ? readFileSync(agentsPath, 'utf8') : 'AGENTS.md not found.',
+        },
+      ],
+    }),
+  );
+
+  // Resource 2: tokens
+  server.registerResource(
+    'tokens',
+    'arc-ng://tokens',
+    {
+      title: 'Arc-NG Design Tokens',
+      description: 'Tailwind v4 CSS custom properties and motion tokens.',
+      mimeType: 'text/css',
+    },
+    async (uri) => {
+      const tokens = readJsonFile<TokensRegistry>(join(registryDir, 'tokens.json'));
+      return {
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: 'text/css',
+            text: tokens.fullTokensCss,
+          },
+        ],
+      };
+    },
+  );
+
+  // Tool 1: list_blocks
+  server.registerTool(
+    'list_blocks',
+    {
+      title: 'List Arc-NG Blocks',
+      description: 'List available Arc-NG dashboard blocks, optionally filtered by category or tier.',
+      inputSchema: {
+        category: z.string().optional().describe('Optional category filter (e.g. analytics, data, forms, navigation).'),
+        tier: z.enum(['free', 'pro']).optional().describe('Optional tier filter: free or pro.'),
+      },
+    },
+    async ({ category, tier }) => {
+      const index = readJsonFile<RegistryIndex>(join(registryDir, 'index.json'));
+      const filtered = index.blocks.filter((b) => {
+        if (category && b.category.toLowerCase() !== category.toLowerCase()) return false;
+        if (tier && b.tier !== tier) return false;
+        return true;
+      });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(
+              filtered.map((b) => ({
+                name: b.name,
+                title: b.title,
+                tier: b.tier,
+                category: b.category,
+                description: b.description,
+              })),
+              null,
+              2,
+            ),
+          },
+        ],
+      };
+    },
+  );
+
+  // Tool 2: search_blocks
+  server.registerTool(
+    'search_blocks',
+    {
+      title: 'Search Arc-NG Blocks',
+      description: 'Find the best matching Arc-NG blocks for a natural-language UI requirement.',
+      inputSchema: {
+        query: z.string().min(1).describe('Description of the UI need (e.g. "customer table with filters and bulk actions").'),
+      },
+    },
+    async ({ query }) => {
+      const index = readJsonFile<RegistryIndex>(join(registryDir, 'index.json'));
+      const matches = rankBlocks(index.blocks, query).slice(0, 6);
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(
+              matches.map((m) => ({
+                name: m.block.name,
+                title: m.block.title,
+                tier: m.block.tier,
+                category: m.block.category,
+                description: m.block.description,
+                score: m.score,
+                matchedTerms: m.matched,
+              })),
+              null,
+              2,
+            ),
+          },
+        ],
+      };
+    },
+  );
+
+  // Tool 3: get_block
+  server.registerTool(
+    'get_block',
+    {
+      title: 'Get Arc-NG Block Source',
+      description: 'Retrieve full source code, API documentation, usage example, and dependencies for a block. Pro blocks require ARC_NG_LICENSE_KEY.',
+      inputSchema: {
+        name: z.string().min(1).describe('Block slug (e.g. stats-overview, data-table).'),
+      },
+    },
+    async ({ name }) => {
+      const index = readJsonFile<RegistryIndex>(join(publicRegistryDir, 'index.json'));
+      const meta = index.blocks.find((b) => b.name === name);
+      if (!meta) {
+        return {
+          isError: true,
+          content: [{ type: 'text', text: `Block "${name}" was not found. Call list_blocks to see available blocks.` }],
+        };
+      }
+
+      let blockPath = join(publicRegistryDir, `${name}.json`);
+      if (meta.tier === 'pro') {
+        const check = await validateProLicense();
+        if (!check.valid) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: 'text',
+                text: `"${meta.name}" is a Pro block. ${check.error}`,
+              },
+            ],
+          };
+        }
+        blockPath = join(privateRegistryDir, `${name}.json`);
+        if (!existsSync(blockPath)) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: 'text',
+                text: `Pro block "${meta.name}" is not available in private registry "${privateRegistryDir}".`,
+              },
+            ],
+          };
+        }
+      } else if (!existsSync(blockPath)) {
+        return {
+          isError: true,
+          content: [{ type: 'text', text: `Block "${name}" source file is missing from the public registry.` }],
+        };
+      }
+
+      const block = readJsonFile<BlockRegistryEntry>(blockPath);
+      const uiDependencies = resolveUiDependencies(publicRegistryDir, block.dependencies.ui);
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(
+              {
+                name: block.name,
+                title: block.title,
+                description: block.description,
+                tier: block.tier,
+                category: block.category,
+                example: block.example,
+                api: block.api,
+                dependencies: block.dependencies,
+                files: block.files,
+                uiFiles: uiDependencies.map((u) => ({
+                  name: u.name,
+                  kind: u.kind,
+                  files: u.files,
+                })),
+              },
+              null,
+              2,
+            ),
+          },
+        ],
+      };
+    },
+  );
+
+  // Tool 4: get_design_tokens
+  server.registerTool(
+    'get_design_tokens',
+    {
+      title: 'Get Arc-NG Design Tokens',
+      description: 'Return the design token utility reference table, usage rules, and Tailwind v4 CSS tokens.',
+    },
+    async () => {
+      const tokens = readJsonFile<TokensRegistry>(join(registryDir, 'tokens.json'));
+      return {
+        content: [
+          {
+            type: 'text',
+            text: `${DESIGN_TOKEN_TABLE}\n## tokens.css (standalone)\n\`\`\`css\n${tokens.tokensCss}\n\`\`\``,
+          },
+        ],
+      };
+    },
+  );
+
+  // Tool 5: get_conventions
+  server.registerTool(
+    'get_conventions',
+    {
+      title: 'Get Arc-NG Conventions',
+      description: 'Return the contents of AGENTS.md defining stack, design-token, and accessibility rules.',
+    },
+    async () => ({
+      content: [
+        {
+          type: 'text',
+          text: existsSync(agentsPath) ? readFileSync(agentsPath, 'utf8') : 'AGENTS.md not found.',
+        },
+      ],
+    }),
+  );
+
+  // Tool 6: get_template
+  server.registerTool(
+    'get_template',
+    {
+      title: 'Get Arc-NG Template',
+      description: 'Inspect which blocks a full-page template composes and how they are wired together. Full template source requires ARC_NG_LICENSE_KEY.',
+      inputSchema: {
+        name: z.string().min(1).describe('Template slug: saas-admin, analytics, or crm.'),
+      },
+    },
+    async ({ name }) => {
+      const index = readJsonFile<RegistryIndex>(join(publicRegistryDir, 'index.json'));
+      const found = index.templates.find((t) => t.name === name);
+      if (!found) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: 'text',
+              text: `Template "${name}" not found. Available templates: ${index.templates.map((t) => t.name).join(', ')}.`,
+            },
+          ],
+        };
+      }
+      const check = await validateProLicense();
+      let source: string | undefined;
+      if (check.valid) {
+        const privateTemplatesPath = join(privateRegistryDir, 'templates.json');
+        if (existsSync(privateTemplatesPath)) {
+          const privTemplates = readJsonFile<TemplateRegistryEntry[]>(privateTemplatesPath);
+          source = privTemplates.find((t) => t.name === name)?.source;
+        }
+      }
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(
+              {
+                name: found.name,
+                title: found.title,
+                description: found.description,
+                route: found.route,
+                blocks: found.blocks,
+                wiring: found.wiring,
+                ...(source
+                  ? { source }
+                  : { note: 'Full template source requires a valid Pro ARC_NG_LICENSE_KEY and private registry access.' }),
+              },
+              null,
+              2,
+            ),
+          },
+        ],
+      };
+    },
+  );
+
+  return server;
+}
+
+export async function startMcpServer(): Promise<void> {
+  const server = createMcpServer();
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+  console.error(`${MCP_SERVER_NAME} MCP server v${MCP_SERVER_VERSION} running on stdio.`);
+}
+
+const isMain =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+
+if (isMain) {
+  startMcpServer().catch((err) => {
+    console.error('Fatal MCP server error:', err);
+    process.exit(1);
+  });
+}

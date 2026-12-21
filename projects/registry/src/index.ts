@@ -1,0 +1,736 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+export type BlockTier = 'free' | 'pro';
+
+export interface BlockManifest {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly tier: BlockTier;
+  readonly category: string;
+  readonly files: readonly string[];
+  readonly uiDependencies: readonly string[];
+  readonly npmDependencies: readonly string[];
+}
+
+export interface ApiMemberDoc {
+  readonly name: string;
+  readonly kind: 'input' | 'model' | 'output';
+  readonly required: boolean;
+  readonly type: string;
+  readonly defaultValue?: string;
+  readonly description: string;
+}
+
+export interface RegistryFile {
+  readonly path: string;
+  readonly content: string;
+}
+
+export interface RegistryEntry {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly tier: BlockTier;
+  readonly category: string;
+  readonly preview: string;
+  readonly example: string;
+  readonly api: readonly ApiMemberDoc[];
+  readonly files: readonly RegistryFile[];
+  readonly dependencies: {
+    readonly npm: readonly string[];
+    readonly ui: readonly string[];
+  };
+}
+
+export interface PublicProBlockMeta {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly tier: 'pro';
+  readonly category: string;
+  readonly preview: string;
+  readonly dependencies: {
+    readonly npm: readonly string[];
+    readonly ui: readonly string[];
+  };
+  readonly example: string;
+  readonly api: readonly ApiMemberDoc[];
+}
+
+export interface PublicTemplateMeta {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly route: string;
+  readonly blocks: readonly string[];
+  readonly wiring: string;
+}
+
+interface PublicProMetadataFile {
+  readonly blocks: readonly PublicProBlockMeta[];
+  readonly templates: readonly PublicTemplateMeta[];
+}
+
+interface PrivateTemplateMeta extends PublicTemplateMeta {
+  readonly file: string;
+}
+
+export interface UiRegistryEntry {
+  readonly name: string;
+  readonly kind: 'primitive' | 'helm';
+  readonly files: readonly RegistryFile[];
+  readonly uiDependencies: readonly string[];
+  readonly npmDependencies: readonly string[];
+}
+
+export interface TokensRegistry {
+  readonly spartanPresetImport: string;
+  readonly tokensCss: string;
+  readonly fullTokensCss: string;
+}
+
+export interface TemplateRegistryEntry extends PrivateTemplateMeta {
+  readonly source: string;
+}
+
+export interface RegistryIndex {
+  readonly generatedAt: string;
+  readonly blocks: readonly {
+    readonly name: string;
+    readonly title: string;
+    readonly description: string;
+    readonly tier: BlockTier;
+    readonly category: string;
+    readonly preview: string;
+    readonly dependencies: {
+      readonly npm: readonly string[];
+      readonly ui: readonly string[];
+    };
+  }[];
+  readonly ui: readonly {
+    readonly name: string;
+    readonly kind: 'primitive' | 'helm';
+    readonly uiDependencies: readonly string[];
+  }[];
+  readonly templates: readonly PublicTemplateMeta[];
+}
+
+export interface RegistryCatalogBlock {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly tier: BlockTier;
+  readonly category: string;
+  readonly example: string;
+  readonly api: readonly ApiMemberDoc[];
+  readonly dependencies: {
+    readonly npm: readonly string[];
+    readonly ui: readonly string[];
+  };
+  readonly code: string | null;
+}
+
+export interface BuildRegistryResult {
+  readonly publicDir: string;
+  readonly privateDir: string | null;
+  readonly freeBlockCount: number;
+  readonly proBlockCount: number;
+  readonly uiCount: number;
+  readonly templateCount: number;
+  readonly catalogPath: string;
+}
+
+const SPARTAN_PRESET_IMPORT = '@import "@spartan-ng/brain/hlm-tailwind-preset.css";';
+
+const PRO_IMPLEMENTATION_PROBES: readonly string[] = [
+  'arcDataTableHeaderActions',
+  'moveCardToColumn',
+  'Confirm workspace deletion',
+  'transferArrayItem',
+];
+
+function toPosix(p: string): string {
+  return p.replaceAll('\\', '/');
+}
+
+function listFilesRecursive(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  const results: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...listFilesRecursive(full));
+    } else if (entry.isFile()) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+function resolveProDir(root: string): string | null {
+  const raw = process.env['ARC_NG_PRO_DIR'];
+  if (raw !== undefined) {
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.toLowerCase() === 'none' || trimmed.toLowerCase() === 'false') {
+      return null;
+    }
+    const resolved = resolve(trimmed);
+    if (!existsSync(join(resolved, 'blocks'))) {
+      throw new Error(
+        `ARC_NG_PRO_DIR="${resolved}" does not contain a "blocks/" directory. Fix the path or set ARC_NG_PRO_DIR=none.`,
+      );
+    }
+    return resolved;
+  }
+  const sibling = resolve(root, '..', 'arc-ng-pro');
+  if (existsSync(join(sibling, 'blocks'))) return sibling;
+  return null;
+}
+
+function extractExample(source: string): string {
+  const classIdx = source.search(/@Component\s*\(/);
+  const searchSlice = classIdx >= 0 ? source.slice(0, classIdx) : source;
+  const match = searchSlice.match(/\/\*\*([\s\S]*?)\*\//g);
+  if (!match) return '';
+  const lastDoc = match[match.length - 1];
+  const exMatch = lastDoc.match(/@example\s*\r?\n([\s\S]*?)\*\//);
+  if (!exMatch) return '';
+  return exMatch[1]
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*\*\s?/, ''))
+    .join('\n')
+    .trim();
+}
+
+function readBalanced(
+  source: string,
+  startIdx: number,
+  open: string,
+  close: string,
+): { text: string; end: number } | null {
+  if (source[startIdx] !== open) return null;
+  let depth = 0;
+  let i = startIdx;
+  let quote: string | null = null;
+  while (i < source.length) {
+    const ch = source[i];
+    if (quote) {
+      if (ch === '\\') {
+        i += 2;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      i++;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      quote = ch;
+      i++;
+      continue;
+    }
+    if (ch === open) depth++;
+    else if (ch === close) {
+      depth--;
+      if (depth === 0) {
+        return { text: source.slice(startIdx + 1, i), end: i + 1 };
+      }
+    }
+    i++;
+  }
+  return null;
+}
+
+function findPrecedingJsDoc(source: string, matchStart: number): string {
+  let end = matchStart;
+  while (end > 0 && /\s/.test(source[end - 1])) end--;
+  if (end < 2 || source.slice(end - 2, end) !== '*/') return '';
+  const openIdx = source.lastIndexOf('/**', end - 2);
+  if (openIdx === -1) return '';
+  const body = source.slice(openIdx + 3, end - 2);
+  if (body.includes('*/')) return '';
+  return body
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*\*\s?/, '').trim())
+    .filter(Boolean)
+    .join(' ');
+}
+
+function extractApiMembers(source: string): ApiMemberDoc[] {
+  const members: ApiMemberDoc[] = [];
+  const declRe = /readonly\s+(\w+)\s*=\s*(input\.required|input|model|output)/g;
+  for (const m of source.matchAll(declRe)) {
+    const matchStart = m.index ?? 0;
+    const name = m[1];
+    const fn = m[2];
+    let cursor = matchStart + m[0].length;
+    while (cursor < source.length && /\s/.test(source[cursor])) cursor++;
+
+    let explicitType = '';
+    if (source[cursor] === '<') {
+      const generic = readBalanced(source, cursor, '<', '>');
+      if (!generic) continue;
+      explicitType = generic.text.trim();
+      cursor = generic.end;
+      while (cursor < source.length && /\s/.test(source[cursor])) cursor++;
+    }
+
+    if (source[cursor] !== '(') continue;
+    const callArgs = readBalanced(source, cursor, '(', ')');
+    if (!callArgs) continue;
+    const arg = callArgs.text.trim();
+    const description = findPrecedingJsDoc(source, matchStart);
+    const kind: ApiMemberDoc['kind'] =
+      fn === 'model' ? 'model' : fn === 'output' ? 'output' : 'input';
+    const required = fn === 'input.required';
+    const type = explicitType || inferDefaultType(arg);
+
+    members.push({
+      name,
+      kind,
+      required,
+      type,
+      ...(arg && !required && kind !== 'output' ? { defaultValue: arg } : {}),
+      description,
+    });
+  }
+  return members;
+}
+
+function inferDefaultType(arg: string | undefined): string {
+  if (!arg) return 'unknown';
+  if (arg === 'true' || arg === 'false') return 'boolean';
+  if (/^-?\d+(\.\d+)?$/.test(arg)) return 'number';
+  if (/^['"`]/.test(arg)) return 'string';
+  if (arg.startsWith('[')) return 'array';
+  if (arg.startsWith('{')) return 'object';
+  return 'unknown';
+}
+
+function detectUiDependencies(contents: readonly string[], selfName: string): string[] {
+  const deps = new Set<string>();
+  const re = /from\s+['"]@arc-ng\/ui\/([a-z0-9-]+)['"]/g;
+  for (const content of contents) {
+    for (const m of content.matchAll(re)) {
+      if (m[1] !== selfName) deps.add(m[1]);
+    }
+  }
+  return [...deps].sort();
+}
+
+function detectNpmDependencies(contents: readonly string[]): string[] {
+  const deps = new Set<string>();
+  const re = /from\s+['"]((?:@[^/'"]+\/[^/'"]+)|[^./'"][^/'"]*)[^'"]*['"]/g;
+  for (const content of contents) {
+    for (const m of content.matchAll(re)) {
+      const pkg = m[1];
+      if (
+        pkg.startsWith('@angular/core') ||
+        pkg.startsWith('@angular/common') ||
+        pkg.startsWith('@angular/forms') ||
+        pkg.startsWith('@angular/router') ||
+        pkg.startsWith('@arc-ng/')
+      ) {
+        continue;
+      }
+      deps.add(pkg);
+    }
+  }
+  return [...deps].sort();
+}
+
+function readBlocksFromDir(blocksRoot: string, expectedTier: BlockTier): RegistryEntry[] {
+  const entries: RegistryEntry[] = [];
+  const blockDirs = readdirSync(blocksRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+
+  for (const dirName of blockDirs) {
+    const manifestPath = join(blocksRoot, dirName, 'block.json');
+    if (!existsSync(manifestPath)) continue;
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as BlockManifest;
+    if (manifest.tier !== expectedTier) {
+      throw new Error(
+        `Tier boundary violation: "${manifest.name}" in "${blocksRoot}" has tier="${manifest.tier}" (expected "${expectedTier}").`,
+      );
+    }
+    const files: RegistryFile[] = manifest.files.map((relPath) => ({
+      path: toPosix(relPath),
+      content: readFileSync(join(blocksRoot, dirName, relPath), 'utf8'),
+    }));
+    const primarySource = files[0]?.content ?? '';
+    entries.push({
+      name: manifest.name,
+      title: manifest.title,
+      description: manifest.description,
+      tier: manifest.tier,
+      category: manifest.category,
+      preview: `previews/${manifest.name}.png`,
+      example: extractExample(primarySource),
+      api: extractApiMembers(primarySource),
+      files,
+      dependencies: {
+        npm: [...manifest.npmDependencies].sort(),
+        ui: [...manifest.uiDependencies].sort(),
+      },
+    });
+  }
+  return entries;
+}
+
+function loadPublicProMetadata(root: string): PublicProMetadataFile {
+  const candidates = [
+    join(root, 'projects', 'registry', 'src', 'public-pro-metadata.json'),
+    resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'projects', 'registry', 'src', 'public-pro-metadata.json'),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      return JSON.parse(readFileSync(candidate, 'utf8')) as PublicProMetadataFile;
+    }
+  }
+  throw new Error('Missing projects/registry/src/public-pro-metadata.json');
+}
+
+function validatePublicRegistryOutput(
+  publicDir: string,
+  catalogPath: string,
+  proBlockNames: ReadonlySet<string>,
+): void {
+  if (existsSync(join(publicDir, 'templates.json'))) {
+    throw new Error('Security check failed: registry/public/templates.json must not exist.');
+  }
+
+  for (const filePath of listFilesRecursive(publicDir)) {
+    const content = readFileSync(filePath, 'utf8');
+    for (const probe of PRO_IMPLEMENTATION_PROBES) {
+      if (content.includes(probe)) {
+        throw new Error(
+          `Security check failed: Pro implementation signature "${probe}" leaked into ${filePath}.`,
+        );
+      }
+    }
+    if (filePath.endsWith('.json')) {
+      const parsed = JSON.parse(content) as Record<string, unknown>;
+      const name = typeof parsed['name'] === 'string' ? parsed['name'] : '';
+      if (parsed['tier'] === 'pro' || proBlockNames.has(name)) {
+        if ('files' in parsed || 'source' in parsed || 'code' in parsed) {
+          throw new Error(
+            `Security check failed: Pro entry "${name}" in ${filePath} contains source fields.`,
+          );
+        }
+      }
+    }
+  }
+
+  const catalogContent = readFileSync(catalogPath, 'utf8');
+  for (const probe of PRO_IMPLEMENTATION_PROBES) {
+    if (catalogContent.includes(probe)) {
+      throw new Error(
+        `Security check failed: Pro implementation signature "${probe}" leaked into ${catalogPath}.`,
+      );
+    }
+  }
+  for (const proName of proBlockNames) {
+    const re = new RegExp(`"name":\\s*"${proName}"[\\s\\S]*?"code":\\s*(null|"[^"]*)`);
+    const match = catalogContent.match(re);
+    if (!match || match[1] !== 'null') {
+      throw new Error(
+        `Security check failed: Pro block "${proName}" in ${catalogPath} does not have "code": null.`,
+      );
+    }
+  }
+}
+
+/**
+ * Builds split public (`registry/public/`) and private (`registry/private/`) registries,
+ * plus the safe typed docs catalog (`projects/docs/src/app/generated/registry-catalog.ts`).
+ */
+export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
+  const root =
+    workspaceRoot ?? resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const registryRoot = join(root, 'registry');
+  const publicDir = join(registryRoot, 'public');
+  const publicUiDir = join(publicDir, 'ui');
+  const privateDir = join(registryRoot, 'private');
+
+  // Remove any legacy flat files or stale output so public/private never mix.
+  if (existsSync(registryRoot)) {
+    rmSync(registryRoot, { recursive: true, force: true });
+  }
+  mkdirSync(publicUiDir, { recursive: true });
+
+  // 1. Free blocks -> registry/public/
+  const freeBlocksRoot = join(root, 'projects', 'blocks', 'src', 'lib');
+  const freeBlockEntries = readBlocksFromDir(freeBlocksRoot, 'free');
+  for (const entry of freeBlockEntries) {
+    writeFileSync(
+      join(publicDir, `${entry.name}.json`),
+      JSON.stringify(entry, null, 2) + '\n',
+      'utf8',
+    );
+  }
+
+  // 2. MIT UI primitives & helm components -> registry/public/ui/
+  const uiRoot = join(root, 'projects', 'ui', 'src', 'lib');
+  const uiEntries: UiRegistryEntry[] = [];
+
+  for (const entry of readdirSync(uiRoot, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith('.ts')) {
+      const name = entry.name.replace(/\.ts$/, '');
+      const content = readFileSync(join(uiRoot, entry.name), 'utf8');
+      const uiEntry: UiRegistryEntry = {
+        name,
+        kind: 'primitive',
+        files: [{ path: entry.name, content }],
+        uiDependencies: detectUiDependencies([content], name),
+        npmDependencies: detectNpmDependencies([content]),
+      };
+      uiEntries.push(uiEntry);
+      writeFileSync(
+        join(publicUiDir, `${name}.json`),
+        JSON.stringify(uiEntry, null, 2) + '\n',
+        'utf8',
+      );
+    }
+  }
+
+  const helmRoot = join(uiRoot, 'helm');
+  if (existsSync(helmRoot)) {
+    for (const entry of readdirSync(helmRoot, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const name = entry.name;
+      const folder = join(helmRoot, name);
+      const files: RegistryFile[] = listFilesRecursive(folder)
+        .sort()
+        .map((full) => ({
+          path: toPosix(relative(folder, full)),
+          content: readFileSync(full, 'utf8'),
+        }));
+      const contents = files.map((f) => f.content);
+      const uiEntry: UiRegistryEntry = {
+        name,
+        kind: 'helm',
+        files,
+        uiDependencies: detectUiDependencies(contents, name),
+        npmDependencies: detectNpmDependencies(contents),
+      };
+      uiEntries.push(uiEntry);
+      writeFileSync(
+        join(publicUiDir, `${name}.json`),
+        JSON.stringify(uiEntry, null, 2) + '\n',
+        'utf8',
+      );
+    }
+  }
+  uiEntries.sort((a, b) => a.name.localeCompare(b.name));
+
+  // 3. Tokens -> registry/public/tokens.json
+  const tokensPath = join(root, 'projects', 'ui', 'src', 'styles', 'tokens.css');
+  const fullTokensCss = readFileSync(tokensPath, 'utf8');
+  const tokensCss = fullTokensCss
+    .replace(
+      new RegExp(`^.*${SPARTAN_PRESET_IMPORT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*\\r?\\n?`, 'm'),
+      '',
+    )
+    .trimStart();
+  const tokens: TokensRegistry = {
+    spartanPresetImport: SPARTAN_PRESET_IMPORT,
+    tokensCss,
+    fullTokensCss,
+  };
+  writeFileSync(join(publicDir, 'tokens.json'), JSON.stringify(tokens, null, 2) + '\n', 'utf8');
+
+  // 4. Safe public metadata for Pro blocks & templates
+  const publicProMeta = loadPublicProMetadata(root);
+  const proBlockNames = new Set(publicProMeta.blocks.map((b) => b.name));
+
+  // 5. Private registry -> registry/private/ (ONLY when ARC_NG_PRO_DIR / sibling arc-ng-pro exists)
+  const proDir = resolveProDir(root);
+  let privateOutputDir: string | null = null;
+  let privateTemplateCount = 0;
+
+  if (proDir) {
+    mkdirSync(privateDir, { recursive: true });
+    privateOutputDir = privateDir;
+
+    const proBlocks = readBlocksFromDir(join(proDir, 'blocks'), 'pro');
+    for (const entry of proBlocks) {
+      proBlockNames.add(entry.name);
+      writeFileSync(
+        join(privateDir, `${entry.name}.json`),
+        JSON.stringify(entry, null, 2) + '\n',
+        'utf8',
+      );
+    }
+
+    const templatesMetaPath = join(proDir, 'templates', 'templates-meta.json');
+    if (existsSync(templatesMetaPath)) {
+      const privateMeta = JSON.parse(readFileSync(templatesMetaPath, 'utf8')) as PrivateTemplateMeta[];
+      const privateTemplates: TemplateRegistryEntry[] = privateMeta.map((meta) => ({
+        ...meta,
+        source: existsSync(join(proDir, meta.file))
+          ? readFileSync(join(proDir, meta.file), 'utf8')
+          : '',
+      }));
+      privateTemplateCount = privateTemplates.length;
+      writeFileSync(
+        join(privateDir, 'templates.json'),
+        JSON.stringify(privateTemplates, null, 2) + '\n',
+        'utf8',
+      );
+    }
+  }
+
+  // 6. Public index.json (metadata ONLY — zero files, source, or code)
+  const allIndexBlocks = [
+    ...freeBlockEntries.map((b) => ({
+      name: b.name,
+      title: b.title,
+      description: b.description,
+      tier: b.tier,
+      category: b.category,
+      preview: b.preview,
+      dependencies: b.dependencies,
+    })),
+    ...publicProMeta.blocks.map((b) => ({
+      name: b.name,
+      title: b.title,
+      description: b.description,
+      tier: b.tier,
+      category: b.category,
+      preview: b.preview,
+      dependencies: b.dependencies,
+    })),
+  ].sort((a, b) => a.name.localeCompare(b.name));
+
+  const index: RegistryIndex = {
+    generatedAt: new Date().toISOString(),
+    blocks: allIndexBlocks,
+    ui: uiEntries.map((u) => ({
+      name: u.name,
+      kind: u.kind,
+      uiDependencies: u.uiDependencies,
+    })),
+    templates: publicProMeta.templates,
+  };
+  writeFileSync(join(publicDir, 'index.json'), JSON.stringify(index, null, 2) + '\n', 'utf8');
+
+  // 7. Docs catalog (typed TS module; Pro blocks strictly have code: null)
+  const catalogBlocks: RegistryCatalogBlock[] = [
+    ...freeBlockEntries.map((b) => ({
+      name: b.name,
+      title: b.title,
+      description: b.description,
+      tier: b.tier,
+      category: b.category,
+      example: b.example,
+      api: b.api,
+      dependencies: b.dependencies,
+      code: b.files[0]?.content ?? '',
+    })),
+    ...publicProMeta.blocks.map((b) => ({
+      name: b.name,
+      title: b.title,
+      description: b.description,
+      tier: b.tier,
+      category: b.category,
+      example: b.example,
+      api: b.api,
+      dependencies: b.dependencies,
+      code: null,
+    })),
+  ].sort((a, b) => a.name.localeCompare(b.name));
+
+  const catalogSlugs = catalogBlocks.map((b) => b.name);
+  const catalogPath = join(
+    root,
+    'projects',
+    'docs',
+    'src',
+    'app',
+    'generated',
+    'registry-catalog.ts',
+  );
+  mkdirSync(dirname(catalogPath), { recursive: true });
+  const catalogSource = [
+    '// Auto-generated by projects/registry/src/index.ts — do not edit manually.',
+    '',
+    "export type CatalogBlockTier = 'free' | 'pro';",
+    '',
+    'export interface CatalogApiMember {',
+    '  readonly name: string;',
+    "  readonly kind: 'input' | 'model' | 'output';",
+    '  readonly required: boolean;',
+    '  readonly type: string;',
+    '  readonly defaultValue?: string;',
+    '  readonly description: string;',
+    '}',
+    '',
+    'export interface RegistryCatalogBlock {',
+    '  readonly name: string;',
+    '  readonly title: string;',
+    '  readonly description: string;',
+    '  readonly tier: CatalogBlockTier;',
+    '  readonly category: string;',
+    '  readonly example: string;',
+    '  readonly api: readonly CatalogApiMember[];',
+    '  readonly dependencies: {',
+    '    readonly npm: readonly string[];',
+    '    readonly ui: readonly string[];',
+    '  };',
+    '  readonly code: string | null;',
+    '}',
+    '',
+    'export interface RegistryCatalogTemplate {',
+    '  readonly name: string;',
+    '  readonly title: string;',
+    '  readonly description: string;',
+    '  readonly route: string;',
+    '  readonly blocks: readonly string[];',
+    '  readonly wiring: string;',
+    '}',
+    '',
+    `export const REGISTRY_BLOCK_SLUGS: readonly string[] = ${JSON.stringify(catalogSlugs, null, 2)};`,
+    '',
+    `export const REGISTRY_BLOCKS: readonly RegistryCatalogBlock[] = ${JSON.stringify(catalogBlocks, null, 2)};`,
+    '',
+    `export const REGISTRY_TEMPLATES: readonly RegistryCatalogTemplate[] = ${JSON.stringify(publicProMeta.templates, null, 2)};`,
+    '',
+    `export const REGISTRY_TOKENS_CSS: string = ${JSON.stringify(tokensCss)};`,
+    '',
+  ].join('\n');
+  writeFileSync(catalogPath, catalogSource, 'utf8');
+
+  // 8. Validate public outputs contain zero Pro source or implementation leaks.
+  validatePublicRegistryOutput(publicDir, catalogPath, proBlockNames);
+
+  return {
+    publicDir,
+    privateDir: privateOutputDir,
+    freeBlockCount: freeBlockEntries.length,
+    proBlockCount: publicProMeta.blocks.length,
+    uiCount: uiEntries.length,
+    templateCount: privateTemplateCount || publicProMeta.templates.length,
+    catalogPath,
+  };
+}
+
+const isMain =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+
+if (isMain) {
+  const result = buildRegistry();
+  console.log(
+    `Public registry built at ${result.publicDir}: ${result.freeBlockCount} free blocks, ${result.uiCount} UI pieces (${result.proBlockCount} Pro metadata entries).`,
+  );
+  if (result.privateDir) {
+    console.log(
+      `Private registry built at ${result.privateDir}: ${result.proBlockCount} Pro blocks, ${result.templateCount} templates.`,
+    );
+  } else {
+    console.log('Private registry skipped (public-only mode).');
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "componentsPath": "projects/ui/src/lib/helm",
+  "importAlias": "@arc-ng/ui",
+  "style": "vega"
+}

@@ -1,0 +1,88 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  input,
+  model,
+  viewChildren,
+} from '@angular/core';
+
+export interface SegmentOption<T extends string = string> {
+  value: T;
+  label: string;
+}
+
+/**
+ * Accessible segmented control (radio group) with a sliding indicator.
+ * Arrow keys move the selection, Home/End jump to the ends.
+ *
+ * @example <arc-segmented [options]="periods" [(value)]="period" label="Period" />
+ */
+@Component({
+  selector: 'arc-segmented',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    role: 'radiogroup',
+    '[attr.aria-label]': 'label()',
+    class:
+      'relative inline-grid auto-cols-fr grid-flow-col rounded-lg bg-muted p-1 text-sm select-none',
+    '(keydown)': 'onKeydown($event)',
+  },
+  template: `
+    <span
+      aria-hidden="true"
+      class="absolute inset-y-1 left-1 rounded-md bg-card shadow-card transition-transform duration-(--duration-base) ease-spring"
+      [style.width]="'calc((100% - 0.5rem) / ' + options().length + ')'"
+      [style.transform]="'translateX(' + selectedIndex() * 100 + '%)'"
+    ></span>
+    @for (opt of options(); track opt.value; let i = $index) {
+      <button
+        #btn
+        type="button"
+        role="radio"
+        [attr.aria-checked]="opt.value === value()"
+        [tabIndex]="opt.value === value() ? 0 : -1"
+        (click)="value.set(opt.value)"
+        class="relative z-10 rounded-md px-3 py-1.5 font-medium transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        [class.text-foreground]="opt.value === value()"
+        [class.text-muted-foreground]="opt.value !== value()"
+      >
+        {{ opt.label }}
+      </button>
+    }
+  `,
+})
+export class ArcSegmented<T extends string = string> {
+  /** Options to choose from. */
+  readonly options = input.required<SegmentOption<T>[]>();
+  /** Selected value (two-way bindable). */
+  readonly value = model<T>();
+  /** Accessible name for the group. */
+  readonly label = input('Options');
+
+  private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('btn');
+
+  protected readonly selectedIndex = computed(() =>
+    Math.max(0, this.options().findIndex((o) => o.value === this.value())),
+  );
+
+  protected onKeydown(e: KeyboardEvent) {
+    const n = this.options().length;
+    const i = this.selectedIndex();
+    const next =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown'
+        ? (i + 1) % n
+        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+          ? (i - 1 + n) % n
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? n - 1
+              : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    this.value.set(this.options()[next].value);
+    this.buttons()[next]?.nativeElement.focus();
+  }
+}

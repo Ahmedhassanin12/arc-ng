@@ -1,0 +1,24 @@
+{
+  "name": "utils",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "export * from './lib/hlm';\nexport * from './lib/provide-spartan-hlm';\n"
+    },
+    {
+      "path": "src/lib/hlm.ts",
+      "content": "import { brnClasses, type BrnClassesOptions } from '@spartan-ng/brain/core';\nimport { type ClassValue, cn } from 'cn';\n\n/**\n * Merges class values and resolves Tailwind CSS conflicts.\n *\n * To customize the merge (e.g. register custom theme values), create your own instance:\n *\n * @example\n * ```ts\n * import { createCn } from 'cn/config';\n *\n * export const hlm = createCn({\n *   extend: { classGroups: { 'font-size': [{ text: ['hero'] }] } },\n * });\n * ```\n */\nexport const hlm = cn;\n\n/**\n * This function dynamically adds and removes classes for a given element without requiring\n * the a class binding (e.g. `[class]=\"...\"`) which may interfere with other class bindings.\n * The classes are merged with `hlm`.\n */\nexport function classes(\n  computed: () => ClassValue[] | string,\n  options: Omit<BrnClassesOptions, 'merge'> = {},\n) {\n  brnClasses(computed, { ...options, merge: hlm });\n}\n"
+    },
+    {
+      "path": "src/lib/provide-spartan-hlm.ts",
+      "content": "import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';\nimport { type EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';\n\n/**\n * Provides default configuration for Spartan Helm components.\n *\n * This utility configures the Angular CDK overlay to disable the `usePopover`\n * behavior introduced in Angular 21, which causes CDK overlay-based components\n * (sheets, dialogs, tooltips, etc.) to render above `position: fixed` elements\n * like `<hlm-toaster>`.\n *\n * @returns {EnvironmentProviders} Environment providers to be added to the application config.\n *\n * @example\n * ```ts\n * // app.config.ts\n * import { provideSpartanHlm } from '@arc-ng/ui/utils';\n *\n * export const appConfig: ApplicationConfig = {\n *   providers: [\n *     provideSpartanHlm(),\n *     // ... other providers\n *   ],\n * };\n * ```\n */\nexport function provideSpartanHlm(): EnvironmentProviders {\n  return makeEnvironmentProviders([\n    {\n      provide: OVERLAY_DEFAULT_CONFIG,\n      useValue: { usePopover: false },\n    },\n  ]);\n}\n"
+    }
+  ],
+  "uiDependencies": [],
+  "npmDependencies": [
+    "@angular/cdk",
+    "@spartan-ng/brain",
+    "cn"
+  ]
+}

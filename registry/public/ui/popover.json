@@ -1,0 +1,44 @@
+{
+  "name": "popover",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmPopover } from './lib/hlm-popover';\nimport { HlmPopoverContent } from './lib/hlm-popover-content';\nimport { HlmPopoverDescription } from './lib/hlm-popover-description';\nimport { HlmPopoverHeader } from './lib/hlm-popover-header';\nimport { HlmPopoverPortal } from './lib/hlm-popover-portal';\nimport { HlmPopoverTitle } from './lib/hlm-popover-title';\nimport { HlmPopoverTrigger } from './lib/hlm-popover-trigger';\n\nexport * from './lib/hlm-popover';\nexport * from './lib/hlm-popover-content';\nexport * from './lib/hlm-popover-description';\nexport * from './lib/hlm-popover-header';\nexport * from './lib/hlm-popover-portal';\nexport * from './lib/hlm-popover-title';\nexport * from './lib/hlm-popover-trigger';\n\nexport const HlmPopoverImports = [\n  HlmPopover,\n  HlmPopoverContent,\n  HlmPopoverDescription,\n  HlmPopoverHeader,\n  HlmPopoverPortal,\n  HlmPopoverTitle,\n  HlmPopoverTrigger,\n] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-popover-content.ts",
+      "content": "import { Directive, inject } from '@angular/core';\nimport { BrnOverlayRef } from '@spartan-ng/brain/overlay';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmPopoverContent],hlm-popover-content',\n  exportAs: 'hlmPopoverContent',\n  host: {\n    'data-slot': 'popover-content',\n    '[attr.data-state]': 'state()',\n  },\n})\nexport class HlmPopoverContent {\n  private readonly _overlayRef = inject(BrnOverlayRef);\n  public state = this._overlayRef.state;\n\n  constructor() {\n    classes(\n      () =>\n        'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 gap-4 rounded-md p-4 text-sm shadow-md ring-1 duration-100 relative flex w-72 flex-col outline-none',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-popover-description.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmPopoverDescription]',\n  exportAs: 'hlmPopoverDescription',\n  host: { 'data-slot': 'popover-description' },\n})\nexport class HlmPopoverDescription {\n  constructor() {\n    classes(() => 'text-muted-foreground');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-popover-header.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmPopoverHeader],hlm-popover-header',\n  exportAs: 'hlmPopoverHeader',\n  host: { 'data-slot': 'popover-header' },\n})\nexport class HlmPopoverHeader {\n  constructor() {\n    classes(() => 'flex flex-col gap-1 text-sm');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-popover-portal.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnPopoverContent } from '@spartan-ng/brain/popover';\n\n@Directive({\n  selector: '[hlmPopoverPortal]',\n  exportAs: 'hlmPopoverPortal',\n  hostDirectives: [{ directive: BrnPopoverContent, inputs: ['context', 'class'] }],\n})\nexport class HlmPopoverPortal {}\n"
+    },
+    {
+      "path": "src/lib/hlm-popover-title.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmPopoverTitle]',\n  exportAs: 'hlmPopoverTitle',\n  host: { 'data-slot': 'popover-title' },\n})\nexport class HlmPopoverTitle {\n  constructor() {\n    classes(() => 'font-medium');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-popover-trigger.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnPopoverTrigger } from '@spartan-ng/brain/popover';\n\n@Directive({\n  selector: 'button[hlmPopoverTrigger],button[hlmPopoverTriggerFor]',\n  exportAs: 'hlmPopoverTrigger',\n  hostDirectives: [\n    {\n      directive: BrnPopoverTrigger,\n      inputs: ['id', 'brnPopoverTriggerFor: hlmPopoverTriggerFor', 'type'],\n    },\n  ],\n  host: { 'data-slot': 'popover-trigger' },\n})\nexport class HlmPopoverTrigger {}\n"
+    },
+    {
+      "path": "src/lib/hlm-popover.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnPopover } from '@spartan-ng/brain/popover';\n\n@Directive({\n  selector: '[hlmPopover],hlm-popover',\n  exportAs: 'hlmPopover',\n  hostDirectives: [\n    {\n      directive: BrnPopover,\n      inputs: [\n        'align',\n        'aria-modal',\n        'attachTo',\n        'autoFocus',\n        'closeOnOutsidePointerEvents',\n        'offsetX',\n        'restoreFocus',\n        'scrollStrategy',\n        'sideOffset',\n        'state',\n      ],\n      outputs: ['stateChanged', 'closed'],\n    },\n  ],\n  host: { 'data-slot': 'popover' },\n})\nexport class HlmPopover {}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "@spartan-ng/brain"
+  ]
+}

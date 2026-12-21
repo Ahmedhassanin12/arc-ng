@@ -1,0 +1,10 @@
+{
+  "name": "empty-states",
+  "title": "Empty States Set",
+  "description": "Six accessible empty-state presets (no-data, no-results, error, no-access, offline, coming-soon) with token-toned icon emblems, customizable copy, actions, and skeleton mode.",
+  "tier": "free",
+  "category": "feedback",
+  "files": ["empty-states.ts"],
+  "uiDependencies": ["button", "skeleton", "utils"],
+  "npmDependencies": ["@ng-icons/core", "@ng-icons/lucide"]
+}

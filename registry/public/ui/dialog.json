@@ -1,0 +1,65 @@
+{
+  "name": "dialog",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmDialog } from './lib/hlm-dialog';\nimport { HlmDialogClose } from './lib/hlm-dialog-close';\nimport { HlmDialogContent } from './lib/hlm-dialog-content';\nimport { HlmDialogDescription } from './lib/hlm-dialog-description';\nimport { HlmDialogFooter } from './lib/hlm-dialog-footer';\nimport { HlmDialogHeader } from './lib/hlm-dialog-header';\nimport { HlmDialogOverlay } from './lib/hlm-dialog-overlay';\nimport { HlmDialogPortal } from './lib/hlm-dialog-portal';\nimport { HlmDialogTitle } from './lib/hlm-dialog-title';\nimport { HlmDialogTrigger } from './lib/hlm-dialog-trigger';\n\nexport * from './lib/hlm-dialog';\nexport * from './lib/hlm-dialog-close';\nexport * from './lib/hlm-dialog-content';\nexport * from './lib/hlm-dialog-description';\nexport * from './lib/hlm-dialog-footer';\nexport * from './lib/hlm-dialog-header';\nexport * from './lib/hlm-dialog-overlay';\nexport * from './lib/hlm-dialog-portal';\nexport * from './lib/hlm-dialog-title';\nexport * from './lib/hlm-dialog-trigger';\nexport * from './lib/hlm-dialog.service';\n\nexport const HlmDialogImports = [\n  HlmDialog,\n  HlmDialogContent,\n  HlmDialogDescription,\n  HlmDialogFooter,\n  HlmDialogHeader,\n  HlmDialogOverlay,\n  HlmDialogPortal,\n  HlmDialogTitle,\n  HlmDialogTrigger,\n  HlmDialogClose,\n] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog-close.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnDialogClose } from '@spartan-ng/brain/dialog';\n\n@Directive({\n  selector: 'button[hlmDialogClose]',\n  exportAs: 'hlmDialogClose',\n  hostDirectives: [BrnDialogClose],\n  host: { 'data-slot': 'dialog-close' },\n})\nexport class HlmDialogClose {}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog-content.ts",
+      "content": "import type { BooleanInput } from '@angular/cdk/coercion';\nimport type { ComponentType } from '@angular/cdk/portal';\nimport { NgComponentOutlet } from '@angular/common';\nimport {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  inject,\n  input,\n} from '@angular/core';\nimport { NgIcon, provideIcons } from '@ng-icons/core';\nimport { lucideX } from '@ng-icons/lucide';\nimport { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';\nimport { HlmButton } from '@arc-ng/ui/button';\n\nimport { classes } from '@arc-ng/ui/utils';\nimport { HlmDialogClose } from './hlm-dialog-close';\n\ntype HlmDialogContentContext = {\n  $component?: ComponentType<unknown>;\n  $dynamicComponentClass?: string;\n  $showCloseButton?: boolean;\n  $closeLabel?: string;\n};\n\n@Component({\n  selector: 'hlm-dialog-content',\n  exportAs: 'hlmDialogContent',\n  imports: [NgComponentOutlet, HlmButton, HlmDialogClose, NgIcon],\n  providers: [provideIcons({ lucideX })],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    'data-slot': 'dialog-content',\n    '[attr.data-state]': 'state()',\n  },\n  template: `\n    @if (component) {\n      <ng-container [ngComponentOutlet]=\"component\" />\n    } @else {\n      <ng-content />\n    }\n\n    @if (showCloseButton()) {\n      <button hlmBtn variant=\"ghost\" size=\"icon-sm\" class=\"absolute end-4 top-4\" hlmDialogClose>\n        <span class=\"sr-only\">{{ closeLabel() }}</span>\n        <ng-icon name=\"lucideX\" />\n      </button>\n    }\n  `,\n})\nexport class HlmDialogContent {\n  private readonly _dialogRef = inject(BrnDialogRef);\n  private readonly _dialogContext = injectBrnDialogContext<HlmDialogContentContext | null>({\n    optional: true,\n  });\n\n  public readonly showCloseButton = input<boolean, BooleanInput>(\n    this._dialogContext?.$showCloseButton ?? true,\n    {\n      transform: booleanAttribute,\n    },\n  );\n  public readonly closeLabel = input<string>(this._dialogContext?.$closeLabel ?? 'Close');\n\n  public readonly state = computed(() => this._dialogRef?.state() ?? 'closed');\n\n  public readonly component = this._dialogContext?.$component;\n  private readonly _dynamicComponentClass = this._dialogContext?.$dynamicComponentClass;\n\n  constructor() {\n    classes(() => [\n      'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-6 rounded-xl p-6 text-sm ring-1 duration-100 sm:max-w-md relative mx-auto w-[calc(100vw-2rem)] outline-none sm:mx-0',\n      this._dynamicComponentClass,\n    ]);\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog-description.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnDialogDescription } from '@spartan-ng/brain/dialog';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmDialogDescription]',\n  exportAs: 'hlmDialogDescription',\n  hostDirectives: [BrnDialogDescription],\n  host: { 'data-slot': 'dialog-description' },\n})\nexport class HlmDialogDescription {\n  constructor() {\n    classes(\n      () =>\n        'text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog-footer.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmDialogFooter],hlm-dialog-footer',\n  exportAs: 'hlmDialogFooter',\n  host: { 'data-slot': 'dialog-footer' },\n})\nexport class HlmDialogFooter {\n  constructor() {\n    classes(() => 'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog-header.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmDialogHeader],hlm-dialog-header',\n  exportAs: 'hlmDialogHeader',\n  host: { 'data-slot': 'dialog-header' },\n})\nexport class HlmDialogHeader {\n  constructor() {\n    classes(() => 'gap-2 flex flex-col');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog-overlay.ts",
+      "content": "import { computed, Directive, effect, input, untracked } from '@angular/core';\nimport { injectCustomClassSettable } from '@spartan-ng/brain/core';\nimport { BrnDialogOverlay } from '@spartan-ng/brain/dialog';\nimport { hlm } from '@arc-ng/ui/utils';\nimport type { ClassValue } from 'cn';\n\nexport const hlmDialogOverlayClass = hlm(\n  'data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 isolate bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs',\n);\n\n@Directive({\n  selector: '[hlmDialogOverlay],hlm-dialog-overlay',\n  exportAs: 'hlmDialogOverlay',\n  hostDirectives: [BrnDialogOverlay],\n})\nexport class HlmDialogOverlay {\n  private readonly _classSettable = injectCustomClassSettable({ optional: true, host: true });\n\n  public readonly userClass = input<ClassValue>('', { alias: 'class' });\n  protected readonly _computedClass = computed(() => hlm(hlmDialogOverlayClass, this.userClass()));\n\n  constructor() {\n    effect(() => {\n      const newClass = this._computedClass();\n      untracked(() => this._classSettable?.setClassToCustomElement(newClass));\n    });\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog-portal.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnDialogContent } from '@spartan-ng/brain/dialog';\n\n@Directive({\n  selector: '[hlmDialogPortal]',\n  exportAs: 'hlmDialogPortal',\n  hostDirectives: [{ directive: BrnDialogContent, inputs: ['context', 'class'] }],\n})\nexport class HlmDialogPortal {}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog-title.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnDialogTitle } from '@spartan-ng/brain/dialog';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmDialogTitle]',\n  exportAs: 'hlmDialogTitle',\n  hostDirectives: [BrnDialogTitle],\n  host: { 'data-slot': 'dialog-title' },\n})\nexport class HlmDialogTitle {\n  constructor() {\n    classes(() => 'leading-none font-medium');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog-trigger.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnDialogTrigger } from '@spartan-ng/brain/dialog';\n\n@Directive({\n  selector: 'button[hlmDialogTrigger],button[hlmDialogTriggerFor]',\n  exportAs: 'hlmDialogTrigger',\n  hostDirectives: [\n    {\n      directive: BrnDialogTrigger,\n      inputs: ['id', 'brnDialogTriggerFor: hlmDialogTriggerFor', 'type'],\n    },\n  ],\n  host: { 'data-slot': 'dialog-trigger' },\n})\nexport class HlmDialogTrigger {}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog.service.ts",
+      "content": "import type { ComponentType } from '@angular/cdk/portal';\nimport { inject, Injectable, type TemplateRef } from '@angular/core';\nimport {\n  type BrnDialogOptions,\n  type BrnDialogRef,\n  BrnDialogService,\n  cssClassesToArray,\n} from '@spartan-ng/brain/dialog';\nimport { HlmDialogContent } from './hlm-dialog-content';\nimport { hlmDialogOverlayClass } from './hlm-dialog-overlay';\n\nexport type HlmDialogOptions<DialogContext = unknown> = BrnDialogOptions & {\n  contentClass?: string;\n  showCloseButton?: boolean;\n  closeLabel?: string;\n  context?: DialogContext;\n};\n\n@Injectable({\n  providedIn: 'root',\n})\nexport class HlmDialogService {\n  private readonly _brnDialogService = inject(BrnDialogService);\n\n  public open<TResult = unknown, TContext = unknown>(\n    component: ComponentType<unknown> | TemplateRef<unknown>,\n    options?: Partial<HlmDialogOptions<TContext>>,\n  ): BrnDialogRef<TResult> {\n    const mergedOptions = {\n      ...(options ?? {}),\n      backdropClass: cssClassesToArray(`${hlmDialogOverlayClass} ${options?.backdropClass ?? ''}`),\n      context: {\n        ...(options?.context && typeof options.context === 'object' ? options.context : {}),\n        $component: component,\n        $dynamicComponentClass: options?.contentClass,\n        $showCloseButton: options?.showCloseButton,\n        $closeLabel: options?.closeLabel,\n      },\n    };\n\n    return this._brnDialogService.open<unknown, TResult>(\n      HlmDialogContent,\n      undefined,\n      mergedOptions.context,\n      mergedOptions,\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-dialog.ts",
+      "content": "import { ChangeDetectionStrategy, Component, forwardRef } from '@angular/core';\nimport { BrnDialog, provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';\nimport { HlmDialogOverlay } from './hlm-dialog-overlay';\n\n@Component({\n  selector: 'hlm-dialog',\n  exportAs: 'hlmDialog',\n  imports: [HlmDialogOverlay],\n  providers: [\n    {\n      provide: BrnDialog,\n      useExisting: forwardRef(() => HlmDialog),\n    },\n    provideBrnDialogDefaultOptions({\n      // add custom options here\n    }),\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  template: `\n    <hlm-dialog-overlay />\n    <ng-content />\n  `,\n})\nexport class HlmDialog extends BrnDialog {}\n"
+    }
+  ],
+  "uiDependencies": [
+    "button",
+    "utils"
+  ],
+  "npmDependencies": [
+    "@angular/cdk",
+    "@ng-icons/core",
+    "@ng-icons/lucide",
+    "@spartan-ng/brain",
+    "cn"
+  ]
+}

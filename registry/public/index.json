@@ -1,0 +1,502 @@
+{
+  "generatedAt": "2026-12-21T18:20:46.376Z",
+  "blocks": [
+    {
+      "name": "activity-feed",
+      "title": "Recent Activity Feed",
+      "description": "Timeline feed of workspace events with category segmented filter, tone-coded avatar badges, staggered entrance animation, load-more trigger, loading skeletons, and empty states.",
+      "tier": "free",
+      "category": "data",
+      "preview": "previews/activity-feed.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "segmented",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "area-chart-card",
+      "title": "Area / Line Chart Card",
+      "description": "Responsive SVG area and line chart card with range switcher, series toggles, draw-in motion, hover/keyboard crosshair tooltip, skeleton loading, and empty state.",
+      "tier": "pro",
+      "category": "analytics",
+      "preview": "previews/area-chart-card.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "count-up",
+          "segmented",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "auth-screens",
+      "title": "Auth Screens",
+      "description": "Sign in, sign up, and password reset card with SSO providers, show/hide password toggle, password strength meter, remember-me checkbox, inline validation, and skeleton state.",
+      "tier": "free",
+      "category": "auth",
+      "preview": "previews/auth-screens.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "checkbox",
+          "input",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "bar-chart-card",
+      "title": "Bar Chart Card",
+      "description": "Grouped bar chart card comparing current vs previous period with animated bars, total KPI delta, comparison toggle, hover/focus tooltip, skeleton loading, and empty state.",
+      "tier": "pro",
+      "category": "analytics",
+      "preview": "previews/bar-chart-card.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "count-up",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "data-table",
+      "title": "Data Table",
+      "description": "Searchable, filterable, sortable data table with column visibility, row selection, bulk actions, row actions, pagination, and skeleton loading.",
+      "tier": "pro",
+      "category": "data",
+      "preview": "previews/data-table.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "checkbox",
+          "dropdown-menu",
+          "input",
+          "select",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "date-range-picker",
+      "title": "Date-Range Picker Card",
+      "description": "Interactive month calendar with quick-select presets, live hover range preview, min/max bounds, day counter, clear/apply footer, and loading skeleton.",
+      "tier": "pro",
+      "category": "forms",
+      "preview": "previews/date-range-picker.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "empty-states",
+      "title": "Empty States Set",
+      "description": "Six accessible empty-state presets (no-data, no-results, error, no-access, offline, coming-soon) with token-toned icon emblems, customizable copy, actions, and skeleton mode.",
+      "tier": "free",
+      "category": "feedback",
+      "preview": "previews/empty-states.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "file-upload",
+      "title": "File Upload with Progress List",
+      "description": "Drag-and-drop file uploader with size/count validation alerts, accessible browse trigger, progress bars, retry/remove actions, skeleton mode, and empty state.",
+      "tier": "pro",
+      "category": "forms",
+      "preview": "previews/file-upload.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "kanban-board",
+      "title": "Kanban Board",
+      "description": "Drag-and-drop task board powered by Angular CDK with cross-column moves, keyboard Move To menu, inline quick-add cards, priority badges, skeletons, and empty state.",
+      "tier": "pro",
+      "category": "productivity",
+      "preview": "previews/kanban-board.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "dropdown-menu",
+          "input",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "multi-step-form",
+      "title": "Multi-Step Form",
+      "description": "Guided multi-step wizard form with animated progress bar, clickable completed steps, per-step validation, inline accessible errors, loading skeletons, and empty state.",
+      "tier": "pro",
+      "category": "forms",
+      "preview": "previews/multi-step-form.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "checkbox",
+          "input",
+          "select",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "pricing-picker",
+      "title": "Pricing / Plan Picker",
+      "description": "Responsive pricing cards with monthly/annual segmented toggle, animated prices, savings pill, highlighted recommended tier, feature checklist, skeletons, and empty state.",
+      "tier": "free",
+      "category": "marketing",
+      "preview": "previews/pricing-picker.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "count-up",
+          "segmented",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "settings-sections",
+      "title": "Settings Page Sections",
+      "description": "Tabbed workspace settings with Profile editor, Team invites & roles, Billing seat usage, Danger zone delete confirmation dialog, and skeleton loading.",
+      "tier": "pro",
+      "category": "settings",
+      "preview": "previews/settings-sections.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "checkbox",
+          "dialog",
+          "input",
+          "select",
+          "skeleton",
+          "tabs",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "sidebar-nav",
+      "title": "Sidebar Navigation",
+      "description": "Collapsible sidebar navigation with nested submenus, tooltips when collapsed, badge counts, mobile slide-over drawer with focus trap, skeleton loading, and empty state.",
+      "tier": "free",
+      "category": "navigation",
+      "preview": "previews/sidebar-nav.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "skeleton",
+          "tooltip",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "stats-overview",
+      "title": "Stats Overview",
+      "description": "KPI cards with animated values, deltas and sparklines, plus a period switcher.",
+      "tier": "free",
+      "category": "analytics",
+      "preview": "previews/stats-overview.png",
+      "dependencies": {
+        "npm": [],
+        "ui": [
+          "count-up",
+          "segmented",
+          "sparkline"
+        ]
+      }
+    },
+    {
+      "name": "team-members",
+      "title": "Team Members Table",
+      "description": "Team management table with seat counter, search, role filter, inline role switching, invite dialog, resend/remove actions menu, loading skeletons, and empty states.",
+      "tier": "pro",
+      "category": "team",
+      "preview": "previews/team-members.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "dialog",
+          "dropdown-menu",
+          "input",
+          "select",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "top-bar",
+      "title": "Top Bar",
+      "description": "Application top bar with breadcrumbs, ⌘K command palette dialog, notifications popover with unread badge, user account dropdown menu, and skeleton loading.",
+      "tier": "pro",
+      "category": "navigation",
+      "preview": "previews/top-bar.png",
+      "dependencies": {
+        "npm": [
+          "@angular/cdk",
+          "@ng-icons/core",
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
+        ],
+        "ui": [
+          "button",
+          "dialog",
+          "dropdown-menu",
+          "input",
+          "popover",
+          "skeleton",
+          "utils"
+        ]
+      }
+    }
+  ],
+  "ui": [
+    {
+      "name": "button",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "count-up",
+      "kind": "primitive",
+      "uiDependencies": []
+    },
+    {
+      "name": "dialog",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
+        "utils"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "input",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "popover",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "segmented",
+      "kind": "primitive",
+      "uiDependencies": []
+    },
+    {
+      "name": "select",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "sparkline",
+      "kind": "primitive",
+      "uiDependencies": []
+    },
+    {
+      "name": "tabs",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
+        "utils"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "utils",
+      "kind": "helm",
+      "uiDependencies": []
+    }
+  ],
+  "templates": [
+    {
+      "name": "saas-admin",
+      "title": "SaaS Admin",
+      "description": "Multi-view administration dashboard for revenue, customers, team access, settings, and plans.",
+      "route": "/templates/saas-admin",
+      "blocks": [
+        "sidebar-nav",
+        "top-bar",
+        "stats-overview",
+        "area-chart-card",
+        "activity-feed",
+        "data-table",
+        "team-members",
+        "settings-sections",
+        "pricing-picker"
+      ],
+      "wiring": "Shared activeSection signal switches views from both ArcSidebarNav and ArcTopBar ⌘K commands; shared period signal syncs ArcStatsOverview and ArcAreaChartCard."
+    },
+    {
+      "name": "analytics",
+      "title": "Analytics",
+      "description": "Telemetry and growth analytics dashboard with dual-series traffic charts, comparisons, channels, and exports.",
+      "route": "/templates/analytics",
+      "blocks": [
+        "sidebar-nav",
+        "top-bar",
+        "stats-overview",
+        "area-chart-card",
+        "bar-chart-card",
+        "date-range-picker",
+        "activity-feed",
+        "data-table",
+        "file-upload"
+      ],
+      "wiring": "ArcSidebarNav and ArcTopBar drive Overview, Channels & Revenue, and Exports & Reports views; shared period signal drives KPIs and traffic chart."
+    },
+    {
+      "name": "crm",
+      "title": "CRM Workspace",
+      "description": "Sales pipeline workspace featuring drag-and-drop deal stages, accounts table, onboarding wizard, and team directory.",
+      "route": "/templates/crm",
+      "blocks": [
+        "sidebar-nav",
+        "top-bar",
+        "stats-overview",
+        "kanban-board",
+        "activity-feed",
+        "data-table",
+        "multi-step-form",
+        "file-upload",
+        "team-members"
+      ],
+      "wiring": "ArcSidebarNav switches between Pipeline (Kanban + stats + touchpoints), Accounts (DataTable), New Deal (MultiStepForm + FileUpload), and Sales Team (TeamMembers)."
+    }
+  ]
+}

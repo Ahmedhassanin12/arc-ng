@@ -1,0 +1,62 @@
+{
+  "name": "stats-overview",
+  "title": "Stats Overview",
+  "description": "KPI cards with animated values, deltas and sparklines, plus a period switcher.",
+  "tier": "free",
+  "category": "analytics",
+  "preview": "previews/stats-overview.png",
+  "example": "<arc-stats-overview\n  title=\"Overview\"\n  [stats]=\"statsFor(period())\"\n  [periods]=\"periods\"\n  [(period)]=\"period\" />",
+  "api": [
+    {
+      "name": "title",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Overview'",
+      "description": "Section heading."
+    },
+    {
+      "name": "description",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "description": "Optional sub-heading."
+    },
+    {
+      "name": "stats",
+      "kind": "input",
+      "required": true,
+      "type": "StatItem[]",
+      "description": "Metrics to display."
+    },
+    {
+      "name": "periods",
+      "kind": "input",
+      "required": false,
+      "type": "SegmentOption<P>[]",
+      "defaultValue": "[]",
+      "description": "Period options; pass an empty array to hide the switcher."
+    },
+    {
+      "name": "period",
+      "kind": "model",
+      "required": false,
+      "type": "P",
+      "description": "Selected period (two-way bindable). Listen to `periodChange` to refetch."
+    }
+  ],
+  "files": [
+    {
+      "path": "stats-overview.ts",
+      "content": "import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';\nimport {\n  ArcCountUp,\n  ArcSegmented,\n  ArcSparkline,\n  type NumberFormat,\n  type SegmentOption,\n} from '@arc-ng/ui';\n\nexport interface StatItem {\n  /** Stable id used for tracking. */\n  id: string;\n  label: string;\n  value: number;\n  format?: NumberFormat;\n  /** Change vs previous period, as a fraction (0.12 = +12%). */\n  delta: number;\n  /** Trend points for the sparkline, oldest first. */\n  trend: number[];\n  /** Set for metrics where going down is good (churn, refunds, latency). */\n  lowerIsBetter?: boolean;\n}\n\n/**\n * Block: Stats Overview\n * KPI cards with animated values, deltas and sparklines, plus a period switcher.\n *\n * @example\n * <arc-stats-overview\n *   title=\"Overview\"\n *   [stats]=\"statsFor(period())\"\n *   [periods]=\"periods\"\n *   [(period)]=\"period\" />\n */\n@Component({\n  selector: 'arc-stats-overview',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  imports: [ArcCountUp, ArcSegmented, ArcSparkline],\n  host: { class: 'block' },\n  template: `\n    <header class=\"mb-5 flex flex-wrap items-end justify-between gap-4\">\n      <div>\n        <h2 class=\"text-lg font-semibold tracking-tight\">{{ title() }}</h2>\n        @if (description()) {\n          <p class=\"mt-1 text-sm text-muted-foreground\">{{ description() }}</p>\n        }\n      </div>\n      @if (periods().length) {\n        <arc-segmented [options]=\"periods()\" [(value)]=\"period\" label=\"Time period\" />\n      }\n    </header>\n\n    <div class=\"grid gap-4 sm:grid-cols-2 xl:grid-cols-4\">\n      @for (stat of stats(); track stat.id; let i = $index) {\n        @let good = stat.lowerIsBetter ? stat.delta <= 0 : stat.delta >= 0;\n        <article\n          class=\"group relative overflow-hidden rounded-xl border bg-card p-5 text-card-foreground shadow-card transition-[box-shadow,translate] duration-(--duration-base) ease-out hover:-translate-y-0.5 hover:shadow-card-hover\"\n          [style.animation]=\"'arc-rise var(--duration-slow) var(--ease-out) both'\"\n          [style.animation-delay]=\"i * 60 + 'ms'\"\n        >\n          <div class=\"flex items-center justify-between gap-2\">\n            <h3 class=\"text-sm font-medium text-muted-foreground\">{{ stat.label }}</h3>\n            <span\n              class=\"inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums\"\n              [class]=\"good ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'\"\n            >\n              <svg viewBox=\"0 0 12 12\" class=\"size-3\" aria-hidden=\"true\"\n                   [class.rotate-180]=\"stat.delta < 0\">\n                <path d=\"M6 2.5 9.5 7h-7z\" fill=\"currentColor\" />\n              </svg>\n              <span class=\"sr-only\">{{ stat.delta < 0 ? 'Down' : 'Up' }}</span>\n              {{ formatDelta(stat.delta) }}\n            </span>\n          </div>\n\n          <p class=\"mt-3 text-3xl font-semibold tracking-tight\">\n            <arc-count-up [value]=\"stat.value\" [format]=\"stat.format ?? 'number'\" />\n          </p>\n\n          <arc-sparkline\n            class=\"mt-4 h-10\"\n            [points]=\"stat.trend\"\n            [tone]=\"good ? 'success' : 'danger'\"\n          />\n        </article>\n      } @empty {\n        <p class=\"col-span-full rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground\">\n          No metrics yet.\n        </p>\n      }\n    </div>\n  `,\n})\nexport class ArcStatsOverview<P extends string = string> {\n  /** Section heading. */\n  readonly title = input('Overview');\n  /** Optional sub-heading. */\n  readonly description = input<string>();\n  /** Metrics to display. */\n  readonly stats = input.required<StatItem[]>();\n  /** Period options; pass an empty array to hide the switcher. */\n  readonly periods = input<SegmentOption<P>[]>([]);\n  /** Selected period (two-way bindable). Listen to `periodChange` to refetch. */\n  readonly period = model<P>();\n\n  private readonly pct = new Intl.NumberFormat('en-US', {\n    style: 'percent',\n    maximumFractionDigits: 1,\n  });\n\n  protected formatDelta(d: number) {\n    return this.pct.format(Math.abs(d));\n  }\n}\n"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "ui": [
+      "count-up",
+      "segmented",
+      "sparkline"
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "name": "empty-states",
+  "title": "Empty States Set",
+  "description": "Six accessible empty-state presets (no-data, no-results, error, no-access, offline, coming-soon) with token-toned icon emblems, customizable copy, actions, and skeleton mode.",
+  "tier": "free",
+  "category": "feedback",
+  "preview": "previews/empty-states.png",
+  "example": "<arc-empty-state\n  variant=\"no-results\"\n  primaryActionLabel=\"Reset filters\"\n  (primaryAction)=\"resetFilters()\" />",
+  "api": [
+    {
+      "name": "variant",
+      "kind": "input",
+      "required": false,
+      "type": "EmptyStateVariant",
+      "defaultValue": "'no-data'",
+      "description": "Semantic preset driving the icon, tone, and default copy."
+    },
+    {
+      "name": "title",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "description": "Optional custom heading overriding the preset default."
+    },
+    {
+      "name": "description",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "description": "Optional custom message overriding the preset default."
+    },
+    {
+      "name": "primaryActionLabel",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "description": "Optional primary button label."
+    },
+    {
+      "name": "secondaryActionLabel",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "description": "Optional secondary outline button label."
+    },
+    {
+      "name": "compact",
+      "kind": "input",
+      "required": false,
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Uses tighter vertical padding when `true`."
+    },
+    {
+      "name": "loading",
+      "kind": "input",
+      "required": false,
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Displays skeleton placeholders when `true`."
+    },
+    {
+      "name": "primaryAction",
+      "kind": "output",
+      "required": false,
+      "type": "void",
+      "description": "Emitted when the primary button is clicked."
+    },
+    {
+      "name": "secondaryAction",
+      "kind": "output",
+      "required": false,
+      "type": "void",
+      "description": "Emitted when the secondary button is clicked."
+    }
+  ],
+  "files": [
+    {
+      "path": "empty-states.ts",
+      "content": "import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';\nimport { HlmButtonImports, HlmSkeletonImports } from '@arc-ng/ui';\nimport { NgIcon, provideIcons } from '@ng-icons/core';\nimport {\n  lucideInbox,\n  lucideLock,\n  lucideSearchX,\n  lucideSparkles,\n  lucideTriangleAlert,\n  lucideWifiOff,\n} from '@ng-icons/lucide';\n\nexport type EmptyStateVariant =\n  | 'no-data'\n  | 'no-results'\n  | 'error'\n  | 'no-access'\n  | 'offline'\n  | 'coming-soon';\n\ninterface VariantPreset {\n  readonly icon: string;\n  readonly title: string;\n  readonly description: string;\n  readonly toneClass: string;\n}\n\nconst PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {\n  'no-data': {\n    icon: 'lucideInbox',\n    title: 'No items yet',\n    description: 'Get started by creating your first item or importing data.',\n    toneClass: 'bg-muted text-muted-foreground',\n  },\n  'no-results': {\n    icon: 'lucideSearchX',\n    title: 'No matching results',\n    description: 'Try adjusting your search query or clearing active filters.',\n    toneClass: 'bg-accent text-accent-foreground',\n  },\n  error: {\n    icon: 'lucideTriangleAlert',\n    title: 'Something went wrong',\n    description: 'We could not load this content right now. Please try again.',\n    toneClass: 'bg-danger-soft text-danger',\n  },\n  'no-access': {\n    icon: 'lucideLock',\n    title: 'Access restricted',\n    description: 'You do not have permission to view this section. Contact an admin.',\n    toneClass: 'bg-warning-soft text-warning',\n  },\n  offline: {\n    icon: 'lucideWifiOff',\n    title: 'You are offline',\n    description: 'Check your network connection and retry once back online.',\n    toneClass: 'bg-muted text-muted-foreground',\n  },\n  'coming-soon': {\n    icon: 'lucideSparkles',\n    title: 'Coming soon',\n    description: 'This view is in development and will be available in an upcoming release.',\n    toneClass: 'bg-accent text-accent-foreground',\n  },\n};\n\n/**\n * Block: Empty States Set (free)\n * Reusable accessible empty-state card with six semantic presets (`no-data`,\n * `no-results`, `error`, `no-access`, `offline`, `coming-soon`).\n *\n * @example\n * <arc-empty-state\n *   variant=\"no-results\"\n *   primaryActionLabel=\"Reset filters\"\n *   (primaryAction)=\"resetFilters()\" />\n */\n@Component({\n  selector: 'arc-empty-state',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  imports: [HlmButtonImports, HlmSkeletonImports, NgIcon],\n  providers: [\n    provideIcons({\n      lucideInbox,\n      lucideSearchX,\n      lucideTriangleAlert,\n      lucideLock,\n      lucideWifiOff,\n      lucideSparkles,\n    }),\n  ],\n  host: { class: 'block min-w-0' },\n  template: `\n    <div\n      class=\"flex h-full flex-col items-center justify-center rounded-xl border border-dashed bg-card text-center text-card-foreground\"\n      [class]=\"compact() ? 'px-4 py-8' : 'px-6 py-12'\"\n      [style.animation]=\"'arc-rise var(--duration-slow) var(--ease-out) both'\"\n    >\n      @if (loading()) {\n        <div class=\"flex flex-col items-center gap-3\" aria-busy=\"true\" aria-label=\"Loading empty state\">\n          <hlm-skeleton class=\"size-12 rounded-full\" />\n          <hlm-skeleton class=\"h-4 w-36\" />\n          <hlm-skeleton class=\"h-3.5 w-52\" />\n        </div>\n      } @else {\n        <span\n          class=\"grid size-12 place-items-center rounded-full ring-8 ring-muted/40\"\n          [class]=\"preset().toneClass\"\n          aria-hidden=\"true\"\n        >\n          <ng-icon [name]=\"preset().icon\" class=\"size-5\" />\n        </span>\n\n        <h3 class=\"mt-5 text-sm font-semibold text-foreground\">{{ resolvedTitle() }}</h3>\n        <p class=\"mt-1.5 max-w-xs text-sm text-muted-foreground\">{{ resolvedDescription() }}</p>\n\n        @if (primaryActionLabel() || secondaryActionLabel()) {\n          <div class=\"mt-5 flex flex-wrap items-center justify-center gap-2\">\n            @if (primaryActionLabel()) {\n              <button hlmBtn size=\"sm\" type=\"button\" (click)=\"primaryAction.emit()\">\n                {{ primaryActionLabel() }}\n              </button>\n            }\n            @if (secondaryActionLabel()) {\n              <button hlmBtn variant=\"outline\" size=\"sm\" type=\"button\" (click)=\"secondaryAction.emit()\">\n                {{ secondaryActionLabel() }}\n              </button>\n            }\n          </div>\n        }\n      }\n    </div>\n  `,\n})\nexport class ArcEmptyState {\n  /** Semantic preset driving the icon, tone, and default copy. */\n  readonly variant = input<EmptyStateVariant>('no-data');\n  /** Optional custom heading overriding the preset default. */\n  readonly title = input<string>();\n  /** Optional custom message overriding the preset default. */\n  readonly description = input<string>();\n  /** Optional primary button label. */\n  readonly primaryActionLabel = input<string>();\n  /** Optional secondary outline button label. */\n  readonly secondaryActionLabel = input<string>();\n  /** Uses tighter vertical padding when `true`. */\n  readonly compact = input(false);\n  /** Displays skeleton placeholders when `true`. */\n  readonly loading = input(false);\n\n  /** Emitted when the primary button is clicked. */\n  readonly primaryAction = output<void>();\n  /** Emitted when the secondary button is clicked. */\n  readonly secondaryAction = output<void>();\n\n  protected readonly preset = computed(() => PRESETS[this.variant()]);\n  protected readonly resolvedTitle = computed(() => this.title() ?? this.preset().title);\n  protected readonly resolvedDescription = computed(\n    () => this.description() ?? this.preset().description,\n  );\n}\n"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@ng-icons/core",
+      "@ng-icons/lucide"
+    ],
+    "ui": [
+      "button",
+      "skeleton",
+      "utils"
+    ]
+  }
+}

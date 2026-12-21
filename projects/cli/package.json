@@ -1,0 +1,16 @@
+{
+  "name": "arc-ng",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "../../dist/cli/index.js",
+  "types": "../../dist/cli/index.d.ts",
+  "bin": {
+    "arc-ng": "../../dist/cli/index.js"
+  },
+  "files": [
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

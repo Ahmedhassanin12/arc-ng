@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "../../ui/src/styles/tokens.css";
+@import "./generated-pro-sources.css";
+
+@source "../../ui/src";
+@source "../../blocks/src";

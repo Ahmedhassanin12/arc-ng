@@ -1,0 +1,10 @@
+{
+  "name": "pricing-picker",
+  "title": "Pricing / Plan Picker",
+  "description": "Responsive pricing cards with monthly/annual segmented toggle, animated prices, savings pill, highlighted recommended tier, feature checklist, skeletons, and empty state.",
+  "tier": "free",
+  "category": "marketing",
+  "files": ["pricing-picker.ts"],
+  "uiDependencies": ["button", "count-up", "segmented", "skeleton", "utils"],
+  "npmDependencies": ["@ng-icons/core", "@ng-icons/lucide"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "auth-screens",
+  "title": "Auth Screens",
+  "description": "Sign in, sign up, and password reset card with SSO providers, show/hide password toggle, password strength meter, remember-me checkbox, inline validation, and skeleton state.",
+  "tier": "free",
+  "category": "auth",
+  "files": ["auth-screens.ts"],
+  "uiDependencies": ["button", "checkbox", "input", "skeleton", "utils"],
+  "npmDependencies": ["@spartan-ng/brain", "@angular/cdk", "@ng-icons/core", "@ng-icons/lucide"]
+}

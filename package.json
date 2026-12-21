@@ -1,0 +1,59 @@
+{
+  "name": "arc-ng",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve docs",
+    "build:ui": "ng build ui",
+    "build:blocks": "ng build blocks",
+    "build:pro-previews": "node scripts/build-pro-previews.mjs",
+    "build:docs": "ng build docs",
+    "build:tools": "npm run build --workspaces",
+    "build:registry": "node dist/registry/index.js",
+    "build": "npm run build:ui && npm run build:blocks && npm run build:pro-previews && npm run build:tools && npm run build:registry && npm run build:docs",
+    "record:blocks": "node scripts/record-blocks.mjs",
+    "release": "node scripts/release.mjs",
+    "watch": "ng build docs --watch --configuration development",
+    "test": "ng test docs"
+  },
+  "workspaces": [
+    "projects/registry",
+    "projects/cli",
+    "projects/mcp"
+  ],
+  "private": true,
+  "packageManager": "npm@10.9.9",
+  "dependencies": {
+    "@angular/cdk": "^22.3.4",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-server": "^22.3.4",
+    "@angular/router": "^22.3.0",
+    "@angular/ssr": "^22.3.2",
+    "@ng-icons/core": "^36.2.1",
+    "@ng-icons/lucide": "^36.2.1",
+    "@spartan-ng/brain": "^1.11.3",
+    "@tailwindcss/postcss": "^4.3.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cn": "^0.5.2",
+    "postcss": "^8.5.35",
+    "rxjs": "~7.8.0",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "tslib": "^2.3.0",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@spartan-ng/cli": "^1.11.3",
+    "@types/node": "^26.6.12",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2"
+  }
+}

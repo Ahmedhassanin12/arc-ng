@@ -1,0 +1,10 @@
+{
+  "name": "stats-overview",
+  "title": "Stats Overview",
+  "description": "KPI cards with animated values, deltas and sparklines, plus a period switcher.",
+  "tier": "free",
+  "category": "analytics",
+  "files": ["stats-overview.ts"],
+  "uiDependencies": ["count-up", "segmented", "sparkline"],
+  "npmDependencies": []
+}

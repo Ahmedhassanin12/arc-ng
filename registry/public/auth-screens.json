@@ -1,0 +1,100 @@
+{
+  "name": "auth-screens",
+  "title": "Auth Screens",
+  "description": "Sign in, sign up, and password reset card with SSO providers, show/hide password toggle, password strength meter, remember-me checkbox, inline validation, and skeleton state.",
+  "tier": "free",
+  "category": "auth",
+  "preview": "previews/auth-screens.png",
+  "example": "<arc-auth-screens\n  brandName=\"Arc-NG\"\n  [(mode)]=\"authMode\"\n  (authSubmit)=\"onAuthSubmit($event)\"\n  (providerSelect)=\"onSso($event)\" />",
+  "api": [
+    {
+      "name": "brandName",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Arc-NG'",
+      "description": "Brand name shown in the card header."
+    },
+    {
+      "name": "providers",
+      "kind": "input",
+      "required": false,
+      "type": "readonly AuthProvider[]",
+      "defaultValue": "[\n    { id: 'github', label: 'GitHub' },\n    { id: 'google', label: 'Google' },\n  ]",
+      "description": "Optional SSO/social provider buttons shown on sign-in and sign-up."
+    },
+    {
+      "name": "submitting",
+      "kind": "input",
+      "required": false,
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Disables submit button while a request is in flight."
+    },
+    {
+      "name": "errorMessage",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "description": "Optional server-side error alert message."
+    },
+    {
+      "name": "successMessage",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "description": "Optional success alert message (e.g. reset link sent)."
+    },
+    {
+      "name": "loading",
+      "kind": "input",
+      "required": false,
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Displays skeleton placeholders when `true`."
+    },
+    {
+      "name": "mode",
+      "kind": "model",
+      "required": false,
+      "type": "AuthMode",
+      "defaultValue": "'sign-in'",
+      "description": "Active auth view (two-way bindable)."
+    },
+    {
+      "name": "authSubmit",
+      "kind": "output",
+      "required": false,
+      "type": "AuthSubmitPayload",
+      "description": "Emitted when a validated form is submitted."
+    },
+    {
+      "name": "providerSelect",
+      "kind": "output",
+      "required": false,
+      "type": "AuthProvider",
+      "description": "Emitted when a provider SSO button is clicked."
+    }
+  ],
+  "files": [
+    {
+      "path": "auth-screens.ts",
+      "content": "import { ChangeDetectionStrategy, Component, computed, input, model, output, signal } from '@angular/core';\nimport {\n  ArcSegmented,\n  HlmButtonImports,\n  HlmCheckboxImports,\n  HlmInputImports,\n  HlmSkeletonImports,\n  type SegmentOption,\n} from '@arc-ng/ui';\nimport { NgIcon, provideIcons } from '@ng-icons/core';\nimport { lucideAlertCircle, lucideCheckCircle2, lucideEye, lucideEyeOff, lucideMail } from '@ng-icons/lucide';\n\nexport type AuthMode = 'sign-in' | 'sign-up' | 'reset';\n\nexport interface AuthProvider {\n  /** Stable provider id (e.g. `'github'`, `'google'`). */\n  readonly id: string;\n  /** Button label. */\n  readonly label: string;\n}\n\nexport interface AuthSubmitPayload {\n  /** Active auth mode when submitted. */\n  readonly mode: AuthMode;\n  /** Submitted email address. */\n  readonly email: string;\n  /** Submitted password (omitted in `reset` mode). */\n  readonly password?: string;\n  /** Submitted full name (included in `sign-up` mode). */\n  readonly name?: string;\n  /** Remember-me preference (included in `sign-in` mode). */\n  readonly rememberMe?: boolean;\n}\n\n/**\n * Block: Auth Screens (free)\n * Sign in, sign up, and password reset card with SSO providers, password visibility\n * toggle, strength indicator, inline validation, and accessible status alerts.\n *\n * @example\n * <arc-auth-screens\n *   brandName=\"Arc-NG\"\n *   [(mode)]=\"authMode\"\n *   (authSubmit)=\"onAuthSubmit($event)\"\n *   (providerSelect)=\"onSso($event)\" />\n */\n@Component({\n  selector: 'arc-auth-screens',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  imports: [ArcSegmented, HlmButtonImports, HlmCheckboxImports, HlmInputImports, HlmSkeletonImports, NgIcon],\n  providers: [provideIcons({ lucideEye, lucideEyeOff, lucideAlertCircle, lucideCheckCircle2, lucideMail })],\n  host: { class: 'block min-w-0' },\n  template: `\n    <div class=\"mx-auto w-full max-w-md\">\n      <div class=\"mb-5 flex justify-center\">\n        <arc-segmented [options]=\"modeOptions\" [(value)]=\"mode\" label=\"Authentication mode\" />\n      </div>\n\n      <article\n        class=\"rounded-xl border bg-card p-6 text-card-foreground shadow-card sm:p-7\"\n        [style.animation]=\"'arc-rise var(--duration-slow) var(--ease-out) both'\"\n      >\n        @if (loading()) {\n          <div class=\"grid gap-4\" aria-busy=\"true\" aria-label=\"Loading authentication form\">\n            <hlm-skeleton class=\"mx-auto size-9 rounded-lg\" />\n            <hlm-skeleton class=\"mx-auto h-5 w-40\" />\n            <hlm-skeleton class=\"h-9 w-full\" />\n            <hlm-skeleton class=\"h-9 w-full\" />\n            <hlm-skeleton class=\"h-9 w-full\" />\n          </div>\n        } @else {\n          <header class=\"mb-6 text-center\">\n            <span\n              class=\"mx-auto grid size-9 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground\"\n              aria-hidden=\"true\"\n            >\n              {{ brandInitial() }}\n            </span>\n            <h2 class=\"mt-3 text-lg font-semibold tracking-tight\">{{ heading() }}</h2>\n            <p class=\"mt-1 text-sm text-muted-foreground\">{{ subheading() }}</p>\n          </header>\n\n          @if (errorMessage()) {\n            <p\n              role=\"alert\"\n              class=\"mb-4 flex items-center gap-2 rounded-lg bg-danger-soft px-3 py-2 text-xs font-medium text-danger\"\n            >\n              <ng-icon name=\"lucideAlertCircle\" class=\"size-4 shrink-0\" aria-hidden=\"true\" />\n              <span>{{ errorMessage() }}</span>\n            </p>\n          }\n\n          @if (successMessage()) {\n            <p\n              role=\"status\"\n              class=\"mb-4 flex items-center gap-2 rounded-lg bg-success-soft px-3 py-2 text-xs font-medium text-success\"\n            >\n              <ng-icon name=\"lucideCheckCircle2\" class=\"size-4 shrink-0\" aria-hidden=\"true\" />\n              <span>{{ successMessage() }}</span>\n            </p>\n          }\n\n          @if (mode() !== 'reset' && providers().length > 0) {\n            <div class=\"grid grid-cols-2 gap-2.5\">\n              @for (provider of providers(); track provider.id) {\n                <button\n                  hlmBtn\n                  variant=\"outline\"\n                  type=\"button\"\n                  (click)=\"providerSelect.emit(provider)\"\n                >\n                  {{ provider.label }}\n                </button>\n              }\n            </div>\n            <div class=\"my-5 flex items-center gap-3 text-xs text-muted-foreground\">\n              <span class=\"h-px flex-1 bg-border\" aria-hidden=\"true\"></span>\n              <span>or continue with email</span>\n              <span class=\"h-px flex-1 bg-border\" aria-hidden=\"true\"></span>\n            </div>\n          }\n\n          <form class=\"grid gap-4\" novalidate (submit)=\"onSubmit($event)\">\n            @if (mode() === 'sign-up') {\n              <div class=\"grid gap-1.5\">\n                <label for=\"arc-auth-name\" class=\"text-sm font-medium text-foreground\">Full name</label>\n                <input\n                  hlmInput\n                  id=\"arc-auth-name\"\n                  type=\"text\"\n                  autocomplete=\"name\"\n                  placeholder=\"Maya Patel\"\n                  [value]=\"name()\"\n                  [forceInvalid]=\"!!errors()['name']\"\n                  (input)=\"onFieldInput('name', $event)\"\n                />\n                @if (errors()['name']) {\n                  <p class=\"text-xs font-medium text-danger\" role=\"alert\">{{ errors()['name'] }}</p>\n                }\n              </div>\n            }\n\n            <div class=\"grid gap-1.5\">\n              <label for=\"arc-auth-email\" class=\"text-sm font-medium text-foreground\">Email address</label>\n              <input\n                hlmInput\n                id=\"arc-auth-email\"\n                type=\"email\"\n                autocomplete=\"email\"\n                placeholder=\"you@company.com\"\n                [value]=\"email()\"\n                [forceInvalid]=\"!!errors()['email']\"\n                (input)=\"onFieldInput('email', $event)\"\n              />\n              @if (errors()['email']) {\n                <p class=\"text-xs font-medium text-danger\" role=\"alert\">{{ errors()['email'] }}</p>\n              }\n            </div>\n\n            @if (mode() !== 'reset') {\n              <div class=\"grid gap-1.5\">\n                <div class=\"flex items-center justify-between gap-2\">\n                  <label for=\"arc-auth-password\" class=\"text-sm font-medium text-foreground\">Password</label>\n                  @if (mode() === 'sign-in') {\n                    <button\n                      type=\"button\"\n                      (click)=\"switchMode('reset')\"\n                      class=\"rounded-sm text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring\"\n                    >\n                      Forgot password?\n                    </button>\n                  }\n                </div>\n                <div class=\"relative\">\n                  <input\n                    hlmInput\n                    id=\"arc-auth-password\"\n                    class=\"pe-9\"\n                    [type]=\"showPassword() ? 'text' : 'password'\"\n                    [attr.autocomplete]=\"mode() === 'sign-up' ? 'new-password' : 'current-password'\"\n                    placeholder=\"••••••••\"\n                    [value]=\"password()\"\n                    [forceInvalid]=\"!!errors()['password']\"\n                    (input)=\"onFieldInput('password', $event)\"\n                  />\n                  <button\n                    type=\"button\"\n                    (click)=\"showPassword.set(!showPassword())\"\n                    [attr.aria-label]=\"showPassword() ? 'Hide password' : 'Show password'\"\n                    class=\"absolute end-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring\"\n                  >\n                    <ng-icon [name]=\"showPassword() ? 'lucideEyeOff' : 'lucideEye'\" class=\"size-4\" aria-hidden=\"true\" />\n                  </button>\n                </div>\n                @if (mode() === 'sign-up' && password()) {\n                  <div class=\"mt-1 flex items-center gap-2\">\n                    <div class=\"grid flex-1 grid-cols-4 gap-1\">\n                      @for (bar of [1, 2, 3, 4]; track bar) {\n                        <span\n                          class=\"h-1 rounded-full transition-colors\"\n                          [class]=\"bar <= passwordStrength() ? strengthBarColor() : 'bg-muted'\"\n                        ></span>\n                      }\n                    </div>\n                    <span class=\"text-xs text-muted-foreground\">{{ strengthLabel() }}</span>\n                  </div>\n                }\n                @if (errors()['password']) {\n                  <p class=\"text-xs font-medium text-danger\" role=\"alert\">{{ errors()['password'] }}</p>\n                }\n              </div>\n            }\n\n            @if (mode() === 'sign-in') {\n              <label class=\"flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground\">\n                <hlm-checkbox [checked]=\"rememberMe()\" (checkedChange)=\"rememberMe.set($event)\" />\n                <span>Remember me on this device</span>\n              </label>\n            }\n\n            <button hlmBtn type=\"submit\" class=\"mt-1 w-full\" [disabled]=\"submitting()\">\n              @if (mode() === 'reset') {\n                <ng-icon name=\"lucideMail\" aria-hidden=\"true\" />\n              }\n              {{ submitLabel() }}\n            </button>\n          </form>\n\n          <p class=\"mt-5 text-center text-xs text-muted-foreground\">\n            @if (mode() === 'sign-in') {\n              Don't have an account?\n              <button type=\"button\" (click)=\"switchMode('sign-up')\" class=\"font-medium text-primary hover:underline\">\n                Create one\n              </button>\n            } @else if (mode() === 'sign-up') {\n              Already have an account?\n              <button type=\"button\" (click)=\"switchMode('sign-in')\" class=\"font-medium text-primary hover:underline\">\n                Sign in\n              </button>\n            } @else {\n              Remembered your password?\n              <button type=\"button\" (click)=\"switchMode('sign-in')\" class=\"font-medium text-primary hover:underline\">\n                Back to sign in\n              </button>\n            }\n          </p>\n        }\n      </article>\n    </div>\n  `,\n})\nexport class ArcAuthScreens {\n  /** Brand name shown in the card header. */\n  readonly brandName = input('Arc-NG');\n  /** Optional SSO/social provider buttons shown on sign-in and sign-up. */\n  readonly providers = input<readonly AuthProvider[]>([\n    { id: 'github', label: 'GitHub' },\n    { id: 'google', label: 'Google' },\n  ]);\n  /** Disables submit button while a request is in flight. */\n  readonly submitting = input(false);\n  /** Optional server-side error alert message. */\n  readonly errorMessage = input<string>();\n  /** Optional success alert message (e.g. reset link sent). */\n  readonly successMessage = input<string>();\n  /** Displays skeleton placeholders when `true`. */\n  readonly loading = input(false);\n\n  /** Active auth view (two-way bindable). */\n  readonly mode = model<AuthMode>('sign-in');\n\n  /** Emitted when a validated form is submitted. */\n  readonly authSubmit = output<AuthSubmitPayload>();\n  /** Emitted when a provider SSO button is clicked. */\n  readonly providerSelect = output<AuthProvider>();\n\n  protected readonly modeOptions: SegmentOption<AuthMode>[] = [\n    { value: 'sign-in', label: 'Sign in' },\n    { value: 'sign-up', label: 'Sign up' },\n    { value: 'reset', label: 'Reset' },\n  ];\n\n  protected readonly name = signal('');\n  protected readonly email = signal('');\n  protected readonly password = signal('');\n  protected readonly rememberMe = signal(true);\n  protected readonly showPassword = signal(false);\n  protected readonly errors = signal<Readonly<Record<string, string>>>({});\n\n  protected readonly brandInitial = computed(() => this.brandName().trim().charAt(0).toUpperCase() || 'A');\n\n  protected readonly heading = computed(() => {\n    switch (this.mode()) {\n      case 'sign-up':\n        return 'Create your account';\n      case 'reset':\n        return 'Reset your password';\n      default:\n        return `Sign in to ${this.brandName()}`;\n    }\n  });\n\n  protected readonly subheading = computed(() => {\n    switch (this.mode()) {\n      case 'sign-up':\n        return 'Start shipping dashboards in minutes.';\n      case 'reset':\n        return 'Enter your email and we will send a reset link.';\n      default:\n        return 'Welcome back. Enter your credentials to continue.';\n    }\n  });\n\n  protected readonly submitLabel = computed(() => {\n    if (this.submitting()) return 'Please wait...';\n    switch (this.mode()) {\n      case 'sign-up':\n        return 'Create account';\n      case 'reset':\n        return 'Send reset link';\n      default:\n        return 'Sign in';\n    }\n  });\n\n  protected readonly passwordStrength = computed(() => {\n    const p = this.password();\n    let score = 0;\n    if (p.length >= 8) score++;\n    if (/[A-Z]/.test(p)) score++;\n    if (/[0-9]/.test(p)) score++;\n    if (/[^A-Za-z0-9]/.test(p)) score++;\n    return score;\n  });\n\n  protected readonly strengthBarColor = computed(() => {\n    const s = this.passwordStrength();\n    if (s <= 1) return 'bg-danger';\n    if (s <= 2) return 'bg-warning';\n    return 'bg-success';\n  });\n\n  protected readonly strengthLabel = computed(() => {\n    const s = this.passwordStrength();\n    if (s <= 1) return 'Weak';\n    if (s <= 2) return 'Fair';\n    if (s === 3) return 'Good';\n    return 'Strong';\n  });\n\n  protected switchMode(next: AuthMode): void {\n    this.errors.set({});\n    this.mode.set(next);\n  }\n\n  protected onFieldInput(field: 'name' | 'email' | 'password', event: Event): void {\n    const value = (event.target as HTMLInputElement).value;\n    if (field === 'name') this.name.set(value);\n    else if (field === 'email') this.email.set(value);\n    else this.password.set(value);\n\n    if (this.errors()[field]) {\n      const next = { ...this.errors() };\n      delete next[field];\n      this.errors.set(next);\n    }\n  }\n\n  protected onSubmit(event: Event): void {\n    event.preventDefault();\n    const errs: Record<string, string> = {};\n    const emailRe = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n    const mode = this.mode();\n\n    if (mode === 'sign-up' && this.name().trim().length < 2) {\n      errs['name'] = 'Enter your full name.';\n    }\n    if (!emailRe.test(this.email().trim())) {\n      errs['email'] = 'Enter a valid email address.';\n    }\n    if (mode !== 'reset' && this.password().length < 8) {\n      errs['password'] = 'Password must be at least 8 characters.';\n    }\n\n    this.errors.set(errs);\n    if (Object.keys(errs).length > 0) return;\n\n    this.authSubmit.emit({\n      mode,\n      email: this.email().trim(),\n      ...(mode !== 'reset' ? { password: this.password() } : {}),\n      ...(mode === 'sign-up' ? { name: this.name().trim() } : {}),\n      ...(mode === 'sign-in' ? { rememberMe: this.rememberMe() } : {}),\n    });\n  }\n}\n"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@angular/cdk",
+      "@ng-icons/core",
+      "@ng-icons/lucide",
+      "@spartan-ng/brain"
+    ],
+    "ui": [
+      "button",
+      "checkbox",
+      "input",
+      "skeleton",
+      "utils"
+    ]
+  }
+}

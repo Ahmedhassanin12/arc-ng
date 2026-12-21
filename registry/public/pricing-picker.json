@@ -1,0 +1,130 @@
+{
+  "name": "pricing-picker",
+  "title": "Pricing / Plan Picker",
+  "description": "Responsive pricing cards with monthly/annual segmented toggle, animated prices, savings pill, highlighted recommended tier, feature checklist, skeletons, and empty state.",
+  "tier": "free",
+  "category": "marketing",
+  "preview": "previews/pricing-picker.png",
+  "example": "<arc-pricing-picker\n  title=\"Pricing\"\n  [plans]=\"plans\"\n  [(cycle)]=\"billingCycle\"\n  (planSelect)=\"onChoosePlan($event)\" />",
+  "api": [
+    {
+      "name": "title",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Simple, transparent pricing'",
+      "description": "Section heading."
+    },
+    {
+      "name": "description",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "description": "Optional subtitle."
+    },
+    {
+      "name": "plans",
+      "kind": "input",
+      "required": true,
+      "type": "readonly PricingPlan[]",
+      "description": "Pricing plans to render."
+    },
+    {
+      "name": "currency",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'USD'",
+      "description": "ISO currency code used for price formatting."
+    },
+    {
+      "name": "locale",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'en-US'",
+      "description": "Locale used for price formatting."
+    },
+    {
+      "name": "annualSavingsLabel",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Save 20%'",
+      "description": "Savings badge displayed when `annual` cycle is active."
+    },
+    {
+      "name": "showBillingToggle",
+      "kind": "input",
+      "required": false,
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Displays the monthly/annual segmented toggle when `true`."
+    },
+    {
+      "name": "loading",
+      "kind": "input",
+      "required": false,
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Displays skeleton placeholder cards when `true`."
+    },
+    {
+      "name": "emptyTitle",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'No plans available'",
+      "description": "Heading shown when `plans` is empty."
+    },
+    {
+      "name": "emptyDescription",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Check back soon for available plans.'",
+      "description": "Supporting message shown when `plans` is empty."
+    },
+    {
+      "name": "cycle",
+      "kind": "model",
+      "required": false,
+      "type": "BillingCycle",
+      "defaultValue": "'annual'",
+      "description": "Active billing cycle (two-way bindable)."
+    },
+    {
+      "name": "selectedPlanId",
+      "kind": "model",
+      "required": false,
+      "type": "string",
+      "description": "Currently selected plan id (two-way bindable)."
+    },
+    {
+      "name": "planSelect",
+      "kind": "output",
+      "required": false,
+      "type": "{ readonly plan: PricingPlan; readonly cycle: BillingCycle }",
+      "description": "Emitted when a user clicks a plan CTA button."
+    }
+  ],
+  "files": [
+    {
+      "path": "pricing-picker.ts",
+      "content": "import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';\nimport {\n  ArcCountUp,\n  ArcSegmented,\n  HlmButtonImports,\n  HlmSkeletonImports,\n  type SegmentOption,\n} from '@arc-ng/ui';\nimport { NgIcon, provideIcons } from '@ng-icons/core';\nimport { lucideCheck, lucideSparkles } from '@ng-icons/lucide';\n\nexport type BillingCycle = 'monthly' | 'annual';\n\nexport interface PricingPlan {\n  /** Stable unique plan id. */\n  readonly id: string;\n  /** Display name (e.g. `'Starter'`, `'Pro'`, `'Team'`). */\n  readonly name: string;\n  /** Short plan summary. */\n  readonly description: string;\n  /** Price per month when billed monthly. */\n  readonly monthlyPrice: number;\n  /** Price per month (or period equivalent) when billed annually. */\n  readonly annualPrice: number;\n  /** Optional suffix label (defaults to `'/mo'`). */\n  readonly priceSuffix?: string;\n  /** Optional badge text (e.g. `'Most popular'`). */\n  readonly badge?: string;\n  /** Visually emphasizes the card when `true`. */\n  readonly highlighted?: boolean;\n  /** Ordered list of included features. */\n  readonly features: readonly string[];\n  /** CTA button label. */\n  readonly ctaLabel: string;\n}\n\n/**\n * Block: Pricing / Plan Picker (free)\n * Responsive pricing grid with monthly/annual segmented toggle, animated\n * price count-up, savings badge, highlighted tier, and feature checklist.\n *\n * @example\n * <arc-pricing-picker\n *   title=\"Pricing\"\n *   [plans]=\"plans\"\n *   [(cycle)]=\"billingCycle\"\n *   (planSelect)=\"onChoosePlan($event)\" />\n */\n@Component({\n  selector: 'arc-pricing-picker',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  imports: [ArcCountUp, ArcSegmented, HlmButtonImports, HlmSkeletonImports, NgIcon],\n  providers: [provideIcons({ lucideCheck, lucideSparkles })],\n  host: { class: 'block min-w-0' },\n  template: `\n    <section>\n      <header class=\"mb-6 flex flex-wrap items-end justify-between gap-4\">\n        <div>\n          <h2 class=\"text-lg font-semibold tracking-tight\">{{ title() }}</h2>\n          @if (description()) {\n            <p class=\"mt-1 text-sm text-muted-foreground\">{{ description() }}</p>\n          }\n        </div>\n        @if (showBillingToggle()) {\n          <div class=\"flex flex-wrap items-center gap-2.5\">\n            <arc-segmented [options]=\"cycleOptions\" [(value)]=\"cycle\" label=\"Billing cycle\" />\n            @if (annualSavingsLabel() && cycle() === 'annual') {\n              <span class=\"inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success\">\n                <ng-icon name=\"lucideSparkles\" class=\"size-3.5\" aria-hidden=\"true\" />\n                {{ annualSavingsLabel() }}\n              </span>\n            }\n          </div>\n        }\n      </header>\n\n      @if (loading()) {\n        <div class=\"grid gap-5 lg:grid-cols-3\" aria-busy=\"true\" aria-label=\"Loading pricing plans\">\n          @for (sk of [1, 2, 3]; track sk) {\n            <div class=\"grid gap-4 rounded-xl border bg-card p-6 shadow-card\">\n              <hlm-skeleton class=\"h-5 w-24\" />\n              <hlm-skeleton class=\"h-9 w-32\" />\n              <hlm-skeleton class=\"h-4 w-full\" />\n              <hlm-skeleton class=\"h-4 w-5/6\" />\n              <hlm-skeleton class=\"mt-2 h-9 w-full\" />\n            </div>\n          }\n        </div>\n      } @else {\n        <div class=\"grid gap-5 lg:grid-cols-3\">\n          @for (plan of plans(); track plan.id; let i = $index) {\n            @let price = cycle() === 'annual' ? plan.annualPrice : plan.monthlyPrice;\n            @let isSelected = selectedPlanId() === plan.id;\n            <article\n              class=\"relative flex flex-col rounded-xl border bg-card p-6 text-card-foreground shadow-card transition-[box-shadow,translate] duration-(--duration-base) ease-out hover:-translate-y-0.5 hover:shadow-card-hover\"\n              [class.ring-2]=\"plan.highlighted || isSelected\"\n              [class.ring-primary]=\"plan.highlighted || isSelected\"\n              [class.shadow-card-hover]=\"plan.highlighted\"\n              [style.animation]=\"'arc-rise var(--duration-slow) var(--ease-out) both'\"\n              [style.animation-delay]=\"i * 60 + 'ms'\"\n            >\n              <div class=\"flex items-start justify-between gap-2\">\n                <h3 class=\"text-base font-semibold text-foreground\">{{ plan.name }}</h3>\n                @if (plan.badge) {\n                  <span class=\"rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground\">\n                    {{ plan.badge }}\n                  </span>\n                }\n              </div>\n              <p class=\"mt-1.5 text-sm text-muted-foreground\">{{ plan.description }}</p>\n\n              <div class=\"mt-5 flex items-baseline gap-1\">\n                <span class=\"text-4xl font-semibold tracking-tight text-foreground\">\n                  <arc-count-up\n                    [value]=\"price\"\n                    format=\"currency\"\n                    [currency]=\"currency()\"\n                    [locale]=\"locale()\"\n                    [duration]=\"450\"\n                  />\n                </span>\n                @if (price > 0) {\n                  <span class=\"text-sm text-muted-foreground\">{{ plan.priceSuffix ?? '/mo' }}</span>\n                }\n              </div>\n\n              <ul class=\"mt-6 grid flex-1 gap-2.5 text-sm\">\n                @for (feature of plan.features; track feature) {\n                  <li class=\"flex items-start gap-2.5 text-muted-foreground\">\n                    <ng-icon\n                      name=\"lucideCheck\"\n                      class=\"mt-0.5 size-4 shrink-0 text-success\"\n                      aria-hidden=\"true\"\n                    />\n                    <span class=\"text-foreground\">{{ feature }}</span>\n                  </li>\n                }\n              </ul>\n\n              <button\n                hlmBtn\n                type=\"button\"\n                class=\"mt-6 w-full\"\n                [variant]=\"plan.highlighted ? 'default' : 'outline'\"\n                (click)=\"choosePlan(plan)\"\n              >\n                {{ isSelected ? 'Selected — ' + plan.name : plan.ctaLabel }}\n              </button>\n            </article>\n          } @empty {\n            <div class=\"col-span-full rounded-xl border border-dashed px-4 py-12 text-center\">\n              <p class=\"text-sm font-semibold text-foreground\">{{ emptyTitle() }}</p>\n              <p class=\"mt-1 text-sm text-muted-foreground\">{{ emptyDescription() }}</p>\n            </div>\n          }\n        </div>\n      }\n    </section>\n  `,\n})\nexport class ArcPricingPicker {\n  /** Section heading. */\n  readonly title = input('Simple, transparent pricing');\n  /** Optional subtitle. */\n  readonly description = input<string>();\n  /** Pricing plans to render. */\n  readonly plans = input.required<readonly PricingPlan[]>();\n  /** ISO currency code used for price formatting. */\n  readonly currency = input('USD');\n  /** Locale used for price formatting. */\n  readonly locale = input('en-US');\n  /** Savings badge displayed when `annual` cycle is active. */\n  readonly annualSavingsLabel = input('Save 20%');\n  /** Displays the monthly/annual segmented toggle when `true`. */\n  readonly showBillingToggle = input(true);\n  /** Displays skeleton placeholder cards when `true`. */\n  readonly loading = input(false);\n  /** Heading shown when `plans` is empty. */\n  readonly emptyTitle = input('No plans available');\n  /** Supporting message shown when `plans` is empty. */\n  readonly emptyDescription = input('Check back soon for available plans.');\n\n  /** Active billing cycle (two-way bindable). */\n  readonly cycle = model<BillingCycle>('annual');\n  /** Currently selected plan id (two-way bindable). */\n  readonly selectedPlanId = model<string>();\n\n  /** Emitted when a user clicks a plan CTA button. */\n  readonly planSelect = output<{ readonly plan: PricingPlan; readonly cycle: BillingCycle }>();\n\n  protected readonly cycleOptions: SegmentOption<BillingCycle>[] = [\n    { value: 'monthly', label: 'Monthly' },\n    { value: 'annual', label: 'Annual' },\n  ];\n\n  protected choosePlan(plan: PricingPlan): void {\n    this.selectedPlanId.set(plan.id);\n    this.planSelect.emit({ plan, cycle: this.cycle() });\n  }\n}\n"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@ng-icons/core",
+      "@ng-icons/lucide"
+    ],
+    "ui": [
+      "button",
+      "count-up",
+      "segmented",
+      "skeleton",
+      "utils"
+    ]
+  }
+}

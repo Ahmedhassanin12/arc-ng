@@ -1,0 +1,35 @@
+{
+  "name": "@arc-ng/ui",
+  "version": "0.0.1",
+  "license": "MIT",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@ng-icons/core": "^36.0.0",
+    "@ng-icons/lucide": "^36.0.0",
+    "@spartan-ng/brain": "^1.11.3",
+    "class-variance-authority": "^0.7.0",
+    "cn": "^0.5.2",
+    "rxjs": "^7.8.0"
+  },
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./tokens.css": {
+      "default": "./tokens.css"
+    },
+    "./utils": "./src/lib/helm/utils/src/index.ts",
+    "./button": "./src/lib/helm/button/src/index.ts",
+    "./checkbox": "./src/lib/helm/checkbox/src/index.ts",
+    "./dialog": "./src/lib/helm/dialog/src/index.ts",
+    "./dropdown-menu": "./src/lib/helm/dropdown-menu/src/index.ts",
+    "./input": "./src/lib/helm/input/src/index.ts",
+    "./popover": "./src/lib/helm/popover/src/index.ts",
+    "./select": "./src/lib/helm/select/src/index.ts",
+    "./skeleton": "./src/lib/helm/skeleton/src/index.ts",
+    "./tabs": "./src/lib/helm/tabs/src/index.ts",
+    "./tooltip": "./src/lib/helm/tooltip/src/index.ts"
+  }
+}
