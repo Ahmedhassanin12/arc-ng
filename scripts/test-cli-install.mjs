@@ -43,6 +43,14 @@ try {
   const free = blocks.filter((block) => block.tier === 'free').map((block) => block.name);
   for (const name of free) run(app, npmCli, 'exec', '--', 'arc-ng', 'add', name);
 
+  const { npmVersions } = JSON.parse(readFileSync(join(root, 'registry', 'public', 'index.json'), 'utf8'));
+  const { dependencies } = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'));
+  for (const name of ['@spartan-ng/brain', 'cn', '@ng-icons/core']) {
+    if (!/^[\^~]/.test(dependencies[name] ?? '')) {
+      throw new Error(`${name} was saved as "${dependencies[name]}", expected a range like ${npmVersions[name]}`);
+    }
+  }
+
   // A fresh install must be recognised as current.
   run(app, npmCli, 'exec', '--', 'arc-ng', 'update');
 

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import semver from 'semver';
 
 export const CLI_VERSION = '0.0.1';
 
@@ -48,6 +49,8 @@ interface TokensRegistry {
 }
 
 interface RegistryIndex {
+  /** Supported version range per npm package. */
+  readonly npmVersions?: Readonly<Record<string, string>>;
   readonly blocks: readonly {
     readonly name: string;
     readonly title: string;
@@ -157,11 +160,13 @@ function hasDependency(pkg: PackageJsonShape, name: string): boolean {
 function runNpmInstall(cwd: string, packages: readonly string[]): void {
   if (packages.length === 0) return;
   console.log(`Installing dependencies: ${packages.join(', ')}...`);
-  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const result = spawnSync(npmCmd, ['install', ...packages], {
+  const isWindows = process.platform === 'win32';
+  // npm.cmd needs a shell, and cmd.exe drops an unquoted "^" from ranges such as ^1.2.0.
+  const args = isWindows ? packages.map((spec) => `"${spec}"`) : packages;
+  const result = spawnSync(isWindows ? 'npm.cmd' : 'npm', ['install', ...args], {
     cwd,
     stdio: 'inherit',
-    shell: process.platform === 'win32',
+    shell: isWindows,
   });
   if (result.status !== 0) {
     throw new Error(`npm install failed for: ${packages.join(', ')}`);
@@ -385,11 +390,11 @@ async function cmdInit(
   console.log('Created .arc-ng.json (added to .gitignore).');
 
   // Ensure Tailwind v4 packages
+  const npmPlan = planNpmDependencies(cwd, registryDir, ['tailwindcss', '@tailwindcss/postcss', 'postcss']);
   if (!skipInstall) {
-    const pkg = readPackageJson(cwd);
-    const missing = ['tailwindcss', '@tailwindcss/postcss', 'postcss'].filter((p) => !hasDependency(pkg, p));
-    runNpmInstall(cwd, missing);
+    runNpmInstall(cwd, npmPlan.missing);
   }
+  printUnsupported(npmPlan);
 
   console.log('\nArc-NG initialized! Try: arc-ng add stats-overview');
 }
@@ -542,10 +547,53 @@ function collectNpmDependencies(
   ]);
 }
 
-function missingNpmDependencies(cwd: string, names: ReadonlySet<string>): string[] {
-  if (!existsSync(join(cwd, 'package.json'))) return [];
+/** Version of a package in the nearest `node_modules`, or the lowest one package.json allows. */
+function currentVersion(cwd: string, pkg: PackageJsonShape, name: string): string | null {
+  for (let dir = cwd; ; dir = dirname(dir)) {
+    const manifest = join(dir, 'node_modules', name, 'package.json');
+    if (existsSync(manifest)) {
+      return (JSON.parse(readFileSync(manifest, 'utf8')) as { version?: string }).version ?? null;
+    }
+    if (dirname(dir) === dir) break;
+  }
+  const declared = pkg.dependencies?.[name] ?? pkg.devDependencies?.[name] ?? '';
+  // Tags, URLs and workspace links have no range to compare.
+  return semver.validRange(declared) ? (semver.minVersion(declared)?.version ?? null) : null;
+}
+
+interface NpmPlan {
+  /** Install specs of packages the app lacks, such as `cn@^0.5.2`. */
+  readonly missing: readonly string[];
+  /** Descriptions of installed packages outside the supported range. */
+  readonly unsupported: readonly string[];
+}
+
+function planNpmDependencies(cwd: string, publicDir: string, names: Iterable<string>): NpmPlan {
+  const missing: string[] = [];
+  const unsupported: string[] = [];
+  if (!existsSync(join(cwd, 'package.json'))) return { missing, unsupported };
   const pkg = readPackageJson(cwd);
-  return [...names].filter((name) => !hasDependency(pkg, name));
+  const ranges = readRegistryIndex(publicDir)?.npmVersions ?? {};
+  for (const name of names) {
+    const range = ranges[name];
+    if (!hasDependency(pkg, name)) {
+      missing.push(range ? `${name}@${range}` : name);
+      continue;
+    }
+    const version = range ? currentVersion(cwd, pkg, name) : null;
+    if (version && !semver.satisfies(version, range, { includePrerelease: true })) {
+      unsupported.push(`${name} ${version} (supported: ${range})`);
+    }
+  }
+  return { missing, unsupported };
+}
+
+function printUnsupported(plan: NpmPlan): void {
+  printFiles(
+    'These npm packages are outside the versions Arc-NG supports, and were not changed:',
+    '!',
+    plan.unsupported,
+  );
 }
 
 function printFiles(heading: string, marker: string, paths: readonly string[]): void {
@@ -582,7 +630,8 @@ async function cmdAdd(
   }
   installer.saveLock();
 
-  if (!flags['skip-install']) runNpmInstall(cwd, missingNpmDependencies(cwd, npmDeps));
+  const npmPlan = planNpmDependencies(cwd, registries.publicDir, npmDeps);
+  if (!flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
 
   const written = installer.paths('created', 'updated');
   console.log(`\nAdded "${block.title}" (${block.tier}):`);
@@ -598,6 +647,7 @@ async function cmdAdd(
     '!',
     installer.paths('edited', 'conflict'),
   );
+  printUnsupported(npmPlan);
   if (block.example) {
     console.log(`\nUsage:\n${block.example}`);
   }
@@ -660,11 +710,11 @@ async function cmdUpdate(
     return;
   }
 
-  const missing = missingNpmDependencies(cwd, npmDeps);
+  const npmPlan = planNpmDependencies(cwd, registries.publicDir, npmDeps);
   if (!dryRun) {
     if (uiEntries.size > 0) updateUiBarrel(cwd, config.uiDir, uiEntries);
     installer.saveLock();
-    if (!flags['skip-install']) runNpmInstall(cwd, missing);
+    if (!flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
   }
 
   const updated = installer.paths('updated');
@@ -672,13 +722,14 @@ async function cmdUpdate(
   const conflicts = installer.paths('conflict');
   printFiles(dryRun ? 'Would update:' : 'Updated:', '~', updated);
   printFiles(dryRun ? 'Would add:' : 'Added:', '+', created);
-  if (dryRun) printFiles('Would install from npm:', '+', missing);
+  if (dryRun) printFiles('Would install from npm:', '+', npmPlan.missing);
   printFiles('Not updated, because these files have your edits or were installed without a lock file:', '!', conflicts);
   if (conflicts.length > 0) {
     console.log('\nTo take the new version of one file, delete it and run "arc-ng update" again.');
     console.log('To replace all files listed above, pass --overwrite. Your edits in them will be lost.');
   }
   printFiles('Skipped blocks:', '!', skipped);
+  printUnsupported(npmPlan);
   if (updated.length + created.length + conflicts.length + skipped.length === 0) {
     console.log('Everything is up to date.');
   }

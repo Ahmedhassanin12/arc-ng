@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **Registry & CLI**: npm packages now have supported version ranges. `init`, `add` and `update` install within them and warn when an existing package is outside its range. The MCP `get_block` tool returns them as `npmPackages`.
 - **CLI**: `arc-ng update [block...]` refreshes installed files you have not edited and lists edited ones that have a newer version. Supports `--dry-run` and `--overwrite`. Installed versions are recorded in `arc-ng.lock.json`.
 - **`arc-count-up`**: `fractionDigits` input for a fixed number of decimal places.
 

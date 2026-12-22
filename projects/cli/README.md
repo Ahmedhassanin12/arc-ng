@@ -45,6 +45,10 @@ npx arc-ng add stats-overview --overwrite
 
 `init`, `add` and `update` record what they installed in `arc-ng.lock.json`. Commit it, so your team gets the same result.
 
+### npm packages
+
+Missing packages are installed at the versions Arc-NG supports. Packages you already have are never changed; if one is outside the supported range, the CLI tells you.
+
 ## Free vs Pro Registry
 
 - **Free blocks & UI primitives (MIT):** Bundled with this package so `init`, `list`, and `add <free-block>` work offline out of the box.

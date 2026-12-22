@@ -38,6 +38,8 @@ interface PublicTemplateMeta {
 
 interface RegistryIndex {
   readonly generatedAt: string;
+  /** Supported version range per npm package. */
+  readonly npmVersions: Readonly<Record<string, string>>;
   readonly blocks: readonly RegistryIndexBlock[];
   readonly templates: readonly PublicTemplateMeta[];
 }
@@ -440,6 +442,10 @@ export function createMcpServer(): McpServer {
 
       const block = readJsonFile<BlockRegistryEntry>(blockPath);
       const uiDependencies = resolveUiDependencies(publicRegistryDir, block.dependencies.ui);
+      const npmNames = [
+        ...block.dependencies.npm,
+        ...uiDependencies.flatMap((entry) => entry.npmDependencies),
+      ];
       return {
         content: [
           {
@@ -454,6 +460,10 @@ export function createMcpServer(): McpServer {
                 example: block.example,
                 api: block.api,
                 dependencies: block.dependencies,
+                /** Everything to install, including what the UI files need. */
+                npmPackages: Object.fromEntries(
+                  npmNames.map((name) => [name, index.npmVersions[name] ?? '*']),
+                ),
                 files: block.files,
                 uiFiles: uiDependencies.map((u) => ({
                   name: u.name,

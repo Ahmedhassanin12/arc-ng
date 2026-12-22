@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import semver from 'semver';
 import { detectNpmDependencies } from '../../../dist/registry/index.js';
 
 const root = new URL('../../../', import.meta.url);
@@ -23,11 +24,14 @@ test('npm dependency detection ignores imports inside comments', () => {
   assert.deepEqual(detectNpmDependencies([source]), ['@angular/cdk', 'cn']);
 });
 
-test('every npm dependency in the public registry is a real dependency of this repo', () => {
-  const known = Object.keys(JSON.parse(read('package.json')).dependencies);
-  for (const file of readdirSync(new URL('registry/public/ui/', root))) {
-    const entry = JSON.parse(read(`registry/public/ui/${file}`));
-    for (const dep of entry.npmDependencies) assert.ok(known.includes(dep), `${file}: ${dep}`);
+test('every npm dependency in the public registry has a range this repo itself satisfies', () => {
+  const { npmVersions, blocks } = JSON.parse(read('registry/public/index.json'));
+  const ui = readdirSync(new URL('registry/public/ui/', root)).map((file) => JSON.parse(read(`registry/public/ui/${file}`)));
+  const used = [...blocks.flatMap((b) => b.dependencies.npm), ...ui.flatMap((u) => u.npmDependencies)];
+  for (const name of [...used, 'tailwindcss', '@tailwindcss/postcss', 'postcss']) {
+    assert.ok(npmVersions[name], `no range for ${name}`);
+    const { version } = JSON.parse(read(`node_modules/${name}/package.json`));
+    assert.ok(semver.satisfies(version, npmVersions[name]), `${name} ${version} is outside ${npmVersions[name]}`);
   }
 });
 

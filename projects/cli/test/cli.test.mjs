@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
   appendFileSync,
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -12,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -177,4 +178,41 @@ test('add points out untouched files that are older than the new block needs', (
   assert.match(output, /Run "arc-ng update"/);
   assert.ok(output.includes(`~ ${COUNT_UP}`));
   assert.ok(!app.read(COUNT_UP).includes(NEWER));
+});
+
+test('npm receives version ranges intact', (t) => {
+  const app = createApp(t);
+  // A stand-in for npm that records its arguments, so nothing is downloaded.
+  const bin = join(app.cwd, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'npm.js'), `require('node:fs').writeFileSync('npm-args.json', JSON.stringify(process.argv.slice(2)))`);
+  writeFileSync(join(bin, 'npm.cmd'), `@"${process.execPath}" "%~dp0npm.js" %*\r\n`);
+  writeFileSync(join(bin, 'npm'), `#!/bin/sh\nexec "${process.execPath}" "$(dirname "$0")/npm.js" "$@"\n`);
+  chmodSync(join(bin, 'npm'), 0o755);
+  const { PATH, Path, ...rest } = process.env;
+  const env = { ...rest, PATH: bin + delimiter + (PATH ?? Path) };
+  const result = spawnSync(process.execPath, [cli, 'add', 'stats-overview'], { cwd: app.cwd, env, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+
+  const [command, ...specs] = JSON.parse(app.read('npm-args.json'));
+  const { npmVersions } = JSON.parse(readFileSync(new URL('../registry-public/index.json', import.meta.url), 'utf8'));
+  assert.equal(command, 'install');
+  assert.ok(specs.includes(`@spartan-ng/brain@${npmVersions['@spartan-ng/brain']}`), specs.join(' '));
+  for (const spec of specs) assert.match(spec, /^@?[^@]+@[\^~]/);
+});
+
+test('warns about installed packages outside the supported range', (t) => {
+  const app = createApp(t);
+  const dependencies = { tailwindcss: '^3.4.0', postcss: '^8.0.0', cn: 'workspace:*', '@ng-icons/core': '^36.0.0' };
+  writeFileSync(join(app.cwd, 'package.json'), JSON.stringify({ dependencies }));
+  // The installed version wins over what package.json allows.
+  const icons = join(app.cwd, 'node_modules/@ng-icons/core');
+  mkdirSync(icons, { recursive: true });
+  writeFileSync(join(icons, 'package.json'), JSON.stringify({ version: '35.1.0' }));
+
+  assert.match(app.run('init'), /! tailwindcss 3\.4\.0 \(supported: \^4/);
+  for (const output of [app.run('add', 'activity-feed'), app.run('update')]) {
+    assert.match(output, /! @ng-icons\/core 35\.1\.0/);
+    assert.doesNotMatch(output, /! cn /);
+  }
 });

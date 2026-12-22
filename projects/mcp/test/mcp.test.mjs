@@ -31,7 +31,9 @@ test('lists all tools', async () => {
 test('returns source for a free block', async () => {
   const result = await call('get_block', { name: 'stats-overview' });
   assert.ok(!result.isError);
-  assert.match(JSON.parse(result.content[0].text).files[0].content, /class ArcStatsOverview/);
+  const block = JSON.parse(result.content[0].text);
+  assert.match(block.files[0].content, /class ArcStatsOverview/);
+  assert.match(block.npmPackages['@spartan-ng/brain'], /^\^\d/);
 });
 
 test('refuses Pro block source without a license key', async () => {

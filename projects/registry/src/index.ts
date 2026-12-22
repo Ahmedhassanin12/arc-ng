@@ -98,6 +98,8 @@ export interface TemplateRegistryEntry extends PrivateTemplateMeta {
 
 export interface RegistryIndex {
   readonly generatedAt: string;
+  /** Supported version range per npm package used anywhere in the registry. */
+  readonly npmVersions: Readonly<Record<string, string>>;
   readonly blocks: readonly {
     readonly name: string;
     readonly title: string;
@@ -348,20 +350,45 @@ export function detectNpmDependencies(contents: readonly string[]): string[] {
   return [...deps].sort();
 }
 
-/** Fails the build when a registry entry asks users to install a package this repo does not use. */
-function assertKnownNpmDependencies(root: string, entries: ReadonlyMap<string, readonly string[]>): void {
-  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
-    readonly dependencies?: Readonly<Record<string, string>>;
+/** Packages `arc-ng init` installs. Any Tailwind v4 release is supported, as documented. */
+const INIT_NPM_VERSIONS: Readonly<Record<string, string>> = {
+  tailwindcss: '^4.0.0',
+  '@tailwindcss/postcss': '^4.0.0',
+  postcss: '^8.0.0',
+};
+
+/**
+ * Supported version range of every npm package the registry asks users to install.
+ * Ranges come from the peer dependencies of `@arc-ng/ui`, else from the root package.json.
+ * Fails the build when an entry needs a package this repo does not use.
+ */
+function resolveNpmVersions(
+  root: string,
+  entries: ReadonlyMap<string, readonly string[]>,
+): Record<string, string> {
+  const readPackage = (...path: string[]) =>
+    JSON.parse(readFileSync(join(root, ...path, 'package.json'), 'utf8')) as {
+      readonly dependencies?: Readonly<Record<string, string>>;
+      readonly peerDependencies?: Readonly<Record<string, string>>;
+    };
+  const rootRanges = readPackage().dependencies ?? {};
+  const supported: Readonly<Record<string, string>> = {
+    ...rootRanges,
+    ...readPackage('projects', 'ui').peerDependencies,
+    ...INIT_NPM_VERSIONS,
   };
-  const known = new Set(Object.keys(pkg.dependencies ?? {}));
+
+  const versions: Record<string, string> = {};
   for (const [name, deps] of entries) {
-    const unknown = deps.filter((dep) => !known.has(dep));
+    const unknown = deps.filter((dep) => !(dep in rootRanges));
     if (unknown.length > 0) {
       throw new Error(
         `Registry entry "${name}" lists npm packages missing from the root package.json dependencies: ${unknown.join(', ')}.`,
       );
     }
+    for (const dep of deps) versions[dep] = supported[dep];
   }
+  return Object.fromEntries(Object.entries(versions).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
 function readBlocksFromDir(blocksRoot: string, expectedTier: BlockTier): RegistryEntry[] {
@@ -554,14 +581,6 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
     }
   }
   uiEntries.sort((a, b) => a.name.localeCompare(b.name));
-  assertKnownNpmDependencies(
-    root,
-    new Map([
-      ...uiEntries.map((u) => [`ui/${u.name}`, u.npmDependencies] as const),
-      ...freeBlockEntries.map((b) => [b.name, b.dependencies.npm] as const),
-    ]),
-  );
-
   // 3. Tokens -> registry/public/tokens.json
   const tokensPath = join(root, 'projects', 'ui', 'src', 'styles', 'tokens.css');
   const fullTokensCss = readFileSync(tokensPath, 'utf8');
@@ -581,6 +600,16 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
   // 4. Safe public metadata for Pro blocks & templates
   const publicProMeta = loadPublicProMetadata(root);
   const proBlockNames = new Set(publicProMeta.blocks.map((b) => b.name));
+  // Uses the public Pro metadata, so public-only builds produce the same index.
+  const npmVersions = resolveNpmVersions(
+    root,
+    new Map<string, readonly string[]>([
+      ['init', Object.keys(INIT_NPM_VERSIONS)],
+      ...uiEntries.map((u) => [`ui/${u.name}`, u.npmDependencies] as const),
+      ...freeBlockEntries.map((b) => [b.name, b.dependencies.npm] as const),
+      ...publicProMeta.blocks.map((b) => [b.name, b.dependencies.npm] as const),
+    ]),
+  );
 
   // 5. Private registry -> registry/private/ (ONLY when ARC_NG_PRO_DIR / sibling arc-ng-pro exists)
   const proDir = resolveProDir(root);
@@ -643,6 +672,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
 
   const index: RegistryIndex = {
     generatedAt: new Date().toISOString(),
+    npmVersions,
     blocks: allIndexBlocks,
     ui: uiEntries.map((u) => ({
       name: u.name,
