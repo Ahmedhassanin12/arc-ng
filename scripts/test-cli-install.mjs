@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+/**
+ * End-to-end check of what a user gets: packs the CLI, creates a new Angular app,
+ * adds every free block with real npm installs, then builds the app.
+ *
+ * Run `npm run build` first, then `npm run test:install`. Pass `--keep` to keep the app.
+ */
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const npmCli = process.env.npm_execpath;
+if (!npmCli) throw new Error('Run this through npm: npm run test:install');
+
+function run(cwd, script, ...args) {
+  console.log(`\n> ${args.join(' ')}`);
+  const { status } = spawnSync(process.execPath, [script, ...args], { cwd, stdio: 'inherit' });
+  if (status !== 0) throw new Error(`Failed (exit ${status}): ${args.join(' ')}`);
+}
+
+const temp = mkdtempSync(join(tmpdir(), 'arc-ng-install-'));
+const app = join(temp, 'demo');
+try {
+  run(join(root, 'projects', 'cli'), npmCli, 'pack', '--ignore-scripts', '--pack-destination', temp);
+  const tarball = readdirSync(temp).find((file) => file.endsWith('.tgz'));
+
+  // Fetched with npm because `ng new` refuses to run from a CLI installed inside a workspace.
+  const cliPackage = join(root, 'node_modules', '@angular', 'cli', 'package.json');
+  const { version } = JSON.parse(readFileSync(cliPackage, 'utf8'));
+  run(
+    temp,
+    npmCli,
+    ...['exec', '--yes', `--package=@angular/cli@${version}`, '--', 'ng', 'new', 'demo'],
+    ...['--defaults', '--style=css', '--ssr=false', '--skip-git', '--skip-install', '--skip-tests'],
+  );
+  run(app, npmCli, 'install', '--no-audit', '--no-fund', join(temp, tarball));
+  run(app, npmCli, 'exec', '--', 'arc-ng', 'init');
+
+  const { blocks } = JSON.parse(readFileSync(join(root, 'registry', 'public', 'index.json'), 'utf8'));
+  const free = blocks.filter((block) => block.tier === 'free').map((block) => block.name);
+  for (const name of free) run(app, npmCli, 'exec', '--', 'arc-ng', 'add', name);
+
+  run(app, npmCli, 'run', 'build');
+
+  const out = join(app, 'dist', 'demo', 'browser');
+  const css = readdirSync(out)
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => readFileSync(join(out, file), 'utf8'))
+    .join('');
+  for (const selector of ['.bg-card', '.shadow-card', '.bg-success-soft']) {
+    if (!css.includes(selector)) throw new Error(`Built CSS is missing ${selector}`);
+  }
+  console.log(`\nInstalled and built ${free.length} free blocks: ${free.join(', ')}`);
+} finally {
+  if (process.argv.includes('--keep')) console.log(`Kept ${app}`);
+  else rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}

@@ -5,7 +5,7 @@ Premium, motion-polished dashboard block library for Angular, built on design to
 ## Requirements
 
 - **Angular 22+** (zoneless, standalone components, signals)
-- **Node.js 22+**
+- **Node.js 22.22.3+ or 24.15+**
 - **Tailwind CSS v4**
 
 ## Workspace Layout
@@ -36,4 +36,10 @@ npm run build:tools
 
 # Serve the docs/demo app (http://localhost:4200)
 npm start
+
+# Run all tests (needs a build first)
+npm test
+
+# Install every free block into a new Angular app with the packed CLI (needs a build first)
+npm run test:install
 ```

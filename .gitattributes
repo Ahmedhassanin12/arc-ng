@@ -1,0 +1,2 @@
+# Keep LF everywhere: registry JSON embeds file contents, so CRLF checkouts would change it.
+* text=auto eol=lf
