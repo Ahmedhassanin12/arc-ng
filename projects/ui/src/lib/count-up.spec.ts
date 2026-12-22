@@ -64,6 +64,19 @@ describe('ArcCountUp', () => {
     expect(fixture.nativeElement.querySelector('.sr-only')?.textContent?.trim()).toBe('12.5K');
   });
 
+  it('uses fractionDigits for prices with cents', () => {
+    const fixture = TestBed.createComponent(ArcCountUp);
+    fixture.componentRef.setInput('value', 9.9);
+    fixture.componentRef.setInput('format', 'currency');
+    fixture.componentRef.setInput('duration', 0);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.sr-only')?.textContent).toBe('$10');
+
+    fixture.componentRef.setInput('fractionDigits', 2);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.sr-only')?.textContent).toBe('$9.90');
+  });
+
   it('renders final value immediately under SSR (PLATFORM_ID = server) and cancels animation on destroy', () => {
     const cancelSpy = vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => undefined);
     TestBed.configureTestingModule({

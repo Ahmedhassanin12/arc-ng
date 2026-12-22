@@ -5,6 +5,14 @@
   "tier": "free",
   "category": "marketing",
   "files": ["pricing-picker.ts"],
-  "uiDependencies": ["button", "count-up", "segmented", "skeleton", "utils"],
+  "uiDependencies": [
+    "badge",
+    "button",
+    "card",
+    "count-up",
+    "segmented",
+    "skeleton",
+    "utils"
+  ],
   "npmDependencies": ["@ng-icons/core", "@ng-icons/lucide"]
 }

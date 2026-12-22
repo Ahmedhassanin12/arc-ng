@@ -9,6 +9,7 @@ import { HlmLabelImports } from './helm/label/src/index';
 import { HlmSeparatorImports } from './helm/separator/src/index';
 import { HlmSwitchImports } from './helm/switch/src/index';
 import { HlmTextareaImports } from './helm/textarea/src/index';
+import { hlm } from './helm/utils/src/index';
 
 @Component({
   selector: 'test-wave1-host',
@@ -133,6 +134,13 @@ describe('Wave 1 Spartan Helm Primitives (behavior, accessibility, SSR)', () => 
     saveBtn.click();
     expect(fixture.componentInstance.clicks()).toBe(1);
     expect(disabledBtn.disabled).toBe(true);
+  });
+
+  it('lets Arc-NG shadow tokens replace the default component shadow', () => {
+    expect(hlm('shadow-xs', 'shadow-card hover:shadow-card-hover')).toBe(
+      'shadow-card hover:shadow-card-hover',
+    );
+    expect(hlm('shadow-card', 'shadow-card-hover')).toBe('shadow-card-hover');
   });
 
   it('toggles HlmSwitch via click and Space key, updates aria-checked, and blocks interaction when disabled', () => {

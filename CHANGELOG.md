@@ -6,10 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **`arc-count-up`**: `fractionDigits` input for a fixed number of decimal places.
+
 ### Changed
+- **`pricing-picker`**: now built on the `card` and `badge` primitives.
 - **`activity-feed`**: now built on the `card`, `avatar` and `separator` primitives. "Load more activity" stays available when the selected category has no loaded events.
 
 ### Fixed
+- **`pricing-picker`**: prices with cents are shown in full instead of being rounded (`$9.99`, not `$10`).
+- **Cards**: `shadow-card` and `shadow-card-hover` now replace the default `HlmCard` shadow instead of losing to it.
 - **CLI**: `arc-ng add` no longer tries to install the non-existent `@spartan-ng/helm` package.
 - **CLI**: `init` and `add` keep existing files that differ from the registry; pass `--overwrite` to replace them.
 - **`arc-sparkline`**: empty and single-point data no longer break rendering.

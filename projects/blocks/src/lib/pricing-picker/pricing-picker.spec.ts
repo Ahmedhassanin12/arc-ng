@@ -1,0 +1,88 @@
+import { PLATFORM_ID } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it } from 'vitest';
+import { ArcPricingPicker, type PricingPlan } from './pricing-picker';
+
+const PLANS: readonly PricingPlan[] = [
+  { id: 'free', name: 'Starter', description: 'For trying out.', monthlyPrice: 0, annualPrice: 0, features: ['Docs', 'Docs'], ctaLabel: 'Start free' },
+  { id: 'pro', name: 'Pro', description: 'For builders.', monthlyPrice: 15, annualPrice: 9.99, badge: 'Popular', highlighted: true, features: ['Everything'], ctaLabel: 'Get Pro' },
+];
+
+function render(inputs: Record<string, unknown>) {
+  const fixture = TestBed.createComponent(ArcPricingPicker);
+  for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+  fixture.detectChanges();
+  return { fixture, el: fixture.nativeElement as HTMLElement };
+}
+
+const cards = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('article[data-slot="card"]')];
+const prices = (el: HTMLElement) =>
+  [...el.querySelectorAll('arc-count-up .sr-only')].map((n) => n.textContent);
+
+describe('ArcPricingPicker', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('renders plans with card and badge primitives', () => {
+    const { el } = render({ plans: PLANS });
+    expect(cards(el).length).toBe(2);
+    expect([...el.querySelectorAll('h3[data-slot="card-title"]')].map((n) => n.textContent)).toEqual(['Starter', 'Pro']);
+    expect(cards(el)[0].querySelectorAll('li').length).toBe(2);
+    expect(cards(el)[0].querySelector('[data-slot="badge"]')).toBeNull();
+    expect(cards(el)[1].querySelector('[data-slot="badge"]')?.textContent?.trim()).toBe('Popular');
+    expect(cards(el)[0].textContent).not.toContain('/mo');
+    expect(cards(el)[1].textContent).toContain('/mo');
+  });
+
+  it('switches prices with the billing cycle, keeps cents, and shows savings only for annual', () => {
+    const { fixture, el } = render({ plans: PLANS, annualSavingsLabel: 'Save 33%' });
+    expect(prices(el)).toEqual(['$0', '$9.99']);
+    expect(el.textContent).toContain('Save 33%');
+
+    el.querySelectorAll<HTMLButtonElement>('[role="radio"]')[0].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.cycle()).toBe('monthly');
+    expect(prices(el)).toEqual(['$0', '$15']);
+    expect(el.textContent).not.toContain('Save 33%');
+  });
+
+  it('selects a plan, emits it with the cycle, and moves the emphasis ring', () => {
+    const { fixture, el } = render({ plans: PLANS });
+    const emitted: unknown[] = [];
+    fixture.componentInstance.planSelect.subscribe((e) => emitted.push(e));
+    expect(cards(el)[0].classList.contains('ring-primary')).toBe(false);
+
+    const cta = cards(el)[0].querySelector<HTMLButtonElement>('button')!;
+    cta.click();
+    fixture.detectChanges();
+    expect(emitted).toEqual([{ plan: PLANS[0], cycle: 'annual' }]);
+    expect(fixture.componentInstance.selectedPlanId()).toBe('free');
+    expect(cta.textContent?.trim()).toBe('Selected — Starter');
+    expect(cards(el)[0].classList.contains('ring-primary')).toBe(true);
+
+    fixture.componentRef.setInput('selectedPlanId', undefined);
+    fixture.detectChanges();
+    expect(cards(el)[0].classList.contains('ring-primary')).toBe(false);
+  });
+
+  it('shows skeletons while loading and an empty state without plans', () => {
+    const { fixture, el } = render({ plans: PLANS, loading: true });
+    expect(el.querySelector('[role="status"]')?.getAttribute('aria-busy')).toBe('true');
+    expect(cards(el).length).toBe(0);
+
+    fixture.componentRef.setInput('loading', false);
+    fixture.componentRef.setInput('plans', []);
+    fixture.detectChanges();
+    expect(el.textContent).toContain('No plans available');
+  });
+
+  it('hides the billing toggle and savings badge when showBillingToggle is false', () => {
+    const { el } = render({ plans: PLANS, showBillingToggle: false });
+    expect(el.querySelector('arc-segmented')).toBeNull();
+    expect(el.textContent).not.toContain('Save');
+  });
+
+  it('renders cleanly under SSR (PLATFORM_ID = server)', () => {
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    expect(prices(render({ plans: PLANS }).el)).toEqual(['$0', '$9.99']);
+  });
+});

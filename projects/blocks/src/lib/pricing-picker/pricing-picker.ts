@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, input, model, output } from '@angul
 import {
   ArcCountUp,
   ArcSegmented,
+  HlmBadgeImports,
   HlmButtonImports,
+  HlmCardImports,
   HlmSkeletonImports,
   type SegmentOption,
 } from '@arc-ng/ui';
@@ -49,7 +51,15 @@ export interface PricingPlan {
 @Component({
   selector: 'arc-pricing-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcCountUp, ArcSegmented, HlmButtonImports, HlmSkeletonImports, NgIcon],
+  imports: [
+    ArcCountUp,
+    ArcSegmented,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmCardImports,
+    HlmSkeletonImports,
+    NgIcon,
+  ],
   providers: [provideIcons({ lucideCheck, lucideSparkles })],
   host: { class: 'block min-w-0' },
   template: `
@@ -65,8 +75,8 @@ export interface PricingPlan {
           <div class="flex flex-wrap items-center gap-2.5">
             <arc-segmented [options]="cycleOptions" [(value)]="cycle" label="Billing cycle" />
             @if (annualSavingsLabel() && cycle() === 'annual') {
-              <span class="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
-                <ng-icon name="lucideSparkles" class="size-3.5" aria-hidden="true" />
+              <span hlmBadge variant="secondary" class="bg-success-soft font-semibold text-success">
+                <ng-icon name="lucideSparkles" aria-hidden="true" />
                 {{ annualSavingsLabel() }}
               </span>
             }
@@ -75,14 +85,21 @@ export interface PricingPlan {
       </header>
 
       @if (loading()) {
-        <div class="grid gap-5 lg:grid-cols-3" aria-busy="true" aria-label="Loading pricing plans">
+        <div
+          class="grid gap-5 lg:grid-cols-3"
+          role="status"
+          aria-busy="true"
+          aria-label="Loading pricing plans"
+        >
           @for (sk of [1, 2, 3]; track sk) {
-            <div class="grid gap-4 rounded-xl border bg-card p-6 shadow-card">
-              <hlm-skeleton class="h-5 w-24" />
-              <hlm-skeleton class="h-9 w-32" />
-              <hlm-skeleton class="h-4 w-full" />
-              <hlm-skeleton class="h-4 w-5/6" />
-              <hlm-skeleton class="mt-2 h-9 w-full" />
+            <div hlmCard class="shadow-card">
+              <div hlmCardContent class="grid gap-4">
+                <hlm-skeleton class="h-5 w-24" />
+                <hlm-skeleton class="h-9 w-32" />
+                <hlm-skeleton class="h-4 w-full" />
+                <hlm-skeleton class="h-4 w-5/6" />
+                <hlm-skeleton class="mt-2 h-9 w-full" />
+              </div>
             </div>
           }
         </div>
@@ -92,60 +109,66 @@ export interface PricingPlan {
             @let price = cycle() === 'annual' ? plan.annualPrice : plan.monthlyPrice;
             @let isSelected = selectedPlanId() === plan.id;
             <article
-              class="relative flex flex-col rounded-xl border bg-card p-6 text-card-foreground shadow-card transition-[box-shadow,translate] duration-(--duration-base) ease-out hover:-translate-y-0.5 hover:shadow-card-hover"
-              [class.ring-2]="plan.highlighted || isSelected"
-              [class.ring-primary]="plan.highlighted || isSelected"
-              [class.shadow-card-hover]="plan.highlighted"
+              hlmCard
+              class="transition-[box-shadow,translate] duration-(--duration-base) ease-out hover:-translate-y-0.5 hover:shadow-card-hover"
+              [class]="cardClasses(plan, isSelected)"
               [style.animation]="'arc-rise var(--duration-slow) var(--ease-out) both'"
               [style.animation-delay]="i * 60 + 'ms'"
             >
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-base font-semibold text-foreground">{{ plan.name }}</h3>
+              <header hlmCardHeader>
+                <h3 hlmCardTitle class="font-semibold">{{ plan.name }}</h3>
+                <p hlmCardDescription class="col-span-full">{{ plan.description }}</p>
                 @if (plan.badge) {
-                  <span class="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
-                    {{ plan.badge }}
-                  </span>
+                  <div hlmCardAction class="row-span-1">
+                    <span hlmBadge variant="secondary" class="bg-accent font-semibold text-accent-foreground">
+                      {{ plan.badge }}
+                    </span>
+                  </div>
                 }
-              </div>
-              <p class="mt-1.5 text-sm text-muted-foreground">{{ plan.description }}</p>
+              </header>
 
-              <div class="mt-5 flex items-baseline gap-1">
-                <span class="text-4xl font-semibold tracking-tight text-foreground">
-                  <arc-count-up
-                    [value]="price"
-                    format="currency"
-                    [currency]="currency()"
-                    [locale]="locale()"
-                    [duration]="450"
-                  />
-                </span>
-                @if (price > 0) {
-                  <span class="text-sm text-muted-foreground">{{ plan.priceSuffix ?? '/mo' }}</span>
-                }
-              </div>
-
-              <ul class="mt-6 grid flex-1 gap-2.5 text-sm">
-                @for (feature of plan.features; track feature) {
-                  <li class="flex items-start gap-2.5 text-muted-foreground">
-                    <ng-icon
-                      name="lucideCheck"
-                      class="mt-0.5 size-4 shrink-0 text-success"
-                      aria-hidden="true"
+              <div hlmCardContent class="flex flex-1 flex-col gap-6">
+                <p class="flex items-baseline gap-1">
+                  <span class="text-4xl font-semibold tracking-tight text-foreground">
+                    <arc-count-up
+                      [value]="price"
+                      format="currency"
+                      [currency]="currency()"
+                      [locale]="locale()"
+                      [fractionDigits]="priceDigits(price)"
+                      [duration]="450"
                     />
-                    <span class="text-foreground">{{ feature }}</span>
-                  </li>
-                }
-              </ul>
+                  </span>
+                  @if (price > 0) {
+                    <span class="text-sm text-muted-foreground">{{ plan.priceSuffix ?? '/mo' }}</span>
+                  }
+                </p>
 
-              <button
-                hlmBtn
-                type="button"
-                class="mt-6 w-full"
-                [variant]="plan.highlighted ? 'default' : 'outline'"
-                (click)="choosePlan(plan)"
-              >
-                {{ isSelected ? 'Selected — ' + plan.name : plan.ctaLabel }}
-              </button>
+                <ul class="grid gap-2.5 text-sm">
+                  @for (feature of plan.features; track $index) {
+                    <li class="flex items-start gap-2.5">
+                      <ng-icon
+                        name="lucideCheck"
+                        class="mt-0.5 size-4 shrink-0 text-success"
+                        aria-hidden="true"
+                      />
+                      <span class="text-foreground">{{ feature }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <footer hlmCardFooter>
+                <button
+                  hlmBtn
+                  type="button"
+                  class="w-full"
+                  [variant]="plan.highlighted ? 'default' : 'outline'"
+                  (click)="choosePlan(plan)"
+                >
+                  {{ isSelected ? 'Selected — ' + plan.name : plan.ctaLabel }}
+                </button>
+              </footer>
             </article>
           } @empty {
             <div class="col-span-full rounded-xl border border-dashed px-4 py-12 text-center">
@@ -192,6 +215,17 @@ export class ArcPricingPicker {
     { value: 'monthly', label: 'Monthly' },
     { value: 'annual', label: 'Annual' },
   ];
+
+  /** Ring and elevation for emphasized cards, replacing the default `HlmCard` ring. */
+  protected cardClasses(plan: PricingPlan, isSelected: boolean): string {
+    const ring = plan.highlighted || isSelected ? 'ring-2 ring-primary' : '';
+    return `${ring} ${plan.highlighted ? 'shadow-card-hover' : 'shadow-card'}`.trim();
+  }
+
+  /** Shows cents only for prices that have them (`$12`, but `$9.99`). */
+  protected priceDigits(price: number): number {
+    return Number.isInteger(price) ? 0 : 2;
+  }
 
   protected choosePlan(plan: PricingPlan): void {
     this.selectedPlanId.set(plan.id);

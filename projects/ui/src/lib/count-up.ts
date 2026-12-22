@@ -33,6 +33,8 @@ export class ArcCountUp {
   readonly currency = input('USD');
   /** Locale used for formatting. */
   readonly locale = input('en-US');
+  /** Fixed number of decimal places; overrides the default of `format` (e.g. `2` for `$9.99`). */
+  readonly fractionDigits = input<number>();
   /** Tween duration in ms. */
   readonly duration = input(900);
 
@@ -49,6 +51,11 @@ export class ArcCountUp {
           : f === 'compact'
             ? { notation: 'compact', maximumFractionDigits: 1 }
             : { maximumFractionDigits: 0 };
+    const digits = this.fractionDigits();
+    if (digits !== undefined) {
+      opts.minimumFractionDigits = digits;
+      opts.maximumFractionDigits = digits;
+    }
     return new Intl.NumberFormat(this.locale(), opts);
   });
 
