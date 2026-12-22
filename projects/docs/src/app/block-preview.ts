@@ -13,6 +13,9 @@ import {
   type SidebarNavGroup,
   type StatItem,
 } from '@arc-ng/blocks';
+import { DemoDataTable } from './demos/demo-data-table';
+import { DemoDateRangePicker } from './demos/demo-date-range-picker';
+import { DemoKanbanBoard } from './demos/demo-kanban-board';
 import { ProPreviewHost } from './generated/pro-preview-host';
 
 type Period = '7d' | '30d' | '90d';
@@ -84,6 +87,9 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     ArcPricingPicker,
     ArcEmptyState,
     ArcAuthScreens,
+    DemoDataTable,
+    DemoKanbanBoard,
+    DemoDateRangePicker,
     ProPreviewHost,
   ],
   host: { class: 'block min-w-0' },
@@ -138,6 +144,15 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('auth-screens') {
         <arc-auth-screens brandName="Arc-NG" [(mode)]="authMode" />
+      }
+      @case ('data-table') {
+        <app-demo-data-table />
+      }
+      @case ('kanban-board') {
+        <app-demo-kanban-board />
+      }
+      @case ('date-range-picker') {
+        <app-demo-date-range-picker />
       }
       @default {
         <app-pro-preview-host [slug]="slug()" />

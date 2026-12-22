@@ -16,7 +16,8 @@
     "release": "node scripts/release.mjs",
     "watch": "ng build docs --watch --configuration development",
     "test:ui": "ng test ui --watch=false",
-    "test": "npm run test:ui"
+    "test:docs": "ng test docs --watch=false",
+    "test": "npm run test:ui && npm run test:docs"
   },
   "workspaces": [
     "projects/registry",
