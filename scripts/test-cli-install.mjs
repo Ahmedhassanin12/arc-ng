@@ -61,7 +61,7 @@ try {
     .filter((file) => file.endsWith('.css'))
     .map((file) => readFileSync(join(out, file), 'utf8'))
     .join('');
-  for (const selector of ['.bg-card', '.shadow-card', '.bg-success-soft']) {
+  for (const selector of ['.bg-card', '.text-figure', '.text-success']) {
     if (!css.includes(selector)) throw new Error(`Built CSS is missing ${selector}`);
   }
   console.log(`\nInstalled and built ${free.length} free blocks: ${free.join(', ')}`);

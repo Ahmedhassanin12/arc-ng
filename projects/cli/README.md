@@ -29,6 +29,8 @@ npx arc-ng login <license-key>
 
 ### Your edits are safe
 
+The design uses [Hanken Grotesk](https://fontsource.org/fonts/hanken-grotesk) and [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono). The CLI does not install them. To use them, run `npm install @fontsource-variable/hanken-grotesk @fontsource-variable/jetbrains-mono` and import both packages in your global stylesheet. Without them, the system font is used.
+
 `init` and `add` never replace an existing file that differs from the registry. Those files are kept and listed in the output. Pass `--overwrite` to replace them:
 
 ```bash

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
 import {
   HlmBadgeImports,
   HlmButtonImports,
@@ -37,7 +44,7 @@ export interface SettingsBillingInfo {
 
 const DEMO_PROFILE: SettingsProfile = {
   name: 'Maya Patel',
-  email: 'maya@acme.example',
+  email: 'maya@northstarlabs.example',
   role: 'Operations',
   timezone: 'Europe/Berlin',
   bio: '',
@@ -45,9 +52,30 @@ const DEMO_PROFILE: SettingsProfile = {
   securityAlerts: true,
 };
 const DEMO_PEOPLE: readonly SettingsTeamMember[] = [
-  { id: 'p1', name: 'Maya Patel', email: 'maya@acme.example', role: 'Owner', status: 'Active', initials: 'MP' },
-  { id: 'p2', name: 'Liam Chen', email: 'liam@acme.example', role: 'Admin', status: 'Active', initials: 'LC' },
-  { id: 'p3', name: 'Sofia Alvarez', email: 'sofia@acme.example', role: 'Member', status: 'Pending', initials: 'SA' },
+  {
+    id: 'p1',
+    name: 'Maya Patel',
+    email: 'maya@northstarlabs.example',
+    role: 'Owner',
+    status: 'Active',
+    initials: 'MP',
+  },
+  {
+    id: 'p2',
+    name: 'Liam Chen',
+    email: 'liam@northstarlabs.example',
+    role: 'Admin',
+    status: 'Active',
+    initials: 'LC',
+  },
+  {
+    id: 'p3',
+    name: 'Sofia Alvarez',
+    email: 'sofia@northstarlabs.example',
+    role: 'Member',
+    status: 'Pending',
+    initials: 'SA',
+  },
 ];
 const DEMO_BILLING: SettingsBillingInfo = {
   planName: 'Team plan',
@@ -76,7 +104,7 @@ const DEMO_BILLING: SettingsBillingInfo = {
   ],
   host: { class: 'block min-w-0' },
   template: `
-    <section hlmCard class="shadow-card">
+    <section hlmCard>
       <div hlmCardHeader>
         <h2 hlmCardTitle>{{ title() }}</h2>
         <p hlmCardDescription>Manage {{ workspaceName() }}.</p>
@@ -98,7 +126,12 @@ const DEMO_BILLING: SettingsBillingInfo = {
               </label>
               <label class="grid gap-1.5 font-medium">
                 Email
-                <input hlmInput type="email" [value]="draft().email" (input)="edit('email', $event)" />
+                <input
+                  hlmInput
+                  type="email"
+                  [value]="draft().email"
+                  (input)="edit('email', $event)"
+                />
               </label>
               <div class="flex items-center justify-between gap-3">
                 <span>Product updates by email</span>
@@ -109,8 +142,8 @@ const DEMO_BILLING: SettingsBillingInfo = {
                 />
               </div>
               <div class="flex items-center gap-3">
-                <button hlmBtn type="submit" size="sm">Save</button>
-                <span class="text-xs text-muted-foreground" aria-live="polite">{{ notice() }}</span>
+                <button hlmBtn type="submit" size="sm">Save changes</button>
+                <span class="text-sm text-muted-foreground" aria-live="polite">{{ notice() }}</span>
               </div>
             </form>
           </div>
@@ -121,7 +154,7 @@ const DEMO_BILLING: SettingsBillingInfo = {
                 <li class="flex items-center justify-between gap-3 py-3">
                   <div class="min-w-0">
                     <p class="truncate font-medium">{{ person.name }}</p>
-                    <p class="truncate text-xs text-muted-foreground">{{ person.email }}</p>
+                    <p class="truncate text-sm text-muted-foreground">{{ person.email }}</p>
                   </div>
                   <span hlmBadge variant="secondary">
                     {{ person.status === 'Pending' ? 'Invited' : person.role }}
@@ -135,31 +168,37 @@ const DEMO_BILLING: SettingsBillingInfo = {
 
           <div hlmTabsContent="billing" class="grid gap-3 pt-4 text-sm">
             <p class="flex justify-between gap-3">
-              <span class="font-medium">{{ billing().planName }}</span><span>{{ billing().priceLabel }}</span>
+              <span class="font-medium">{{ billing().planName }}</span><span>{{
+                billing().priceLabel
+              }}</span>
             </p>
             <div class="grid gap-1.5">
               {{ billing().seatsUsed }} of {{ billing().seatsLimit }} seats used
-              <div class="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <div class="h-1 overflow-hidden rounded-full bg-accent" aria-hidden="true">
                 <div
                   class="h-full rounded-full bg-primary"
                   [style.width.%]="(billing().seatsUsed / billing().seatsLimit) * 100"
                 ></div>
               </div>
             </div>
-            <p class="text-xs text-muted-foreground">
-              Renews {{ billing().renewalDate }} · {{ billing().paymentMethod }}
+            <p class="text-sm text-muted-foreground">
+              Renews {{ billing().renewalDate }}, paid with {{ billing().paymentMethod }}
             </p>
           </div>
 
           <div hlmTabsContent="danger" class="pt-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
               <p>Delete this workspace and everything in it.</p>
               <hlm-dialog (closed)="typed.set('')">
-                <button hlmBtn type="button" variant="destructive" size="sm" hlmDialogTrigger>Delete</button>
+                <button hlmBtn type="button" variant="destructive" size="sm" hlmDialogTrigger>
+                  Delete workspace
+                </button>
                 <hlm-dialog-content *hlmDialogPortal="let ctx">
                   <hlm-dialog-header>
                     <h3 hlmDialogTitle>Delete {{ workspaceName() }}?</h3>
-                    <p hlmDialogDescription>Type the workspace name to confirm. This demo deletes nothing.</p>
+                    <p hlmDialogDescription>
+                      Type the workspace name to confirm. This demo deletes nothing.
+                    </p>
                   </hlm-dialog-header>
                   <input
                     hlmInput
@@ -194,7 +233,7 @@ export class DemoSettingsSections {
   /** Card heading. */
   readonly title = input('Settings');
   /** Name of the workspace being edited. */
-  readonly workspaceName = input('Acme Cloud');
+  readonly workspaceName = input('Northstar Labs');
   /** Profile being edited. */
   readonly profile = input<SettingsProfile>(DEMO_PROFILE);
   /** People listed in the Team tab. */

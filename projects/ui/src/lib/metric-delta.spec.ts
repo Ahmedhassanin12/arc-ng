@@ -13,11 +13,10 @@ describe('ArcMetricDelta', () => {
     fixture.componentRef.setInput('value', 0.126);
     fixture.detectChanges();
 
-    const badge = fixture.nativeElement.querySelector('[data-slot="badge"]') as HTMLElement;
-    expect(badge.getAttribute('data-direction')).toBe('up');
-    expect(badge.className).toContain('bg-success-soft');
-    expect(badge.className).toContain('text-success');
-    expect(badge.textContent).toContain('12.6%');
+    const delta = fixture.nativeElement.querySelector('[data-slot="metric-delta"]') as HTMLElement;
+    expect(delta.getAttribute('data-direction')).toBe('up');
+    expect(delta.className).toContain('text-success');
+    expect(delta.textContent).toContain('12.6%');
     expect(fixture.nativeElement.querySelector('.sr-only')?.textContent?.trim()).toBe('Up');
   });
 
@@ -26,17 +25,16 @@ describe('ArcMetricDelta', () => {
     fixture.componentRef.setInput('value', -0.06);
     fixture.detectChanges();
 
-    const badge = fixture.nativeElement.querySelector('[data-slot="badge"]') as HTMLElement;
-    expect(badge.getAttribute('data-direction')).toBe('down');
-    expect(badge.className).toContain('bg-danger-soft');
+    const delta = fixture.nativeElement.querySelector('[data-slot="metric-delta"]') as HTMLElement;
+    expect(delta.getAttribute('data-direction')).toBe('down');
+    expect(delta.className).toContain('text-danger');
     expect(fixture.nativeElement.querySelector('.sr-only')?.textContent?.trim()).toBe('Down');
 
     fixture.componentRef.setInput('lowerIsBetter', true);
     fixture.detectChanges();
 
-    expect(badge.className).toContain('bg-success-soft');
-    expect(badge.className).toContain('text-success');
-    expect(badge.textContent).toContain('6%');
+    expect(delta.className).toContain('text-success');
+    expect(delta.textContent).toContain('6%');
   });
 
   it('renders neutral muted style and No change for zero', () => {
@@ -44,9 +42,9 @@ describe('ArcMetricDelta', () => {
     fixture.componentRef.setInput('value', 0);
     fixture.detectChanges();
 
-    const badge = fixture.nativeElement.querySelector('[data-slot="badge"]') as HTMLElement;
-    expect(badge.getAttribute('data-direction')).toBe('flat');
-    expect(badge.className).toContain('bg-muted');
+    const delta = fixture.nativeElement.querySelector('[data-slot="metric-delta"]') as HTMLElement;
+    expect(delta.getAttribute('data-direction')).toBe('flat');
+    expect(delta.className).toContain('text-muted-foreground');
     expect(fixture.nativeElement.querySelector('svg')).toBeNull();
     expect(fixture.nativeElement.querySelector('.sr-only')?.textContent?.trim()).toBe('No change');
   });

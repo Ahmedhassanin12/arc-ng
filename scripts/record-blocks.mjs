@@ -105,7 +105,7 @@ async function run() {
             await page.waitForTimeout(200);
           }
 
-          // Allow arc-rise & count-up entrance animation to play out
+          // Let fonts and charts settle
           await page.waitForTimeout(900);
 
           // Save canonical preview PNG (16:9 light)

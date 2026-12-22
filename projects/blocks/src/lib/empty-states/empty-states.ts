@@ -5,23 +5,19 @@ import {
   lucideInbox,
   lucideLock,
   lucideSearchX,
-  lucideSparkles,
+  lucideClock,
   lucideTriangleAlert,
   lucideWifiOff,
 } from '@ng-icons/lucide';
 
 export type EmptyStateVariant =
-  | 'no-data'
-  | 'no-results'
-  | 'error'
-  | 'no-access'
-  | 'offline'
-  | 'coming-soon';
+  'no-data' | 'no-results' | 'error' | 'no-access' | 'offline' | 'coming-soon';
 
 interface VariantPreset {
   readonly icon: string;
   readonly title: string;
   readonly description: string;
+  /** Icon colour. */
   readonly toneClass: string;
 }
 
@@ -30,37 +26,37 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
     icon: 'lucideInbox',
     title: 'No items yet',
     description: 'Get started by creating your first item or importing data.',
-    toneClass: 'bg-muted text-muted-foreground',
+    toneClass: 'text-muted-foreground',
   },
   'no-results': {
     icon: 'lucideSearchX',
     title: 'No matching results',
     description: 'Try adjusting your search query or clearing active filters.',
-    toneClass: 'bg-accent text-accent-foreground',
+    toneClass: 'text-muted-foreground',
   },
   error: {
     icon: 'lucideTriangleAlert',
-    title: 'Something went wrong',
-    description: 'We could not load this content right now. Please try again.',
-    toneClass: 'bg-danger-soft text-danger',
+    title: 'This content did not load',
+    description: 'Check your connection, then try again.',
+    toneClass: 'text-danger',
   },
   'no-access': {
     icon: 'lucideLock',
-    title: 'Access restricted',
-    description: 'You do not have permission to view this section. Contact an admin.',
-    toneClass: 'bg-warning-soft text-warning',
+    title: 'You do not have access',
+    description: 'Ask a workspace admin for permission to view this section.',
+    toneClass: 'text-warning',
   },
   offline: {
     icon: 'lucideWifiOff',
     title: 'You are offline',
     description: 'Check your network connection and retry once back online.',
-    toneClass: 'bg-muted text-muted-foreground',
+    toneClass: 'text-muted-foreground',
   },
   'coming-soon': {
-    icon: 'lucideSparkles',
+    icon: 'lucideClock',
     title: 'Coming soon',
     description: 'This view is in development and will be available in an upcoming release.',
-    toneClass: 'bg-accent text-accent-foreground',
+    toneClass: 'text-muted-foreground',
   },
 };
 
@@ -86,33 +82,32 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
       lucideTriangleAlert,
       lucideLock,
       lucideWifiOff,
-      lucideSparkles,
+      lucideClock,
     }),
   ],
   host: { class: 'block min-w-0' },
   template: `
     <div
-      class="flex h-full flex-col items-center justify-center rounded-xl border border-dashed bg-card text-center text-card-foreground"
+      class="flex h-full flex-col items-center justify-center rounded-lg border border-dashed bg-card text-center text-card-foreground"
       [class]="compact() ? 'px-4 py-8' : 'px-6 py-12'"
-      [style.animation]="'arc-rise var(--duration-slow) var(--ease-out) both'"
     >
       @if (loading()) {
-        <div class="flex flex-col items-center gap-3" aria-busy="true" aria-label="Loading empty state">
-          <hlm-skeleton class="size-12 rounded-full" />
+        <div
+          class="flex flex-col items-center gap-3"
+          aria-busy="true"
+          aria-label="Loading empty state"
+        >
+          <hlm-skeleton class="size-5" />
           <hlm-skeleton class="h-4 w-36" />
           <hlm-skeleton class="h-3.5 w-52" />
         </div>
       } @else {
-        <span
-          class="grid size-12 place-items-center rounded-full ring-8 ring-muted/40"
-          [class]="preset().toneClass"
-          aria-hidden="true"
-        >
-          <ng-icon [name]="preset().icon" class="size-5" />
+        <span [class]="preset().toneClass" aria-hidden="true">
+          <ng-icon [name]="preset().icon" class="block size-5" />
         </span>
 
-        <h3 class="mt-5 text-sm font-semibold text-foreground">{{ resolvedTitle() }}</h3>
-        <p class="mt-1.5 max-w-xs text-sm text-muted-foreground">{{ resolvedDescription() }}</p>
+        <h3 class="mt-3 text-sm font-semibold text-foreground">{{ resolvedTitle() }}</h3>
+        <p class="mt-1 max-w-xs text-sm text-muted-foreground">{{ resolvedDescription() }}</p>
 
         @if (primaryActionLabel() || secondaryActionLabel()) {
           <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
@@ -122,7 +117,13 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
               </button>
             }
             @if (secondaryActionLabel()) {
-              <button hlmBtn variant="outline" size="sm" type="button" (click)="secondaryAction.emit()">
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                type="button"
+                (click)="secondaryAction.emit()"
+              >
                 {{ secondaryActionLabel() }}
               </button>
             }

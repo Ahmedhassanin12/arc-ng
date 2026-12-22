@@ -66,7 +66,9 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
       expect(el.querySelectorAll('article').length).toBe(4);
 
       // Move first Backlog card to In Progress
-      const moveNext = el.querySelector('button[aria-label="Move Add webhook retry backoff right"]') as HTMLButtonElement;
+      const moveNext = el.querySelector(
+        'button[aria-label="Move Add webhook retry backoff right"]',
+      ) as HTMLButtonElement;
       moveNext.click();
       fixture.detectChanges();
       expect(el.querySelectorAll('article').length).toBe(4);
@@ -117,7 +119,7 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
 
       // Apply banner
       const applyBtn = Array.from(el.querySelectorAll('button')).find(
-        (b) => b.textContent?.trim() === 'Apply',
+        (b) => b.textContent?.trim() === 'Apply dates',
       ) as HTMLButtonElement;
       applyBtn.click();
       fixture.detectChanges();

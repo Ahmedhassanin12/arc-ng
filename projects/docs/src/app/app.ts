@@ -68,7 +68,7 @@ import { ThemeService } from './theme.service';
         <button
           type="button"
           (click)="theme.toggle()"
-          class="shrink-0 rounded-lg border bg-card px-3 py-1.5 text-xs font-medium shadow-card outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          class="shrink-0 rounded-lg border bg-card px-3 py-1.5 text-xs font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
         >
           {{ theme.dark() ? 'Light' : 'Dark' }} mode
         </button>
@@ -79,7 +79,7 @@ import { ThemeService } from './theme.service';
       </main>
 
       <footer class="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-6 text-xs text-muted-foreground">
-        <p>{{ site.brandName }} · Built with Angular 22, Tailwind CSS v4, and &#64;spartan-ng/brain.</p>
+        <p>{{ site.brandName }} is built with Angular 22, Tailwind CSS v4, and &#64;spartan-ng/brain.</p>
         <div class="flex flex-wrap items-center gap-4">
           <a routerLink="/blocks" class="outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Blocks</a>
           <a routerLink="/templates" class="outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Templates</a>

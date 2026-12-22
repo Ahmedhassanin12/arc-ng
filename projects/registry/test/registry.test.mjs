@@ -50,16 +50,44 @@ function luminance([l, c, h]) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
 }
 
-test('status text meets WCAG AA (4.5:1) on its soft background in both themes', () => {
+/** Every text or edge colour, the surfaces it may sit on, and the ratio it needs. */
+const SURFACES = ['background', 'card', 'popover', 'muted'];
+const CONTRAST = [
+  ...['foreground', 'muted-foreground', 'success', 'warning', 'danger'].map((fg) => [fg, SURFACES, 4.5]),
+  ['primary', SURFACES, 4.5],
+  ['accent-foreground', ['accent'], 4.5],
+  ['muted-foreground', ['accent'], 4.5],
+  ['primary-foreground', ['primary', 'primary-hover'], 4.5],
+  ['destructive-foreground', ['destructive'], 4.5],
+  ...['success', 'warning', 'danger'].map((status) => [status, [`${status}-soft`], 4.5]),
+  ...['success', 'warning', 'danger'].map((status) => ['foreground', [`${status}-soft`], 4.5]),
+  ['input', SURFACES, 3],
+  ['ring', SURFACES, 3],
+  ...['1', '2', '3', '4', '5', '6', 'past'].map((n) => [`chart-${n}`, ['card'], 3]),
+];
+
+test('every text, control edge and chart colour meets its contrast target in both themes', () => {
   const css = read('projects/ui/src/styles/tokens.css');
-  const themes = { light: css.match(/:root \{([\s\S]*?)\n\}/)[1], dark: css.match(/\n\.dark \{([\s\S]*?)\n\}/)[1] };
-  for (const [theme, block] of Object.entries(themes)) {
-    const token = (name) =>
-      block.match(new RegExp(`--${name}: oklch\\(([\\d. ]+)\\)`))[1].split(' ').map(Number);
-    for (const status of ['success', 'warning', 'danger']) {
-      const [x, y] = [luminance(token(status)), luminance(token(`${status}-soft`))];
-      const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-      assert.ok(ratio >= 4.5, `${theme} ${status}: ${ratio.toFixed(2)}`);
+  const parse = (block) => Object.fromEntries([...block.matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]));
+  const light = parse(css.match(/:root \{([\s\S]*?)\n\}/)[1]);
+  const themes = { light, dark: { ...light, ...parse(css.match(/\n\.dark \{([\s\S]*?)\n\}/)[1]) } };
+  const failures = [];
+  for (const [theme, tokens] of Object.entries(themes)) {
+    const color = (name) => {
+      const value = tokens[name];
+      const alias = value?.match(/^var\(--([\w-]+)\)$/);
+      if (alias) return color(alias[1]);
+      const oklch = value?.match(/^oklch\(([\d. ]+)\)$/);
+      assert.ok(oklch, `${theme} --${name} is not an opaque oklch colour: ${value}`);
+      return luminance(oklch[1].split(' ').map(Number));
+    };
+    for (const [fg, surfaces, min] of CONTRAST) {
+      for (const bg of surfaces) {
+        const [x, y] = [color(fg), color(bg)];
+        const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+        if (ratio < min) failures.push(`${theme} ${fg} on ${bg}: ${ratio.toFixed(2)}, needs ${min}`);
+      }
     }
   }
+  assert.deepEqual(failures, []);
 });

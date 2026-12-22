@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCheck } from '@ng-icons/lucide';
+import { lucideCheck, lucideMinus } from '@ng-icons/lucide';
 import { BrnCheckbox } from '@spartan-ng/brain/checkbox';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 import { hlm } from '@arc-ng/ui/utils';
@@ -30,7 +30,7 @@ export const HLM_CHECKBOX_VALUE_ACCESSOR = {
   exportAs: 'hlmCheckbox',
   imports: [BrnCheckbox, NgIcon],
   providers: [HLM_CHECKBOX_VALUE_ACCESSOR],
-  viewProviders: [provideIcons({ lucideCheck })],
+  viewProviders: [provideIcons({ lucideCheck, lucideMinus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'contents peer',
@@ -61,7 +61,7 @@ export const HLM_CHECKBOX_VALUE_ACCESSOR = {
         <span
           class="[&>ng-icon]:text-[length:--spacing(3.5)] flex items-center justify-center text-current transition-none"
         >
-          <ng-icon name="lucideCheck" />
+          <ng-icon [name]="indeterminate() ? 'lucideMinus' : 'lucideCheck'" />
         </span>
       }
     </brn-checkbox>
@@ -72,7 +72,7 @@ export class HlmCheckbox implements ControlValueAccessor {
 
   protected readonly _computedClass = computed(() =>
     hlm(
-      'border-input dark:bg-input/30 data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary data-checked:border-primary data-[matches-spartan-invalid=true]:aria-checked:border-primary data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 focus-visible:border-ring focus-visible:ring-ring/50 data-[matches-spartan-invalid=true]:ring-destructive/20 dark:data-[matches-spartan-invalid=true]:ring-destructive/40 flex size-4 items-center justify-center rounded-[4px] border shadow-xs transition-shadow group-has-disabled/field:opacity-50 focus-visible:ring-3 data-[matches-spartan-invalid=true]:ring-3 peer shrink-0 cursor-default outline-none disabled:cursor-not-allowed disabled:opacity-50',
+      'border-input data-checked:bg-primary data-checked:text-primary-foreground data-checked:border-primary data-[matches-spartan-invalid=true]:aria-checked:border-primary data-[matches-spartan-invalid=true]:border-destructive focus-visible:ring-ring data-[matches-spartan-invalid=true]:ring-destructive/20 flex size-4 items-center justify-center relative rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 border group-has-disabled/field:opacity-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[matches-spartan-invalid=true]:ring-3 peer shrink-0 cursor-pointer outline-none disabled:cursor-not-allowed disabled:opacity-50',
       this.userClass(),
       this._errorStateClass(),
     ),
@@ -129,7 +129,7 @@ export class HlmCheckbox implements ControlValueAccessor {
   );
   protected readonly _errorStateClass = computed(() =>
     this._spartanInvalid()
-      ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40'
+      ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20 '
       : '',
   );
 

@@ -29,7 +29,7 @@ import {
   ],
   template: `
     <header class="mb-8">
-      <h1 class="text-2xl font-semibold tracking-tight">Spartan Helm Primitives</h1>
+      <h1 class="text-2xl font-semibold">Spartan Helm Primitives</h1>
       <p class="mt-1 text-sm text-muted-foreground">
         All 10 generated helm components styled directly by Arc-NG design tokens in light and dark modes.
       </p>
@@ -37,7 +37,7 @@ import {
 
     <div class="grid gap-6 md:grid-cols-2">
       <!-- 1. Button -->
-      <section class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+      <section class="rounded-lg border bg-card p-6 text-card-foreground">
         <h2 class="text-base font-semibold">Button</h2>
         <p class="mt-1 mb-4 text-sm text-muted-foreground">Variants and sizes.</p>
         <div class="flex flex-wrap items-center gap-2">
@@ -58,7 +58,7 @@ import {
       </section>
 
       <!-- 2. Input -->
-      <section class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+      <section class="rounded-lg border bg-card p-6 text-card-foreground">
         <h2 class="text-base font-semibold">Input</h2>
         <p class="mt-1 mb-4 text-sm text-muted-foreground">Text, email, and disabled states.</p>
         <div class="grid gap-3">
@@ -67,14 +67,14 @@ import {
             <input
               hlmInput
               type="text"
-              placeholder="Acme Analytics"
+              placeholder="Northstar Analytics"
               [value]="workspaceName()"
               (input)="onWorkspaceNameInput($event)"
             />
           </label>
           <label class="grid gap-1.5 text-sm font-medium">
             Email
-            <input hlmInput type="email" placeholder="team@acme.dev" />
+            <input hlmInput type="email" placeholder="team@northstarlabs.example" />
           </label>
           <label class="grid gap-1.5 text-sm font-medium text-muted-foreground">
             Read-only key
@@ -87,7 +87,7 @@ import {
       </section>
 
       <!-- 3. Checkbox -->
-      <section class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+      <section class="rounded-lg border bg-card p-6 text-card-foreground">
         <h2 class="text-base font-semibold">Checkbox</h2>
         <p class="mt-1 mb-4 text-sm text-muted-foreground">Accessible boolean selection.</p>
         <div class="grid gap-3 text-sm">
@@ -107,7 +107,7 @@ import {
       </section>
 
       <!-- 4. Select -->
-      <section class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+      <section class="rounded-lg border bg-card p-6 text-card-foreground">
         <h2 class="text-base font-semibold">Select</h2>
         <p class="mt-1 mb-4 text-sm text-muted-foreground">Accessible listbox overlay.</p>
         <div class="flex flex-wrap items-center gap-4">
@@ -135,7 +135,7 @@ import {
       </section>
 
       <!-- 5. Dropdown Menu -->
-      <section class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+      <section class="rounded-lg border bg-card p-6 text-card-foreground">
         <h2 class="text-base font-semibold">Dropdown Menu</h2>
         <p class="mt-1 mb-4 text-sm text-muted-foreground">Keyboard-navigable action menu.</p>
         <div class="flex flex-wrap items-center gap-4">
@@ -181,7 +181,7 @@ import {
       </section>
 
       <!-- 6. Popover & 7. Tooltip -->
-      <section class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+      <section class="rounded-lg border bg-card p-6 text-card-foreground">
         <h2 class="text-base font-semibold">Popover &amp; Tooltip</h2>
         <p class="mt-1 mb-4 text-sm text-muted-foreground">Floating anchored overlays.</p>
         <div class="flex flex-wrap items-center gap-3">
@@ -216,7 +216,7 @@ import {
       </section>
 
       <!-- 8. Dialog -->
-      <section class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+      <section class="rounded-lg border bg-card p-6 text-card-foreground">
         <h2 class="text-base font-semibold">Dialog</h2>
         <p class="mt-1 mb-4 text-sm text-muted-foreground">Focus-trapped modal overlay.</p>
         <div class="flex flex-wrap items-center gap-4">
@@ -250,7 +250,7 @@ import {
       </section>
 
       <!-- 9. Skeleton -->
-      <section class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+      <section class="rounded-lg border bg-card p-6 text-card-foreground">
         <h2 class="text-base font-semibold">Skeleton</h2>
         <p class="mt-1 mb-4 text-sm text-muted-foreground">Loading placeholders respecting reduced motion.</p>
         <div class="flex items-center gap-4">
@@ -267,7 +267,7 @@ import {
       </section>
 
       <!-- 10. Tabs -->
-      <section class="rounded-xl border bg-card p-6 text-card-foreground shadow-card md:col-span-2">
+      <section class="rounded-lg border bg-card p-6 text-card-foreground md:col-span-2">
         <h2 class="text-base font-semibold">Tabs</h2>
         <p class="mt-1 mb-4 text-sm text-muted-foreground">Keyboard-accessible tabbed views.</p>
         <hlm-tabs tab="overview" class="w-full">

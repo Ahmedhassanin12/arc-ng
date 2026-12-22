@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
 import {
   HlmAvatarImports,
   HlmButtonImports,
@@ -42,7 +50,7 @@ export interface TopBarMenuItem {
 }
 
 const DEMO_TRAIL: readonly TopBarBreadcrumb[] = [
-  { id: 'home', label: 'Acme Cloud' },
+  { id: 'home', label: 'Northstar Labs' },
   { id: 'reports', label: 'Reports' },
 ];
 const DEMO_COMMANDS: readonly TopBarCommand[] = [
@@ -51,8 +59,20 @@ const DEMO_COMMANDS: readonly TopBarCommand[] = [
   { id: 'invite', label: 'Invite a teammate', group: 'Actions' },
 ];
 const DEMO_ALERTS: readonly TopBarNotification[] = [
-  { id: 'n1', title: 'Export finished', description: 'Your December report is ready.', time: '4m ago', tone: 'success' },
-  { id: 'n2', title: 'Usage at 80%', description: 'API calls are close to the plan limit.', time: '1h ago', tone: 'warning' },
+  {
+    id: 'n1',
+    title: 'Export finished',
+    description: 'Your December report is ready.',
+    time: '4m ago',
+    tone: 'success',
+  },
+  {
+    id: 'n2',
+    title: 'Usage at 80%',
+    description: 'API calls are close to the plan limit.',
+    time: '1h ago',
+    tone: 'warning',
+  },
 ];
 const DEMO_MENU: readonly TopBarMenuItem[] = [
   { id: 'account', label: 'Account' },
@@ -78,8 +98,15 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
   providers: [provideIcons({ lucideBell, lucideChevronRight, lucideMenu, lucideSearch })],
   host: { class: 'block min-w-0' },
   template: `
-    <div class="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-card-foreground shadow-card">
-      <button hlmBtn type="button" variant="ghost" size="icon" aria-label="Toggle menu" (click)="menuToggle.emit()">
+    <div class="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-card-foreground">
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Toggle menu"
+        (click)="menuToggle.emit()"
+      >
         <ng-icon name="lucideMenu" aria-hidden="true" />
       </button>
 
@@ -88,7 +115,9 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
           @for (crumb of breadcrumbs(); track crumb.id; let last = $last) {
             <li
               class="items-center gap-1 truncate"
-              [class]="last ? 'flex font-medium text-foreground' : 'hidden text-muted-foreground sm:flex'"
+              [class]="
+                last ? 'flex font-medium text-foreground' : 'hidden text-muted-foreground sm:flex'
+              "
               [attr.aria-current]="last ? 'page' : null"
             >
               {{ crumb.label }}
@@ -118,7 +147,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
             [value]="term()"
             (input)="onTerm($event)"
           />
-          <ul class="grid gap-1">
+          <ul class="grid h-72 content-start gap-1 overflow-y-auto">
             @for (command of matches(); track command.id) {
               <li>
                 <button
@@ -129,11 +158,15 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
                   (click)="run(command); ctx.close()"
                 >
                   <span>{{ command.label }}</span>
-                  <span class="text-xs text-muted-foreground">{{ command.shortcut ?? command.group }}</span>
+                  <span class="text-xs text-muted-foreground">{{
+                    command.shortcut ?? command.group
+                  }}</span>
                 </button>
               </li>
             } @empty {
-              <li class="py-4 text-center text-sm text-muted-foreground">Nothing matches “{{ term() }}”</li>
+              <li class="py-4 text-center text-sm text-muted-foreground">
+                Nothing matches “{{ term() }}”
+              </li>
             }
           </ul>
         </hlm-dialog-content>
@@ -151,13 +184,23 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
         >
           <ng-icon name="lucideBell" aria-hidden="true" />
           @if (unread() > 0) {
-            <span class="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary" aria-hidden="true"></span>
+            <span
+              class="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary"
+              aria-hidden="true"
+            ></span>
           }
         </button>
         <hlm-popover-content *hlmPopoverPortal>
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-semibold">Notifications</h3>
-            <button hlmBtn type="button" variant="ghost" size="xs" [disabled]="unread() === 0" (click)="clearUnread()">
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="xs"
+              [disabled]="unread() === 0"
+              (click)="clearUnread()"
+            >
               Mark all read
             </button>
           </div>
@@ -166,12 +209,16 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
               <li class="text-sm">
                 <p class="flex justify-between gap-2 font-medium">
                   {{ alert.title }}
-                  <span class="shrink-0 text-xs font-normal text-muted-foreground">{{ alert.time }}</span>
+                  <span class="shrink-0 text-xs font-normal text-muted-foreground">{{
+                    alert.time
+                  }}</span>
                 </p>
-                <p class="text-xs text-muted-foreground">{{ alert.description }}</p>
+                <p class="text-muted-foreground">{{ alert.description }}</p>
               </li>
             } @empty {
-              <li class="text-sm text-muted-foreground">You're all caught up.</li>
+              <li class="text-sm text-muted-foreground">
+                No notifications. New ones will appear here.
+              </li>
             }
           </ul>
         </hlm-popover-content>
@@ -183,7 +230,9 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
         [attr.aria-label]="'Account menu for ' + user().name"
         [hlmDropdownMenuTrigger]="accountMenu"
       >
-        <hlm-avatar size="sm"><span hlmAvatarFallback>{{ user().initials }}</span></hlm-avatar>
+        <hlm-avatar size="sm"
+          ><span hlmAvatarFallback>{{ user().initials }}</span></hlm-avatar
+        >
       </button>
       <ng-template #accountMenu>
         <hlm-dropdown-menu class="w-48">
@@ -215,7 +264,11 @@ export class DemoTopBar {
   /** Alerts listed in the bell popover. */
   readonly notifications = input<readonly TopBarNotification[]>(DEMO_ALERTS);
   /** Signed-in person. */
-  readonly user = input<TopBarUser>({ name: 'Maya Patel', email: 'maya@acme.example', initials: 'MP' });
+  readonly user = input<TopBarUser>({
+    name: 'Maya Patel',
+    email: 'maya@northstarlabs.example',
+    initials: 'MP',
+  });
   /** Entries of the account menu. */
   readonly userMenuItems = input<readonly TopBarMenuItem[]>(DEMO_MENU);
 
@@ -228,7 +281,9 @@ export class DemoTopBar {
 
   protected readonly term = signal('');
   protected readonly status = signal('');
-  protected readonly unread = linkedSignal(() => this.notifications().filter((n) => !n.read).length);
+  protected readonly unread = linkedSignal(
+    () => this.notifications().filter((n) => !n.read).length,
+  );
   protected readonly matches = computed(() => {
     const term = this.term().trim().toLowerCase();
     return this.commands().filter((c) => c.label.toLowerCase().includes(term));

@@ -14,9 +14,22 @@ export interface UploadFileItem {
 
 const DEMO_LIMIT_MB = 10;
 const DEMO_FILES: readonly UploadFileItem[] = [
-  { id: 'd1', name: 'brand-guidelines.pdf', sizeBytes: 2_300_000, progress: 100, status: 'complete' },
+  {
+    id: 'd1',
+    name: 'brand-guidelines.pdf',
+    sizeBytes: 2_300_000,
+    progress: 100,
+    status: 'complete',
+  },
   { id: 'd2', name: 'customer-import.csv', sizeBytes: 860_000, progress: 45, status: 'uploading' },
-  { id: 'd3', name: 'product-tour.mov', sizeBytes: 6_100_000, progress: 0, status: 'error', error: 'Connection lost' },
+  {
+    id: 'd3',
+    name: 'product-tour.mov',
+    sizeBytes: 6_100_000,
+    progress: 0,
+    status: 'error',
+    error: 'Connection lost',
+  },
 ];
 
 /**
@@ -30,14 +43,14 @@ const DEMO_FILES: readonly UploadFileItem[] = [
   providers: [provideIcons({ lucideFile, lucideUpload, lucideX })],
   host: { class: 'block min-w-0' },
   template: `
-    <section hlmCard class="shadow-card">
+    <section hlmCard>
       <div hlmCardHeader>
         <h2 hlmCardTitle>{{ title() }}</h2>
         <p hlmCardDescription>{{ description() }}</p>
       </div>
       <div hlmCardContent class="grid gap-4">
         <div
-          class="grid justify-items-center gap-2 rounded-lg border border-dashed p-6 text-center transition-colors"
+          class="grid justify-items-center gap-2 rounded-md border border-dashed border-input p-6 text-center transition-colors"
           [class.bg-accent]="hovering()"
           (dragover)="$event.preventDefault(); hovering.set(true)"
           (dragleave)="hovering.set(false)"
@@ -45,36 +58,61 @@ const DEMO_FILES: readonly UploadFileItem[] = [
         >
           <ng-icon name="lucideUpload" class="text-muted-foreground" aria-hidden="true" />
           <p class="text-sm">Drop files here, up to {{ limit }} MB each</p>
-          <button hlmBtn type="button" variant="outline" size="sm" (click)="picker.click()">Browse files</button>
-          <input #picker type="file" multiple class="hidden" aria-label="Choose files" (change)="onPick(picker)" />
-          <p class="text-xs text-muted-foreground">Demo only: files stay in your browser.</p>
+          <button hlmBtn type="button" variant="outline" size="sm" (click)="picker.click()">
+            Browse files
+          </button>
+          <input
+            #picker
+            type="file"
+            multiple
+            class="hidden"
+            aria-label="Choose files"
+            (change)="onPick(picker)"
+          />
+          <p class="text-sm text-muted-foreground">Demo only: files stay in your browser.</p>
         </div>
 
-        <ul class="grid gap-2">
+        <ul class="divide-y">
           @for (file of files(); track file.id) {
-            <li class="flex items-center gap-3 rounded-lg border p-3 text-sm">
-              <ng-icon name="lucideFile" class="shrink-0 text-muted-foreground" aria-hidden="true" />
+            <li class="flex items-center min-h-16 gap-3 py-3 text-sm">
+              <ng-icon
+                name="lucideFile"
+                class="shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
               <div class="min-w-0 flex-1">
                 <p class="truncate font-medium">{{ file.name }}</p>
                 @if (file.status === 'uploading') {
                   <div
-                    class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"
+                    class="mt-2 h-1 overflow-hidden rounded-full bg-muted"
                     role="progressbar"
                     aria-valuemin="0"
                     aria-valuemax="100"
                     [attr.aria-valuenow]="file.progress"
                     [attr.aria-label]="'Uploading ' + file.name"
                   >
-                    <div class="h-full rounded-full bg-primary" [style.width.%]="file.progress"></div>
+                    <div
+                      class="h-full rounded-full bg-primary"
+                      [style.width.%]="file.progress"
+                    ></div>
                   </div>
                 } @else {
-                  <p class="text-xs" [class]="file.status === 'error' ? 'text-danger' : 'text-muted-foreground'">
-                    {{ file.status === 'error' ? file.error : megabytes(file.sizeBytes) + ' · ' + file.status }}
+                  <p
+                    class="text-sm"
+                    [class]="file.status === 'error' ? 'text-danger' : 'text-muted-foreground'"
+                  >
+                    {{
+                      file.status === 'error'
+                        ? file.error
+                        : megabytes(file.sizeBytes) + ', ' + file.status
+                    }}
                   </p>
                 }
               </div>
               @if (file.status === 'error' && file.sizeBytes <= limit * 1_000_000) {
-                <button hlmBtn type="button" variant="outline" size="xs" (click)="finish(file.id)">Retry</button>
+                <button hlmBtn type="button" variant="outline" size="xs" (click)="finish(file.id)">
+                  Retry
+                </button>
               }
               <button
                 hlmBtn
@@ -88,7 +126,9 @@ const DEMO_FILES: readonly UploadFileItem[] = [
               </button>
             </li>
           } @empty {
-            <li class="py-4 text-center text-sm text-muted-foreground">No files yet.</li>
+            <li class="py-4 text-center text-sm text-muted-foreground">
+              Files you add will appear here.
+            </li>
           }
         </ul>
       </div>
@@ -120,7 +160,9 @@ export class DemoFileUpload {
 
   protected finish(id: string): void {
     this.files.update((list) =>
-      list.map((f) => (f.id === id ? { ...f, status: 'complete', progress: 100, error: undefined } : f)),
+      list.map((f) =>
+        f.id === id ? { ...f, status: 'complete', progress: 100, error: undefined } : f,
+      ),
     );
   }
 

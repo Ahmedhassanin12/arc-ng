@@ -1,14 +1,13 @@
 {
   "name": "pricing-picker",
   "title": "Pricing / Plan Picker",
-  "description": "Responsive pricing cards with monthly/annual segmented toggle, animated prices, savings pill, highlighted recommended tier, feature checklist, skeletons, and empty state.",
+  "description": "Plans side by side in one panel with monthly/annual switch, animated prices, savings note, recommended plan, feature checklist, skeletons, and empty state.",
   "tier": "free",
   "category": "marketing",
   "files": ["pricing-picker.ts"],
   "uiDependencies": [
     "badge",
     "button",
-    "card",
     "count-up",
     "segmented",
     "skeleton",

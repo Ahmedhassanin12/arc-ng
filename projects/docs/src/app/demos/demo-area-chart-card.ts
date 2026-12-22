@@ -12,11 +12,16 @@ export interface AreaChartSeries {
   readonly id: string;
   readonly label: string;
   readonly points: readonly { readonly label: string; readonly value: number }[];
-  readonly tone?: 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5';
+  readonly tone?: 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5' | 'chart-6';
 }
 
-function demoSeries(labels: readonly string[], web: readonly number[], mobile: readonly number[]): readonly AreaChartSeries[] {
-  const points = (values: readonly number[]) => values.map((value, i) => ({ label: labels[i], value }));
+function demoSeries(
+  labels: readonly string[],
+  web: readonly number[],
+  mobile: readonly number[],
+): readonly AreaChartSeries[] {
+  const points = (values: readonly number[]) =>
+    values.map((value, i) => ({ label: labels[i], value }));
   return [
     { id: 'web', label: 'Web', tone: 'chart-1', points: points(web) },
     { id: 'mobile', label: 'Mobile', tone: 'chart-2', points: points(mobile) },
@@ -24,8 +29,16 @@ function demoSeries(labels: readonly string[], web: readonly number[], mobile: r
 }
 
 const DEMO_SERIES: Readonly<Record<string, readonly AreaChartSeries[]>> = {
-  '7d': demoSeries(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], [1300, 1520, 1480, 1760, 1990, 1640, 1870], [480, 560, 610, 640, 820, 900, 860]),
-  '30d': demoSeries(['Nov 24', 'Dec 1', 'Dec 8', 'Dec 15', 'Dec 22'], [7200, 8100, 8900, 10400, 11800], [2600, 3100, 3900, 4300, 5200]),
+  '7d': demoSeries(
+    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    [1300, 1520, 1480, 1760, 1990, 1640, 1870],
+    [480, 560, 610, 640, 820, 900, 860],
+  ),
+  '30d': demoSeries(
+    ['Nov 24', 'Dec 1', 'Dec 8', 'Dec 15', 'Dec 22'],
+    [7200, 8100, 8900, 10400, 11800],
+    [2600, 3100, 3900, 4300, 5200],
+  ),
   '90d': demoSeries(['Oct', 'Nov', 'Dec'], [28400, 33900, 41200], [9800, 12600, 17100]),
 };
 const DEMO_RANGES = [
@@ -44,13 +57,17 @@ const DEMO_RANGES = [
   imports: [ArcCountUp, ArcMetricDelta, ArcSegmented, HlmCardImports],
   host: { class: 'block min-w-0' },
   template: `
-    <section hlmCard class="shadow-card">
+    <section hlmCard>
       <div class="flex flex-wrap items-start justify-between gap-3 px-6">
         <div>
           <h2 hlmCardTitle>{{ title() }}</h2>
           <p hlmCardDescription>{{ description() }}</p>
           <p class="mt-2 flex items-center gap-2">
-            <arc-count-up class="text-2xl font-semibold" [value]="headline()" [format]="valueFormat()" />
+            <arc-count-up
+              class="text-figure font-semibold"
+              [value]="headline()"
+              [format]="valueFormat()"
+            />
             @if (headlineDelta() !== undefined) {
               <arc-metric-delta [value]="headlineDelta()!" />
             }
@@ -60,23 +77,26 @@ const DEMO_RANGES = [
       </div>
 
       <div hlmCardContent>
-        <ul class="mb-3 flex flex-wrap gap-4 text-xs text-muted-foreground" aria-label="Legend">
-          @for (line of lines(); track line.id) {
-            <li class="flex items-center gap-1.5">
-              <span class="h-0.5 w-3 rounded-full" [style.background]="line.color" aria-hidden="true"></span>
-              {{ line.label }}
-            </li>
-          }
-        </ul>
-
-        <div class="relative h-52" (mouseleave)="active.set(null)">
-          <svg class="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <div class="relative me-10 h-52" (mouseleave)="active.set(null)">
+          <svg
+            class="absolute inset-0 size-full"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
             @for (y of [25, 50, 75, 100]; track y) {
-              <line x1="0" x2="100" [attr.y1]="y" [attr.y2]="y" stroke="var(--border)" vector-effect="non-scaling-stroke" />
+              <line
+                x1="0"
+                x2="100"
+                [attr.y1]="y"
+                [attr.y2]="y"
+                stroke="var(--border)"
+                vector-effect="non-scaling-stroke"
+              />
             }
             @for (line of lines(); track line.id) {
               @if (mode() === 'area') {
-                <polygon [attr.points]="line.fill" [attr.fill]="line.color" opacity="0.12" />
+                <polygon [attr.points]="line.fill" [attr.fill]="line.color" opacity="0.08" />
               }
               <polyline
                 [attr.points]="line.path"
@@ -103,10 +123,31 @@ const DEMO_RANGES = [
             }
           </div>
 
+          @for (line of lines(); track line.id) {
+            <span
+              class="pointer-events-none absolute size-2 -translate-1/2 rounded-full"
+              [style.background]="line.color"
+              [style.left.%]="line.endX"
+              [style.top.%]="line.end"
+              aria-hidden="true"
+            ></span>
+            <span
+              class="pointer-events-none absolute ms-2 -translate-y-1/2 bg-card px-1 text-sm font-medium"
+              [style.left.%]="line.endX"
+              [style.top.%]="line.end"
+            >
+              {{ line.label }}
+            </span>
+          }
+
           @if (current(); as slot) {
-            <div class="pointer-events-none absolute inset-y-0 border-l" [style.left.%]="slot.x" aria-hidden="true">
+            <div
+              class="pointer-events-none absolute inset-y-0 border-l"
+              [style.left.%]="slot.x"
+              aria-hidden="true"
+            >
               <div
-                class="absolute top-0 w-max rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-card-hover"
+                class="absolute top-0 w-max rounded-md border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-popover"
                 [class]="slot.x > 50 ? 'right-2' : 'left-2'"
               >
                 <p class="mb-1 font-medium">{{ slot.label }}</p>
@@ -122,7 +163,7 @@ const DEMO_RANGES = [
           }
         </div>
 
-        <div class="mt-2 flex text-center text-xs text-muted-foreground" aria-hidden="true">
+        <div class="me-10 mt-2 flex text-center text-xs text-muted-foreground" aria-hidden="true">
           @for (slot of slots(); track $index) {
             <span class="min-w-0 flex-1 truncate">{{ slot.label }}</span>
           }
@@ -149,7 +190,7 @@ export class DemoAreaChartCard<R extends string = string> {
   /** Number format for values. */
   readonly valueFormat = input<NumberFormat>('currency');
   /** Filled areas or plain lines. */
-  readonly mode = input<'area' | 'line'>('area');
+  readonly mode = input<'area' | 'line'>('line');
 
   protected readonly active = signal<number | null>(null);
 
@@ -164,14 +205,16 @@ export class DemoAreaChartCard<R extends string = string> {
   protected readonly lines = computed(() => {
     const all = this.shown();
     const top = Math.max(1, ...all.flatMap((s) => s.points.map((p) => p.value))) * 1.1;
-    return all.map((s) => {
+    return all.map((s, index) => {
       const at = (i: number) => ((i + 0.5) / s.points.length) * 100;
       const path = s.points.map((p, i) => `${at(i)},${100 - (p.value / top) * 100}`).join(' ');
       return {
         id: s.id,
         label: s.label,
-        color: `var(--${s.tone ?? 'chart-1'})`,
+        color: `var(--${s.tone ?? `chart-${index + 1}`})`,
         path,
+        endX: at(s.points.length - 1),
+        end: 100 - ((s.points.at(-1)?.value ?? 0) / top) * 100,
         fill: `${at(0)},100 ${path} ${at(s.points.length - 1)},100`,
       };
     });
@@ -181,13 +224,17 @@ export class DemoAreaChartCard<R extends string = string> {
     const all = this.shown();
     const format = new Intl.NumberFormat('en-US', {
       notation: this.valueFormat() === 'compact' ? 'compact' : 'standard',
-      ...(this.valueFormat() === 'currency' && { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }),
+      ...(this.valueFormat() === 'currency' && {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0,
+      }),
     });
     return (all[0]?.points ?? []).map((point, i, points) => {
-      const entries = all.map((s) => ({
+      const entries = all.map((s, index) => ({
         id: s.id,
         label: s.label,
-        color: `var(--${s.tone ?? 'chart-1'})`,
+        color: `var(--${s.tone ?? `chart-${index + 1}`})`,
         text: format.format(s.points[i]?.value ?? 0),
       }));
       return {

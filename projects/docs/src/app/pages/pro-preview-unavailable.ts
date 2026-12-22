@@ -12,11 +12,11 @@ import { SITE_CONFIG } from '../site.config';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, HlmButtonImports],
   template: `
-    <section class="mx-auto max-w-xl rounded-2xl border bg-card p-8 text-center text-card-foreground shadow-card">
+    <section class="mx-auto max-w-xl rounded-lg border bg-card p-8 text-center text-card-foreground">
       <span class="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
         Pro Template
       </span>
-      <h1 class="mt-4 text-2xl font-semibold tracking-tight">Live preview unavailable in public build</h1>
+      <h1 class="mt-4 text-2xl font-semibold">Live preview unavailable in public build</h1>
       <p class="mt-2 text-sm text-muted-foreground">
         This documentation build was generated without the private Pro preview package. Run with
         <code class="rounded bg-muted px-1.5 py-0.5 text-xs">ARC_NG_PRO_DIR</code> set to preview

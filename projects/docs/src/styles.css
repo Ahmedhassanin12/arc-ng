@@ -1,6 +1,13 @@
 @import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
 @import "../../ui/src/styles/tokens.css";
 @import "./generated-pro-sources.css";
+
+/* The page keeps its width when a longer or shorter view opens. */
+html {
+  scrollbar-gutter: stable;
+}
 
 @source "../../ui/src";
 @source "../../blocks/src";

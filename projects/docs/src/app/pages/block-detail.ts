@@ -27,7 +27,7 @@ import { ThemeService } from '../theme.service';
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{{ b.title }}</h1>
+                <h1 class="text-2xl font-semibold sm:text-3xl">{{ b.title }}</h1>
                 <span
                   class="rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize"
                   [class.bg-success-soft]="b.tier === 'free'"
@@ -46,7 +46,7 @@ import { ThemeService } from '../theme.service';
               </p>
             </div>
 
-            <div class="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-2 shadow-card">
+            <div class="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-2">
               <code class="text-xs font-medium text-foreground sm:text-sm">npx arc-ng add {{ b.name }}</code>
               <button
                 hlmBtn
@@ -105,16 +105,15 @@ import { ThemeService } from '../theme.service';
           </div>
 
           <div hlmTabsContent="preview" class="mt-3 min-w-0">
-            <div class="rounded-2xl border bg-muted/40 p-4 sm:p-6">
+            <div class="rounded-lg border bg-muted/40 p-4 sm:p-6">
               <div
                 class="min-w-0 transition-[max-width] duration-(--duration-base) ease-out"
                 [class.mx-auto]="viewport() === 'mobile'"
                 [class.max-w-[390px]]="viewport() === 'mobile'"
-                [class.rounded-xl]="viewport() === 'mobile'"
+                [class.rounded-lg]="viewport() === 'mobile'"
                 [class.border]="viewport() === 'mobile'"
                 [class.bg-background]="viewport() === 'mobile'"
                 [class.p-3]="viewport() === 'mobile'"
-                [class.shadow-card]="viewport() === 'mobile'"
               >
                 <app-block-preview [slug]="b.name" />
               </div>
@@ -128,7 +127,7 @@ import { ThemeService } from '../theme.service';
 
           <div hlmTabsContent="code" class="mt-3 min-w-0">
             @if (b.tier === 'free' && b.code !== null) {
-              <div class="overflow-hidden rounded-xl border bg-card shadow-card">
+              <div class="overflow-hidden rounded-lg border bg-card">
                 <div class="flex items-center justify-between gap-2 border-b bg-muted/50 px-4 py-2.5">
                   <span class="text-xs font-medium text-muted-foreground">{{ b.name }}.ts (MIT / Free)</span>
                   <button
@@ -144,7 +143,7 @@ import { ThemeService } from '../theme.service';
                 <pre class="max-h-128 overflow-auto p-4 text-xs leading-relaxed text-foreground"><code>{{ b.code }}</code></pre>
               </div>
             } @else {
-              <div class="overflow-hidden rounded-xl border bg-card shadow-card">
+              <div class="overflow-hidden rounded-lg border bg-card">
                 <div class="flex items-center justify-between gap-2 border-b bg-muted/50 px-4 py-2.5">
                   <span class="text-xs font-medium text-muted-foreground">{{ b.name }}.ts (Pro)</span>
                   <span class="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
@@ -165,7 +164,7 @@ import { ThemeService } from '../theme.service';
                     <div class="h-3 w-60 rounded bg-muted"></div>
                   </div>
                   <div class="absolute inset-0 grid place-items-center bg-background/60 p-4">
-                    <div class="max-w-md rounded-xl border bg-card p-6 text-center text-card-foreground shadow-card-hover">
+                    <div class="max-w-md rounded-lg border bg-card p-6 text-center text-card-foreground">
                       <h2 class="text-base font-semibold">Unlock {{ b.title }} with Arc-NG Pro</h2>
                       <p class="mt-1.5 text-sm text-muted-foreground">
                         Source code for Pro blocks is delivered privately after license verification
@@ -204,7 +203,7 @@ import { ThemeService } from '../theme.service';
         @if (b.example) {
           <section class="min-w-0">
             <div class="mb-2 flex items-center justify-between gap-2">
-              <h2 class="text-lg font-semibold tracking-tight">Usage example</h2>
+              <h2 class="text-lg font-semibold">Usage example</h2>
               <button
                 hlmBtn
                 type="button"
@@ -215,19 +214,19 @@ import { ThemeService } from '../theme.service';
                 {{ copiedKey() === 'example' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre class="overflow-x-auto rounded-xl border bg-card p-4 text-xs leading-relaxed text-foreground shadow-card"><code>{{ b.example }}</code></pre>
+            <pre class="overflow-x-auto rounded-lg border bg-card p-4 text-xs leading-relaxed text-foreground"><code>{{ b.example }}</code></pre>
           </section>
         }
 
         <!-- API table -->
         <section class="min-w-0">
-          <h2 class="mb-3 text-lg font-semibold tracking-tight">API reference</h2>
+          <h2 class="mb-3 text-lg font-semibold">API reference</h2>
           @if (b.api.length === 0) {
             <p class="text-sm text-muted-foreground">No public inputs or outputs documented.</p>
           } @else {
-            <div class="overflow-x-auto rounded-xl border bg-card shadow-card">
+            <div class="overflow-x-auto rounded-lg border bg-card">
               <table class="w-full min-w-160 border-collapse text-left text-sm">
-                <thead class="border-b bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+                <thead class="border-b bg-muted/50 text-xs text-muted-foreground">
                   <tr>
                     <th class="px-4 py-3 font-medium">Name</th>
                     <th class="px-4 py-3 font-medium">Kind</th>
@@ -265,10 +264,10 @@ import { ThemeService } from '../theme.service';
 
         <!-- Dependencies -->
         @if (b.dependencies.ui.length > 0 || b.dependencies.npm.length > 0) {
-          <section class="flex flex-wrap gap-6 rounded-xl border bg-card p-5 shadow-card">
+          <section class="flex flex-wrap gap-6 rounded-lg border bg-card p-5">
             @if (b.dependencies.ui.length > 0) {
               <div>
-                <h2 class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">UI dependencies</h2>
+                <h2 class="text-xs font-semibold text-muted-foreground">UI dependencies</h2>
                 <div class="mt-2 flex flex-wrap gap-1.5">
                   @for (dep of b.dependencies.ui; track dep) {
                     <span class="rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-foreground">{{ dep }}</span>
@@ -278,7 +277,7 @@ import { ThemeService } from '../theme.service';
             }
             @if (b.dependencies.npm.length > 0) {
               <div>
-                <h2 class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">npm dependencies</h2>
+                <h2 class="text-xs font-semibold text-muted-foreground">npm dependencies</h2>
                 <div class="mt-2 flex flex-wrap gap-1.5">
                   @for (dep of b.dependencies.npm; track dep) {
                     <span class="rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-foreground">{{ dep }}</span>
@@ -290,7 +289,7 @@ import { ThemeService } from '../theme.service';
         }
       </div>
     } @else {
-      <section class="rounded-xl border bg-card p-10 text-center shadow-card">
+      <section class="rounded-lg border bg-card p-10 text-center">
         <h1 class="text-xl font-semibold">Block not found</h1>
         <p class="mt-2 text-sm text-muted-foreground">
           No block matches <code class="rounded bg-muted px-1.5 py-0.5">{{ slug() }}</code>.

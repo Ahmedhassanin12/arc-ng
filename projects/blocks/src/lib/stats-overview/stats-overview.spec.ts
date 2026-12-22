@@ -43,7 +43,7 @@ describe('ArcStatsOverview', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders KPI cards using HlmCard, ArcCountUp, ArcMetricDelta, and ArcSparkline with lowerIsBetter semantics', () => {
+  it('renders figures using ArcCountUp, ArcMetricDelta, and ArcSparkline with lowerIsBetter semantics', () => {
     const fixture = TestBed.createComponent(ArcStatsOverview);
     fixture.componentRef.setInput('title', 'Workspace Overview');
     fixture.componentRef.setInput('description', 'Key revenue and retention metrics.');
@@ -52,7 +52,7 @@ describe('ArcStatsOverview', () => {
 
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('h2')?.textContent?.trim()).toBe('Workspace Overview');
-    expect(el.querySelectorAll('article[data-slot="card"]').length).toBe(4);
+    expect(el.querySelectorAll('article').length).toBe(4);
 
     // Final formatted values exposed via .sr-only in ArcCountUp
     const countUpSr = Array.from(el.querySelectorAll('arc-count-up .sr-only')).map((n) =>
@@ -60,19 +60,19 @@ describe('ArcStatsOverview', () => {
     );
     expect(countUpSr).toEqual(['$48,210', '12,930', '4.5%', '1.8%']);
 
-    // ArcMetricDelta badges: positive (success), neutral (muted), negative (danger), lowerIsBetter negative (success)
-    const deltas = Array.from(el.querySelectorAll('arc-metric-delta [data-slot="badge"]'));
+    // ArcMetricDelta: positive (success), neutral (muted), negative (danger), lowerIsBetter negative (success)
+    const deltas = Array.from(el.querySelectorAll('arc-metric-delta [data-slot="metric-delta"]'));
     expect(deltas.length).toBe(4);
-    expect(deltas[0].className).toContain('bg-success-soft');
+    expect(deltas[0].className).toContain('text-success');
     expect(deltas[0].querySelector('.sr-only')?.textContent?.trim()).toBe('Up');
 
-    expect(deltas[1].className).toContain('bg-muted');
+    expect(deltas[1].className).toContain('text-muted-foreground');
     expect(deltas[1].querySelector('.sr-only')?.textContent?.trim()).toBe('No change');
 
-    expect(deltas[2].className).toContain('bg-danger-soft');
+    expect(deltas[2].className).toContain('text-danger');
     expect(deltas[2].querySelector('.sr-only')?.textContent?.trim()).toBe('Down');
 
-    expect(deltas[3].className).toContain('bg-success-soft');
+    expect(deltas[3].className).toContain('text-success');
     expect(deltas[3].querySelector('.sr-only')?.textContent?.trim()).toBe('Down');
 
     // Period switcher hidden when periods is empty
@@ -114,28 +114,23 @@ describe('ArcStatsOverview', () => {
     ]);
     fixture.detectChanges();
 
-    const radios = [...fixture.nativeElement.querySelectorAll('[role="radio"]')] as HTMLButtonElement[];
+    const radios = [
+      ...fixture.nativeElement.querySelectorAll('[role="radio"]'),
+    ] as HTMLButtonElement[];
     expect(radios.map((r) => r.tabIndex)).toEqual([0, -1]);
   });
 
-  it('renders a metric without trend data and matches sparkline tone to the delta badge', () => {
+  it('renders a metric without trend data and marks only the latest point of the others', () => {
     const fixture = TestBed.createComponent(ArcStatsOverview);
     fixture.componentRef.setInput('stats', [
       { id: 'new', label: 'New metric', value: 1, delta: 0.1, trend: [] },
-      ...SAMPLE_STATS,
+      SAMPLE_STATS[0],
     ]);
     fixture.detectChanges();
 
-    const tones = [...fixture.nativeElement.querySelectorAll('arc-sparkline stop:first-child')].map(
-      (s: Element) => s.getAttribute('stop-color'),
-    );
-    expect(tones).toEqual([
-      'var(--success)',
-      'var(--success)',
-      'var(--primary)',
-      'var(--danger)',
-      'var(--success)',
-    ]);
+    const latest = [...fixture.nativeElement.querySelectorAll('[data-slot="latest"]')] as Element[];
+    expect(latest.map((p) => p.getAttribute('d'))).toEqual(['', expect.stringMatching(/^M120,/)]);
+    expect(latest[1].getAttribute('stroke')).toBe('var(--primary)');
   });
 
   it('renders loading skeleton cards when loading is true', () => {
@@ -148,7 +143,7 @@ describe('ArcStatsOverview', () => {
     const el: HTMLElement = fixture.nativeElement;
     const busy = el.querySelector('[aria-busy="true"]');
     expect(busy).not.toBeNull();
-    expect(el.querySelectorAll('article[data-slot="card"]').length).toBe(4);
+    expect(el.querySelectorAll('article').length).toBe(4);
     expect(el.querySelectorAll('hlm-skeleton').length).toBeGreaterThanOrEqual(12);
     expect(el.querySelectorAll('arc-count-up').length).toBe(0);
   });
@@ -171,7 +166,7 @@ describe('ArcStatsOverview', () => {
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelectorAll('article[data-slot="card"]').length).toBe(4);
+    expect(el.querySelectorAll('article').length).toBe(4);
     expect(el.querySelector('arc-count-up .sr-only')?.textContent?.trim()).toBe('$48,210');
   });
 });

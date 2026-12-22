@@ -4,8 +4,25 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ArcActivityFeed, type ActivityItem } from './activity-feed';
 
 const ITEMS: readonly ActivityItem[] = [
-  { id: 'a', actor: 'Maya Patel', actorInitials: 'MP', action: 'upgraded', target: 'Aether Energy', detail: 'Enterprise plan', timestamp: '6m ago', category: 'billing', tone: 'success' },
-  { id: 'b', actor: 'Liam Chen', actorInitials: 'LC', action: 'deployed', timestamp: '38m ago', category: 'deploys' },
+  {
+    id: 'a',
+    actor: 'Maya Patel',
+    actorInitials: 'MP',
+    action: 'upgraded',
+    target: 'Aether Energy',
+    detail: 'Enterprise plan',
+    timestamp: '6m ago',
+    category: 'billing',
+    tone: 'success',
+  },
+  {
+    id: 'b',
+    actor: 'Liam Chen',
+    actorInitials: 'LC',
+    action: 'deployed',
+    timestamp: '38m ago',
+    category: 'deploys',
+  },
 ];
 const CATEGORIES = [
   { value: 'all', label: 'All' },
@@ -36,8 +53,8 @@ describe('ArcActivityFeed', () => {
 
     const avatars = [...el.querySelectorAll('[data-slot="avatar-fallback"]')];
     expect(avatars.map((a) => a.textContent)).toEqual(['MP', 'LC']);
-    expect(avatars[0].className).toContain('bg-success-soft');
-    expect(avatars[1].className).toContain('bg-muted');
+    expect(el.querySelectorAll('[data-tone]').length).toBe(1);
+    expect(el.querySelector('[data-tone="success"]')).not.toBeNull();
     // The rail connects events, so the last one has none.
     expect(el.querySelectorAll('[data-slot="separator"]').length).toBe(1);
 

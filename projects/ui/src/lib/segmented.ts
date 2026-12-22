@@ -26,15 +26,15 @@ export interface SegmentOption<T extends string = string> {
     role: 'radiogroup',
     '[attr.aria-label]': 'label()',
     class:
-      'relative inline-grid auto-cols-fr grid-flow-col rounded-lg bg-muted p-1 text-sm select-none',
+      'relative inline-grid auto-cols-fr grid-flow-col rounded-md border border-outline bg-card p-0.5 text-sm select-none',
     '(keydown)': 'onKeydown($event)',
   },
   template: `
     <span
       aria-hidden="true"
       [class.invisible]="!hasSelection()"
-      class="absolute inset-y-1 left-1 rounded-md bg-card shadow-card transition-transform duration-(--duration-base) ease-spring"
-      [style.width]="'calc((100% - 0.5rem) / ' + options().length + ')'"
+      class="absolute inset-y-0.5 left-0.5 rounded-sm bg-accent transition-transform duration-(--duration-base) ease-out"
+      [style.width]="'calc((100% - 0.25rem) / ' + options().length + ')'"
       [style.transform]="'translateX(' + selectedIndex() * 100 + '%)'"
     ></span>
     @for (opt of options(); track opt.value; let i = $index) {
@@ -45,7 +45,7 @@ export interface SegmentOption<T extends string = string> {
         [attr.aria-checked]="opt.value === value()"
         [tabIndex]="i === selectedIndex() ? 0 : -1"
         (click)="value.set(opt.value)"
-        class="relative z-10 rounded-md px-3 py-1.5 font-medium transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="relative z-10 rounded-sm px-3 py-1 font-medium pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
         [class.text-foreground]="opt.value === value()"
         [class.text-muted-foreground]="opt.value !== value()"
       >

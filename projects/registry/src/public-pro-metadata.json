@@ -3,17 +3,15 @@
     {
       "name": "area-chart-card",
       "title": "Area / Line Chart Card",
-      "description": "Responsive SVG area and line chart card with range switcher, series toggles, draw-in motion, hover/keyboard crosshair tooltip, skeleton loading, and empty state.",
+      "description": "Responsive SVG line and area chart card with range switcher, lines named where they end that you can show or hide, crosshair tooltip for pointer and keyboard, skeleton loading, and empty state.",
       "tier": "pro",
       "category": "analytics",
       "preview": "previews/area-chart-card.png",
       "dependencies": {
-        "npm": [
-          "@ng-icons/core",
-          "@ng-icons/lucide"
-        ],
+        "npm": [],
         "ui": [
           "count-up",
+          "metric-delta",
           "segmented",
           "skeleton",
           "utils"
@@ -138,18 +136,15 @@
     {
       "name": "bar-chart-card",
       "title": "Bar Chart Card",
-      "description": "Grouped bar chart card comparing current vs previous period with animated bars, total KPI delta, comparison toggle, hover/focus tooltip, skeleton loading, and empty state.",
+      "description": "Grouped bar chart card comparing current vs previous period with a labelled scale, total and change, previous-period toggle, hover/focus tooltip, skeleton loading, and empty state.",
       "tier": "pro",
       "category": "analytics",
       "preview": "previews/bar-chart-card.png",
       "dependencies": {
-        "npm": [
-          "@ng-icons/core",
-          "@ng-icons/lucide"
-        ],
+        "npm": [],
         "ui": [
-          "button",
           "count-up",
+          "metric-delta",
           "skeleton",
           "utils"
         ]
@@ -265,10 +260,10 @@
       "preview": "previews/data-table.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -639,16 +634,16 @@
     {
       "name": "kanban-board",
       "title": "Kanban Board",
-      "description": "Drag-and-drop task board powered by Angular CDK with cross-column moves, keyboard Move To menu, inline quick-add cards, priority badges, skeletons, and empty state.",
+      "description": "Drag-and-drop task board powered by Angular CDK with cross-column moves, keyboard Move To menu, inline quick-add cards, priorities, skeletons, and empty state.",
       "tier": "pro",
       "category": "productivity",
       "preview": "previews/kanban-board.png",
       "dependencies": {
         "npm": [
           "@angular/cdk",
+          "@spartan-ng/brain",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -741,10 +736,10 @@
       "preview": "previews/multi-step-form.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -852,10 +847,10 @@
       "preview": "previews/settings-sections.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -979,10 +974,10 @@
       "preview": "previews/team-members.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -1084,10 +1079,10 @@
       "preview": "previews/top-bar.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",

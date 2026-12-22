@@ -1,13 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  model,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model, output, signal } from '@angular/core';
 import { HlmButtonImports, HlmSkeletonImports, HlmTooltipImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -66,12 +59,12 @@ const ICON_MAP: Readonly<Record<string, string>> = {
 
 /**
  * Block: Sidebar Navigation (free)
- * Collapsible sidebar rail with nested submenus, collapsed tooltips, badge pills,
+ * Collapsible sidebar rail with nested submenus, collapsed tooltips, badge counts,
  * focus-trapped mobile drawer, loading skeletons, and empty state.
  *
  * @example
  * <arc-sidebar-nav
- *   brandName="Acme Cloud"
+ *   brandName="Northstar Labs"
  *   [groups]="navGroups"
  *   [(activeId)]="activeNavId"
  *   [(collapsed)]="sidebarCollapsed"
@@ -80,7 +73,14 @@ const ICON_MAP: Readonly<Record<string, string>> = {
 @Component({
   selector: 'arc-sidebar-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [A11yModule, NgTemplateOutlet, NgIcon, HlmButtonImports, HlmSkeletonImports, HlmTooltipImports],
+  imports: [
+    A11yModule,
+    NgTemplateOutlet,
+    NgIcon,
+    HlmButtonImports,
+    HlmSkeletonImports,
+    HlmTooltipImports,
+  ],
   providers: [
     provideIcons({
       lucideLayoutDashboard,
@@ -100,7 +100,10 @@ const ICON_MAP: Readonly<Record<string, string>> = {
       lucideCircle,
     }),
   ],
-  host: { class: 'block min-w-0' },
+  host: {
+    class: 'block min-w-0',
+    '[class.max-md:contents]': '!showMobileBar()',
+  },
   template: `
     <ng-template #navBody let-isMobile="isMobile">
       <!-- Brand header -->
@@ -108,17 +111,19 @@ const ICON_MAP: Readonly<Record<string, string>> = {
         class="flex h-14 items-center gap-2.5 border-b px-3"
         [class.justify-center]="!isMobile && collapsed()"
       >
-        <span
-          class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
-          aria-hidden="true"
-        >
-          {{ brandInitial() }}
-        </span>
+        @if (isMobile || !collapsed() || !collapsible()) {
+          <span
+            class="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground"
+            aria-hidden="true"
+          >
+            {{ brandInitial() }}
+          </span>
+        }
         @if (isMobile || !collapsed()) {
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-semibold text-foreground">{{ brandName() }}</p>
             @if (brandSubtitle()) {
-              <p class="truncate text-xs text-muted-foreground">{{ brandSubtitle() }}</p>
+              <p class="truncate text-sm text-muted-foreground">{{ brandSubtitle() }}</p>
             }
           </div>
         }
@@ -144,12 +149,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
           >
             <ng-icon name="lucidePanelLeftClose" aria-hidden="true" />
           </button>
-        }
-      </div>
-
-      <!-- Expand trigger when collapsed on desktop -->
-      @if (!isMobile && collapsible() && collapsed()) {
-        <div class="flex justify-center border-b py-2">
+        } @else if (collapsible()) {
           <button
             hlmBtn
             variant="ghost"
@@ -162,12 +162,12 @@ const ICON_MAP: Readonly<Record<string, string>> = {
           >
             <ng-icon name="lucidePanelLeftOpen" aria-hidden="true" />
           </button>
-        </div>
-      }
+        }
+      </div>
 
       <!-- Scrollable nav groups -->
       <nav
-        class="flex-1 overflow-y-auto p-2.5"
+        class="flex-1 overflow-x-hidden overflow-y-auto p-2.5"
         aria-label="Sidebar navigation"
         [attr.aria-busy]="loading() ? 'true' : null"
       >
@@ -183,14 +183,14 @@ const ICON_MAP: Readonly<Record<string, string>> = {
             }
           </div>
         } @else {
-          @for (group of groups(); track group.id; let gi = $index) {
-            <div
-              class="mb-4 last:mb-0"
-              [style.animation]="'arc-rise var(--duration-base) var(--ease-out) both'"
-              [style.animation-delay]="gi * 45 + 'ms'"
-            >
-              @if (group.label && (isMobile || !collapsed())) {
-                <p class="mb-1.5 px-2.5 text-xs font-medium text-muted-foreground">
+          @for (group of groups(); track group.id) {
+            <div class="mb-4 last:mb-0">
+              @if (group.label) {
+                <!-- Keeps its space when collapsed, so the items below stay where they are. -->
+                <p
+                  class="mb-1 truncate px-3 text-sm text-muted-foreground"
+                  [class.invisible]="!isMobile && collapsed()"
+                >
                   {{ group.label }}
                 </p>
               }
@@ -208,9 +208,12 @@ const ICON_MAP: Readonly<Record<string, string>> = {
                       [hlmTooltip]="!isMobile && collapsed() ? item.label : null"
                       position="right"
                       (click)="onItemClick(item, hasChildren)"
-                      class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium outline-none transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-                      [class.justify-center]="!isMobile && collapsed()"
-                      [class]="active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'"
+                      class="flex min-h-9 w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                      [class]="
+                        active
+                          ? 'bg-accent text-accent-foreground'
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                      "
                     >
                       <ng-icon
                         [name]="resolveIcon(item.icon)"
@@ -221,8 +224,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
                         <span class="min-w-0 flex-1 truncate text-left">{{ item.label }}</span>
                         @if (item.badge !== undefined) {
                           <span
-                            class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium tabular-nums"
-                            [class]="active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'"
+                            class="shrink-0 text-sm font-normal text-muted-foreground tabular-nums"
                           >
                             {{ item.badge }}
                           </span>
@@ -239,10 +241,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
                     </button>
 
                     @if (hasChildren && expanded && (isMobile || !collapsed())) {
-                      <ul
-                        class="mt-0.5 ms-4 grid gap-0.5 border-s ps-2.5"
-                        [style.animation]="'arc-rise var(--duration-fast) var(--ease-out) both'"
-                      >
+                      <ul class="mt-0.5 ms-5 grid gap-0.5 border-s ps-2.5">
                         @for (child of item.children!; track child.id) {
                           @let childActive = activeId() === child.id;
                           <li>
@@ -251,12 +250,18 @@ const ICON_MAP: Readonly<Record<string, string>> = {
                               [disabled]="child.disabled ?? false"
                               [attr.aria-current]="childActive ? 'page' : null"
                               (click)="selectLeaf(child)"
-                              class="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-                              [class]="childActive ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'"
+                              class="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                              [class]="
+                                childActive
+                                  ? 'bg-accent text-accent-foreground'
+                                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                              "
                             >
-                              <span class="min-w-0 flex-1 truncate text-left">{{ child.label }}</span>
+                              <span class="min-w-0 flex-1 truncate text-left">{{
+                                child.label
+                              }}</span>
                               @if (child.badge !== undefined) {
-                                <span class="text-xs tabular-nums text-muted-foreground">
+                                <span class="text-sm tabular-nums text-muted-foreground">
                                   {{ child.badge }}
                                 </span>
                               }
@@ -270,8 +275,10 @@ const ICON_MAP: Readonly<Record<string, string>> = {
               </ul>
             </div>
           } @empty {
-            <p class="rounded-lg border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
-              No navigation items.
+            <p
+              class="rounded-md border border-dashed px-3 py-6 text-center text-sm text-muted-foreground"
+            >
+              Add a group to show navigation here.
             </p>
           }
         }
@@ -286,7 +293,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
         >
           <div class="flex items-center gap-2.5">
             <span
-              class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-foreground"
+              class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium text-foreground"
               aria-hidden="true"
             >
               {{ footerInitial() }}
@@ -295,7 +302,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
               <div class="min-w-0">
                 <p class="truncate text-sm font-medium text-foreground">{{ footerTitle() }}</p>
                 @if (footerSubtitle()) {
-                  <p class="truncate text-xs text-muted-foreground">{{ footerSubtitle() }}</p>
+                  <p class="truncate text-sm text-muted-foreground">{{ footerSubtitle() }}</p>
                 }
               </div>
             }
@@ -305,31 +312,35 @@ const ICON_MAP: Readonly<Record<string, string>> = {
     </ng-template>
 
     <!-- Mobile header trigger bar -->
-    <div class="flex items-center justify-between rounded-xl border bg-card px-3 py-2.5 shadow-card md:hidden">
-      <div class="flex items-center gap-2.5">
-        <span
-          class="grid size-7 place-items-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground"
-          aria-hidden="true"
-        >
-          {{ brandInitial() }}
-        </span>
-        <span class="text-sm font-semibold text-foreground">{{ brandName() }}</span>
-      </div>
-      <button
-        hlmBtn
-        variant="outline"
-        size="icon-sm"
-        type="button"
-        aria-label="Open navigation menu"
-        (click)="mobileOpen.set(true)"
+    @if (showMobileBar()) {
+      <div
+        class="flex items-center justify-between rounded-lg border bg-card px-3 py-2.5 md:hidden"
       >
-        <ng-icon name="lucideMenu" aria-hidden="true" />
-      </button>
-    </div>
+        <div class="flex items-center gap-2.5">
+          <span
+            class="grid size-7 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground"
+            aria-hidden="true"
+          >
+            {{ brandInitial() }}
+          </span>
+          <span class="text-sm font-semibold text-foreground">{{ brandName() }}</span>
+        </div>
+        <button
+          hlmBtn
+          variant="outline"
+          size="icon-sm"
+          type="button"
+          aria-label="Open navigation menu"
+          (click)="mobileOpen.set(true)"
+        >
+          <ng-icon name="lucideMenu" aria-hidden="true" />
+        </button>
+      </div>
+    }
 
     <!-- Desktop sidebar rail -->
     <aside
-      class="hidden h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-card transition-[width] duration-(--duration-base) ease-out md:flex"
+      class="hidden h-full flex-col overflow-hidden rounded-lg border bg-card text-card-foreground transition-[width] duration-(--duration-base) ease-out md:flex"
       [class.w-64]="!collapsed()"
       [class.w-16]="collapsed()"
     >
@@ -348,14 +359,13 @@ const ICON_MAP: Readonly<Record<string, string>> = {
         <button
           type="button"
           aria-label="Close navigation menu"
-          class="fixed inset-0 bg-foreground/40 backdrop-blur-[1px]"
+          class="fixed inset-0 animate-in fade-in-0 bg-black/50 duration-(--duration-base)"
           (click)="mobileOpen.set(false)"
         ></button>
         <aside
           cdkTrapFocus
           cdkTrapFocusAutoCapture
-          class="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-e bg-card text-card-foreground shadow-card-hover"
-          [style.animation]="'arc-rise var(--duration-base) var(--ease-out) both'"
+          class="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-e bg-card text-card-foreground shadow-dialog animate-in slide-in-from-left duration-(--duration-base)"
         >
           <ng-container *ngTemplateOutlet="navBody; context: { isMobile: true }" />
         </aside>
@@ -376,6 +386,8 @@ export class ArcSidebarNav {
   readonly footerSubtitle = input<string>();
   /** Shows the desktop collapse/expand button when `true`. */
   readonly collapsible = input(true);
+  /** Shows the phone bar with the brand and menu button. Turn off when a top bar opens the drawer. */
+  readonly showMobileBar = input(true);
   /** Displays loading skeletons when `true`. */
   readonly loading = input(false);
 

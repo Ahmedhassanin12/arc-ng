@@ -29,22 +29,46 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
     id: 'backlog',
     label: 'Backlog',
     tasks: [
-      { id: 't-1', title: 'Add webhook retry backoff', priority: 'High', tag: 'API', initials: 'LC' },
-      { id: 't-2', title: 'Refresh onboarding checklist', priority: 'Low', tag: 'UX', initials: 'HB' },
+      {
+        id: 't-1',
+        title: 'Add webhook retry backoff',
+        priority: 'High',
+        tag: 'API',
+        initials: 'LC',
+      },
+      {
+        id: 't-2',
+        title: 'Refresh onboarding checklist',
+        priority: 'Low',
+        tag: 'UX',
+        initials: 'HB',
+      },
     ],
   },
   {
     id: 'progress',
     label: 'In Progress',
     tasks: [
-      { id: 't-3', title: 'Ship CSV export streaming', priority: 'Urgent', tag: 'Billing', initials: 'MP' },
+      {
+        id: 't-3',
+        title: 'Ship CSV export streaming',
+        priority: 'Urgent',
+        tag: 'Billing',
+        initials: 'MP',
+      },
     ],
   },
   {
     id: 'done',
     label: 'Done',
     tasks: [
-      { id: 't-4', title: 'Migrate tokens to Tailwind v4', priority: 'Medium', tag: 'Core', initials: 'DK' },
+      {
+        id: 't-4',
+        title: 'Migrate tokens to Tailwind v4',
+        priority: 'Medium',
+        tag: 'Core',
+        initials: 'DK',
+      },
     ],
   },
 ];
@@ -77,7 +101,13 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button hlmBtn type="button" variant="outline" size="xs" (click)="loading.set(!loading())">
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="xs"
+            (click)="loading.set(!loading())"
+          >
             {{ loading() ? 'Show board' : 'Loading state' }}
           </button>
           <button hlmBtn type="button" variant="secondary" size="xs" (click)="resetBoard()">
@@ -94,7 +124,7 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
             id="demo-kb-input"
             hlmInput
             type="text"
-            placeholder="Add a task to Backlog..."
+            placeholder="Add a task to Backlog"
             class="flex-1"
             [value]="draftTitle()"
             (input)="onDraftChange($event)"
@@ -106,29 +136,33 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
         </form>
 
         @if (loading()) {
-          <div class="grid gap-4 md:grid-cols-3" aria-busy="true" aria-label="Loading roadmap preview">
+          <div
+            class="grid gap-4 md:grid-cols-3"
+            aria-busy="true"
+            aria-label="Loading roadmap preview"
+          >
             @for (col of [1, 2, 3]; track col) {
-              <div class="grid gap-3 rounded-xl border bg-muted/40 p-3">
+              <div class="grid gap-3 rounded-lg bg-muted p-3">
                 <hlm-skeleton class="h-4 w-24" />
-                <hlm-skeleton class="h-20 w-full rounded-lg" />
-                <hlm-skeleton class="h-20 w-full rounded-lg" />
+                <hlm-skeleton class="h-20 w-full bg-card" />
+                <hlm-skeleton class="h-20 w-full bg-card" />
               </div>
             }
           </div>
         } @else {
           <div class="grid gap-4 md:grid-cols-3">
             @for (lane of lanes(); track lane.id; let laneIdx = $index) {
-              <div class="flex min-w-0 flex-col gap-3 rounded-xl border bg-muted/35 p-3">
+              <div class="flex min-w-0 flex-col gap-3 rounded-lg bg-muted p-3">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 class="text-sm font-semibold">
                     {{ lane.label }}
                   </h3>
-                  <span hlmBadge variant="secondary" class="tabular-nums">{{ lane.tasks.length }}</span>
+                  <span class="text-sm text-muted-foreground">{{ lane.tasks.length }}</span>
                 </div>
 
                 <div class="flex flex-col gap-2.5">
                   @for (task of lane.tasks; track task.id) {
-                    <article class="rounded-lg border bg-card p-3 shadow-card">
+                    <article class="rounded-md border bg-card p-3">
                       <div class="flex items-start justify-between gap-2">
                         <p class="text-sm font-medium text-foreground">{{ task.title }}</p>
                         <button
@@ -144,14 +178,16 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
                       <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5">
                           <span
-                            hlmBadge
-                            variant="secondary"
-                            class="border-transparent text-[11px]"
-                            [class]="priorityTone(task.priority)"
+                            class="inline-flex items-center gap-2 text-sm text-muted-foreground"
                           >
+                            <span
+                              class="size-2 rounded-full"
+                              [class]="priorityTone(task.priority)"
+                              aria-hidden="true"
+                            ></span>
                             {{ task.priority }}
                           </span>
-                          <span hlmBadge variant="outline" class="text-[11px]">{{ task.tag }}</span>
+                          <span hlmBadge variant="outline" class="text-xs">{{ task.tag }}</span>
                         </div>
                         <hlm-avatar size="sm">
                           <span hlmAvatarFallback>{{ task.initials }}</span>
@@ -186,7 +222,9 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
                       </div>
                     </article>
                   } @empty {
-                    <p class="rounded-lg border border-dashed py-6 text-center text-xs text-muted-foreground">
+                    <p
+                      class="rounded-md border border-dashed border-input py-6 text-center text-sm text-muted-foreground"
+                    >
                       No cards in {{ lane.label }}
                     </p>
                   }
@@ -244,7 +282,9 @@ export class DemoKanbanBoard {
 
   protected removeTask(laneId: DemoBoardLane['id'], taskId: string): void {
     this.lanes.update((cols) =>
-      cols.map((c) => (c.id === laneId ? { ...c, tasks: c.tasks.filter((t) => t.id !== taskId) } : c)),
+      cols.map((c) =>
+        c.id === laneId ? { ...c, tasks: c.tasks.filter((t) => t.id !== taskId) } : c,
+      ),
     );
   }
 
@@ -255,13 +295,13 @@ export class DemoKanbanBoard {
   protected priorityTone(p: DemoBoardTask['priority']): string {
     switch (p) {
       case 'Urgent':
-        return 'bg-danger-soft text-danger';
+        return 'bg-danger';
       case 'High':
-        return 'bg-warning-soft text-warning';
+        return 'bg-warning';
       case 'Medium':
-        return 'bg-accent text-accent-foreground';
+        return 'bg-input';
       case 'Low':
-        return 'bg-muted text-muted-foreground';
+        return 'border border-input';
     }
   }
 }

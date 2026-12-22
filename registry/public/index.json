@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T10:01:52.899Z",
+  "generatedAt": "2026-12-22T13:02:05.834Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -16,7 +16,7 @@
     {
       "name": "activity-feed",
       "title": "Recent Activity Feed",
-      "description": "Timeline feed of workspace events with category segmented filter, tone-coded avatar badges, staggered entrance animation, load-more trigger, loading skeletons, and empty states.",
+      "description": "Timeline feed of workspace events with category segmented filter, status icons, load-more button, loading skeletons, and empty states.",
       "tier": "free",
       "category": "data",
       "preview": "previews/activity-feed.png",
@@ -39,17 +39,15 @@
     {
       "name": "area-chart-card",
       "title": "Area / Line Chart Card",
-      "description": "Responsive SVG area and line chart card with range switcher, series toggles, draw-in motion, hover/keyboard crosshair tooltip, skeleton loading, and empty state.",
+      "description": "Responsive SVG line and area chart card with range switcher, lines named where they end that you can show or hide, crosshair tooltip for pointer and keyboard, skeleton loading, and empty state.",
       "tier": "pro",
       "category": "analytics",
       "preview": "previews/area-chart-card.png",
       "dependencies": {
-        "npm": [
-          "@ng-icons/core",
-          "@ng-icons/lucide"
-        ],
+        "npm": [],
         "ui": [
           "count-up",
+          "metric-delta",
           "segmented",
           "skeleton",
           "utils"
@@ -82,18 +80,15 @@
     {
       "name": "bar-chart-card",
       "title": "Bar Chart Card",
-      "description": "Grouped bar chart card comparing current vs previous period with animated bars, total KPI delta, comparison toggle, hover/focus tooltip, skeleton loading, and empty state.",
+      "description": "Grouped bar chart card comparing current vs previous period with a labelled scale, total and change, previous-period toggle, hover/focus tooltip, skeleton loading, and empty state.",
       "tier": "pro",
       "category": "analytics",
       "preview": "previews/bar-chart-card.png",
       "dependencies": {
-        "npm": [
-          "@ng-icons/core",
-          "@ng-icons/lucide"
-        ],
+        "npm": [],
         "ui": [
-          "button",
           "count-up",
+          "metric-delta",
           "skeleton",
           "utils"
         ]
@@ -108,10 +103,10 @@
       "preview": "previews/data-table.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -146,7 +141,7 @@
     {
       "name": "empty-states",
       "title": "Empty States Set",
-      "description": "Six accessible empty-state presets (no-data, no-results, error, no-access, offline, coming-soon) with token-toned icon emblems, customizable copy, actions, and skeleton mode.",
+      "description": "Six accessible empty-state presets (no-data, no-results, error, no-access, offline, coming-soon) with icons, customizable copy, actions, and skeleton mode.",
       "tier": "free",
       "category": "feedback",
       "preview": "previews/empty-states.png",
@@ -184,16 +179,16 @@
     {
       "name": "kanban-board",
       "title": "Kanban Board",
-      "description": "Drag-and-drop task board powered by Angular CDK with cross-column moves, keyboard Move To menu, inline quick-add cards, priority badges, skeletons, and empty state.",
+      "description": "Drag-and-drop task board powered by Angular CDK with cross-column moves, keyboard Move To menu, inline quick-add cards, priorities, skeletons, and empty state.",
       "tier": "pro",
       "category": "productivity",
       "preview": "previews/kanban-board.png",
       "dependencies": {
         "npm": [
           "@angular/cdk",
+          "@spartan-ng/brain",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -213,10 +208,10 @@
       "preview": "previews/multi-step-form.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -231,7 +226,7 @@
     {
       "name": "pricing-picker",
       "title": "Pricing / Plan Picker",
-      "description": "Responsive pricing cards with monthly/annual segmented toggle, animated prices, savings pill, highlighted recommended tier, feature checklist, skeletons, and empty state.",
+      "description": "Plans side by side in one panel with monthly/annual switch, animated prices, savings note, recommended plan, feature checklist, skeletons, and empty state.",
       "tier": "free",
       "category": "marketing",
       "preview": "previews/pricing-picker.png",
@@ -243,7 +238,6 @@
         "ui": [
           "badge",
           "button",
-          "card",
           "count-up",
           "segmented",
           "skeleton",
@@ -260,10 +254,10 @@
       "preview": "previews/settings-sections.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -302,15 +296,13 @@
     {
       "name": "stats-overview",
       "title": "Stats Overview",
-      "description": "KPI cards with animated values, deltas and sparklines, plus a period switcher.",
+      "description": "One panel of key figures with their change and trend, plus a period switcher.",
       "tier": "free",
       "category": "analytics",
       "preview": "previews/stats-overview.png",
       "dependencies": {
         "npm": [],
         "ui": [
-          "badge",
-          "card",
           "count-up",
           "metric-delta",
           "segmented",
@@ -329,10 +321,10 @@
       "preview": "previews/team-members.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -354,10 +346,10 @@
       "preview": "previews/top-bar.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -451,9 +443,7 @@
     {
       "name": "metric-delta",
       "kind": "primitive",
-      "uiDependencies": [
-        "badge"
-      ]
+      "uiDependencies": []
     },
     {
       "name": "popover",

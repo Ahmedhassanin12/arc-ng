@@ -12,7 +12,7 @@ import { REGISTRY_BLOCKS } from '../generated/registry-catalog';
   imports: [BlockPreview],
   template: `
     <header class="mb-8">
-      <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Live block showcase</h1>
+      <h1 class="text-2xl font-semibold sm:text-3xl">Live block showcase</h1>
       <p class="mt-1 text-sm text-muted-foreground">
         All {{ blocks.length }} Arc-NG blocks rendered sequentially in one scrollable view.
       </p>
@@ -23,7 +23,7 @@ import { REGISTRY_BLOCKS } from '../generated/registry-catalog';
         <section class="min-w-0">
           <header class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-lg font-semibold tracking-tight">{{ block.title }}</h2>
+              <h2 class="text-lg font-semibold">{{ block.title }}</h2>
               <p class="text-xs text-muted-foreground">{{ block.description }}</p>
             </div>
             <span

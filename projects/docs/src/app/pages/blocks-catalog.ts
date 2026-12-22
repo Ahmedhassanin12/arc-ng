@@ -13,7 +13,7 @@ type TierFilter = 'all' | 'free' | 'pro';
   template: `
     <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Block catalog</h1>
+        <h1 class="text-2xl font-semibold sm:text-3xl">Block catalog</h1>
         <p class="mt-1 text-sm text-muted-foreground">
           {{ allBlocks.length }} production dashboard blocks ({{ freeCount }} free MIT, {{ proCount }} Pro).
         </p>
@@ -24,7 +24,7 @@ type TierFilter = 'all' | 'free' | 'pro';
     </header>
 
     <!-- Controls -->
-    <div class="mb-6 flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card">
+    <div class="mb-6 flex flex-col gap-3 rounded-lg border bg-card p-4">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative flex-1 sm:max-w-sm">
           <label for="catalog-search" class="sr-only">Search blocks</label>
@@ -72,9 +72,7 @@ type TierFilter = 'all' | 'free' | 'pro';
         @for (block of filtered(); track block.name; let i = $index) {
           <a
             [routerLink]="['/blocks', block.name]"
-            class="group flex min-w-0 flex-col rounded-xl border bg-card p-5 text-card-foreground shadow-card outline-none transition-[box-shadow,translate] duration-(--duration-base) ease-out hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-ring"
-            [style.animation]="'arc-rise var(--duration-slow) var(--ease-out) both'"
-            [style.animation-delay]="(i % 9) * 40 + 'ms'"
+            class="group flex min-w-0 flex-col rounded-lg border bg-card p-5 text-card-foreground outline-none transition-colors duration-(--duration-base) ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >
             <div class="flex items-start justify-between gap-2">
               <h2 class="text-base font-semibold text-foreground group-hover:text-primary">
@@ -95,7 +93,7 @@ type TierFilter = 'all' | 'free' | 'pro';
 
             <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
               <span class="rounded-md bg-muted px-2 py-0.5 font-medium">{{ block.category }}</span>
-              <span>{{ block.api.length }} API props · {{ block.dependencies.ui.length }} UI deps</span>
+              <span>{{ block.api.length }} inputs and outputs</span>
             </div>
           </a>
         }

@@ -58,7 +58,7 @@ npx arc-ng add data-table`;
   template: `
     <div class="mx-auto max-w-4xl pb-12">
       <header class="mb-10">
-        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Documentation</h1>
+        <h1 class="text-2xl font-semibold sm:text-3xl">Documentation</h1>
         <p class="mt-2 text-sm text-muted-foreground sm:text-base">
           Install Arc-NG in your Angular 22 workspace, customize design tokens, connect the MCP
           server, and review licensing terms.
@@ -75,7 +75,7 @@ npx arc-ng add data-table`;
         <!-- Installation -->
         <section id="installation" class="scroll-mt-8">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-xl font-semibold tracking-tight">Installation</h2>
+            <h2 class="text-xl font-semibold">Installation</h2>
             <button hlmBtn type="button" variant="outline" size="xs" (click)="copy('cli', cliSnippet)">
               {{ copied() === 'cli' ? 'Copied' : 'Copy commands' }}
             </button>
@@ -85,13 +85,13 @@ npx arc-ng add data-table`;
             rewrites relative imports, installs missing npm dependencies, and registers the
             spartan-ng preset CSS automatically.
           </p>
-          <pre class="mt-4 overflow-x-auto rounded-xl border bg-card p-4 text-xs leading-relaxed text-foreground shadow-card"><code>{{ cliSnippet }}</code></pre>
+          <pre class="mt-4 overflow-x-auto rounded-lg border bg-card p-4 text-xs leading-relaxed text-foreground"><code>{{ cliSnippet }}</code></pre>
         </section>
 
         <!-- Theming -->
         <section id="theming" class="scroll-mt-8">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-xl font-semibold tracking-tight">Theming &amp; design tokens</h2>
+            <h2 class="text-xl font-semibold">Theming &amp; design tokens</h2>
             <button hlmBtn type="button" variant="outline" size="xs" (click)="copy('tokens', tokensPreview)">
               {{ copied() === 'tokens' ? 'Copied' : 'Copy tokens.css' }}
             </button>
@@ -102,14 +102,14 @@ npx arc-ng add data-table`;
             Always toggle <code class="rounded bg-muted px-1 py-0.5 text-xs">.dark</code> on
             <code class="rounded bg-muted px-1 py-0.5 text-xs">document.documentElement</code> so
             CDK overlay portals inherit dark tokens. See the
-            <a routerLink="/spartan" class="font-medium text-primary hover:underline">Spartan primitives demo</a>.
+            <a routerLink="/spartan" class="font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current">Spartan primitives demo</a>.
           </p>
-          <pre class="mt-4 max-h-96 overflow-auto rounded-xl border bg-card p-4 text-xs leading-relaxed text-foreground shadow-card"><code>{{ tokensPreview }}</code></pre>
+          <pre class="mt-4 max-h-96 overflow-auto rounded-lg border bg-card p-4 text-xs leading-relaxed text-foreground"><code>{{ tokensPreview }}</code></pre>
         </section>
 
         <!-- MCP setup -->
         <section id="mcp" class="scroll-mt-8">
-          <h2 class="text-xl font-semibold tracking-tight">MCP server setup</h2>
+          <h2 class="text-xl font-semibold">MCP server setup</h2>
           <p class="mt-2 text-sm text-muted-foreground">
             Connect <code class="rounded bg-muted px-1 py-0.5 text-xs">arc-ng-mcp</code> so AI
             assistants can discover blocks, check input/output APIs, read
@@ -118,7 +118,7 @@ npx arc-ng add data-table`;
           </p>
 
           <div class="mt-5 flex flex-col gap-4">
-            <article class="overflow-hidden rounded-xl border bg-card shadow-card">
+            <article class="overflow-hidden rounded-lg border bg-card">
               <div class="flex items-center justify-between border-b bg-muted/50 px-4 py-2.5">
                 <h3 class="text-xs font-semibold">Claude Code</h3>
                 <button hlmBtn type="button" variant="outline" size="xs" (click)="copy('claude', mcpClaude)">
@@ -128,7 +128,7 @@ npx arc-ng add data-table`;
               <pre class="overflow-x-auto p-4 text-xs leading-relaxed"><code>{{ mcpClaude }}</code></pre>
             </article>
 
-            <article class="overflow-hidden rounded-xl border bg-card shadow-card">
+            <article class="overflow-hidden rounded-lg border bg-card">
               <div class="flex items-center justify-between border-b bg-muted/50 px-4 py-2.5">
                 <h3 class="text-xs font-semibold">Cursor (<code>.cursor/mcp.json</code>)</h3>
                 <button hlmBtn type="button" variant="outline" size="xs" (click)="copy('cursor', mcpCursor)">
@@ -138,7 +138,7 @@ npx arc-ng add data-table`;
               <pre class="overflow-x-auto p-4 text-xs leading-relaxed"><code>{{ mcpCursor }}</code></pre>
             </article>
 
-            <article class="overflow-hidden rounded-xl border bg-card shadow-card">
+            <article class="overflow-hidden rounded-lg border bg-card">
               <div class="flex items-center justify-between border-b bg-muted/50 px-4 py-2.5">
                 <h3 class="text-xs font-semibold">VS Code (<code>.vscode/mcp.json</code>)</h3>
                 <button hlmBtn type="button" variant="outline" size="xs" (click)="copy('vscode', mcpVscode)">
@@ -152,16 +152,16 @@ npx arc-ng add data-table`;
 
         <!-- License -->
         <section id="license" class="scroll-mt-8">
-          <h2 class="text-xl font-semibold tracking-tight">License terms</h2>
+          <h2 class="text-xl font-semibold">License terms</h2>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
-            <article class="rounded-xl border bg-card p-5 shadow-card">
+            <article class="rounded-lg border bg-card p-5">
               <h3 class="text-base font-semibold">Free tier (MIT)</h3>
               <p class="mt-2 text-sm text-muted-foreground">
                 <code>&#64;arc-ng/ui</code>, <code>tokens.css</code>, and all 6 free blocks are
                 released under the permissive MIT license for personal and commercial use.
               </p>
             </article>
-            <article class="rounded-xl border bg-card p-5 shadow-card">
+            <article class="rounded-lg border bg-card p-5">
               <h3 class="text-base font-semibold">Pro license (Personal &amp; Team)</h3>
               <p class="mt-2 text-sm text-muted-foreground">
                 One-time license (&#36;{{ site.pricing.personal }} Personal / &#36;{{ site.pricing.team }}

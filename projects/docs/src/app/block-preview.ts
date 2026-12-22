@@ -68,8 +68,8 @@ const NAV_GROUPS: readonly SidebarNavGroup[] = [
 ];
 
 const ACTIVITIES: readonly ActivityItem[] = [
-  { id: 'a-1', actor: 'Maya Patel', actorInitials: 'MP', action: 'upgraded', target: 'Aether Energy', detail: 'Enterprise plan · +28 seats', timestamp: '6m ago', category: 'billing', tone: 'success' },
-  { id: 'a-2', actor: 'Liam Chen', actorInitials: 'LC', action: 'deployed', target: 'api-gateway v2.4.1', detail: 'us-east-1 · 0 errors', timestamp: '38m ago', category: 'deploys', tone: 'primary' },
+  { id: 'a-1', actor: 'Maya Patel', actorInitials: 'MP', action: 'upgraded', target: 'Aether Energy', detail: 'Enterprise plan, 28 more seats', timestamp: '6m ago', category: 'billing', tone: 'success' },
+  { id: 'a-2', actor: 'Liam Chen', actorInitials: 'LC', action: 'deployed', target: 'api-gateway v2.4.1', detail: 'us-east-1, no errors', timestamp: '38m ago', category: 'deploys', tone: 'primary' },
   { id: 'a-3', actor: 'Hannah Brooks', actorInitials: 'HB', action: 'rotated', target: 'webhook secret', detail: '4 endpoints verified', timestamp: '2h ago', category: 'security', tone: 'warning' },
 ];
 
@@ -124,7 +124,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
           <div class="flex min-h-88 justify-start">
             <arc-sidebar-nav
               brandName="Arc-NG"
-              brandSubtitle="Acme Cloud"
+              brandSubtitle="Northstar Labs"
               [groups]="navGroups"
               footerTitle="Maya Patel"
               footerSubtitle="Owner"
@@ -221,7 +221,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
         }
       }
       @default {
-        <p class="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
+        <p class="rounded-lg border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
           No live preview for {{ slug() }} yet.
         </p>
       }

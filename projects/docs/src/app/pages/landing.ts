@@ -72,11 +72,11 @@ const FAQS: readonly FaqItem[] = [
       <!-- Hero -->
       <section class="pt-4 sm:pt-8">
         <div class="mx-auto max-w-3xl text-center">
-          <p class="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-card">
+          <p class="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
             <span class="size-1.5 rounded-full bg-success" aria-hidden="true"></span>
-            Angular 22 · Signals · Tailwind v4 · spartan-ng
+            Angular 22, signals, Tailwind v4 and spartan-ng
           </p>
-          <h1 class="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+          <h1 class="mt-6 text-4xl font-semibold text-foreground sm:text-5xl">
             Motion-polished dashboard blocks for Angular 22
           </h1>
           <p class="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
@@ -90,7 +90,7 @@ const FAQS: readonly FaqItem[] = [
           </div>
 
           <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
-            <code class="rounded-lg border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-card sm:text-sm">
+            <code class="rounded-lg border bg-card px-3.5 py-2 text-xs font-medium text-foreground sm:text-sm">
               npx arc-ng init
             </code>
             <button
@@ -106,14 +106,14 @@ const FAQS: readonly FaqItem[] = [
         </div>
 
         <!-- Live interactive preview -->
-        <div class="mt-12 rounded-2xl border bg-muted/40 p-4 shadow-card sm:p-6">
+        <div class="mt-12 rounded-lg border bg-muted/40 p-4 sm:p-6">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span class="font-medium text-foreground">Live preview · stats-overview (free)</span>
+            <span class="font-medium text-foreground">Live preview: stats-overview (free)</span>
             <a
               routerLink="/blocks/stats-overview"
-              class="font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              class="font-medium text-primary outline-none underline decoration-input underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Inspect source &amp; API →
+              Inspect source &amp; API
             </a>
           </div>
           <arc-stats-overview
@@ -130,21 +130,21 @@ const FAQS: readonly FaqItem[] = [
       <section aria-labelledby="pillars-heading">
         <h2 id="pillars-heading" class="sr-only">Core architecture</h2>
         <div class="grid gap-4 md:grid-cols-3">
-          <article class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+          <article class="rounded-lg border bg-card p-6 text-card-foreground">
             <h3 class="text-base font-semibold">Signals-only Angular 22</h3>
             <p class="mt-2 text-sm text-muted-foreground">
               Standalone OnPush components, zoneless-ready, strict TypeScript with zero
               &#64;Input decorators and zero RxJS boilerplate for local state.
             </p>
           </article>
-          <article class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+          <article class="rounded-lg border bg-card p-6 text-card-foreground">
             <h3 class="text-base font-semibold">Token-native theming</h3>
             <p class="mt-2 text-sm text-muted-foreground">
               Tailwind CSS v4 semantic tokens power light and dark modes automatically — including
               CDK overlay portals from &#64;spartan-ng/brain.
             </p>
           </article>
-          <article class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+          <article class="rounded-lg border bg-card p-6 text-card-foreground">
             <h3 class="text-base font-semibold">CLI &amp; MCP server</h3>
             <p class="mt-2 text-sm text-muted-foreground">
               Install any block with <code class="rounded bg-muted px-1 py-0.5 text-xs">npx arc-ng add</code>
@@ -158,14 +158,14 @@ const FAQS: readonly FaqItem[] = [
       <!-- Free vs Pro comparison -->
       <section aria-labelledby="compare-heading">
         <header class="mb-6">
-          <h2 id="compare-heading" class="text-2xl font-semibold tracking-tight">Free vs Pro</h2>
+          <h2 id="compare-heading" class="text-2xl font-semibold">Free vs Pro</h2>
           <p class="mt-1 text-sm text-muted-foreground">
             Start with MIT-licensed essentials and upgrade once when you need advanced workflows and templates.
           </p>
         </header>
 
         <div class="grid gap-6 md:grid-cols-2">
-          <article class="rounded-xl border bg-card p-6 text-card-foreground shadow-card">
+          <article class="rounded-lg border bg-card p-6 text-card-foreground">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-lg font-semibold">Free (MIT)</h3>
               <span class="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">
@@ -190,7 +190,7 @@ const FAQS: readonly FaqItem[] = [
             </ul>
           </article>
 
-          <article class="rounded-xl border border-primary/40 bg-card p-6 text-card-foreground shadow-card">
+          <article class="rounded-lg border border-primary/40 bg-card p-6 text-card-foreground">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-lg font-semibold">Pro</h3>
               <span class="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
@@ -214,8 +214,8 @@ const FAQS: readonly FaqItem[] = [
               }
             </ul>
             <div class="mt-5 flex flex-wrap gap-2 border-t pt-4">
-              <a routerLink="/templates" class="text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-                Explore SaaS Admin, Analytics &amp; CRM templates →
+              <a routerLink="/templates" class="text-sm font-medium text-primary outline-none underline decoration-input underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring">
+                Explore SaaS Admin, Analytics &amp; CRM templates
               </a>
             </div>
           </article>
@@ -229,11 +229,12 @@ const FAQS: readonly FaqItem[] = [
           description="Pay once, own the source forever. No recurring lock-in."
           [plans]="pricingPlans"
           [(cycle)]="billingCycle"
+          [showBillingToggle]="false"
           (planSelect)="onPlanSelect($event)"
         />
         @if (checkoutNotice()) {
           <p
-            class="mt-4 rounded-lg border bg-card px-4 py-2.5 text-center text-sm text-muted-foreground shadow-card"
+            class="mt-4 rounded-lg border bg-card px-4 py-2.5 text-center text-sm text-muted-foreground"
             aria-live="polite"
           >
             {{ checkoutNotice() }}
@@ -244,11 +245,11 @@ const FAQS: readonly FaqItem[] = [
       <!-- FAQ -->
       <section aria-labelledby="faq-heading" class="mx-auto w-full max-w-3xl">
         <header class="mb-6 text-center">
-          <h2 id="faq-heading" class="text-2xl font-semibold tracking-tight">Frequently asked questions</h2>
+          <h2 id="faq-heading" class="text-2xl font-semibold">Frequently asked questions</h2>
         </header>
         <div class="flex flex-col gap-3">
           @for (item of faqs; track item.q) {
-            <details class="group rounded-xl border bg-card px-5 py-4 text-card-foreground shadow-card">
+            <details class="group rounded-lg border bg-card px-5 py-4 text-card-foreground">
               <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span>{{ item.q }}</span>
                 <span class="shrink-0 text-muted-foreground transition-transform duration-(--duration-fast) group-open:rotate-45" aria-hidden="true">+</span>
@@ -260,8 +261,8 @@ const FAQS: readonly FaqItem[] = [
       </section>
 
       <!-- Waitlist -->
-      <section aria-labelledby="waitlist-heading" class="mx-auto w-full max-w-2xl rounded-2xl border bg-card p-6 text-center text-card-foreground shadow-card sm:p-8">
-        <h2 id="waitlist-heading" class="text-xl font-semibold tracking-tight">Get notified on new blocks</h2>
+      <section aria-labelledby="waitlist-heading" class="mx-auto w-full max-w-2xl rounded-lg border bg-card p-6 text-center text-card-foreground sm:p-8">
+        <h2 id="waitlist-heading" class="text-xl font-semibold">Get notified on new blocks</h2>
         <p class="mt-1.5 text-sm text-muted-foreground">
           Occasional release notes when new blocks, templates, or Angular updates ship. No spam.
         </p>

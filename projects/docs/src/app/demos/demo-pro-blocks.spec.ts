@@ -51,7 +51,9 @@ describe('Demo-only Pro previews', () => {
 
     click('Search');
     await fixture.whenStable();
-    const search = document.querySelector('input[aria-label="Search commands"]') as HTMLInputElement;
+    const search = document.querySelector(
+      'input[aria-label="Search commands"]',
+    ) as HTMLInputElement;
     search.value = 'invite';
     search.dispatchEvent(new Event('input'));
     await fixture.whenStable();
@@ -79,9 +81,9 @@ describe('Demo-only Pro previews', () => {
     const { el, click } = render(DemoBarChartCard);
     click('Dec: 2026 $31,500, 2025 $24,600');
     expect(el.querySelector('p.mt-3')?.textContent).toContain('$31,500');
-    const bars = () => el.querySelectorAll('.rounded-t').length;
+    const bars = () => el.querySelectorAll('.rounded-t-sm:not(.invisible)').length;
     expect(bars()).toBe(10);
-    click('Compare with 2025');
+    click('Show 2025');
     expect(bars()).toBe(5);
   });
 
@@ -111,7 +113,7 @@ describe('Demo-only Pro previews', () => {
     type('#demo-ms-contact', 'nope');
     submit();
     expect(el.textContent).toContain('Enter a valid email address');
-    type('#demo-ms-contact', 'ops@acme.example');
+    type('#demo-ms-contact', 'ops@northstarlabs.example');
     submit();
     expect(el.textContent).toContain('All done');
   });
@@ -130,10 +132,10 @@ describe('Demo-only Pro previews', () => {
     fixture.componentRef.setInput('seatLimit', 4);
     fixture.detectChanges();
     const rows = () => el.querySelectorAll('li').length;
-    type('input[type="email"]', 'ana@acme.example');
+    type('input[type="email"]', 'ana@northstarlabs.example');
     submit();
     expect(rows()).toBe(4);
-    type('input[type="email"]', 'extra@acme.example');
+    type('input[type="email"]', 'extra@northstarlabs.example');
     submit();
     expect(rows()).toBe(4);
     click('Remove ana');

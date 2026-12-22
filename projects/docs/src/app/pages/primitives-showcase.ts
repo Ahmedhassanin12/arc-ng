@@ -36,7 +36,7 @@ import {
   template: `
     <div class="flex flex-col gap-12 pb-12">
       <header>
-        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">UI Primitives &amp; Composites</h1>
+        <h1 class="text-2xl font-semibold sm:text-3xl">UI Primitives &amp; Composites</h1>
         <p class="mt-1.5 max-w-2xl text-sm text-muted-foreground">
           Foundational Wave 1 building blocks powering Arc-NG blocks. All styling flows from semantic
           Tailwind v4 design tokens in light and dark modes.
@@ -47,7 +47,7 @@ import {
       <section aria-labelledby="spartan-wave1-heading" class="flex flex-col gap-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="spartan-wave1-heading" class="text-xl font-semibold tracking-tight">
+            <h2 id="spartan-wave1-heading" class="text-xl font-semibold">
               Spartan Helm Primitives (Wave 1)
             </h2>
             <p class="mt-0.5 text-sm text-muted-foreground">
@@ -55,7 +55,7 @@ import {
               and exposed via <code class="rounded bg-muted px-1 py-0.5 text-xs">&#64;arc-ng/ui/*</code>.
             </p>
           </div>
-          <span hlmBadge variant="secondary">MIT · 8 Wave 1 primitives</span>
+          <span hlmBadge variant="secondary">MIT licence</span>
         </div>
 
         <div class="grid gap-6 md:grid-cols-2">
@@ -98,7 +98,7 @@ import {
               <div class="flex flex-wrap items-center gap-2">
                 <span hlmBadge variant="secondary" class="border-transparent bg-success-soft text-success">Active</span>
                 <span hlmBadge variant="secondary" class="border-transparent bg-warning-soft text-warning">Past due</span>
-                <span hlmBadge variant="secondary" class="border-transparent bg-danger-soft text-danger">Revoked</span>
+                <span hlmBadge variant="destructive">Revoked</span>
               </div>
             </div>
           </article>
@@ -240,14 +240,14 @@ import {
       <section aria-labelledby="arc-composites-heading" class="flex flex-col gap-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="arc-composites-heading" class="text-xl font-semibold tracking-tight">
+            <h2 id="arc-composites-heading" class="text-xl font-semibold">
               Arc-NG Components (Composites &amp; Domain)
             </h2>
             <p class="mt-0.5 text-sm text-muted-foreground">
               Purpose-built Angular 22 signal components layered on top of Spartan primitives.
             </p>
           </div>
-          <span hlmBadge variant="outline">MIT · &#64;arc-ng/ui</span>
+          <span hlmBadge variant="outline">&#64;arc-ng/ui</span>
         </div>
 
         <div class="grid gap-6 md:grid-cols-2">
@@ -297,7 +297,7 @@ import {
           <!-- ArcMetricDelta -->
           <article hlmCard>
             <div hlmCardHeader>
-              <h3 hlmCardTitle>ArcMetricDelta <span class="ms-1 text-xs font-normal text-muted-foreground">(Domain · KPI)</span></h3>
+              <h3 hlmCardTitle>ArcMetricDelta <span class="ms-1 text-xs font-normal text-muted-foreground"></span></h3>
               <p hlmCardDescription>
                 Semantic KPI delta badge with lowerIsBetter polarity and sr-only direction labels.
               </p>
@@ -341,7 +341,7 @@ import {
               <div class="flex flex-col gap-2">
                 <arc-segmented [options]="rangeOptions" [(value)]="selectedRange" label="Metric range" />
                 <div class="flex items-baseline gap-3">
-                  <span class="text-3xl font-semibold tracking-tight">
+                  <span class="text-3xl font-semibold">
                     <arc-count-up [value]="selectedRange() === '30d' ? 48210 : 131900" format="currency" />
                   </span>
                   <arc-metric-delta [value]="selectedRange() === '30d' ? 0.126 : 0.218" />
