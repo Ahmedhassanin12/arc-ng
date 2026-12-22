@@ -5,6 +5,14 @@
   "tier": "free",
   "category": "data",
   "files": ["activity-feed.ts"],
-  "uiDependencies": ["button", "segmented", "skeleton", "utils"],
+  "uiDependencies": [
+    "avatar",
+    "button",
+    "card",
+    "segmented",
+    "separator",
+    "skeleton",
+    "utils"
+  ],
   "npmDependencies": ["@ng-icons/core", "@ng-icons/lucide"]
 }

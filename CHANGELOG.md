@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- **`activity-feed`**: now built on the `card`, `avatar` and `separator` primitives. "Load more activity" stays available when the selected category has no loaded events.
+
 ### Fixed
 - **CLI**: `arc-ng add` no longer tries to install the non-existent `@spartan-ng/helm` package.
 - **CLI**: `init` and `add` keep existing files that differ from the registry; pass `--overwrite` to replace them.
