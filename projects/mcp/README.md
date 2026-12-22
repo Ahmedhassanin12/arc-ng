@@ -6,7 +6,7 @@ Model Context Protocol server for Arc-NG. Lets AI coding agents discover, inspec
 
 | Tool | Description |
 |---|---|
-| `list_blocks({ category?, tier? })` | List all 16 blocks with tier (`free` / `pro`), category, and one-line descriptions. |
+| `list_blocks({ category?, tier? })` | List all blocks with tier (`free` / `pro`), category, and one-line descriptions. |
 | `search_blocks({ query })` | Rank best-matching blocks for a natural-language UI description. |
 | `get_block({ name })` | Full block source, `@example`, inputs/models/outputs API, and transitive UI files. Pro blocks require `ARC_NG_LICENSE_KEY`. |
 | `get_design_tokens()` | Token utility reference table, rules, and CSS custom properties. |

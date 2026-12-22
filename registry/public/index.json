@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T13:56:58.485Z",
+  "generatedAt": "2026-12-22T15:08:33.093Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -32,6 +32,25 @@
           "segmented",
           "separator",
           "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "agent-steps",
+      "title": "AI Agent Steps",
+      "description": "What an AI agent did, step by step, with status, duration, the input and output of each tool call, and approval before sensitive steps.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/agent-steps.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "copy-button",
           "utils"
         ]
       }
@@ -89,6 +108,26 @@
         "ui": [
           "count-up",
           "metric-delta",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "chat-panel",
+      "title": "AI Chat Panel",
+      "description": "Chat panel that shows Markdown, tables and code while a reply is still arriving, follows new text until you scroll up, and has places for a composer, agent steps and message actions.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/chat-panel.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "copy-button",
           "skeleton",
           "utils"
         ]
@@ -200,6 +239,45 @@
       }
     },
     {
+      "name": "message-actions",
+      "title": "AI Message Actions",
+      "description": "Copy, retry, helpful or not helpful, and paging between versions of a reply, with a menu for your own actions.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/message-actions.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "copy-button",
+          "dropdown-menu",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "message-list",
+      "title": "AI Message List",
+      "description": "Conversation between a person and an AI assistant that follows new text, stays put when you scroll up, and has waiting, error, loading and empty states.",
+      "tier": "free",
+      "category": "ai",
+      "preview": "previews/message-list.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
       "name": "multi-step-form",
       "title": "Multi-Step Form",
       "description": "Guided multi-step wizard form with animated progress bar, clickable completed steps, per-step validation, inline accessible errors, loading skeletons, and empty state.",
@@ -241,6 +319,25 @@
           "count-up",
           "segmented",
           "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "prompt-input",
+      "title": "AI Prompt Input",
+      "description": "Chat composer for AI features with a growing text field, file attachments by button, paste or drop, a model picker, and one button that sends or stops.",
+      "tier": "free",
+      "category": "ai",
+      "preview": "previews/prompt-input.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "dropdown-menu",
           "utils"
         ]
       }
@@ -313,6 +410,22 @@
       }
     },
     {
+      "name": "suggested-prompts",
+      "title": "AI Suggested Prompts",
+      "description": "Start screen for an empty chat with a greeting and example prompts, grouped by topic.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/suggested-prompts.png",
+      "dependencies": {
+        "npm": [],
+        "ui": [
+          "segmented",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
       "name": "team-members",
       "title": "Team Members Table",
       "description": "Team management table with seat counter, search, role filter, inline role switching, invite dialog, resend/remove actions menu, loading skeletons, and empty states.",
@@ -357,6 +470,25 @@
           "dropdown-menu",
           "input",
           "popover",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "usage-meter",
+      "title": "AI Usage Meter",
+      "description": "Card that shows how much of a token limit is used and by what, warns before it is full, and lists cost and other totals.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/usage-meter.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
           "skeleton",
           "utils"
         ]

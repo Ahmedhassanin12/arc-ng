@@ -44,7 +44,7 @@ import type { ApiPart } from '../site-content';
                       <code>{{ member.defaultValue }}</code>
                     }
                   </td>
-                  <td class="min-w-56 px-4 py-3">{{ member.description }}</td>
+                  <td class="min-w-56 px-4 py-3">@for (part of member.description.split(tick); track $index) {@if ($odd) {<code>{{ part }}</code>} @else {<ng-container>{{ part }}</ng-container>}}</td>
                 </tr>
               }
             </tbody>
@@ -66,6 +66,8 @@ export class ApiTable {
   /** Parts to list. */
   readonly parts = input.required<readonly ApiPart[]>();
 
+  /** Separates code from text in descriptions. */
+  protected readonly tick = '`';
   protected readonly documented = computed(() => this.parts().filter((part) => part.members.length));
   protected readonly plain = computed(() => this.parts().filter((part) => !part.members.length).map((part) => part.selector));
 }

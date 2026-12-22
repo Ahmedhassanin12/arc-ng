@@ -114,6 +114,18 @@ const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   team: ['team-members', 'roles', 'invite', 'members'],
   members: ['team-members', 'users', 'roles'],
   invite: ['team-members', 'settings-sections'],
+  chat: ['chat-panel', 'message-list', 'prompt-input', 'conversation', 'assistant'],
+  chatbot: ['chat-panel', 'message-list', 'prompt-input', 'assistant'],
+  assistant: ['chat-panel', 'message-list', 'prompt-input'],
+  composer: ['prompt-input'],
+  prompt: ['prompt-input', 'suggested-prompts'],
+  markdown: ['chat-panel'],
+  tool: ['agent-steps'],
+  approval: ['agent-steps'],
+  feedback: ['message-actions'],
+  token: ['usage-meter'],
+  tokens: ['usage-meter'],
+  quota: ['usage-meter'],
 };
 
 const DESIGN_TOKEN_TABLE = `# Arc-NG Design Tokens & Usage Rules
@@ -320,7 +332,7 @@ export function createMcpServer(): McpServer {
       title: 'List Arc-NG Blocks',
       description: 'List available Arc-NG dashboard blocks, optionally filtered by category or tier.',
       inputSchema: {
-        category: z.string().optional().describe('Optional category filter (e.g. analytics, data, forms, navigation).'),
+        category: z.string().optional().describe('Optional category filter (e.g. ai, analytics, data, forms, navigation).'),
         tier: z.enum(['free', 'pro']).optional().describe('Optional tier filter: free or pro.'),
       },
     },

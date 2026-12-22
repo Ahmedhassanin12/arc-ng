@@ -1,0 +1,105 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { ArcMessageList, type ListMessage } from './message-list';
+
+const TALK: readonly ListMessage[] = [
+  { id: '1', role: 'user', text: 'Hello' },
+  { id: '2', role: 'assistant', text: 'Hi, how can I help?' },
+];
+
+function render(inputs: Record<string, unknown>) {
+  const fixture = TestBed.createComponent(ArcMessageList);
+  for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const log = el.querySelector<HTMLElement>('[role=log]')!;
+  // jsdom has no layout.
+  Object.defineProperties(log, {
+    scrollHeight: { value: 1000, configurable: true },
+    clientHeight: { value: 300 },
+  });
+  return {
+    fixture,
+    el,
+    log,
+    jump: () => Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Latest message')),
+    set(name: string, value: unknown) {
+      fixture.componentRef.setInput(name, value);
+      fixture.detectChanges();
+    },
+    scrollTo(top: number) {
+      log.scrollTop = top;
+      log.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+    },
+  };
+}
+
+describe('ArcMessageList', () => {
+  it('names the author of each message for screen readers', () => {
+    const { el } = render({ messages: TALK, assistantName: 'Helper' });
+    expect(Array.from(el.querySelectorAll('li .sr-only')).map((s) => s.textContent)).toEqual(['You:', 'Helper:']);
+  });
+
+  it('follows new text until you scroll up, and back again', () => {
+    const { log, jump, set, scrollTo } = render({ messages: TALK });
+    set('messages', [...TALK, { id: '3', role: 'assistant', text: 'More', status: 'streaming' }]);
+    expect(log.scrollTop).toBe(1000);
+    scrollTo(200);
+    set('messages', [...TALK, { id: '3', role: 'assistant', text: 'More text', status: 'streaming' }]);
+    expect(log.scrollTop).toBe(200);
+    jump()!.click();
+    expect(log.scrollTop).toBe(1000);
+  });
+
+  it('lets go at the first small scroll up, even before its scroll event', () => {
+    const { log, set } = render({ messages: TALK });
+    set('messages', [...TALK, { id: '3', role: 'assistant', text: 'A', status: 'streaming' }]);
+    log.scrollTop = 690;
+    set('messages', [...TALK, { id: '3', role: 'assistant', text: 'A b', status: 'streaming' }]);
+    expect(log.scrollTop).toBe(690);
+  });
+
+  it('brings your own new message into view even when scrolled up', () => {
+    const { log, set, scrollTo } = render({ messages: TALK });
+    scrollTo(100);
+    set('messages', [...TALK, { id: '3', role: 'user', text: 'And now?' }]);
+    expect(log.scrollTop).toBe(1000);
+  });
+
+  it('is marked busy while a reply is on its way', () => {
+    const { el, log, set } = render({ messages: TALK });
+    expect(log.getAttribute('aria-busy')).toBe('false');
+    set('pending', true);
+    expect(log.getAttribute('aria-busy')).toBe('true');
+    expect(el.textContent).toContain('Writing a reply');
+  });
+
+  it('offers a failed reply again', () => {
+    const failed: ListMessage = { id: '3', role: 'assistant', text: '', status: 'error', error: 'Too many requests.' };
+    const { fixture, el } = render({ messages: [...TALK, failed] });
+    const retry = vi.fn();
+    fixture.componentInstance.retry.subscribe(retry);
+    expect(el.textContent).toContain('Too many requests.');
+    el.querySelector<HTMLButtonElement>('li button')!.click();
+    expect(retry).toHaveBeenCalledWith(failed);
+  });
+
+  it('explains what to do before the first message', () => {
+    expect(render({ messages: [] }).el.textContent).toContain('Ask a question to start');
+  });
+
+  it('accepts a template for the message body', () => {
+    @Component({
+      imports: [ArcMessageList],
+      template: `<arc-message-list [messages]="talk()"><ng-template let-message><b>{{ message.text }}</b></ng-template></arc-message-list>`,
+    })
+    class Host {
+      readonly talk = signal(TALK);
+    }
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('b').textContent).toBe('Hello');
+  });
+});

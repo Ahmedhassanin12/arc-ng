@@ -1,6 +1,80 @@
 {
   "blocks": [
     {
+      "name": "agent-steps",
+      "title": "AI Agent Steps",
+      "description": "What an AI agent did, step by step, with status, duration, the input and output of each tool call, and approval before sensitive steps.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/agent-steps.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "copy-button",
+          "utils"
+        ]
+      },
+      "example": "<arc-agent-steps\n  [steps]=\"steps()\"\n  (approve)=\"allow($event)\"\n  (reject)=\"deny($event)\"\n  (retry)=\"runAgain($event)\" />",
+      "api": [
+        {
+          "name": "steps",
+          "kind": "input",
+          "required": true,
+          "type": "readonly AgentStep[]",
+          "description": "Steps in the order they run."
+        },
+        {
+          "name": "canRetry",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Shows \"Try again\" on failed steps."
+        },
+        {
+          "name": "emptyLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "''",
+          "description": "Text shown when there are no steps. Nothing is shown when empty."
+        },
+        {
+          "name": "expanded",
+          "kind": "model",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Whether the list is open (two-way bindable). It is always open while approval is needed."
+        },
+        {
+          "name": "approve",
+          "kind": "output",
+          "required": false,
+          "type": "AgentStep",
+          "description": "Emitted when the user allows a step that needs approval."
+        },
+        {
+          "name": "reject",
+          "kind": "output",
+          "required": false,
+          "type": "AgentStep",
+          "description": "Emitted when the user does not allow a step."
+        },
+        {
+          "name": "retry",
+          "kind": "output",
+          "required": false,
+          "type": "AgentStep",
+          "description": "Emitted when the user runs a failed step again."
+        }
+      ]
+    },
+    {
       "name": "area-chart-card",
       "title": "Area / Line Chart Card",
       "description": "Responsive SVG line and area chart card with range switcher, lines named where they end that you can show or hide, crosshair tooltip for pointer and keyboard, skeleton loading, and empty state.",
@@ -270,6 +344,90 @@
           "required": false,
           "type": "BarChartDatum",
           "description": "Emitted when a user clicks a bar group."
+        }
+      ]
+    },
+    {
+      "name": "chat-panel",
+      "title": "AI Chat Panel",
+      "description": "Chat panel that shows Markdown, tables and code while a reply is still arriving, follows new text until you scroll up, and has places for a composer, agent steps and message actions.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/chat-panel.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "copy-button",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-chat-panel title=\"Assistant\" [messages]=\"messages()\" (retry)=\"askAgain($event)\">\n  <arc-suggested-prompts chatEmpty [prompts]=\"ideas\" (promptSelect)=\"ask($event.prompt)\" />\n  <ng-template #messageSteps let-message>\n    <arc-agent-steps [steps]=\"stepsOf(message.id)\" />\n  </ng-template>\n  <ng-template #messageFooter let-message>\n    <arc-message-actions [text]=\"message.content\" (retry)=\"askAgain(message)\" />\n  </ng-template>\n  <arc-prompt-input chatComposer (send)=\"ask($event.text)\" />\n</arc-chat-panel>",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Assistant'",
+          "description": "Panel title."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional line under the title, such as the data the assistant can see."
+        },
+        {
+          "name": "messages",
+          "kind": "input",
+          "required": true,
+          "type": "readonly ChatMessage[]",
+          "description": "Conversation, oldest message first."
+        },
+        {
+          "name": "assistantName",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Assistant'",
+          "description": "Name of the assistant, read out before each reply."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Shows placeholders while an earlier conversation loads."
+        },
+        {
+          "name": "emptyTitle",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'How can I help?'",
+          "description": "Heading shown before the first message, unless you add a `chatEmpty` element."
+        },
+        {
+          "name": "emptyDescription",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Ask a question about your workspace.'",
+          "description": "Supporting text shown before the first message, unless you add a `chatEmpty` element."
+        },
+        {
+          "name": "retry",
+          "kind": "output",
+          "required": false,
+          "type": "ChatMessage",
+          "description": "Emitted when the user asks for a failed reply again."
         }
       ]
     },
@@ -792,6 +950,121 @@
       ]
     },
     {
+      "name": "message-actions",
+      "title": "AI Message Actions",
+      "description": "Copy, retry, helpful or not helpful, and paging between versions of a reply, with a menu for your own actions.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/message-actions.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "copy-button",
+          "dropdown-menu",
+          "utils"
+        ]
+      },
+      "example": "<arc-message-actions\n  [text]=\"message.content\"\n  [(rating)]=\"rating\"\n  [versionCount]=\"2\"\n  [(version)]=\"version\"\n  (retry)=\"askAgain(message)\" />",
+      "api": [
+        {
+          "name": "text",
+          "kind": "input",
+          "required": true,
+          "type": "string",
+          "description": "Text copied by the copy button."
+        },
+        {
+          "name": "label",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Reply actions'",
+          "description": "Accessible name of the row."
+        },
+        {
+          "name": "canRetry",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Shows the button that asks for a new reply."
+        },
+        {
+          "name": "canRate",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Shows the two rating buttons."
+        },
+        {
+          "name": "versionCount",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "defaultValue": "1",
+          "description": "How many versions of the reply exist. Paging is shown from 2."
+        },
+        {
+          "name": "menuActions",
+          "kind": "input",
+          "required": false,
+          "type": "readonly MessageMenuAction[]",
+          "defaultValue": "[]",
+          "description": "Your own actions, shown in a menu."
+        },
+        {
+          "name": "disabled",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Turns off every action."
+        },
+        {
+          "name": "rating",
+          "kind": "model",
+          "required": false,
+          "type": "MessageRating | null",
+          "defaultValue": "null",
+          "description": "Rating of the reply, or `null` (two-way bindable)."
+        },
+        {
+          "name": "version",
+          "kind": "model",
+          "required": false,
+          "type": "number",
+          "defaultValue": "1",
+          "description": "Version shown, starting at 1 (two-way bindable)."
+        },
+        {
+          "name": "copied",
+          "kind": "output",
+          "required": false,
+          "type": "void",
+          "description": "Emitted after the reply was copied."
+        },
+        {
+          "name": "retry",
+          "kind": "output",
+          "required": false,
+          "type": "void",
+          "description": "Emitted when the user wants the reply written again."
+        },
+        {
+          "name": "actionSelect",
+          "kind": "output",
+          "required": false,
+          "type": "MessageMenuAction",
+          "description": "Emitted when an action from the menu is chosen."
+        }
+      ]
+    },
+    {
       "name": "multi-step-form",
       "title": "Multi-Step Form",
       "description": "Guided multi-step wizard form with animated progress bar, clickable completed steps, per-step validation, inline accessible errors, loading skeletons, and empty state.",
@@ -1040,6 +1313,94 @@
           "required": false,
           "type": "string",
           "description": "Emitted after the user confirms deletion by typing the workspace name."
+        }
+      ]
+    },
+    {
+      "name": "suggested-prompts",
+      "title": "AI Suggested Prompts",
+      "description": "Start screen for an empty chat with a greeting and example prompts, grouped by topic.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/suggested-prompts.png",
+      "dependencies": {
+        "npm": [],
+        "ui": [
+          "segmented",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-suggested-prompts\n  title=\"What do you want to know, Maya?\"\n  [prompts]=\"prompts\"\n  [topics]=\"topics\"\n  (promptSelect)=\"ask($event.prompt)\" />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'What do you want to know?'",
+          "description": "Greeting or question at the top."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional supporting text, such as what the assistant can see."
+        },
+        {
+          "name": "prompts",
+          "kind": "input",
+          "required": true,
+          "type": "readonly SuggestedPrompt[]",
+          "description": "Prompts to offer. Four to six work best."
+        },
+        {
+          "name": "topics",
+          "kind": "input",
+          "required": false,
+          "type": "readonly SegmentOption<string>[]",
+          "defaultValue": "[]",
+          "description": "Topics to filter by. An \"All\" option is added for you."
+        },
+        {
+          "name": "disabled",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Turns off every prompt, for example while a reply is written."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Shows placeholders while prompts load."
+        },
+        {
+          "name": "emptyLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'No suggestions here. Write your own question below.'",
+          "description": "Text shown when there are no prompts to offer."
+        },
+        {
+          "name": "topic",
+          "kind": "model",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'all'",
+          "description": "Chosen topic id, or `'all'` (two-way bindable)."
+        },
+        {
+          "name": "promptSelect",
+          "kind": "output",
+          "required": false,
+          "type": "SuggestedPrompt",
+          "description": "Emitted with the chosen prompt."
         }
       ]
     },
@@ -1298,6 +1659,112 @@
           "required": false,
           "type": "TopBarMenuItem",
           "description": "Emitted when a user menu item is clicked."
+        }
+      ]
+    },
+    {
+      "name": "usage-meter",
+      "title": "AI Usage Meter",
+      "description": "Card that shows how much of a token limit is used and by what, warns before it is full, and lists cost and other totals.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/usage-meter.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "skeleton",
+          "utils"
+        ]
+      },
+      "example": "<arc-usage-meter\n  title=\"Context\"\n  [segments]=\"[{ id: 'files', label: 'Files', value: 41200 }]\"\n  [limit]=\"200000\"\n  actionLabel=\"Summarise the chat\"\n  (action)=\"summarise()\" />",
+      "api": [
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Context'",
+          "description": "What is being measured."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "description": "Optional supporting text, such as when the limit resets."
+        },
+        {
+          "name": "segments",
+          "kind": "input",
+          "required": true,
+          "type": "readonly UsageSegment[]",
+          "description": "What uses the limit, in a fixed order so each keeps its colour. Up to 5 parts read best."
+        },
+        {
+          "name": "limit",
+          "kind": "input",
+          "required": true,
+          "type": "number",
+          "description": "The most that can be used."
+        },
+        {
+          "name": "unit",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'tokens'",
+          "description": "What is counted."
+        },
+        {
+          "name": "warnAt",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "defaultValue": "80",
+          "description": "Percentage from which the meter warns."
+        },
+        {
+          "name": "details",
+          "kind": "input",
+          "required": false,
+          "type": "readonly UsageDetail[]",
+          "defaultValue": "[]",
+          "description": "Further totals, such as cost or requests."
+        },
+        {
+          "name": "actionLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "''",
+          "description": "Label of the button. There is no button when empty. It stands out once the meter warns."
+        },
+        {
+          "name": "emptyLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Nothing used yet.'",
+          "description": "Text shown when nothing is used yet."
+        },
+        {
+          "name": "loading",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Shows placeholders while usage loads."
+        },
+        {
+          "name": "action",
+          "kind": "output",
+          "required": false,
+          "type": "void",
+          "description": "Emitted when the button is pressed."
         }
       ]
     }

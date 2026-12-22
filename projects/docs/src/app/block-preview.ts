@@ -13,16 +13,22 @@ import {
   type SidebarNavGroup,
   type StatItem,
 } from '@arc-ng/blocks';
+import { DemoAgentSteps } from './demos/demo-agent-steps';
+import { DemoMessageList, DemoPromptInput } from './demos/demo-ai-free';
 import { DemoAreaChartCard } from './demos/demo-area-chart-card';
 import { DemoBarChartCard } from './demos/demo-bar-chart-card';
+import { DemoChatPanel } from './demos/demo-chat-panel';
 import { DemoDataTable } from './demos/demo-data-table';
 import { DemoDateRangePicker } from './demos/demo-date-range-picker';
 import { DemoFileUpload } from './demos/demo-file-upload';
 import { DemoKanbanBoard } from './demos/demo-kanban-board';
+import { DemoMessageActions } from './demos/demo-message-actions';
 import { DemoMultiStepForm } from './demos/demo-multi-step-form';
 import { DemoSettingsSections } from './demos/demo-settings-sections';
+import { DemoSuggestedPrompts } from './demos/demo-suggested-prompts';
 import { DemoTeamMembers } from './demos/demo-team-members';
 import { DemoTopBar } from './demos/demo-top-bar';
+import { DemoUsageMeter } from './demos/demo-usage-meter';
 
 type Period = '7d' | '30d' | '90d';
 
@@ -80,7 +86,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
 ];
 
 /**
- * Renders live interactive previews for all 6 free blocks from `@arc-ng/blocks`
+ * Renders live interactive previews for the free blocks from `@arc-ng/blocks`
  * and demo-only previews for Pro blocks. Each preview is its own `@defer` block, so a
  * page downloads only what it shows; previews are still prerendered on the server.
  */
@@ -104,6 +110,13 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     DemoMultiStepForm,
     DemoSettingsSections,
     DemoTeamMembers,
+    DemoPromptInput,
+    DemoMessageList,
+    DemoChatPanel,
+    DemoAgentSteps,
+    DemoMessageActions,
+    DemoUsageMeter,
+    DemoSuggestedPrompts,
   ],
   host: { class: 'block min-w-0' },
   template: `
@@ -218,6 +231,41 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       @case ('team-members') {
         @defer (on immediate; hydrate on immediate) {
           <app-demo-team-members />
+        }
+      }
+      @case ('prompt-input') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-prompt-input />
+        }
+      }
+      @case ('message-list') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-message-list />
+        }
+      }
+      @case ('agent-steps') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-agent-steps />
+        }
+      }
+      @case ('chat-panel') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-chat-panel />
+        }
+      }
+      @case ('message-actions') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-message-actions />
+        }
+      }
+      @case ('suggested-prompts') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-suggested-prompts />
+        }
+      }
+      @case ('usage-meter') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-usage-meter />
         }
       }
       @default {

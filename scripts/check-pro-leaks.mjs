@@ -22,6 +22,8 @@ const PUBLISHED = [
 ];
 const TEXT_FILE = /\.(m?js|ts|css|html|json|md|txt)$/;
 const MEMBER = /^ {2}(?:(?:private|protected|public|readonly|static|async|get|set) )*([A-Za-z_]\w{7,})\s*(?:[=(:<]|$)/gm;
+/** Names of helper functions of at least eight characters. */
+const FUNCTION = /^(?:export )?function (\w{8,})/gm;
 
 const identifiers = (text) => new Set(text.match(/[A-Za-z_]\w{7,}/g) ?? []);
 
@@ -32,8 +34,12 @@ export function collectFingerprints(proDir, publicText) {
     readdirSync(join(proDir, 'blocks'), { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map(({ name }) => {
-        const source = readFileSync(join(proDir, 'blocks', name, `${name}.ts`), 'utf8').replaceAll('\r\n', '\n');
-        const members = new Set([...source.matchAll(MEMBER)].map((match) => match[1]));
+        const folder = join(proDir, 'blocks', name);
+        const source = readdirSync(folder)
+          .filter((file) => file.endsWith('.ts') && !file.endsWith('.spec.ts'))
+          .map((file) => readFileSync(join(folder, file), 'utf8').replaceAll('\r\n', '\n'))
+          .join('\n');
+        const members = new Set([MEMBER, FUNCTION].flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1])));
         return [name, [...members].filter((member) => !known.has(member))];
       }),
   );
