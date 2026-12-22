@@ -44,7 +44,10 @@ npx arc-ng list
 # 3. Install any free block (copies source + UI deps)
 npx arc-ng add stats-overview
 
-# 4. Activate Pro license for Pro blocks & templates
+# 4. Update files you have not edited (commit arc-ng.lock.json)
+npx arc-ng@latest update
+
+# 5. Activate Pro license for Pro blocks & templates
 npx arc-ng login YOUR_LEMON_SQUEEZY_KEY
 npx arc-ng add data-table`;
 

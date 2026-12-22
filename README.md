@@ -17,7 +17,7 @@ projects/
   templates/   @arc-ng/templates Full pages composed from blocks
   docs/        docs              Demo & documentation app
   registry/    @arc-ng/registry  Registry JSON builder (Node/TS)
-  cli/         arc-ng            CLI (`npx arc-ng init`, `add <block>`)
+  cli/         arc-ng            CLI (`npx arc-ng init`, `add <block>`, `update`)
   mcp/         arc-ng-mcp        MCP server for AI coding agents
 ```
 

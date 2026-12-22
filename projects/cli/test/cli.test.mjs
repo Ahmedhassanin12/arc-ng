@@ -1,7 +1,16 @@
 // Runs against build output: `npm run build` first.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -12,7 +21,10 @@ const CARD = 'src/app/ui/helm/card/src/lib/hlm-card.ts';
 const BLOCK = 'src/app/blocks/stats-overview/stats-overview.ts';
 const BARREL = 'src/app/ui/index.ts';
 const TOKENS = 'src/arc-tokens.css';
+const COUNT_UP = 'src/app/ui/count-up.ts';
+const LOCK = 'arc-ng.lock.json';
 const EDIT = '\n// my edit\n';
+const NEWER = '\n/* newer version */\n';
 
 function createApp(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'arc-ng-cli-'));
@@ -20,12 +32,47 @@ function createApp(t) {
   mkdirSync(join(cwd, 'src'));
   writeFileSync(join(cwd, 'angular.json'), '{}');
   writeFileSync(join(cwd, 'package.json'), '{}');
+  const env = { ...process.env, ARC_NG_LICENSE_KEY: '' };
+  const spawn = (...args) =>
+    spawnSync(process.execPath, [cli, ...args, '--skip-install'], { cwd, env, encoding: 'utf8' });
   const run = (...args) => {
-    const result = spawnSync(process.execPath, [cli, ...args, '--skip-install'], { cwd, encoding: 'utf8' });
+    const result = spawn(...args);
     assert.equal(result.status, 0, result.stderr);
     return result.stdout;
   };
-  return { run, read: (f) => readFileSync(join(cwd, f), 'utf8'), edit: (f) => appendFileSync(join(cwd, f), EDIT) };
+  return {
+    cwd,
+    run,
+    spawn,
+    read: (f) => readFileSync(join(cwd, f), 'utf8'),
+    edit: (f) => appendFileSync(join(cwd, f), EDIT),
+    remove: (f) => rmSync(join(cwd, f), { recursive: true }),
+    has: (f) => existsSync(join(cwd, f)),
+  };
+}
+
+/** Copies the bundled registry and appends a marker to the named entries, as a later release would. */
+function createNewerRegistry(t, ...entries) {
+  const dir = mkdtempSync(join(tmpdir(), 'arc-ng-registry-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  cpSync(fileURLToPath(new URL('../registry-public', import.meta.url)), dir, { recursive: true });
+  for (const entry of entries) {
+    const path = join(dir, `${entry}.json`);
+    const data = JSON.parse(readFileSync(path, 'utf8'));
+    if (entry === 'tokens') data.tokensCss += NEWER;
+    else data.files = data.files.map((file) => ({ ...file, content: file.content + NEWER }));
+    writeFileSync(path, JSON.stringify(data));
+  }
+  return dir;
+}
+
+const NEW_ENTRIES = ['ui/count-up', 'ui/card', 'stats-overview', 'tokens'];
+
+function createInstalledApp(t) {
+  const app = createApp(t);
+  app.run('init');
+  app.run('add', 'stats-overview');
+  return app;
 }
 
 test('init and add keep edited files and report them', (t) => {
@@ -51,4 +98,83 @@ test('add --overwrite replaces edited files, wherever the flag is placed', (t) =
   app.edit(CARD);
   app.run('add', '--overwrite', 'stats-overview');
   assert.ok(!app.read(CARD).includes(EDIT));
+});
+
+test('update refreshes untouched files and keeps edited ones', (t) => {
+  const app = createInstalledApp(t);
+  app.edit(CARD);
+  const registry = createNewerRegistry(t, ...NEW_ENTRIES);
+  const output = app.run('update', '--registry', registry);
+
+  for (const file of [COUNT_UP, BLOCK, TOKENS]) assert.ok(app.read(file).includes(NEWER), file);
+  assert.ok(app.read(TOKENS).includes('hlm-tailwind-preset.css'));
+  assert.ok(app.read(CARD).includes(EDIT));
+  assert.ok(!app.read(CARD).includes(NEWER));
+  assert.ok(output.includes(`! ${CARD}`));
+
+  // Deleting a listed file is the documented way to take its new version.
+  app.remove(CARD);
+  app.run('update', '--registry', registry);
+  assert.ok(app.read(CARD).includes(NEWER));
+  assert.match(app.run('update', '--registry', registry), /Everything is up to date/);
+});
+
+test('update --overwrite replaces only edited files that have a newer version', (t) => {
+  const app = createInstalledApp(t);
+  app.edit(CARD);
+  app.edit(BLOCK);
+  app.run('update', '--overwrite', '--registry', createNewerRegistry(t, 'ui/card'));
+  assert.ok(!app.read(CARD).includes(EDIT));
+  assert.ok(app.read(BLOCK).includes(EDIT));
+});
+
+test('update says nothing about edited files that are otherwise current', (t) => {
+  const app = createInstalledApp(t);
+  app.edit(CARD);
+  assert.match(app.run('update'), /Everything is up to date/);
+});
+
+test('update --dry-run changes nothing', (t) => {
+  const app = createInstalledApp(t);
+  const before = [COUNT_UP, LOCK].map(app.read);
+  const output = app.run('update', '--dry-run', '--registry', createNewerRegistry(t, ...NEW_ENTRIES));
+  assert.ok(output.includes(`~ ${COUNT_UP}`));
+  assert.deepEqual([COUNT_UP, LOCK].map(app.read), before);
+});
+
+test('update can be limited to one block and rejects ones that are not installed', (t) => {
+  const app = createInstalledApp(t);
+  app.run('add', 'activity-feed');
+  const registry = createNewerRegistry(t, 'stats-overview', 'activity-feed');
+  app.run('update', 'activity-feed', '--registry', registry);
+  assert.ok(app.read('src/app/blocks/activity-feed/activity-feed.ts').includes(NEWER));
+  assert.ok(!app.read(BLOCK).includes(NEWER));
+  assert.match(app.spawn('update', 'pricing-picker').stderr, /is not installed/);
+});
+
+test('update does not bring back a removed block, and a locked Pro block does not stop it', (t) => {
+  const app = createInstalledApp(t);
+  app.remove('src/app/blocks/stats-overview');
+  mkdirSync(join(app.cwd, 'src/app/blocks/data-table'), { recursive: true });
+  const output = app.run('update', '--registry', createNewerRegistry(t, 'ui/count-up'));
+  assert.ok(!app.has(BLOCK));
+  assert.ok(app.read(COUNT_UP).includes(NEWER));
+  assert.match(output, /Skipped blocks:[\s\S]*data-table/);
+});
+
+test('files installed before the lock file existed are kept', (t) => {
+  const app = createInstalledApp(t);
+  app.remove(LOCK);
+  const output = app.run('update', '--registry', createNewerRegistry(t, 'ui/card'));
+  assert.ok(output.includes(`! ${CARD}`));
+  assert.ok(!app.read(CARD).includes(NEWER));
+  assert.ok(app.read(LOCK).includes(BLOCK));
+});
+
+test('add points out untouched files that are older than the new block needs', (t) => {
+  const app = createInstalledApp(t);
+  const output = app.run('add', 'pricing-picker', '--registry', createNewerRegistry(t, 'ui/count-up'));
+  assert.match(output, /Run "arc-ng update"/);
+  assert.ok(output.includes(`~ ${COUNT_UP}`));
+  assert.ok(!app.read(COUNT_UP).includes(NEWER));
 });

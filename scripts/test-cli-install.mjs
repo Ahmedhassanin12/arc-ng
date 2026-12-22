@@ -43,6 +43,9 @@ try {
   const free = blocks.filter((block) => block.tier === 'free').map((block) => block.name);
   for (const name of free) run(app, npmCli, 'exec', '--', 'arc-ng', 'add', name);
 
+  // A fresh install must be recognised as current.
+  run(app, npmCli, 'exec', '--', 'arc-ng', 'update');
+
   run(app, npmCli, 'run', 'build');
 
   const out = join(app, 'dist', 'demo', 'browser');

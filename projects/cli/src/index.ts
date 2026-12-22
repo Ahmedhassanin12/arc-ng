@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -61,6 +62,9 @@ interface PackageJsonShape {
   devDependencies?: Record<string, string>;
 }
 
+/** Records each installed file as it was written, to tell user edits from outdated files. */
+const LOCK_FILE = 'arc-ng.lock.json';
+
 const DEFAULT_CONFIG: ArcConfig = {
   uiDir: 'src/app/ui',
   blocksDir: 'src/app/blocks',
@@ -68,7 +72,7 @@ const DEFAULT_CONFIG: ArcConfig = {
 };
 
 /** Flags that never take a value, so `add --overwrite <block>` parses correctly. */
-const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['overwrite', 'skip-install']);
+const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['overwrite', 'skip-install', 'dry-run']);
 
 function toPosix(p: string): string {
   return p.replaceAll('\\', '/');
@@ -202,31 +206,99 @@ function ensureStylesImports(stylesPath: string, tokensRelativePath: string): vo
   writeFileSync(stylesPath, `${additions.join('\n')}\n${current}`, 'utf8');
 }
 
-function ensureSpartanPresetInTokens(tokensPath: string, presetImport: string): void {
-  if (!existsSync(tokensPath)) return;
-  const content = readFileSync(tokensPath, 'utf8');
-  if (content.includes(presetImport)) return;
-  writeFileSync(tokensPath, `${presetImport}\n\n${content}`, 'utf8');
-}
-
 function rewriteRelativeImport(fromFile: string, toPathWithoutExt: string): string {
   const rel = toPosix(relative(dirname(fromFile), toPathWithoutExt));
   return rel.startsWith('.') ? rel : `./${rel}`;
 }
 
-type WriteResult = 'created' | 'overwritten' | 'unchanged' | 'kept';
+/**
+ * - `outdated`: untouched since install, and the registry has a newer version
+ * - `edited`: changed by the user, nothing newer in the registry
+ * - `conflict`: changed by the user (or not tracked), and the registry version differs
+ */
+type FileStatus = 'created' | 'updated' | 'unchanged' | 'outdated' | 'edited' | 'conflict';
 
-/** Writes a registry file, keeping an existing file that differs unless `overwrite` is set. */
-function writeRegistryFile(dest: string, content: string, overwrite: boolean): WriteResult {
-  const exists = existsSync(dest);
-  if (exists) {
-    const normalize = (s: string) => s.replaceAll('\r\n', '\n');
-    if (normalize(readFileSync(dest, 'utf8')) === normalize(content)) return 'unchanged';
-    if (!overwrite) return 'kept';
+const normalizeEol = (text: string): string => text.replaceAll('\r\n', '\n');
+const hashContent = (text: string): string =>
+  createHash('sha256').update(normalizeEol(text)).digest('hex');
+
+/** Writes registry files into the app and keeps `arc-ng.lock.json` in step. */
+class FileInstaller {
+  readonly results: { readonly path: string; readonly status: FileStatus }[] = [];
+  private readonly hashes: Record<string, string>;
+
+  constructor(
+    private readonly cwd: string,
+    /** Which existing files that differ may be replaced. */
+    private readonly replaceable: ReadonlySet<FileStatus>,
+    private readonly dryRun = false,
+  ) {
+    this.hashes = this.readLock();
   }
-  mkdirSync(dirname(dest), { recursive: true });
-  writeFileSync(dest, content, 'utf8');
-  return exists ? 'overwritten' : 'created';
+
+  write(dest: string, content: string): FileStatus {
+    const path = toPosix(relative(this.cwd, dest));
+    let status = this.compare(path, dest, content);
+    const replace = this.replaceable.has(status);
+    if (replace) status = 'updated';
+    if (status === 'created' || replace) {
+      if (!this.dryRun) {
+        mkdirSync(dirname(dest), { recursive: true });
+        writeFileSync(dest, content, 'utf8');
+      }
+    }
+    if (status === 'created' || status === 'updated' || status === 'unchanged') {
+      this.hashes[path] = hashContent(content);
+    }
+    this.results.push({ path, status });
+    return status;
+  }
+
+  /** Changes a file on the CLI's own behalf, so it does not count as a user edit. */
+  amend(dest: string, change: (content: string) => string): void {
+    if (this.dryRun || !existsSync(dest)) return;
+    const path = toPosix(relative(this.cwd, dest));
+    const before = readFileSync(dest, 'utf8');
+    const after = change(before);
+    if (after === before) return;
+    writeFileSync(dest, after, 'utf8');
+    if (this.hashes[path] === hashContent(before)) this.hashes[path] = hashContent(after);
+  }
+
+  paths(...statuses: readonly FileStatus[]): string[] {
+    return this.results.filter((r) => statuses.includes(r.status)).map((r) => r.path);
+  }
+
+  saveLock(): void {
+    if (this.dryRun) return;
+    const files = Object.fromEntries(
+      Object.entries(this.hashes)
+        .filter(([path]) => existsSync(join(this.cwd, path)))
+        .sort(([a], [b]) => (a < b ? -1 : 1)),
+    );
+    writeFileSync(join(this.cwd, LOCK_FILE), JSON.stringify({ files }, null, 2) + '\n', 'utf8');
+  }
+
+  private compare(path: string, dest: string, content: string): FileStatus {
+    if (!existsSync(dest)) return 'created';
+    const current = hashContent(readFileSync(dest, 'utf8'));
+    const latest = hashContent(content);
+    const installed = this.hashes[path];
+    if (current === latest) return 'unchanged';
+    if (installed === current) return 'outdated';
+    return installed === latest ? 'edited' : 'conflict';
+  }
+
+  private readLock(): Record<string, string> {
+    const lockPath = join(this.cwd, LOCK_FILE);
+    if (!existsSync(lockPath)) return {};
+    try {
+      const lock = JSON.parse(readFileSync(lockPath, 'utf8')) as { files?: Record<string, string> };
+      return { ...lock.files };
+    } catch {
+      throw new Error(`${LOCK_FILE} is not valid JSON. Resolve any merge conflict in it, then try again.`);
+    }
+  }
 }
 
 function updateUiBarrel(cwd: string, uiDir: string, entries: ReadonlyMap<string, UiRegistryEntry>): void {
@@ -247,6 +319,20 @@ function updateUiBarrel(cwd: string, uiDir: string, entries: ReadonlyMap<string,
   const separator = existing.length > 0 && !existing.endsWith('\n') ? '\n' : '';
   mkdirSync(dirname(barrelPath), { recursive: true });
   writeFileSync(barrelPath, `${existing}${separator}${missing.join('\n')}\n`, 'utf8');
+}
+
+const KEEP_EXISTING: ReadonlySet<FileStatus> = new Set();
+const OVERWRITE_ALL: ReadonlySet<FileStatus> = new Set(['outdated', 'edited', 'conflict']);
+
+/** Registry tokens, keeping the Spartan preset import when the app's file already has it. */
+function tokensContent(tokensPath: string, tokens: TokensRegistry, needsPreset = false): string {
+  const hasPreset =
+    existsSync(tokensPath) && readFileSync(tokensPath, 'utf8').includes(tokens.spartanPresetImport);
+  return needsPreset || hasPreset ? withSpartanPreset(tokens.tokensCss, tokens) : tokens.tokensCss;
+}
+
+function withSpartanPreset(css: string, tokens: TokensRegistry): string {
+  return css.includes(tokens.spartanPresetImport) ? css : `${tokens.spartanPresetImport}\n\n${css}`;
 }
 
 async function cmdInit(
@@ -279,11 +365,13 @@ async function cmdInit(
 
   // Tokens file
   const targetTokens = join(cwd, config.tokensFile);
-  const tokensResult = writeRegistryFile(targetTokens, tokens.tokensCss, overwrite);
+  const installer = new FileInstaller(cwd, overwrite ? OVERWRITE_ALL : KEEP_EXISTING);
+  const tokensResult = installer.write(targetTokens, tokensContent(targetTokens, tokens));
+  installer.saveLock();
   console.log(
-    tokensResult === 'kept'
-      ? `Kept existing ${config.tokensFile} (pass --overwrite to replace it).`
-      : `Wrote ${config.tokensFile}`,
+    tokensResult === 'created' || tokensResult === 'updated' || tokensResult === 'unchanged'
+      ? `Wrote ${config.tokensFile}`
+      : `Kept existing ${config.tokensFile} (pass --overwrite to replace it).`,
   );
 
   // Wire src/styles.css
@@ -333,10 +421,142 @@ function cmdList(registryDir: string): void {
   }
 }
 
+interface Registries {
+  readonly publicDir: string;
+  readonly privateDir: string;
+}
+
+function readRegistryIndex(publicDir: string): RegistryIndex | null {
+  const indexPath = join(publicDir, 'index.json');
+  return existsSync(indexPath) ? (JSON.parse(readFileSync(indexPath, 'utf8')) as RegistryIndex) : null;
+}
+
+/** Returns a function that loads blocks, checking the license at most once per run. */
+function createBlockLoader(
+  registries: Registries,
+  config: ArcConfig,
+  flags: Record<string, string | boolean>,
+): (name: string) => Promise<BlockRegistryEntry> {
+  const index = readRegistryIndex(registries.publicDir);
+  let license: ReturnType<typeof validateLicenseKey> | undefined;
+
+  return async (blockName) => {
+    const meta = index?.blocks.find((b) => b.name === blockName);
+    const publicBlockPath = join(registries.publicDir, `${blockName}.json`);
+    const isPro = meta?.tier === 'pro' || (!existsSync(publicBlockPath) && meta !== undefined);
+
+    let blockPath = publicBlockPath;
+    if (isPro) {
+      const key =
+        (typeof flags['key'] === 'string' ? flags['key'] : undefined) ??
+        process.env['ARC_NG_LICENSE_KEY'] ??
+        config.licenseKey;
+      if (!key) {
+        throw new Error(
+          `"${blockName}" is a Pro block. Activate a license with "arc-ng login <license-key>", pass --key <key>, or set ARC_NG_LICENSE_KEY.`,
+        );
+      }
+      const check = await (license ??= validateLicenseKey(key));
+      if (!check.valid) {
+        throw new Error(`License validation failed for Pro block "${blockName}": ${check.error}`);
+      }
+      blockPath = join(registries.privateDir, `${blockName}.json`);
+      if (!existsSync(blockPath)) {
+        throw new Error(
+          `Pro block "${blockName}" is not available in private registry "${registries.privateDir}". Configure ARC_NG_PRIVATE_REGISTRY (remote License API arrives in Stage 5).`,
+        );
+      }
+    } else if (!existsSync(blockPath)) {
+      throw new Error(
+        `Block "${blockName}" not found in registry "${registries.publicDir}". Run "arc-ng list" to see available blocks.`,
+      );
+    }
+    return JSON.parse(readFileSync(blockPath, 'utf8')) as BlockRegistryEntry;
+  };
+}
+
+/** Loads the named UI entries and everything they depend on. */
+function collectUiEntries(publicDir: string, names: readonly string[]): Map<string, UiRegistryEntry> {
+  const entries = new Map<string, UiRegistryEntry>();
+  const queue = [...names];
+  while (queue.length > 0) {
+    const name = queue.shift()!;
+    if (entries.has(name)) continue;
+    const uiPath = join(publicDir, 'ui', `${name}.json`);
+    if (!existsSync(uiPath)) continue;
+    const entry = JSON.parse(readFileSync(uiPath, 'utf8')) as UiRegistryEntry;
+    entries.set(name, entry);
+    queue.push(...entry.uiDependencies);
+  }
+  return entries;
+}
+
+function uiFileDest(cwd: string, config: ArcConfig, entry: UiRegistryEntry, file: RegistryFile): string {
+  return entry.kind === 'primitive'
+    ? join(cwd, config.uiDir, file.path)
+    : join(cwd, config.uiDir, 'helm', entry.name, file.path);
+}
+
+/** Points `@arc-ng/ui` imports at the copies inside the app. */
+function localizeImports(content: string, dest: string, cwd: string, config: ArcConfig): string {
+  return content
+    .replace(
+      /from\s+(['"])@arc-ng\/ui\1/g,
+      (_match, quote: string) =>
+        `from ${quote}${rewriteRelativeImport(dest, join(cwd, config.uiDir, 'index'))}${quote}`,
+    )
+    .replace(/from\s+(['"])@arc-ng\/ui\/([a-z0-9-]+)\1/g, (_match, quote: string, sub: string) => {
+      const target = join(cwd, config.uiDir, 'helm', sub, 'src', 'index');
+      return `from ${quote}${rewriteRelativeImport(dest, target)}${quote}`;
+    });
+}
+
+function installFiles(
+  installer: FileInstaller,
+  cwd: string,
+  config: ArcConfig,
+  blocks: readonly BlockRegistryEntry[],
+  uiEntries: ReadonlyMap<string, UiRegistryEntry>,
+): void {
+  for (const entry of uiEntries.values()) {
+    for (const file of entry.files) {
+      const dest = uiFileDest(cwd, config, entry, file);
+      installer.write(dest, localizeImports(file.content, dest, cwd, config));
+    }
+  }
+  for (const block of blocks) {
+    for (const file of block.files) {
+      const dest = join(cwd, config.blocksDir, block.name, file.path);
+      installer.write(dest, localizeImports(file.content, dest, cwd, config));
+    }
+  }
+}
+
+function collectNpmDependencies(
+  blocks: readonly BlockRegistryEntry[],
+  uiEntries: ReadonlyMap<string, UiRegistryEntry>,
+): Set<string> {
+  return new Set([
+    ...blocks.flatMap((block) => block.dependencies.npm),
+    ...[...uiEntries.values()].flatMap((entry) => entry.npmDependencies),
+  ]);
+}
+
+function missingNpmDependencies(cwd: string, names: ReadonlySet<string>): string[] {
+  if (!existsSync(join(cwd, 'package.json'))) return [];
+  const pkg = readPackageJson(cwd);
+  return [...names].filter((name) => !hasDependency(pkg, name));
+}
+
+function printFiles(heading: string, marker: string, paths: readonly string[]): void {
+  if (paths.length === 0) return;
+  console.log(`\n${heading}`);
+  for (const path of paths) console.log(`  ${marker} ${path}`);
+}
+
 async function cmdAdd(
   cwd: string,
-  publicRegistryDir: string,
-  privateRegistryDir: string,
+  registries: Registries,
   blockName: string | undefined,
   flags: Record<string, string | boolean>,
 ): Promise<void> {
@@ -344,145 +564,143 @@ async function cmdAdd(
     throw new Error('Usage: arc-ng add <block>');
   }
 
-  const indexPath = join(publicRegistryDir, 'index.json');
-  const index = existsSync(indexPath)
-    ? (JSON.parse(readFileSync(indexPath, 'utf8')) as RegistryIndex)
-    : null;
-  const meta = index?.blocks.find((b) => b.name === blockName);
-
-  const publicBlockPath = join(publicRegistryDir, `${blockName}.json`);
-  const isPro = meta?.tier === 'pro' || (!existsSync(publicBlockPath) && meta !== undefined);
   const config = readArcConfig(cwd);
+  const block = await createBlockLoader(registries, config, flags)(blockName);
+  const uiEntries = collectUiEntries(registries.publicDir, block.dependencies.ui);
+  const npmDeps = collectNpmDependencies([block], uiEntries);
 
-  let blockPath = publicBlockPath;
-  if (isPro) {
-    const key =
-      (typeof flags['key'] === 'string' ? flags['key'] : undefined) ??
-      process.env['ARC_NG_LICENSE_KEY'] ??
-      config.licenseKey;
-    if (!key) {
-      throw new Error(
-        `"${blockName}" is a Pro block. Activate a license with "arc-ng login <license-key>", pass --key <key>, or set ARC_NG_LICENSE_KEY.`,
-      );
-    }
-    const check = await validateLicenseKey(key);
-    if (!check.valid) {
-      throw new Error(`License validation failed for Pro block "${blockName}": ${check.error}`);
-    }
-    blockPath = join(privateRegistryDir, `${blockName}.json`);
-    if (!existsSync(blockPath)) {
-      throw new Error(
-        `Pro block "${blockName}" is not available in private registry "${privateRegistryDir}". Configure ARC_NG_PRIVATE_REGISTRY (remote License API arrives in Stage 5).`,
-      );
-    }
-  } else if (!existsSync(blockPath)) {
-    throw new Error(
-      `Block "${blockName}" not found in registry "${publicRegistryDir}". Run "arc-ng list" to see available blocks.`,
-    );
-  }
-
-  const block = JSON.parse(readFileSync(blockPath, 'utf8')) as BlockRegistryEntry;
-
-  // Recursively collect UI dependencies
-  const uiMap = new Map<string, UiRegistryEntry>();
-  const queue = [...block.dependencies.ui];
-  while (queue.length > 0) {
-    const name = queue.shift()!;
-    if (uiMap.has(name)) continue;
-    const uiPath = join(publicRegistryDir, 'ui', `${name}.json`);
-    if (!existsSync(uiPath)) continue;
-    const uiEntry = JSON.parse(readFileSync(uiPath, 'utf8')) as UiRegistryEntry;
-    uiMap.set(name, uiEntry);
-    for (const dep of uiEntry.uiDependencies) {
-      if (!uiMap.has(dep)) queue.push(dep);
-    }
-  }
-
-  const uiBarrelTarget = join(cwd, config.uiDir, 'index');
-  const overwrite = flags['overwrite'] === true;
-  const copiedFiles: string[] = [];
-  const keptFiles: string[] = [];
-  const copyFile = (dest: string, content: string): void => {
-    const result = writeRegistryFile(dest, content, overwrite);
-    if (result === 'unchanged') return;
-    (result === 'kept' ? keptFiles : copiedFiles).push(toPosix(relative(cwd, dest)));
-  };
-
-  // Copy UI primitives and helm components
-  for (const uiEntry of uiMap.values()) {
-    for (const file of uiEntry.files) {
-      const dest =
-        uiEntry.kind === 'primitive'
-          ? join(cwd, config.uiDir, file.path)
-          : join(cwd, config.uiDir, 'helm', uiEntry.name, file.path);
-      const rewritten = file.content.replace(
-        /from\s+(['"])@arc-ng\/ui\/([a-z0-9-]+)\1/g,
-        (_match, quote: string, sub: string) => {
-          const target = join(cwd, config.uiDir, 'helm', sub, 'src', 'index');
-          return `from ${quote}${rewriteRelativeImport(dest, target)}${quote}`;
-        },
-      );
-      copyFile(dest, rewritten);
-    }
-  }
-
-  if (uiMap.size > 0) {
-    updateUiBarrel(cwd, config.uiDir, uiMap);
-  }
-
-  // Copy block files with @arc-ng/ui rewritten to local barrel
-  for (const file of block.files) {
-    const dest = join(cwd, config.blocksDir, block.name, file.path);
-    const relUi = rewriteRelativeImport(dest, uiBarrelTarget);
-    const rewritten = file.content
-      .replace(/from\s+(['"])@arc-ng\/ui\1/g, `from $1${relUi}$1`)
-      .replace(/from\s+(['"])@arc-ng\/ui\/([a-z0-9-]+)\1/g, (_m, q: string, sub: string) => {
-        const target = join(cwd, config.uiDir, 'helm', sub, 'src', 'index');
-        return `from ${q}${rewriteRelativeImport(dest, target)}${q}`;
-      });
-    copyFile(dest, rewritten);
-  }
+  const installer = new FileInstaller(cwd, flags['overwrite'] === true ? OVERWRITE_ALL : KEEP_EXISTING);
+  installFiles(installer, cwd, config, [block], uiEntries);
+  if (uiEntries.size > 0) updateUiBarrel(cwd, config.uiDir, uiEntries);
 
   // Enable spartan preset CSS if this block depends on @spartan-ng/brain
-  const allNpmDeps = new Set<string>(block.dependencies.npm);
-  for (const uiEntry of uiMap.values()) {
-    for (const dep of uiEntry.npmDependencies) allNpmDeps.add(dep);
-  }
-  if (allNpmDeps.has('@spartan-ng/brain')) {
-    const tokensJson = JSON.parse(
-      readFileSync(join(publicRegistryDir, 'tokens.json'), 'utf8'),
+  if (npmDeps.has('@spartan-ng/brain')) {
+    const tokens = JSON.parse(
+      readFileSync(join(registries.publicDir, 'tokens.json'), 'utf8'),
     ) as TokensRegistry;
-    ensureSpartanPresetInTokens(join(cwd, config.tokensFile), tokensJson.spartanPresetImport);
+    installer.amend(join(cwd, config.tokensFile), (css) => withSpartanPreset(css, tokens));
   }
+  installer.saveLock();
 
-  // Install missing npm deps
-  if (!flags['skip-install'] && allNpmDeps.size > 0 && existsSync(join(cwd, 'package.json'))) {
-    const pkg = readPackageJson(cwd);
-    const missing = [...allNpmDeps].filter((p) => !hasDependency(pkg, p));
-    runNpmInstall(cwd, missing);
-  }
+  if (!flags['skip-install']) runNpmInstall(cwd, missingNpmDependencies(cwd, npmDeps));
 
+  const written = installer.paths('created', 'updated');
   console.log(`\nAdded "${block.title}" (${block.tier}):`);
-  for (const file of copiedFiles) {
-    console.log(`  + ${file}`);
-  }
-  if (copiedFiles.length === 0) console.log('  No files needed changes.');
-  if (keptFiles.length > 0) {
-    console.log('\nKept existing files that differ from the registry (pass --overwrite to replace them):');
-    for (const file of keptFiles) {
-      console.log(`  ! ${file}`);
-    }
-  }
+  for (const file of written) console.log(`  + ${file}`);
+  if (written.length === 0) console.log('  No files needed changes.');
+  printFiles(
+    'These files are older than this block expects. Run "arc-ng update" to refresh them:',
+    '~',
+    installer.paths('outdated'),
+  );
+  printFiles(
+    'Kept existing files that differ from the registry (pass --overwrite to replace them):',
+    '!',
+    installer.paths('edited', 'conflict'),
+  );
   if (block.example) {
     console.log(`\nUsage:\n${block.example}`);
   }
+}
+
+async function cmdUpdate(
+  cwd: string,
+  registries: Registries,
+  requested: readonly string[],
+  flags: Record<string, string | boolean>,
+): Promise<void> {
+  const index = readRegistryIndex(registries.publicDir);
+  if (!index) throw new Error(`Registry index not found in "${registries.publicDir}".`);
+  const config = readArcConfig(cwd);
+  const dryRun = flags['dry-run'] === true;
+  const isInstalled = (name: string) => existsSync(join(cwd, config.blocksDir, name));
+
+  for (const name of requested) {
+    if (!index.blocks.some((block) => block.name === name)) {
+      throw new Error(`Block "${name}" not found. Run "arc-ng list" to see available blocks.`);
+    }
+    if (!isInstalled(name)) throw new Error(`"${name}" is not installed. Run "arc-ng add ${name}" first.`);
+  }
+
+  const loadBlock = createBlockLoader(registries, config, flags);
+  const blocks: BlockRegistryEntry[] = [];
+  const skipped: string[] = [];
+  const names = requested.length > 0 ? requested : index.blocks.map((b) => b.name).filter(isInstalled);
+  for (const name of new Set(names)) {
+    try {
+      blocks.push(await loadBlock(name));
+    } catch (err) {
+      // One unavailable Pro block must not stop the others from updating.
+      if (requested.length > 0) throw err;
+      skipped.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  const uiNames = blocks.flatMap((block) => block.dependencies.ui);
+  if (requested.length === 0) uiNames.push(...installedUiNames(cwd, registries.publicDir, config));
+  const uiEntries = collectUiEntries(registries.publicDir, uiNames);
+  const npmDeps = collectNpmDependencies(blocks, uiEntries);
+
+  // Edited files with nothing newer are left out, so --overwrite only touches files listed below.
+  const replaceable = new Set<FileStatus>(['outdated']);
+  if (flags['overwrite'] === true) replaceable.add('conflict');
+  const installer = new FileInstaller(cwd, replaceable, dryRun);
+  installFiles(installer, cwd, config, blocks, uiEntries);
+
+  const tokensPath = join(cwd, config.tokensFile);
+  if (existsSync(tokensPath)) {
+    const tokens = JSON.parse(
+      readFileSync(join(registries.publicDir, 'tokens.json'), 'utf8'),
+    ) as TokensRegistry;
+    installer.write(tokensPath, tokensContent(tokensPath, tokens, npmDeps.has('@spartan-ng/brain')));
+  }
+
+  if (installer.results.length === 0 && skipped.length === 0) {
+    console.log('Nothing to update. Run "arc-ng add <block>" to install a block.');
+    return;
+  }
+
+  const missing = missingNpmDependencies(cwd, npmDeps);
+  if (!dryRun) {
+    if (uiEntries.size > 0) updateUiBarrel(cwd, config.uiDir, uiEntries);
+    installer.saveLock();
+    if (!flags['skip-install']) runNpmInstall(cwd, missing);
+  }
+
+  const updated = installer.paths('updated');
+  const created = installer.paths('created');
+  const conflicts = installer.paths('conflict');
+  printFiles(dryRun ? 'Would update:' : 'Updated:', '~', updated);
+  printFiles(dryRun ? 'Would add:' : 'Added:', '+', created);
+  if (dryRun) printFiles('Would install from npm:', '+', missing);
+  printFiles('Not updated, because these files have your edits or were installed without a lock file:', '!', conflicts);
+  if (conflicts.length > 0) {
+    console.log('\nTo take the new version of one file, delete it and run "arc-ng update" again.');
+    console.log('To replace all files listed above, pass --overwrite. Your edits in them will be lost.');
+  }
+  printFiles('Skipped blocks:', '!', skipped);
+  if (updated.length + created.length + conflicts.length + skipped.length === 0) {
+    console.log('Everything is up to date.');
+  }
+}
+
+/** UI entries present in the app, including ones no installed block needs any more. */
+function installedUiNames(cwd: string, publicDir: string, config: ArcConfig): string[] {
+  return readdirSync(join(publicDir, 'ui'))
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => JSON.parse(readFileSync(join(publicDir, 'ui', file), 'utf8')) as UiRegistryEntry)
+    .filter((entry) => entry.files.some((file) => existsSync(uiFileDest(cwd, config, entry, file))))
+    .map((entry) => entry.name);
 }
 
 export async function runCli(argv: readonly string[]): Promise<number> {
   const { command, positional, flags } = parseArgs(argv);
   const cwd = typeof flags['cwd'] === 'string' ? resolve(flags['cwd']) : process.cwd();
   const publicRegistryDir = resolvePublicRegistryDir(flags);
-  const privateRegistryDir = resolvePrivateRegistryDir(flags);
+  const registries: Registries = {
+    publicDir: publicRegistryDir,
+    privateDir: resolvePrivateRegistryDir(flags),
+  };
 
   if (!command || command === '--help' || command === '-h') {
     console.log(`arc-ng v${CLI_VERSION}`);
@@ -491,11 +709,13 @@ export async function runCli(argv: readonly string[]): Promise<number> {
     console.log('  arc-ng init                  Add Arc-NG design tokens and Tailwind v4 setup');
     console.log('  arc-ng list                  List all available blocks and tiers');
     console.log('  arc-ng add <block>           Copy a block and its dependencies into your app');
+    console.log('  arc-ng update [block...]     Update installed files you have not edited');
     console.log('  arc-ng login <license-key>   Validate and save a Pro license key to .arc-ng.json');
     console.log('');
     console.log('Options:');
-    console.log('  --overwrite                  Replace existing files that differ (init, add)');
-    console.log('  --skip-install               Do not run npm install (init, add)');
+    console.log('  --overwrite                  Replace existing files that differ (init, add, update)');
+    console.log('  --dry-run                    Show what would change without writing (update)');
+    console.log('  --skip-install               Do not run npm install (init, add, update)');
     return 0;
   }
 
@@ -511,7 +731,10 @@ export async function runCli(argv: readonly string[]): Promise<number> {
         await cmdLogin(cwd, positional[0]);
         return 0;
       case 'add':
-        await cmdAdd(cwd, publicRegistryDir, privateRegistryDir, positional[0], flags);
+        await cmdAdd(cwd, registries, positional[0], flags);
+        return 0;
+      case 'update':
+        await cmdUpdate(cwd, registries, positional, flags);
         return 0;
       default:
         console.error(`Unknown command: "${command}". Run "arc-ng --help" for usage.`);

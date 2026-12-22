@@ -20,6 +20,9 @@ npx arc-ng list
 # Install a Free MIT block and its transitive UI dependencies
 npx arc-ng add stats-overview
 
+# Update installed blocks and UI files to the latest version
+npx arc-ng@latest update
+
 # Save a Pro license key locally in .arc-ng.json (automatically added to .gitignore)
 npx arc-ng login <license-key>
 ```
@@ -31,6 +34,16 @@ npx arc-ng login <license-key>
 ```bash
 npx arc-ng add stats-overview --overwrite
 ```
+
+### Updating
+
+`npx arc-ng@latest update` refreshes every installed file you have not edited, adds files that newer versions need, and lists edited files that have a newer version without touching them. Use `@latest`, because each CLI release contains its own copy of the blocks.
+
+- `arc-ng update stats-overview` updates one block and the UI files it uses.
+- `--dry-run` shows what would change.
+- `--overwrite` also replaces the listed files, losing your edits in them. To take the new version of a single file, delete it and run `update` again.
+
+`init`, `add` and `update` record what they installed in `arc-ng.lock.json`. Commit it, so your team gets the same result.
 
 ## Free vs Pro Registry
 
