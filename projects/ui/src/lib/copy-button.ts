@@ -63,6 +63,7 @@ export type CopyButtonSize = 'xs' | 'sm' | 'default' | 'icon';
 export class ArcCopyButton {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private resetTimer: ReturnType<typeof setTimeout> | null = null;
+  private attemptId = 0;
 
   /** Text value to copy to the clipboard. */
   readonly value = input.required<string>();
@@ -128,33 +129,40 @@ export class ArcCopyButton {
     if (this.disabled() || !this.isBrowser) return;
 
     this.clearResetTimer();
+    const currentAttempt = ++this.attemptId;
     const text = this.value();
 
     if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
-      this.handleFailure(new Error('Clipboard API is unavailable in this browser context.'));
+      this.handleFailure(
+        currentAttempt,
+        new Error('Clipboard API is unavailable in this browser context.'),
+      );
       return;
     }
 
     try {
       await navigator.clipboard.writeText(text);
+      if (currentAttempt !== this.attemptId || this.disabled()) return;
       this.status.set('copied');
       this.copied.emit(text);
-      this.scheduleReset();
+      this.scheduleReset(currentAttempt);
     } catch (err) {
-      this.handleFailure(err instanceof Error ? err : new Error(String(err)));
+      if (currentAttempt !== this.attemptId || this.disabled()) return;
+      this.handleFailure(currentAttempt, err instanceof Error ? err : new Error(String(err)));
     }
   }
 
-  private handleFailure(error: Error): void {
+  private handleFailure(attempt: number, error: Error): void {
     this.status.set('error');
     this.copyError.emit(error);
-    this.scheduleReset();
+    this.scheduleReset(attempt);
   }
 
-  private scheduleReset(): void {
+  private scheduleReset(attempt: number): void {
     const delay = this.resetAfterMs();
     if (delay <= 0) return;
     this.resetTimer = setTimeout(() => {
+      if (attempt !== this.attemptId) return;
       this.status.set('idle');
       this.resetTimer = null;
     }, delay);

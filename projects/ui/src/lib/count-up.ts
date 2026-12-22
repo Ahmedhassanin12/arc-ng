@@ -21,8 +21,8 @@ export type NumberFormat = 'number' | 'currency' | 'percent' | 'compact';
 @Component({
   selector: 'arc-count-up',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'tabular-nums', '[attr.aria-label]': 'finalText()' },
-  template: `<span aria-hidden="true">{{ text() }}</span>`,
+  host: { class: 'tabular-nums' },
+  template: `<span class="sr-only">{{ finalText() }}</span><span aria-hidden="true">{{ text() }}</span>`,
 })
 export class ArcCountUp {
   /** Target value. */

@@ -1,0 +1,82 @@
+import { PLATFORM_ID } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ArcCountUp } from './count-up';
+
+describe('ArcCountUp', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  it('exposes the final formatted value via .sr-only while hiding animated frames from assistive tech', () => {
+    const rafCallbacks: FrameRequestCallback[] = [];
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => {
+      rafCallbacks.push(cb);
+      return rafCallbacks.length;
+    });
+    vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => undefined);
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+
+    const fixture = TestBed.createComponent(ArcCountUp);
+    fixture.componentRef.setInput('value', 48210);
+    fixture.componentRef.setInput('format', 'currency');
+    fixture.componentRef.setInput('duration', 1000);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const srOnly = host.querySelector('.sr-only') as HTMLElement;
+    const visual = host.querySelector('[aria-hidden="true"]') as HTMLElement;
+
+    // Host no longer relies on aria-label on a generic element; .sr-only immediately holds final value
+    expect(host.getAttribute('aria-label')).toBeNull();
+    expect(srOnly.textContent?.trim()).toBe('$48,210');
+
+    // Simulate intermediate animation frame (t = 0.5)
+    expect(rafCallbacks.length).toBeGreaterThan(0);
+    rafCallbacks[0](500);
+    fixture.detectChanges();
+
+    // Visual span shows intermediate value, while sr-only stays fixed at final value (never announces frames)
+    expect(visual.textContent?.trim()).not.toBe('$48,210');
+    expect(srOnly.textContent?.trim()).toBe('$48,210');
+
+    // Final frame completes visual tween
+    rafCallbacks[rafCallbacks.length - 1](1000);
+    fixture.detectChanges();
+    expect(visual.textContent?.trim()).toBe('$48,210');
+    expect(srOnly.textContent?.trim()).toBe('$48,210');
+  });
+
+  it('jumps immediately to final value when duration is 0 and formats percent/compact values', () => {
+    const fixture = TestBed.createComponent(ArcCountUp);
+    fixture.componentRef.setInput('value', 0.045);
+    fixture.componentRef.setInput('format', 'percent');
+    fixture.componentRef.setInput('duration', 0);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.sr-only')?.textContent?.trim()).toBe('4.5%');
+    expect(fixture.nativeElement.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('4.5%');
+
+    fixture.componentRef.setInput('value', 12500);
+    fixture.componentRef.setInput('format', 'compact');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.sr-only')?.textContent?.trim()).toBe('12.5K');
+  });
+
+  it('renders final value immediately under SSR (PLATFORM_ID = server) and cancels animation on destroy', () => {
+    const cancelSpy = vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    });
+
+    const fixture = TestBed.createComponent(ArcCountUp);
+    fixture.componentRef.setInput('value', 12930);
+    fixture.componentRef.setInput('duration', 0);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.sr-only')?.textContent?.trim()).toBe('12,930');
+    fixture.destroy();
+    expect(cancelSpy).toHaveBeenCalled();
+  });
+});

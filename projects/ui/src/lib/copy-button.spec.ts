@@ -159,4 +159,151 @@ describe('ArcCopyButton', () => {
     await fixture.componentInstance.copy();
     expect(fixture.componentInstance.status()).toBe('idle');
   });
+
+  it('handles repeated clicks by extending the reset timer without contradicting status or announcements', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const fixture = TestBed.createComponent(ArcCopyButton);
+    fixture.componentRef.setInput('value', 'npx arc-ng list');
+    fixture.componentRef.setInput('resetAfterMs', 1000);
+    fixture.detectChanges();
+
+    const emitted: string[] = [];
+    fixture.componentInstance.copied.subscribe((v) => emitted.push(v));
+
+    await fixture.componentInstance.copy();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('copied');
+
+    // Click again halfway through the reset window
+    vi.advanceTimersByTime(600);
+    await fixture.componentInstance.copy();
+    fixture.detectChanges();
+
+    // At t = 1100ms (past first timer, before second timer), status must still be 'copied'
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('copied');
+    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent?.trim()).toContain('Copied');
+    expect(emitted).toEqual(['npx arc-ng list', 'npx arc-ng list']);
+
+    // At t = 1600ms (after second timer completes), resets cleanly to idle
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('idle');
+    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
+  });
+
+  it('handles a new copy attempt after a previous success when value changes', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const fixture = TestBed.createComponent(ArcCopyButton);
+    fixture.componentRef.setInput('value', 'first-value');
+    fixture.componentRef.setInput('resetAfterMs', 500);
+    fixture.detectChanges();
+
+    const emitted: string[] = [];
+    fixture.componentInstance.copied.subscribe((v) => emitted.push(v));
+
+    await fixture.componentInstance.copy();
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('idle');
+
+    fixture.componentRef.setInput('value', 'second-value');
+    fixture.detectChanges();
+    await fixture.componentInstance.copy();
+    fixture.detectChanges();
+
+    expect(emitted).toEqual(['first-value', 'second-value']);
+    expect(fixture.componentInstance.status()).toBe('copied');
+  });
+
+  it('handles a failure after a previous success without stale timers or contradictory announcements', async () => {
+    const writeText = vi
+      .fn()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('Clipboard blocked'));
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const fixture = TestBed.createComponent(ArcCopyButton);
+    fixture.componentRef.setInput('value', 'token-123');
+    fixture.componentRef.setInput('resetAfterMs', 1000);
+    fixture.detectChanges();
+
+    const copied: string[] = [];
+    const errors: Error[] = [];
+    fixture.componentInstance.copied.subscribe((v) => copied.push(v));
+    fixture.componentInstance.copyError.subscribe((e) => errors.push(e));
+
+    // Attempt 1 succeeds
+    await fixture.componentInstance.copy();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('copied');
+
+    // Attempt 2 fails 700ms later
+    vi.advanceTimersByTime(700);
+    await fixture.componentInstance.copy();
+    fixture.detectChanges();
+
+    const live = fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
+    expect(fixture.componentInstance.status()).toBe('error');
+    expect(live.textContent?.trim()).toContain('Copy failed');
+    expect(copied).toEqual(['token-123']);
+    expect(errors.map((e) => e.message)).toEqual(['Clipboard blocked']);
+
+    // Old success timer (300ms remaining) must NOT prematurely clear the error state
+    vi.advanceTimersByTime(400);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('error');
+
+    // Full error reset window clears back to idle
+    vi.advanceTimersByTime(600);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('idle');
+    expect(live.textContent?.trim()).toBe('');
+  });
+
+  it('ignores stale out-of-order async rejections when a newer copy succeeds', async () => {
+    let rejectFirst!: (err: Error) => void;
+    const writeText = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise<void>((_res, rej) => { rejectFirst = rej; }))
+      .mockResolvedValueOnce(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const fixture = TestBed.createComponent(ArcCopyButton);
+    fixture.componentRef.setInput('value', 'race-test');
+    fixture.detectChanges();
+
+    const errors: Error[] = [];
+    fixture.componentInstance.copyError.subscribe((e) => errors.push(e));
+
+    const firstPromise = fixture.componentInstance.copy();
+    await fixture.componentInstance.copy();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('copied');
+
+    // Late rejection from first attempt must not overwrite second attempt's success
+    rejectFirst(new Error('Stale failure'));
+    await firstPromise;
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.status()).toBe('copied');
+    expect(errors.length).toBe(0);
+  });
 });
