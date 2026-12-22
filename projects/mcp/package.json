@@ -19,7 +19,8 @@
     "dist",
     "registry-public",
     "assets",
-    "README.md"
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "node": ">=20.0.0"

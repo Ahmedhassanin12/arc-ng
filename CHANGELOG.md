@@ -13,7 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - **CLI**: `login` saves the license key in your home folder instead of `.arc-ng.json`, which now holds only shared settings and can be committed. Keys saved by earlier versions keep working.
-- **Packages**: the CLI, MCP server and blocks packages now include the MIT license.
+- **Packages**: the CLI, MCP server and blocks packages now include the MIT license. The UI, CLI and MCP packages also include Spartan's copyright notice for the `helm` components.
 - **`pricing-picker`**: now built on the `card` and `badge` primitives.
 - **`activity-feed`**: now built on the `card`, `avatar` and `separator` primitives. "Load more activity" stays available when the selected category has no loaded events.
 
