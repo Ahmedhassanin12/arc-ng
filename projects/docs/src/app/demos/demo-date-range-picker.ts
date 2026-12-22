@@ -37,9 +37,6 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
             Choose a quick window or select start and end dates in December 2026.
           </p>
         </div>
-        <button hlmBtn type="button" variant="outline" size="xs" (click)="loading.set(!loading())">
-          {{ loading() ? 'Show calendar' : 'Loading state' }}
-        </button>
       </div>
 
       <div hlmCardContent class="flex flex-col gap-4">
@@ -124,6 +121,12 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
         }
       </div>
     </section>
+    <!-- Only for this demo, so outside the card. -->
+    <div class="mt-3 flex flex-wrap gap-2" data-demo-only>
+      <button hlmBtn type="button" variant="outline" size="sm" (click)="loading.set(!loading())">
+        {{ loading() ? 'Show calendar' : 'Show loading state' }}
+      </button>
+    </div>
   `,
 })
 export class DemoDateRangePicker {

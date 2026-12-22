@@ -35,7 +35,7 @@ fills the area behind text. Links have no colour of their own, so always underli
 | Status | `text-success` `bg-success-soft` `text-warning` `bg-warning-soft` `text-danger` `bg-danger-soft` |
 | Charts | `--chart-1` .. `--chart-6` in order (use via `var(--chart-N)`), starting with blue and teal; `--chart-past` for earlier periods beside a current one in `--chart-1`. Name lines where they end instead of in a legend, and keep the scale when a line is hidden |
 | Lines | `border` separates (faint); `border-outline` for buttons; `border-input` for fields and checkboxes (3:1); `ring-ring` for focus |
-| Shape | `rounded-md` controls, `rounded-lg` cards and menus, `rounded-xl` dialogs, `rounded-full` avatars and dots |
+| Shape | `rounded-md` controls, `rounded-lg` cards and menus, `rounded-xl` dialogs, chat bubbles and composers, `rounded-full` avatars, dots, and the pills and send button of AI blocks |
 | Elevation | `shadow-popover` menus and tooltips, `shadow-dialog` dialogs; cards have a border and no shadow |
 | Type | `text-xs` 12 axis labels and timestamps only, `text-sm` 14 interface, `text-base` 16 reading, `text-xl` 20 titles, `text-figure` 28 key figures, `text-display` 40 website headline |
 | Weight | `font-normal` `font-medium` `font-semibold` |
@@ -54,7 +54,8 @@ overrides (dark mode works by swapping tokens).
 - Entrance animations, or cards that lift on hover.
 - Content that jumps. Selecting, filtering, sorting or paging must not move or resize anything
   the user did not act on: reserve the space, or swap content in place.
-- Rows of identical rounded cards. Group related items in one panel with dividers.
+- Rows of identical rounded cards. Group related items in one panel with dividers. (Only the
+  website's galleries of components and blocks may frame each preview.)
 - Status by colour alone: always add an icon or words.
 - Emoji as icons, "Acme", lorem ipsum, invented testimonials, logos or user counts.
 - Vague copy. Buttons say what happens ("Invite member"), errors say how to fix it, and

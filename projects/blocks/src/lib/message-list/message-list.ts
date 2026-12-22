@@ -15,7 +15,21 @@ import {
 } from '@angular/core';
 import { HlmButtonImports, HlmSkeletonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowDown, lucideCircleAlert, lucideMessageSquare } from '@ng-icons/lucide';
+import { lucideArrowDown, lucideChevronRight, lucideCircleAlert, lucideFileText, lucideMessageSquare } from '@ng-icons/lucide';
+
+export interface MessageSource {
+  /** Name of the page, file or report. */
+  readonly title: string;
+  /** Address of the source. Without one, only the name is shown. */
+  readonly url?: string;
+}
+
+export interface MessageReasoning {
+  /** What the assistant thought, shown when the user opens it. */
+  readonly text: string;
+  /** How long it thought. Leave it out while it still thinks. */
+  readonly seconds?: number;
+}
 
 export interface ListMessage {
   /** Stable unique message id. */
@@ -30,6 +44,10 @@ export interface ListMessage {
   readonly status?: 'complete' | 'streaming' | 'error';
   /** What went wrong and what to do, shown when `status` is `'error'`. */
   readonly error?: string;
+  /** How the assistant came to the reply. Closed until the user opens it. */
+  readonly reasoning?: MessageReasoning;
+  /** What the reply is based on, shown under it. */
+  readonly sources?: readonly MessageSource[];
 }
 
 /** Scrolling down this close to the end follows the conversation again, in pixels. */
@@ -51,7 +69,7 @@ const FOLLOW_DISTANCE = 32;
   selector: 'arc-message-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmButtonImports, HlmSkeletonImports, NgIcon, NgTemplateOutlet],
-  providers: [provideIcons({ lucideArrowDown, lucideCircleAlert, lucideMessageSquare })],
+  providers: [provideIcons({ lucideArrowDown, lucideChevronRight, lucideCircleAlert, lucideFileText, lucideMessageSquare })],
   host: { class: 'relative flex min-h-0 min-w-0 flex-col' },
   template: `
     <div
@@ -64,9 +82,9 @@ const FOLLOW_DISTANCE = 32;
       (scroll)="onScroll()"
     >
       @if (loading()) {
-        <div class="grid gap-6 p-4">
+        <div class="mx-auto grid max-w-3xl gap-8 p-4 sm:p-6">
           <span class="sr-only">Loading messages</span>
-          <hlm-skeleton class="ms-auto h-10 w-1/2" />
+          <hlm-skeleton class="ms-auto h-12 w-1/2 rounded-xl" />
           <div class="grid gap-2">
             <hlm-skeleton class="h-4 w-full" />
             <hlm-skeleton class="h-4 w-5/6" />
@@ -80,17 +98,56 @@ const FOLLOW_DISTANCE = 32;
           <p class="mt-1 max-w-xs text-sm text-muted-foreground">{{ emptyDescription() }}</p>
         </div>
       } @else {
-        <ol class="grid gap-6 p-4">
+        <ol class="mx-auto grid max-w-3xl gap-8 p-4 sm:p-6">
           @for (message of messages(); track message.id) {
             <li class="min-w-0" [attr.data-role]="message.role">
-              <div [class]="message.role === 'user' ? 'ms-auto w-fit max-w-[85%] rounded-lg bg-accent px-3 py-2' : ''">
+              <div [class]="message.role === 'user' ? 'ms-auto w-fit max-w-[85%] rounded-xl bg-accent px-4 py-2.5' : ''">
                 <span class="sr-only">{{ message.role === 'user' ? 'You' : assistantName() }}:</span>
+                @if (message.reasoning; as reasoning) {
+                  <details class="group mb-3 text-sm">
+                    <summary
+                      class="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                    >
+                      {{ reasoning.seconds === undefined ? 'Thinking' : 'Thought for ' + reasoning.seconds + (reasoning.seconds === 1 ? ' second' : ' seconds') }}
+                      <ng-icon
+                        name="lucideChevronRight"
+                        class="size-4 transition-transform duration-(--duration-fast) ease-out group-open:rotate-90"
+                        aria-hidden="true"
+                      />
+                    </summary>
+                    <p class="mt-2 border-s-2 ps-4 leading-6 whitespace-pre-wrap text-muted-foreground">{{ reasoning.text }}</p>
+                  </details>
+                }
                 @if (body(); as template) {
                   <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: message }" />
                 } @else {
-                  <p class="text-base/7 wrap-break-word whitespace-pre-wrap">{{ message.text }}</p>
+                  <p class="text-base/7 wrap-break-word whitespace-pre-wrap">{{ message.text }}@if (message.status === 'streaming') {<span class="ms-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-primary" aria-hidden="true"></span>}</p>
                 }
               </div>
+              @if (message.sources?.length) {
+                <ul class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Sources">
+                  @for (source of message.sources; track $index) {
+                    <li class="min-w-0">
+                      @if (source.url) {
+                        <a
+                          class="flex min-h-8 max-w-full items-center gap-2 rounded-full border border-outline px-3 outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          [href]="source.url"
+                        >
+                          <ng-icon name="lucideFileText" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                          <span class="truncate">{{ source.title }}</span>
+                        </a>
+                      } @else {
+                        <span class="flex min-h-8 items-center gap-2 rounded-full border px-3">
+                          <ng-icon name="lucideFileText" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                          <span class="truncate">{{ source.title }}</span>
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
               @if (message.status === 'error') {
                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                   <span class="flex items-start gap-1.5 text-danger">
@@ -101,15 +158,19 @@ const FOLLOW_DISTANCE = 32;
                 </div>
               }
               @if (message.timestamp) {
-                <p class="mt-1 text-xs text-muted-foreground tabular-nums" [class.text-end]="message.role === 'user'">
+                <p class="mt-1.5 text-xs text-muted-foreground tabular-nums" [class.text-end]="message.role === 'user'">
                   {{ message.timestamp }}
                 </p>
               }
             </li>
           }
           @if (pending()) {
-            <li class="flex h-7 items-center gap-2 text-sm text-muted-foreground">
-              <span class="size-2 animate-pulse rounded-full bg-primary" aria-hidden="true"></span>
+            <li class="flex h-7 items-center gap-3 text-sm text-muted-foreground">
+              <span class="flex gap-1" aria-hidden="true">
+                @for (dot of [0, 200, 400]; track dot) {
+                  <span class="size-1.5 animate-pulse rounded-full bg-primary" [style.animation-delay.ms]="dot"></span>
+                }
+              </span>
               {{ pendingLabel() }}
             </li>
           }
@@ -124,7 +185,7 @@ const FOLLOW_DISTANCE = 32;
         variant="outline"
         size="sm"
         type="button"
-        class="absolute start-1/2 bottom-3 -translate-x-1/2 bg-card pointer-coarse:min-h-11"
+        class="absolute start-1/2 bottom-3 -translate-x-1/2 rounded-full bg-card shadow-popover pointer-coarse:min-h-11"
         (click)="follow()"
       >
         <ng-icon name="lucideArrowDown" aria-hidden="true" />

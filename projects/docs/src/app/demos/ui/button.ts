@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { HlmButtonImports } from '@arc-ng/ui';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucidePlus } from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-button-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports],
+  imports: [HlmButtonImports, NgIcon],
+  providers: [provideIcons({ lucidePlus })],
   template: `
-    <div class="flex flex-wrap items-center gap-2">
-      <button hlmBtn type="button">Save changes</button>
-      <button hlmBtn variant="outline" type="button">Export CSV</button>
-      <button hlmBtn variant="secondary" type="button">Duplicate</button>
-      <button hlmBtn variant="ghost" type="button">Cancel</button>
-      <button hlmBtn variant="destructive" type="button">Delete project</button>
-    </div>
+    <button hlmBtn type="button">
+      <ng-icon name="lucidePlus" aria-hidden="true" />
+      Invite member
+    </button>
   `,
 })
 export class ButtonDemo {}

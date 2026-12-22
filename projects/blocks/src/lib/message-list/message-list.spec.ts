@@ -86,6 +86,24 @@ describe('ArcMessageList', () => {
     expect(retry).toHaveBeenCalledWith(failed);
   });
 
+  it('keeps the reasoning closed and links the sources', () => {
+    const { el } = render({
+      messages: [
+        {
+          id: '1',
+          role: 'assistant',
+          text: 'Growth.',
+          reasoning: { text: 'Compared the plans.', seconds: 1 },
+          sources: [{ title: 'Plans report', url: 'https://reports.example/plans' }, { title: 'plans.csv' }],
+        },
+      ],
+    });
+    expect(el.querySelector('details')!.open).toBe(false);
+    expect(el.querySelector('summary')!.textContent).toContain('Thought for 1 second');
+    expect(el.querySelector('a')!.href).toBe('https://reports.example/plans');
+    expect(el.querySelector('[aria-label=Sources]')!.textContent).toContain('plans.csv');
+  });
+
   it('explains what to do before the first message', () => {
     expect(render({ messages: [] }).el.textContent).toContain('Ask a question to start');
   });

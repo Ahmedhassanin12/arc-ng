@@ -13,12 +13,22 @@ const LIMIT = 200;
   providers: [provideIcons({ lucideTriangleAlert })],
   host: { class: 'block min-w-0' },
   template: `
-    <section class="mx-auto max-w-md rounded-lg border bg-card p-5 text-sm" aria-label="Demo usage">
-      <h2 class="font-semibold">Context of this chat</h2>
+    <section class="mx-auto max-w-md rounded-xl border bg-card p-6 text-sm" aria-label="Demo usage">
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="font-semibold">Context of this chat</h2>
+        <!-- The small form, as it looks in a composer. -->
+        <span class="flex items-center gap-2 text-muted-foreground tabular-nums">
+          <svg viewBox="0 0 24 24" class="size-5 -rotate-90 fill-none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke-width="4" stroke="var(--accent)" />
+            <circle cx="12" cy="12" r="9" stroke-width="4" pathLength="100" [attr.stroke]="nearlyFull() ? 'var(--warning)' : 'var(--primary)'" [attr.stroke-dasharray]="sum() / 2 + ' 100'" />
+          </svg>
+          {{ sum() / 2 }}%
+        </span>
+      </div>
       <p class="mt-3 text-muted-foreground">
         <span class="text-figure font-semibold text-foreground tabular-nums">{{ sum() }}K</span> of ${LIMIT}K tokens
       </p>
-      <div class="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-accent" aria-hidden="true">
+      <div class="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-accent" aria-hidden="true">
         @for (row of rows(); track row.name) {
           <span class="transition-[width] duration-(--duration-slow) ease-out" [style.width.%]="(row.size / ${LIMIT}) * 100" [style.background]="row.fill"></span>
         }

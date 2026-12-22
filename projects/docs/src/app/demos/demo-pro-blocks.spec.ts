@@ -1,6 +1,6 @@
 import type { Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DemoAreaChartCard } from './demo-area-chart-card';
 import { DemoBarChartCard } from './demo-bar-chart-card';
 import { DemoFileUpload } from './demo-file-upload';
@@ -39,6 +39,11 @@ function render<T>(type: Type<T>) {
 }
 
 describe('Demo-only Pro previews', () => {
+  // jsdom has no layout, and the select scrolls to the chosen option.
+  beforeEach(() => {
+    Element.prototype.scrollIntoView ??= () => {};
+  });
+
   it('top bar searches commands and clears unread alerts', async () => {
     const { fixture, button, click } = render(DemoTopBar);
     const chosen = vi.fn();
@@ -103,12 +108,16 @@ describe('Demo-only Pro previews', () => {
     expect(el.textContent).toContain('Larger than 10 MB');
   });
 
-  it('multi-step form validates each step before finishing', () => {
-    const { el, type, submit } = render(DemoMultiStepForm);
+  it('multi-step form validates each step before finishing', async () => {
+    const { fixture, el, type, submit } = render(DemoMultiStepForm);
     submit();
     expect(el.textContent).toContain('Project name is required');
     type('#demo-ms-project', 'Billing API');
-    type('#demo-ms-region', 'eu');
+    (el.querySelector('#demo-ms-region') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    (document.querySelector('hlm-select-item') as HTMLElement).click();
+    await fixture.whenStable();
+    expect(el.querySelector('#demo-ms-region')!.textContent).toContain('Europe');
     submit();
     type('#demo-ms-contact', 'nope');
     submit();
@@ -127,7 +136,7 @@ describe('Demo-only Pro previews', () => {
     expect(saved).toHaveBeenCalledWith(expect.objectContaining({ name: 'Maya P.' }));
   });
 
-  it('team members invites up to the seat limit, filters and removes', () => {
+  it('team members invites up to the seat limit, filters and removes', async () => {
     const { fixture, el, type, submit, click } = render(DemoTeamMembers);
     fixture.componentRef.setInput('seatLimit', 4);
     fixture.detectChanges();
@@ -138,7 +147,9 @@ describe('Demo-only Pro previews', () => {
     type('input[type="email"]', 'extra@northstarlabs.example');
     submit();
     expect(rows()).toBe(4);
-    click('Remove ana');
+    click('Actions for ana');
+    await fixture.whenStable();
+    click('Remove from team', document);
     expect(rows()).toBe(3);
     type('input[type="search"]', 'liam');
     expect(rows()).toBe(1);

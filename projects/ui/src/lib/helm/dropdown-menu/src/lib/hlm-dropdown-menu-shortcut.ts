@@ -10,7 +10,7 @@ export class HlmDropdownMenuShortcut {
   constructor() {
     classes(
       () =>
-        'text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground ml-auto text-xs',
+        'text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground ms-auto ps-4 text-xs',
     );
   }
 }

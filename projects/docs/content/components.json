@@ -1,30 +1,1267 @@
 {
-  "button": { "title": "Button", "category": "Actions", "description": "Starts an action or links to a page, in six styles and eight sizes.", "keyboard": [["Enter or Space", "Activates the button"]], "accessibility": ["Works on native <button> and <a> elements, so screen readers announce the right role.", "Give icon-only buttons an aria-label."], "related": ["copy-button", "dropdown-menu", "dialog"] },
-  "copy-button": { "title": "Copy button", "category": "Actions", "description": "Copies text to the clipboard and confirms that it worked or explains that it did not.", "keyboard": [["Enter or Space", "Copies the value"]], "accessibility": ["Announces success and failure in a polite live region.", "Set ariaLabel when you hide the label."], "related": ["button", "sonner"] },
-  "command": { "title": "Command palette", "category": "Actions", "description": "A searchable list of pages and actions, inline or in a dialog.", "keyboard": [["Type", "Filters the list"], ["Arrow up / Arrow down", "Moves through the results and wraps at the ends"], ["Home / End", "Moves to the first or last result"], ["Enter", "Runs the highlighted result"], ["Escape", "Closes the palette when it is in a dialog"]], "accessibility": ["Uses the combobox and listbox pattern: focus stays in the field while the highlighted option is announced.", "The dialog has a title and description for screen readers."], "related": ["dialog", "dropdown-menu", "input-group"] },
-  "dropdown-menu": { "title": "Dropdown menu", "category": "Actions", "description": "A menu of actions, checkboxes or choices that opens from a button.", "keyboard": [["Enter, Space or Arrow down", "Opens the menu from its button"], ["Arrow up / Arrow down", "Moves between items"], ["Arrow right / Arrow left", "Opens or closes a submenu"], ["Home / End", "Moves to the first or last item"], ["Type a letter", "Jumps to a matching item"], ["Enter or Space", "Chooses the item"], ["Escape", "Closes the menu"]], "accessibility": ["Uses the menu roles, including checkbox and radio items.", "Focus returns to the button when the menu closes."], "related": ["command", "popover", "select"] },
-  "input": { "title": "Input", "category": "Forms", "description": "A single-line text field with styles for invalid and disabled states.", "keyboard": [["Tab", "Moves to the field"]], "accessibility": ["A directive on a native <input>, so types, autocomplete and validation keep working.", "The field edge has at least 3:1 contrast. Pair every field with a label."], "related": ["label", "input-group", "textarea"] },
-  "input-group": { "title": "Input group", "category": "Forms", "description": "Puts icons, text or buttons inside the same frame as a field.", "keyboard": [["Tab", "Moves to the field, then to any buttons in the group"]], "accessibility": ["The focus ring is drawn around the whole group.", "Addon text is not a label, so the field still needs one."], "related": ["input", "textarea", "command"] },
-  "label": { "title": "Label", "category": "Forms", "description": "Names a form control and makes a click on the text act on the control.", "keyboard": [], "accessibility": ["A directive on a native <label>. Connect it with for and id, or wrap the control."], "related": ["input", "checkbox", "switch"] },
-  "textarea": { "title": "Textarea", "category": "Forms", "description": "A text field for several lines.", "keyboard": [["Tab", "Moves to the field"], ["Enter", "Adds a line"]], "accessibility": ["A directive on a native <textarea>. Pair it with a label."], "related": ["input", "label", "input-group"] },
-  "checkbox": { "title": "Checkbox", "category": "Forms", "description": "Turns an option on or off, with a partly selected state for groups.", "keyboard": [["Space", "Changes the checkbox"]], "accessibility": ["Announced as a checkbox, including the partly selected state, which shows a dash.", "The edge has at least 3:1 contrast."], "related": ["switch", "label"] },
-  "switch": { "title": "Switch", "category": "Forms", "description": "Turns a setting on or off with immediate effect.", "keyboard": [["Space or Enter", "Changes the switch"]], "accessibility": ["Announced as a switch with its on or off state.", "Use a checkbox instead when the change needs saving."], "related": ["checkbox", "label"] },
-  "select": { "title": "Select", "category": "Forms", "description": "Chooses one or several options from a list that opens on demand.", "keyboard": [["Enter, Space, Arrow up or Arrow down", "Opens the list"], ["Arrow up / Arrow down", "Moves between options and wraps at the ends"], ["Home / End", "Moves to the first or last option"], ["Type a letter", "Jumps to a matching option"], ["Enter or Space", "Chooses the option"], ["Escape or Tab", "Closes the list"]], "accessibility": ["Uses the combobox and listbox pattern.", "Works with Angular forms, including invalid states."], "related": ["segmented", "dropdown-menu", "command"] },
-  "slider": { "title": "Slider", "category": "Forms", "description": "Picks a number, or a range with two handles, by dragging.", "keyboard": [["Arrow keys", "Changes the value by one step"], ["Shift + Arrow keys, or Page up / Page down", "Changes the value by ten steps"], ["Home / End", "Moves to the lowest or highest value"]], "accessibility": ["Each handle is announced as a slider with its current, lowest and highest value.", "Set aria-label or aria-labelledby. Show the value as text next to the slider."], "related": ["input", "segmented"] },
-  "segmented": { "title": "Segmented control", "category": "Forms", "description": "Switches between a few options that are always visible.", "keyboard": [["Tab", "Moves to the selected option"], ["Arrow keys", "Changes the selection"], ["Home / End", "Selects the first or last option"]], "accessibility": ["Announced as a radio group. Set label to name it."], "related": ["tabs", "select"] },
-  "calendar": { "title": "Calendar", "category": "Forms", "description": "A month view for picking one date, several dates or a range.", "keyboard": [["Arrow keys", "Moves by a day or a week"], ["Home / End", "Moves to the start or end of the week"], ["Page up / Page down", "Moves to the previous or next month"], ["Enter or Space", "Picks the focused date"]], "accessibility": ["Uses the grid pattern, and announces the month when it changes.", "Unavailable dates cannot be picked."], "related": ["date-picker", "popover"] },
-  "date-picker": { "title": "Date picker", "category": "Forms", "description": "Picks a date, several dates, a range or a month from a calendar that opens on demand.", "keyboard": [["Enter or Space", "Opens the calendar from its button"], ["Arrow keys", "Moves by a day or a week"], ["Page up / Page down", "Moves to the previous or next month"], ["Escape", "Closes the calendar"]], "accessibility": ["Focus returns to the button when the calendar closes.", "Works with Angular forms."], "related": ["calendar", "select", "popover"] },
-  "dialog": { "title": "Dialog", "category": "Overlays", "description": "Asks for a decision or a short form on top of the page.", "keyboard": [["Tab / Shift + Tab", "Moves within the dialog"], ["Escape", "Closes the dialog"]], "accessibility": ["Focus is kept inside the dialog and returns to the button that opened it.", "Always include hlmDialogTitle, which names the dialog."], "related": ["popover", "command", "button"] },
-  "popover": { "title": "Popover", "category": "Overlays", "description": "Shows extra content or a small form next to the button that opened it.", "keyboard": [["Enter or Space", "Opens the popover from its button"], ["Tab", "Moves through its content"], ["Escape", "Closes the popover"]], "accessibility": ["Announced as a dialog. Name it with hlmPopoverTitle.", "Focus returns to the button when it closes."], "related": ["tooltip", "dialog", "dropdown-menu"] },
-  "tooltip": { "title": "Tooltip", "category": "Overlays", "description": "Names or explains a control on hover and focus.", "keyboard": [["Tab", "Shows the tooltip when its control receives focus"], ["Escape", "Hides the tooltip"]], "accessibility": ["Not available on touch, so never put essential information in it.", "Give icon-only buttons an aria-label as well."], "related": ["popover", "button"] },
-  "sonner": { "title": "Toast", "category": "Overlays", "description": "Confirms what just happened, with room for one follow-up action.", "keyboard": [["Alt + T", "Moves focus to the messages"]], "accessibility": ["Announced politely, without moving focus.", "Messages disappear on their own, so do not use them for errors that need fixing."], "related": ["dialog", "copy-button"] },
-  "tabs": { "title": "Tabs", "category": "Navigation", "description": "Switches between views in the same place.", "keyboard": [["Tab", "Moves to the active tab, then into its view"], ["Arrow keys", "Moves between tabs and wraps at the ends"], ["Home / End", "Moves to the first or last tab"], ["Enter or Space", "Opens the focused tab when activationMode is manual"]], "accessibility": ["Uses the tablist, tab and tabpanel roles.", "Name the list with aria-label."], "related": ["segmented", "select"] },
-  "card": { "title": "Card", "category": "Data display", "description": "A bordered surface with places for a title, description, action, content and footer.", "keyboard": [], "accessibility": ["Adds no roles. Use real headings for hlmCardTitle."], "related": ["separator", "skeleton"] },
-  "badge": { "title": "Badge", "category": "Data display", "description": "A short label for a status, plan or count.", "keyboard": [], "accessibility": ["Always contains words, so status never depends on colour alone."], "related": ["avatar", "metric-delta"] },
-  "avatar": { "title": "Avatar", "category": "Data display", "description": "Shows a person's picture or initials, alone or in a group.", "keyboard": [], "accessibility": ["Give the picture alt text, or hide the avatar from screen readers when the name is next to it."], "related": ["badge", "card"] },
-  "count-up": { "title": "Count up", "category": "Data display", "description": "A formatted number that counts to its new value when the value changes.", "keyboard": [], "accessibility": ["Changes at once when reduced motion is on.", "Screen readers get the final value, not the numbers in between."], "related": ["metric-delta", "sparkline"] },
-  "metric-delta": { "title": "Metric delta", "category": "Data display", "description": "Shows how much a figure changed and whether that is good.", "keyboard": [], "accessibility": ["Shows an arrow and tells screen readers the direction, so meaning never depends on colour."], "related": ["count-up", "sparkline"] },
-  "sparkline": { "title": "Sparkline", "category": "Data display", "description": "A small line that shows the shape of a trend, with the latest point marked.", "keyboard": [], "accessibility": ["Hidden from screen readers, so show the figure as text next to it."], "related": ["metric-delta", "count-up"] },
-  "separator": { "title": "Separator", "category": "Data display", "description": "A thin line between groups, horizontal or vertical.", "keyboard": [], "accessibility": ["Ignored by screen readers by default. Set decorative to false when the division has meaning."], "related": ["card"] },
-  "skeleton": { "title": "Skeleton", "category": "Data display", "description": "Holds the place of content while it loads, so nothing moves when it arrives.", "keyboard": [], "accessibility": ["Stops pulsing when reduced motion is on.", "Put aria-busy on the area that is loading."], "related": ["card"] }
+  "button": {
+    "title": "Button",
+    "category": "Actions",
+    "description": "Starts an action or links to a page, in six styles and eight sizes.",
+    "keyboard": [
+      [
+        "Enter or Space",
+        "Activates the button"
+      ]
+    ],
+    "accessibility": [
+      "Works on native <button> and <a> elements, so screen readers announce the right role.",
+      "Give icon-only buttons an aria-label."
+    ],
+    "related": [
+      "copy-button",
+      "dropdown-menu",
+      "dialog"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "The next step on the page. Use one per view."
+      },
+      {
+        "id": "outline",
+        "title": "Outline",
+        "text": "Other actions that sit beside the main one."
+      },
+      {
+        "id": "secondary",
+        "title": "Secondary",
+        "text": "A quieter filled button for repeated actions."
+      },
+      {
+        "id": "ghost",
+        "title": "Ghost",
+        "text": "For toolbars and rows, where a border would be too much."
+      },
+      {
+        "id": "destructive",
+        "title": "Destructive",
+        "text": "For actions that delete something."
+      },
+      {
+        "id": "link",
+        "title": "Link",
+        "text": "Looks like a link in text. Use a real link when it opens a page."
+      },
+      {
+        "id": "with-icon",
+        "title": "With icon",
+        "text": "An icon before the label names the action. One after it shows what opens."
+      },
+      {
+        "id": "icon-only",
+        "title": "Icon only",
+        "text": "Needs an accessible name. Four sizes: icon-xs, icon-sm, icon and icon-lg."
+      },
+      {
+        "id": "sizes",
+        "title": "Sizes",
+        "text": "Four heights: 24, 32, 36 and 40 pixels. On touch screens every button is at least 44."
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Keeps its width while it works, so nothing around it moves."
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Say near the button what is missing."
+      }
+    ]
+  },
+  "copy-button": {
+    "title": "Copy button",
+    "category": "Actions",
+    "description": "Copies text to the clipboard and confirms that it worked or explains that it did not.",
+    "keyboard": [
+      [
+        "Enter or Space",
+        "Copies the value"
+      ]
+    ],
+    "accessibility": [
+      "Announces success and failure in a polite live region.",
+      "Set ariaLabel when you hide the label."
+    ],
+    "related": [
+      "button",
+      "sonner"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "With label",
+        "text": "Says that it worked, or that it did not."
+      },
+      {
+        "id": "command",
+        "title": "Beside a command",
+        "text": "A ghost button inside a field that shows what is copied."
+      },
+      {
+        "id": "icon-only",
+        "title": "Icon only",
+        "text": "For tight rows. Give it an accessible name."
+      }
+    ]
+  },
+  "command": {
+    "title": "Command palette",
+    "category": "Actions",
+    "description": "A searchable list of pages and actions, inline or in a dialog.",
+    "keyboard": [
+      [
+        "Type",
+        "Filters the list"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Moves through the results and wraps at the ends"
+      ],
+      [
+        "Home / End",
+        "Moves to the first or last result"
+      ],
+      [
+        "Enter",
+        "Runs the highlighted result"
+      ],
+      [
+        "Escape",
+        "Closes the palette when it is in a dialog"
+      ]
+    ],
+    "accessibility": [
+      "Uses the combobox and listbox pattern: focus stays in the field while the highlighted option is announced.",
+      "The dialog has a title and description for screen readers."
+    ],
+    "related": [
+      "dialog",
+      "dropdown-menu",
+      "input-group"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Inline",
+        "text": "Search and choose without opening anything. Arrow keys move, Enter chooses."
+      },
+      {
+        "id": "dialog",
+        "title": "In a dialog",
+        "text": "The usual command palette. Open it with a button and a key, such as Ctrl+K."
+      },
+      {
+        "id": "shortcuts",
+        "title": "Shortcuts and groups",
+        "text": "Show the key beside actions that have one."
+      }
+    ]
+  },
+  "dropdown-menu": {
+    "title": "Dropdown menu",
+    "category": "Actions",
+    "description": "A menu of actions, checkboxes or choices that opens from a button.",
+    "keyboard": [
+      [
+        "Enter, Space or Arrow down",
+        "Opens the menu from its button"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Moves between items"
+      ],
+      [
+        "Arrow right / Arrow left",
+        "Opens or closes a submenu"
+      ],
+      [
+        "Home / End",
+        "Moves to the first or last item"
+      ],
+      [
+        "Type a letter",
+        "Jumps to a matching item"
+      ],
+      [
+        "Enter or Space",
+        "Chooses the item"
+      ],
+      [
+        "Escape",
+        "Closes the menu"
+      ]
+    ],
+    "accessibility": [
+      "Uses the menu roles, including checkbox and radio items.",
+      "Focus returns to the button when the menu closes."
+    ],
+    "related": [
+      "command",
+      "popover",
+      "select"
+    ],
+    "examples": [
+      {
+        "id": "basic",
+        "title": "Basic",
+        "text": "Groups of actions with a heading."
+      },
+      {
+        "id": "icons",
+        "title": "Icons and shortcuts",
+        "text": "Give every item in a group an icon, or none, so the labels line up."
+      },
+      {
+        "id": "submenu",
+        "title": "Submenu",
+        "text": "Opens to the side on hover, click or the right arrow key."
+      },
+      {
+        "id": "checkboxes",
+        "title": "Checkboxes",
+        "text": "Turn several options on or off. The menu stays open."
+      },
+      {
+        "id": "radio-group",
+        "title": "Radio group",
+        "text": "Choose one of a few options."
+      },
+      {
+        "id": "account",
+        "title": "Account menu",
+        "text": "An avatar opens the menu, with the signed-in person at the top."
+      }
+    ]
+  },
+  "input": {
+    "title": "Input",
+    "category": "Forms",
+    "description": "A single-line text field with styles for invalid and disabled states.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the field"
+      ]
+    ],
+    "accessibility": [
+      "A directive on a native <input>, so types, autocomplete and validation keep working.",
+      "The field edge has at least 3:1 contrast. Pair every field with a label."
+    ],
+    "related": [
+      "label",
+      "input-group",
+      "textarea"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "Always give the field a label. A placeholder is only an example."
+      },
+      {
+        "id": "with-help",
+        "title": "With help text",
+        "text": "Connect the help with aria-describedby, so it is read out too."
+      },
+      {
+        "id": "invalid",
+        "title": "Invalid",
+        "text": "Say how to fix the problem, not only that there is one."
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "For values that cannot change now. Say why."
+      },
+      {
+        "id": "file",
+        "title": "File",
+        "text": "The file field of the browser, in the same style."
+      },
+      {
+        "id": "with-button",
+        "title": "With a button",
+        "text": "One field and its action in a row."
+      }
+    ]
+  },
+  "input-group": {
+    "title": "Input group",
+    "category": "Forms",
+    "description": "Puts icons, text or buttons inside the same frame as a field.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the field, then to any buttons in the group"
+      ]
+    ],
+    "accessibility": [
+      "The focus ring is drawn around the whole group.",
+      "Addon text is not a label, so the field still needs one."
+    ],
+    "related": [
+      "input",
+      "textarea",
+      "command"
+    ],
+    "examples": [
+      {
+        "id": "icon",
+        "title": "Icon",
+        "text": "A leading icon shows what the field is for."
+      },
+      {
+        "id": "text",
+        "title": "Prefix and suffix",
+        "text": "Fixed text on either side, such as a currency or unit."
+      },
+      {
+        "id": "button",
+        "title": "With a button",
+        "text": "A small action that belongs to the field."
+      },
+      {
+        "id": "textarea",
+        "title": "Text area with a footer",
+        "text": "Actions under the text, inside the same frame."
+      }
+    ]
+  },
+  "label": {
+    "title": "Label",
+    "category": "Forms",
+    "description": "Names a form control and makes a click on the text act on the control.",
+    "keyboard": [],
+    "accessibility": [
+      "A directive on a native <label>. Connect it with for and id, or wrap the control."
+    ],
+    "related": [
+      "input",
+      "checkbox",
+      "switch"
+    ],
+    "examples": [
+      {
+        "id": "field",
+        "title": "For a field",
+        "text": "A click on the label moves the cursor into the field."
+      },
+      {
+        "id": "optional",
+        "title": "Optional field",
+        "text": "Mark the optional fields when most are required."
+      },
+      {
+        "id": "around-control",
+        "title": "Around a control",
+        "text": "Wrap a checkbox, so the text is part of the target."
+      }
+    ]
+  },
+  "textarea": {
+    "title": "Textarea",
+    "category": "Forms",
+    "description": "A text field for several lines.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the field"
+      ],
+      [
+        "Enter",
+        "Adds a line"
+      ]
+    ],
+    "accessibility": [
+      "A directive on a native <textarea>. Pair it with a label."
+    ],
+    "related": [
+      "input",
+      "label",
+      "input-group"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "Grows with the text."
+      },
+      {
+        "id": "counter",
+        "title": "Character count",
+        "text": "Show the limit before people reach it."
+      },
+      {
+        "id": "invalid",
+        "title": "Invalid",
+        "text": "The edge turns red, and the text says what to do."
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Text that cannot be edited right now."
+      }
+    ]
+  },
+  "checkbox": {
+    "title": "Checkbox",
+    "category": "Forms",
+    "description": "Turns an option on or off, with a partly selected state for groups.",
+    "keyboard": [
+      [
+        "Space",
+        "Changes the checkbox"
+      ]
+    ],
+    "accessibility": [
+      "Announced as a checkbox, including the partly selected state, which shows a dash.",
+      "The edge has at least 3:1 contrast."
+    ],
+    "related": [
+      "switch",
+      "label"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "One choice that can be on or off."
+      },
+      {
+        "id": "with-description",
+        "title": "With description",
+        "text": "Explain what the choice does, under its name."
+      },
+      {
+        "id": "group",
+        "title": "Select all",
+        "text": "The first box is partly checked while only some are chosen."
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "For choices that are fixed or not available yet."
+      }
+    ]
+  },
+  "switch": {
+    "title": "Switch",
+    "category": "Forms",
+    "description": "Turns a setting on or off with immediate effect.",
+    "keyboard": [
+      [
+        "Space or Enter",
+        "Changes the switch"
+      ]
+    ],
+    "accessibility": [
+      "Announced as a switch with its on or off state.",
+      "Use a checkbox instead when the change needs saving."
+    ],
+    "related": [
+      "checkbox",
+      "label"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "Takes effect at once, without a save button."
+      },
+      {
+        "id": "settings-row",
+        "title": "Settings row",
+        "text": "The name and what it does on one side, the switch on the other."
+      },
+      {
+        "id": "small",
+        "title": "Small",
+        "text": "For dense tables and toolbars."
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Keeps its position, so people still see the current value."
+      }
+    ]
+  },
+  "select": {
+    "title": "Select",
+    "category": "Forms",
+    "description": "Chooses one or several options from a list that opens on demand.",
+    "keyboard": [
+      [
+        "Enter, Space, Arrow up or Arrow down",
+        "Opens the list"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Moves between options and wraps at the ends"
+      ],
+      [
+        "Home / End",
+        "Moves to the first or last option"
+      ],
+      [
+        "Type a letter",
+        "Jumps to a matching option"
+      ],
+      [
+        "Enter or Space",
+        "Chooses the option"
+      ],
+      [
+        "Escape or Tab",
+        "Closes the list"
+      ]
+    ],
+    "accessibility": [
+      "Uses the combobox and listbox pattern.",
+      "Works with Angular forms, including invalid states."
+    ],
+    "related": [
+      "segmented",
+      "dropdown-menu",
+      "command"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "Shows a placeholder until something is chosen."
+      },
+      {
+        "id": "groups",
+        "title": "Groups",
+        "text": "Headings and lines make a long list easier to scan."
+      },
+      {
+        "id": "disabled-items",
+        "title": "Unavailable options",
+        "text": "Keep them in the list, and say why they cannot be chosen."
+      },
+      {
+        "id": "multiple",
+        "title": "Several values",
+        "text": "Stays open while people choose more than one."
+      },
+      {
+        "id": "small",
+        "title": "Small",
+        "text": "32 pixels high, for toolbars and table footers."
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "The value stays readable."
+      }
+    ]
+  },
+  "slider": {
+    "title": "Slider",
+    "category": "Forms",
+    "description": "Picks a number, or a range with two handles, by dragging.",
+    "keyboard": [
+      [
+        "Arrow keys",
+        "Changes the value by one step"
+      ],
+      [
+        "Shift + Arrow keys, or Page up / Page down",
+        "Changes the value by ten steps"
+      ],
+      [
+        "Home / End",
+        "Moves to the lowest or highest value"
+      ]
+    ],
+    "accessibility": [
+      "Each handle is announced as a slider with its current, lowest and highest value.",
+      "Set aria-label or aria-labelledby. Show the value as text next to the slider."
+    ],
+    "related": [
+      "input",
+      "segmented"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "One value",
+        "text": "Show the number, because the handle alone is not exact."
+      },
+      {
+        "id": "range",
+        "title": "Range",
+        "text": "Two handles for a lowest and a highest value."
+      },
+      {
+        "id": "steps",
+        "title": "Steps with marks",
+        "text": "For a few fixed amounts."
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Shows the value without letting it change."
+      }
+    ]
+  },
+  "segmented": {
+    "title": "Segmented control",
+    "category": "Forms",
+    "description": "Switches between a few options that are always visible.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the selected option"
+      ],
+      [
+        "Arrow keys",
+        "Changes the selection"
+      ],
+      [
+        "Home / End",
+        "Selects the first or last option"
+      ]
+    ],
+    "accessibility": [
+      "Announced as a radio group. Set label to name it."
+    ],
+    "related": [
+      "tabs",
+      "select"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Two to five options",
+        "text": "All options are visible, and the choice applies at once."
+      },
+      {
+        "id": "with-content",
+        "title": "Switching content",
+        "text": "Keep the height the same for every option, so the page does not move."
+      }
+    ]
+  },
+  "calendar": {
+    "title": "Calendar",
+    "category": "Forms",
+    "description": "A month view for picking one date, several dates or a range.",
+    "keyboard": [
+      [
+        "Arrow keys",
+        "Moves by a day or a week"
+      ],
+      [
+        "Home / End",
+        "Moves to the start or end of the week"
+      ],
+      [
+        "Page up / Page down",
+        "Moves to the previous or next month"
+      ],
+      [
+        "Enter or Space",
+        "Picks the focused date"
+      ]
+    ],
+    "accessibility": [
+      "Uses the grid pattern, and announces the month when it changes.",
+      "Unavailable dates cannot be picked."
+    ],
+    "related": [
+      "date-picker",
+      "popover"
+    ],
+    "examples": [
+      {
+        "id": "single",
+        "title": "One date",
+        "text": "Click a day to choose it."
+      },
+      {
+        "id": "range",
+        "title": "Date range",
+        "text": "The first click starts the range, the second ends it."
+      },
+      {
+        "id": "multiple",
+        "title": "Several dates",
+        "text": "Click a chosen day again to remove it."
+      },
+      {
+        "id": "month-and-year",
+        "title": "Month and year menus",
+        "text": "Faster for dates that are far away, such as birthdays."
+      },
+      {
+        "id": "disabled-days",
+        "title": "Unavailable days",
+        "text": "Weekends cannot be chosen here, and the week starts on Monday."
+      }
+    ]
+  },
+  "date-picker": {
+    "title": "Date picker",
+    "category": "Forms",
+    "description": "Picks a date, several dates, a range or a month from a calendar that opens on demand.",
+    "keyboard": [
+      [
+        "Enter or Space",
+        "Opens the calendar from its button"
+      ],
+      [
+        "Arrow keys",
+        "Moves by a day or a week"
+      ],
+      [
+        "Page up / Page down",
+        "Moves to the previous or next month"
+      ],
+      [
+        "Escape",
+        "Closes the calendar"
+      ]
+    ],
+    "accessibility": [
+      "Focus returns to the button when the calendar closes.",
+      "Works with Angular forms."
+    ],
+    "related": [
+      "calendar",
+      "select",
+      "popover"
+    ],
+    "examples": [
+      {
+        "id": "single",
+        "title": "One date",
+        "text": "Opens a calendar and closes after a choice."
+      },
+      {
+        "id": "range",
+        "title": "Date range",
+        "text": "Two months side by side make long ranges easier."
+      },
+      {
+        "id": "month",
+        "title": "Month",
+        "text": "For reports that cover a whole month."
+      },
+      {
+        "id": "limits",
+        "title": "Limited dates",
+        "text": "Only days between two dates can be chosen."
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "The button cannot be opened."
+      }
+    ]
+  },
+  "dialog": {
+    "title": "Dialog",
+    "category": "Overlays",
+    "description": "Asks for a decision or a short form on top of the page.",
+    "keyboard": [
+      [
+        "Tab / Shift + Tab",
+        "Moves within the dialog"
+      ],
+      [
+        "Escape",
+        "Closes the dialog"
+      ]
+    ],
+    "accessibility": [
+      "Focus is kept inside the dialog and returns to the button that opened it.",
+      "Always include hlmDialogTitle, which names the dialog."
+    ],
+    "related": [
+      "popover",
+      "command",
+      "button"
+    ],
+    "examples": [
+      {
+        "id": "form",
+        "title": "With a form",
+        "text": "A short task that needs the page to wait."
+      },
+      {
+        "id": "confirm",
+        "title": "Confirm a deletion",
+        "text": "Name what is deleted, and say whether it can be undone."
+      },
+      {
+        "id": "scrolling",
+        "title": "Long content",
+        "text": "The middle scrolls. The title and buttons stay in view."
+      }
+    ]
+  },
+  "popover": {
+    "title": "Popover",
+    "category": "Overlays",
+    "description": "Shows extra content or a small form next to the button that opened it.",
+    "keyboard": [
+      [
+        "Enter or Space",
+        "Opens the popover from its button"
+      ],
+      [
+        "Tab",
+        "Moves through its content"
+      ],
+      [
+        "Escape",
+        "Closes the popover"
+      ]
+    ],
+    "accessibility": [
+      "Announced as a dialog. Name it with hlmPopoverTitle.",
+      "Focus returns to the button when it closes."
+    ],
+    "related": [
+      "tooltip",
+      "dialog",
+      "dropdown-menu"
+    ],
+    "examples": [
+      {
+        "id": "form",
+        "title": "Small form",
+        "text": "A setting beside the button it belongs to."
+      },
+      {
+        "id": "explanation",
+        "title": "Explanation",
+        "text": "More than a tooltip can hold. It works on touch screens too."
+      },
+      {
+        "id": "alignment",
+        "title": "Alignment",
+        "text": "Line the panel up with the start, the middle or the end of its button."
+      }
+    ]
+  },
+  "tooltip": {
+    "title": "Tooltip",
+    "category": "Overlays",
+    "description": "Names or explains a control on hover and focus.",
+    "keyboard": [
+      [
+        "Tab",
+        "Shows the tooltip when its control receives focus"
+      ],
+      [
+        "Escape",
+        "Hides the tooltip"
+      ]
+    ],
+    "accessibility": [
+      "Not available on touch, so never put essential information in it.",
+      "Give icon-only buttons an aria-label as well."
+    ],
+    "related": [
+      "popover",
+      "button"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "Names an icon button on hover and keyboard focus."
+      },
+      {
+        "id": "sides",
+        "title": "Sides",
+        "text": "Opens above unless you choose another side."
+      },
+      {
+        "id": "shortcut",
+        "title": "With a shortcut",
+        "text": "Teach the key where people use the button."
+      }
+    ]
+  },
+  "sonner": {
+    "title": "Toast",
+    "category": "Overlays",
+    "description": "Confirms what just happened, with room for one follow-up action.",
+    "keyboard": [
+      [
+        "Alt + T",
+        "Moves focus to the messages"
+      ]
+    ],
+    "accessibility": [
+      "Announced politely, without moving focus.",
+      "Messages disappear on their own, so do not use them for errors that need fixing."
+    ],
+    "related": [
+      "dialog",
+      "copy-button"
+    ],
+    "examples": [
+      {
+        "id": "types",
+        "title": "Types",
+        "text": "An icon and words show what happened, not only a colour."
+      },
+      {
+        "id": "description",
+        "title": "With details",
+        "text": "A second line for what people should know next."
+      },
+      {
+        "id": "action",
+        "title": "With undo",
+        "text": "Better than asking first, when the action can be reversed."
+      },
+      {
+        "id": "promise",
+        "title": "While something runs",
+        "text": "One message that changes when the work ends."
+      }
+    ]
+  },
+  "tabs": {
+    "title": "Tabs",
+    "category": "Navigation",
+    "description": "Switches between views in the same place.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the active tab, then into its view"
+      ],
+      [
+        "Arrow keys",
+        "Moves between tabs and wraps at the ends"
+      ],
+      [
+        "Home / End",
+        "Moves to the first or last tab"
+      ],
+      [
+        "Enter or Space",
+        "Opens the focused tab when activationMode is manual"
+      ]
+    ],
+    "accessibility": [
+      "Uses the tablist, tab and tabpanel roles.",
+      "Name the list with aria-label."
+    ],
+    "related": [
+      "segmented",
+      "select"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "Views of the same thing, one at a time."
+      },
+      {
+        "id": "line",
+        "title": "Line",
+        "text": "For the top of a page, where the tabs lead a whole section."
+      },
+      {
+        "id": "icons",
+        "title": "With icons",
+        "text": "Use an icon on every tab or on none."
+      },
+      {
+        "id": "vertical",
+        "title": "Vertical",
+        "text": "A list of sections beside their content."
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled tab",
+        "text": "Stays visible, so people know the section exists."
+      }
+    ]
+  },
+  "card": {
+    "title": "Card",
+    "category": "Data display",
+    "description": "A bordered surface with places for a title, description, action, content and footer.",
+    "keyboard": [],
+    "accessibility": [
+      "Adds no roles. Use real headings for hlmCardTitle."
+    ],
+    "related": [
+      "separator",
+      "skeleton"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "A title, a short description and content."
+      },
+      {
+        "id": "action",
+        "title": "With an action",
+        "text": "A menu or button in the top corner."
+      },
+      {
+        "id": "form",
+        "title": "Form with a footer",
+        "text": "The buttons sit at the end of the form."
+      },
+      {
+        "id": "small",
+        "title": "Small",
+        "text": "Less space inside, for dense pages."
+      }
+    ]
+  },
+  "badge": {
+    "title": "Badge",
+    "category": "Data display",
+    "description": "A short label for a status, plan or count.",
+    "keyboard": [],
+    "accessibility": [
+      "Always contains words, so status never depends on colour alone."
+    ],
+    "related": [
+      "avatar",
+      "metric-delta"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "The one label that matters most, such as the current plan."
+      },
+      {
+        "id": "secondary",
+        "title": "Secondary",
+        "text": "A quiet label for a category or draft."
+      },
+      {
+        "id": "outline",
+        "title": "Outline",
+        "text": "For facts beside a title, such as a count."
+      },
+      {
+        "id": "status",
+        "title": "Status",
+        "text": "A coloured icon with neutral text, so it never depends on colour alone."
+      },
+      {
+        "id": "count",
+        "title": "Count",
+        "text": "A number beside a menu item."
+      }
+    ]
+  },
+  "avatar": {
+    "title": "Avatar",
+    "category": "Data display",
+    "description": "Shows a person's picture or initials, alone or in a group.",
+    "keyboard": [],
+    "accessibility": [
+      "Give the picture alt text, or hide the avatar from screen readers when the name is next to it."
+    ],
+    "related": [
+      "badge",
+      "card"
+    ],
+    "examples": [
+      {
+        "id": "initials",
+        "title": "Initials",
+        "text": "Used when there is no picture."
+      },
+      {
+        "id": "sizes",
+        "title": "Sizes",
+        "text": "24, 32 and 40 pixels."
+      },
+      {
+        "id": "badge",
+        "title": "With a badge",
+        "text": "A small mark in the corner. Say what it means in the label."
+      },
+      {
+        "id": "group",
+        "title": "Group",
+        "text": "People who share something, with a count for the rest."
+      },
+      {
+        "id": "with-name",
+        "title": "With a name",
+        "text": "The name says who it is, so the picture stays silent."
+      }
+    ]
+  },
+  "count-up": {
+    "title": "Count up",
+    "category": "Data display",
+    "description": "A formatted number that counts to its new value when the value changes.",
+    "keyboard": [],
+    "accessibility": [
+      "Changes at once when reduced motion is on.",
+      "Screen readers get the final value, not the numbers in between."
+    ],
+    "related": [
+      "metric-delta",
+      "sparkline"
+    ],
+    "examples": [
+      {
+        "id": "currency",
+        "title": "Currency",
+        "text": "Counts to the new amount when the value changes."
+      },
+      {
+        "id": "percent",
+        "title": "Percentage",
+        "text": "The value is a fraction: 0.045 is 4.5%."
+      },
+      {
+        "id": "locale",
+        "title": "Other currencies",
+        "text": "Follows the number style of the language you set."
+      }
+    ]
+  },
+  "metric-delta": {
+    "title": "Metric delta",
+    "category": "Data display",
+    "description": "Shows how much a figure changed and whether that is good.",
+    "keyboard": [],
+    "accessibility": [
+      "Shows an arrow and tells screen readers the direction, so meaning never depends on colour."
+    ],
+    "related": [
+      "count-up",
+      "sparkline"
+    ],
+    "examples": [
+      {
+        "id": "higher-is-better",
+        "title": "Higher is better",
+        "text": "A rise is good, as with revenue."
+      },
+      {
+        "id": "lower-is-better",
+        "title": "Lower is better",
+        "text": "A fall is good, as with churn. The arrow still shows the direction."
+      },
+      {
+        "id": "no-change",
+        "title": "No change",
+        "text": "Neutral, because nothing got better or worse."
+      },
+      {
+        "id": "beside-figure",
+        "title": "Beside a figure",
+        "text": "Say what the change is compared with."
+      }
+    ]
+  },
+  "sparkline": {
+    "title": "Sparkline",
+    "category": "Data display",
+    "description": "A small line that shows the shape of a trend, with the latest point marked.",
+    "keyboard": [],
+    "accessibility": [
+      "Hidden from screen readers, so show the figure as text next to it."
+    ],
+    "related": [
+      "metric-delta",
+      "count-up"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "Neutral, with the latest point marked."
+      },
+      {
+        "id": "tones",
+        "title": "Good or bad news",
+        "text": "Colour the last point when the direction matters. Say it in words too."
+      },
+      {
+        "id": "in-a-table",
+        "title": "In a table row",
+        "text": "The trend next to its number."
+      }
+    ]
+  },
+  "separator": {
+    "title": "Separator",
+    "category": "Data display",
+    "description": "A thin line between groups, horizontal or vertical.",
+    "keyboard": [],
+    "accessibility": [
+      "Ignored by screen readers by default. Set decorative to false when the division has meaning."
+    ],
+    "related": [
+      "card"
+    ],
+    "examples": [
+      {
+        "id": "horizontal",
+        "title": "Horizontal",
+        "text": "Between groups in a panel."
+      },
+      {
+        "id": "vertical",
+        "title": "Vertical",
+        "text": "Between short facts in a row. The row needs a height."
+      },
+      {
+        "id": "with-text",
+        "title": "With text",
+        "text": "Between two ways to do the same thing."
+      }
+    ]
+  },
+  "skeleton": {
+    "title": "Skeleton",
+    "category": "Data display",
+    "description": "Holds the place of content while it loads, so nothing moves when it arrives.",
+    "keyboard": [],
+    "accessibility": [
+      "Stops pulsing when reduced motion is on.",
+      "Put aria-busy on the area that is loading."
+    ],
+    "related": [
+      "card"
+    ],
+    "examples": [
+      {
+        "id": "person",
+        "title": "Person",
+        "text": "The same shape as the content that follows."
+      },
+      {
+        "id": "card",
+        "title": "Card",
+        "text": "A title, a figure and a chart."
+      },
+      {
+        "id": "table",
+        "title": "Table",
+        "text": "As many rows as you expect, so the page does not jump."
+      }
+    ]
+  }
 }

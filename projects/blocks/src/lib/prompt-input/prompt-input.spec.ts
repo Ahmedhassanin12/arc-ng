@@ -46,7 +46,7 @@ describe('ArcPromptInput', () => {
     const { field, sent, type, enter } = render({ models: MODELS });
     type('  Why did churn go up?  ');
     enter();
-    expect(sent).toEqual([{ text: 'Why did churn go up?', attachments: [], modelId: 'fast' }]);
+    expect(sent).toEqual([{ text: 'Why did churn go up?', attachments: [], modelId: 'fast', toolIds: [] }]);
     expect(field.value).toBe('');
   });
 
@@ -90,6 +90,21 @@ describe('ArcPromptInput', () => {
     enter();
     expect(sent[0].attachments.map((file) => file.name)).toEqual(['b.csv']);
     expect(el.querySelectorAll('li').length).toBe(0);
+  });
+
+  it('sends the tools that are on, and keeps them for the next prompt', () => {
+    const tools = [{ id: 'web', label: 'Search the web', icon: '<svg></svg>' }];
+    const { fixture, el, sent, type, enter } = render({ tools });
+    const tool = el.querySelector<HTMLButtonElement>('[aria-pressed]')!;
+    tool.click();
+    fixture.detectChanges();
+    type('Latest rates');
+    enter();
+    expect(sent[0].toolIds).toEqual(['web']);
+    expect(tool.getAttribute('aria-pressed')).toBe('true');
+    tool.click();
+    fixture.detectChanges();
+    expect(tool.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('explains why a file was refused', () => {

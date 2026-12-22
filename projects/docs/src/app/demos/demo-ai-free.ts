@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { ArcMessageList, ArcPromptInput, type ListMessage, type PromptAttachment, type PromptSubmission } from '@arc-ng/blocks';
 import { HlmButtonImports } from '@arc-ng/ui';
+import { lucideGlobe, lucideLightbulb } from '@ng-icons/lucide';
 
 /** Live preview of the free `prompt-input` block with a pretend reply. */
 @Component({
@@ -13,6 +14,8 @@ import { HlmButtonImports } from '@arc-ng/ui';
       placeholder="Ask about your customers"
       [models]="models"
       [(modelId)]="modelId"
+      [tools]="tools"
+      [(activeTools)]="activeTools"
       [(attachments)]="files"
       [status]="replying() ? 'streaming' : 'ready'"
       (send)="onSend($event)"
@@ -27,6 +30,11 @@ export class DemoPromptInput {
     { id: 'fast', name: 'Fast', description: 'Short questions and summaries' },
     { id: 'thorough', name: 'Thorough', description: 'Several steps or a lot of data' },
   ];
+  protected readonly tools = [
+    { id: 'web', label: 'Search the web', icon: lucideGlobe },
+    { id: 'think', label: 'Think longer', icon: lucideLightbulb },
+  ];
+  protected readonly activeTools = signal<readonly string[]>(['web']);
   protected readonly modelId = signal<string | null>('fast');
   protected readonly files = signal<readonly PromptAttachment[]>([{ id: 'demo', name: 'customers-december.csv', sizeBytes: 184_320 }]);
   protected readonly replying = signal(false);
@@ -55,7 +63,10 @@ export class DemoPromptInput {
 
 const TALK: readonly ListMessage[] = [
   { id: '1', role: 'user', text: 'Which plan do most new customers choose?', timestamp: '10:41' },
-  { id: '2', role: 'assistant', text: 'Growth. In December, 58 of 91 new customers chose it, followed by Starter with 27 and Business with 6.', timestamp: '10:41' },
+  { id: '2', role: 'assistant', text: 'Growth. In December, 58 of 91 new customers chose it, followed by Starter with 27 and Business with 6.',
+    reasoning: { seconds: 4, text: 'Counted the first plan of every customer who signed up in December, and left out trials that ended without a payment.' },
+    sources: [{ title: 'December signups' }, { title: 'plan-changes.csv' }],
+  },
   { id: '3', role: 'user', text: 'And how many of them pay yearly?', timestamp: '10:43' },
   { id: '4', role: 'assistant', text: '', status: 'error', error: 'The reply took too long. Try again.' },
 ];
@@ -68,10 +79,10 @@ const ANSWER = 'Of the 58 Growth customers, 34 pay yearly. That is 59%, up from 
   imports: [ArcMessageList, HlmButtonImports],
   host: { class: 'mx-auto block max-w-2xl min-w-0' },
   template: `
-    <div class="flex h-104 flex-col rounded-lg border bg-card">
+    <div class="flex h-112 flex-col rounded-xl border bg-card">
       <arc-message-list class="flex-1" [messages]="talk()" [pending]="pending()" (retry)="onRetry()" />
     </div>
-    <button hlmBtn variant="outline" size="sm" type="button" class="mt-3" (click)="onReset()">Start over</button>
+    <button hlmBtn variant="outline" size="sm" type="button" class="mt-3" data-demo-only (click)="onReset()">Start over</button>
   `,
 })
 export class DemoMessageList {

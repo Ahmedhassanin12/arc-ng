@@ -9,7 +9,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,10 +47,11 @@ try {
 
   // The docs say to import from `src/app/ui` instead of `@arc-ng/ui`. The build type-checks each example.
   const demos = join(root, 'projects', 'docs', 'src', 'app', 'demos', 'ui');
-  mkdirSync(join(app, 'src', 'app', 'usage'));
-  for (const file of readdirSync(demos)) {
-    const source = readFileSync(join(demos, file), 'utf8').replaceAll("'@arc-ng/ui'", "'../ui'");
-    writeFileSync(join(app, 'src', 'app', 'usage', file), source);
+  for (const file of readdirSync(demos, { recursive: true }).filter((name) => name.endsWith('.ts'))) {
+    const target = join(app, 'src', 'app', 'usage', file);
+    const ui = '../'.repeat(file.split(sep).length) + 'ui';
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, readFileSync(join(demos, file), 'utf8').replaceAll("'@arc-ng/ui'", `'${ui}'`));
   }
 
   const { npmVersions } = JSON.parse(readFileSync(join(root, 'registry', 'public', 'index.json'), 'utf8'));

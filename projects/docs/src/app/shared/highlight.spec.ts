@@ -10,7 +10,7 @@ const textOf = (html: string): string => {
 describe('highlight', () => {
   it('never changes the code itself', () => {
     const code = "const a = '<b>' && \"x\"; // done\n@Component({ template: `<p class=\"x\">{{ a }}</p>` })";
-    for (const language of ['ts', 'html', 'css', 'json', 'bash', 'text']) expect(textOf(highlight(code, language))).toBe(code);
+    for (const language of ['ts', 'html', 'css', 'json', 'bash', 'sql', 'text']) expect(textOf(highlight(code, language))).toBe(code);
   });
 
   it('escapes markup, so code cannot run on the page', () => {
@@ -19,6 +19,6 @@ describe('highlight', () => {
   });
 
   it('marks HTML inside an Angular template', () => {
-    expect(highlight('template: `<p>Hi</p>`', 'ts')).toContain('<span class="code-name">p</span>');
+    expect(highlight('template: `<p>Hi</p>`', 'ts')).toContain('<span class="code-tag">p</span>');
   });
 });

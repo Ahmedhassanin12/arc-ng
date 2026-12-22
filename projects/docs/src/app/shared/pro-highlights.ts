@@ -21,7 +21,7 @@ const HIGHLIGHTS = [
   selector: 'app-pro-highlights',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BlockPreview, RouterLink, TierBadge],
-  host: { class: 'grid gap-x-6 gap-y-10 lg:grid-cols-5' },
+  host: { class: 'site-highlights grid gap-x-6 gap-y-10 lg:grid-cols-5' },
   template: `
     @for (highlight of highlights; track highlight.item.name) {
       <section class="flex min-w-0 flex-col" [class]="highlight.span" [attr.aria-label]="highlight.item.title">

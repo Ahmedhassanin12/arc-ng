@@ -42,7 +42,7 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
 
       // Loading skeleton toggle
       const loadBtn = Array.from(el.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Loading state'),
+        b.textContent?.includes('Show loading state'),
       ) as HTMLButtonElement;
       loadBtn.click();
       fixture.detectChanges();
@@ -63,15 +63,21 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
       fixture.detectChanges();
       const el: HTMLElement = fixture.nativeElement;
 
-      expect(el.querySelectorAll('article').length).toBe(4);
+      expect(el.querySelectorAll('article').length).toBe(7);
 
       // Move first Backlog card to In Progress
-      const moveNext = el.querySelector(
-        'button[aria-label="Move Add webhook retry backoff right"]',
+      const lane = (index: number) => el.querySelectorAll('[data-lane]')[index].querySelectorAll('article').length;
+      const menu = el.querySelector(
+        'button[aria-label="Actions for Add webhook retries"]',
       ) as HTMLButtonElement;
-      moveNext.click();
+      menu.click();
       fixture.detectChanges();
-      expect(el.querySelectorAll('article').length).toBe(4);
+      const move = Array.from(document.querySelectorAll('[role=menuitem]')).find((b) =>
+        b.textContent?.includes('Move to In progress'),
+      ) as HTMLButtonElement;
+      move.click();
+      fixture.detectChanges();
+      expect([lane(0), lane(1), lane(2)]).toEqual([2, 3, 2]);
 
       // Quick-add a card
       const input = el.querySelector('input#demo-kb-input') as HTMLInputElement;
@@ -81,7 +87,7 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
       const form = el.querySelector('form') as HTMLFormElement;
       form.dispatchEvent(new Event('submit'));
       fixture.detectChanges();
-      expect(el.querySelectorAll('article').length).toBe(5);
+      expect(el.querySelectorAll('article').length).toBe(8);
       expect(el.textContent).toContain('Audit preview bundles');
     });
 
@@ -89,7 +95,7 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
       TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
       const fixture = TestBed.createComponent(DemoKanbanBoard);
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelectorAll('article').length).toBe(4);
+      expect(fixture.nativeElement.querySelectorAll('article').length).toBe(7);
     });
   });
 

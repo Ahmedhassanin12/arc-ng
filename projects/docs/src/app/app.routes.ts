@@ -1,7 +1,7 @@
 import type { ResolveFn, Route, Routes } from '@angular/router';
 import { loadProTemplate } from './generated/pro-template-loaders';
 import { SITE_TEMPLATES } from './generated/site/catalog';
-import { loadItemDetail, loadSitePage } from './generated/site/loaders';
+import { loadExamples, loadItemDetail, loadSitePage } from './generated/site/loaders';
 import { SiteLayout } from './shell/site-layout';
 import { findItem } from './site-data';
 
@@ -17,7 +17,10 @@ const itemPage = (kind: 'component' | 'block'): Route => ({
   loadComponent: () => import('./pages/item-page').then((m) => m.ItemPage),
   title: itemTitle,
   data: { kind },
-  resolve: { detail: (route: Parameters<ResolveFn<unknown>>[0]) => loadItemDetail(route.paramMap.get('slug') ?? '') },
+  resolve: {
+    detail: (route: Parameters<ResolveFn<unknown>>[0]) => loadItemDetail(route.paramMap.get('slug') ?? ''),
+    examples: (route: Parameters<ResolveFn<unknown>>[0]) => loadExamples(route.paramMap.get('slug') ?? ''),
+  },
 });
 
 const contentPage = (path: string, title: string, name = path, guide = false): Route => ({
@@ -52,6 +55,10 @@ export const routes: Routes = [
         title: `${BRAND}: Angular UI library for dashboards`,
       },
       {
+        path: '',
+        loadComponent: () => import('./shell/docs-layout').then((m) => m.DocsLayout),
+        children: [
+      {
         path: 'components',
         loadComponent: () => import('./pages/catalog').then((m) => m.Catalog),
         title: titleOf('Components'),
@@ -65,6 +72,10 @@ export const routes: Routes = [
         data: { kind: 'block' },
       },
       itemPage('block'),
+          contentPage('docs', 'Installation', 'docs', true),
+          contentPage('docs/ai', 'AI docs', 'ai', true),
+        ],
+      },
       {
         path: 'templates',
         loadComponent: () => import('./pages/templates-index').then((m) => m.TemplatesIndex),
@@ -86,8 +97,6 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/pricing').then((m) => m.PricingPage),
         title: titleOf('Pricing'),
       },
-      contentPage('docs', 'Installation', 'docs', true),
-      contentPage('docs/ai', 'AI docs', 'ai', true),
       contentPage('changelog', 'Changelog'),
       contentPage('roadmap', 'Roadmap'),
       contentPage('licensing', 'Licensing'),
