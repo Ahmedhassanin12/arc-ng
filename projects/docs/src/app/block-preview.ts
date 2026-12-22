@@ -13,10 +13,16 @@ import {
   type SidebarNavGroup,
   type StatItem,
 } from '@arc-ng/blocks';
+import { DemoAreaChartCard } from './demos/demo-area-chart-card';
+import { DemoBarChartCard } from './demos/demo-bar-chart-card';
 import { DemoDataTable } from './demos/demo-data-table';
 import { DemoDateRangePicker } from './demos/demo-date-range-picker';
+import { DemoFileUpload } from './demos/demo-file-upload';
 import { DemoKanbanBoard } from './demos/demo-kanban-board';
-import { ProPreviewHost } from './generated/pro-preview-host';
+import { DemoMultiStepForm } from './demos/demo-multi-step-form';
+import { DemoSettingsSections } from './demos/demo-settings-sections';
+import { DemoTeamMembers } from './demos/demo-team-members';
+import { DemoTopBar } from './demos/demo-top-bar';
 
 type Period = '7d' | '30d' | '90d';
 
@@ -75,7 +81,8 @@ const PRICING_PLANS: readonly PricingPlan[] = [
 
 /**
  * Renders live interactive previews for all 6 free blocks from `@arc-ng/blocks`
- * and delegates Pro slugs to the generated `ProPreviewHost`.
+ * and demo-only previews for Pro blocks. Each preview is its own `@defer` block, so a
+ * page downloads only what it shows; previews are still prerendered on the server.
  */
 @Component({
   selector: 'app-block-preview',
@@ -90,72 +97,133 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     DemoDataTable,
     DemoKanbanBoard,
     DemoDateRangePicker,
-    ProPreviewHost,
+    DemoTopBar,
+    DemoAreaChartCard,
+    DemoBarChartCard,
+    DemoFileUpload,
+    DemoMultiStepForm,
+    DemoSettingsSections,
+    DemoTeamMembers,
   ],
   host: { class: 'block min-w-0' },
   template: `
     @switch (slug()) {
       @case ('stats-overview') {
-        <arc-stats-overview
-          title="Overview"
-          description="Key metrics for your workspace."
-          [stats]="stats()"
-          [periods]="periods"
-          [(period)]="period"
-        />
+        @defer (on immediate; hydrate on immediate) {
+          <arc-stats-overview
+            title="Overview"
+            description="Key metrics for your workspace."
+            [stats]="stats()"
+            [periods]="periods"
+            [(period)]="period"
+          />
+        }
       }
       @case ('sidebar-nav') {
-        <div class="flex min-h-88 justify-start">
-          <arc-sidebar-nav
-            brandName="Arc-NG"
-            brandSubtitle="Acme Cloud"
-            [groups]="navGroups"
-            footerTitle="Maya Patel"
-            footerSubtitle="Owner"
-            [(activeId)]="activeNavId"
-            [(collapsed)]="sidebarCollapsed"
-          />
-        </div>
+        @defer (on immediate; hydrate on immediate) {
+          <div class="flex min-h-88 justify-start">
+            <arc-sidebar-nav
+              brandName="Arc-NG"
+              brandSubtitle="Acme Cloud"
+              [groups]="navGroups"
+              footerTitle="Maya Patel"
+              footerSubtitle="Owner"
+              [(activeId)]="activeNavId"
+              [(collapsed)]="sidebarCollapsed"
+            />
+          </div>
+        }
       }
       @case ('activity-feed') {
-        <arc-activity-feed
-          title="Recent activity"
-          description="Live audit stream across billing, deploys, and security."
-          [items]="activities"
-          [categories]="activityCategories"
-          [(category)]="activityCategory"
-        />
+        @defer (on immediate; hydrate on immediate) {
+          <arc-activity-feed
+            title="Recent activity"
+            description="Live audit stream across billing, deploys, and security."
+            [items]="activities"
+            [categories]="activityCategories"
+            [(category)]="activityCategory"
+          />
+        }
       }
       @case ('pricing-picker') {
-        <arc-pricing-picker
-          title="Pricing plans"
-          description="Transparent pricing for builders and teams."
-          [plans]="pricingPlans"
-          [(cycle)]="billingCycle"
-        />
+        @defer (on immediate; hydrate on immediate) {
+          <arc-pricing-picker
+            title="Pricing plans"
+            description="Transparent pricing for builders and teams."
+            [plans]="pricingPlans"
+            [(cycle)]="billingCycle"
+          />
+        }
       }
       @case ('empty-states') {
-        <div class="grid gap-4 sm:grid-cols-2">
-          <arc-empty-state variant="no-data" [compact]="true" primaryActionLabel="Create item" />
-          <arc-empty-state variant="no-results" [compact]="true" primaryActionLabel="Reset filters" />
-          <arc-empty-state variant="error" [compact]="true" primaryActionLabel="Retry" />
-          <arc-empty-state variant="coming-soon" [compact]="true" secondaryActionLabel="Notify me" />
-        </div>
+        @defer (on immediate; hydrate on immediate) {
+          <div class="grid gap-4 sm:grid-cols-2">
+            <arc-empty-state variant="no-data" [compact]="true" primaryActionLabel="Create item" />
+            <arc-empty-state variant="no-results" [compact]="true" primaryActionLabel="Reset filters" />
+            <arc-empty-state variant="error" [compact]="true" primaryActionLabel="Retry" />
+            <arc-empty-state variant="coming-soon" [compact]="true" secondaryActionLabel="Notify me" />
+          </div>
+        }
       }
       @case ('auth-screens') {
-        <arc-auth-screens brandName="Arc-NG" [(mode)]="authMode" />
+        @defer (on immediate; hydrate on immediate) {
+          <arc-auth-screens brandName="Arc-NG" [(mode)]="authMode" />
+        }
       }
       @case ('data-table') {
-        <app-demo-data-table />
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-data-table />
+        }
       }
       @case ('kanban-board') {
-        <app-demo-kanban-board />
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-kanban-board />
+        }
       }
       @case ('date-range-picker') {
-        <app-demo-date-range-picker />
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-date-range-picker />
+        }
+      }
+      @case ('top-bar') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-top-bar />
+        }
+      }
+      @case ('area-chart-card') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-area-chart-card />
+        }
+      }
+      @case ('bar-chart-card') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-bar-chart-card />
+        }
+      }
+      @case ('file-upload') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-file-upload />
+        }
+      }
+      @case ('multi-step-form') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-multi-step-form />
+        }
+      }
+      @case ('settings-sections') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-settings-sections />
+        }
+      }
+      @case ('team-members') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-team-members />
+        }
       }
       @default {
-        <app-pro-preview-host [slug]="slug()" />
+        <p class="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
+          No live preview for {{ slug() }} yet.
+        </p>
       }
     }
   `,

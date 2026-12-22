@@ -12,6 +12,7 @@ import { HlmButtonImports } from '@arc-ng/ui';
       <h1 class="text-2xl font-semibold tracking-tight">Full-page templates</h1>
       <p class="mt-1 text-sm text-muted-foreground">
         Production-ready dashboards composed strictly from Arc-NG blocks with zero bespoke widgets.
+        Live previews use simplified demos in place of the Pro blocks.
       </p>
     </header>
 

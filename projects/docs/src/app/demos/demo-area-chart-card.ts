@@ -1,0 +1,206 @@
+import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
+import {
+  ArcCountUp,
+  ArcMetricDelta,
+  ArcSegmented,
+  HlmCardImports,
+  type NumberFormat,
+  type SegmentOption,
+} from '@arc-ng/ui';
+
+export interface AreaChartSeries {
+  readonly id: string;
+  readonly label: string;
+  readonly points: readonly { readonly label: string; readonly value: number }[];
+  readonly tone?: 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5';
+}
+
+function demoSeries(labels: readonly string[], web: readonly number[], mobile: readonly number[]): readonly AreaChartSeries[] {
+  const points = (values: readonly number[]) => values.map((value, i) => ({ label: labels[i], value }));
+  return [
+    { id: 'web', label: 'Web', tone: 'chart-1', points: points(web) },
+    { id: 'mobile', label: 'Mobile', tone: 'chart-2', points: points(mobile) },
+  ];
+}
+
+const DEMO_SERIES: Readonly<Record<string, readonly AreaChartSeries[]>> = {
+  '7d': demoSeries(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], [1300, 1520, 1480, 1760, 1990, 1640, 1870], [480, 560, 610, 640, 820, 900, 860]),
+  '30d': demoSeries(['Nov 24', 'Dec 1', 'Dec 8', 'Dec 15', 'Dec 22'], [7200, 8100, 8900, 10400, 11800], [2600, 3100, 3900, 4300, 5200]),
+  '90d': demoSeries(['Oct', 'Nov', 'Dec'], [28400, 33900, 41200], [9800, 12600, 17100]),
+};
+const DEMO_RANGES = [
+  { value: '7d', label: '7 days' },
+  { value: '30d', label: '30 days' },
+  { value: '90d', label: '90 days' },
+];
+
+/**
+ * Independently authored demo-only preview for the `area-chart-card` docs page and templates.
+ * Isolated from the private Pro `ArcAreaChartCard` implementation.
+ */
+@Component({
+  selector: 'app-demo-area-chart-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ArcCountUp, ArcMetricDelta, ArcSegmented, HlmCardImports],
+  host: { class: 'block min-w-0' },
+  template: `
+    <section hlmCard class="shadow-card">
+      <div class="flex flex-wrap items-start justify-between gap-3 px-6">
+        <div>
+          <h2 hlmCardTitle>{{ title() }}</h2>
+          <p hlmCardDescription>{{ description() }}</p>
+          <p class="mt-2 flex items-center gap-2">
+            <arc-count-up class="text-2xl font-semibold" [value]="headline()" [format]="valueFormat()" />
+            @if (headlineDelta() !== undefined) {
+              <arc-metric-delta [value]="headlineDelta()!" />
+            }
+          </p>
+        </div>
+        <arc-segmented [options]="ranges()" [(value)]="range" label="Chart range" />
+      </div>
+
+      <div hlmCardContent>
+        <ul class="mb-3 flex flex-wrap gap-4 text-xs text-muted-foreground" aria-label="Legend">
+          @for (line of lines(); track line.id) {
+            <li class="flex items-center gap-1.5">
+              <span class="h-0.5 w-3 rounded-full" [style.background]="line.color" aria-hidden="true"></span>
+              {{ line.label }}
+            </li>
+          }
+        </ul>
+
+        <div class="relative h-52" (mouseleave)="active.set(null)">
+          <svg class="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            @for (y of [25, 50, 75, 100]; track y) {
+              <line x1="0" x2="100" [attr.y1]="y" [attr.y2]="y" stroke="var(--border)" vector-effect="non-scaling-stroke" />
+            }
+            @for (line of lines(); track line.id) {
+              @if (mode() === 'area') {
+                <polygon [attr.points]="line.fill" [attr.fill]="line.color" opacity="0.12" />
+              }
+              <polyline
+                [attr.points]="line.path"
+                [attr.stroke]="line.color"
+                fill="none"
+                stroke-width="2"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+              />
+            }
+          </svg>
+
+          <div class="absolute inset-0 flex">
+            @for (slot of slots(); track $index) {
+              <button
+                type="button"
+                class="flex-1 rounded-md outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+                [attr.aria-label]="slot.summary"
+                (mouseenter)="active.set($index)"
+                (focus)="active.set($index)"
+                (blur)="active.set(null)"
+                (click)="active.set($index)"
+              ></button>
+            }
+          </div>
+
+          @if (current(); as slot) {
+            <div class="pointer-events-none absolute inset-y-0 border-l" [style.left.%]="slot.x" aria-hidden="true">
+              <div
+                class="absolute top-0 w-max rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-card-hover"
+                [class]="slot.x > 50 ? 'right-2' : 'left-2'"
+              >
+                <p class="mb-1 font-medium">{{ slot.label }}</p>
+                @for (entry of slot.entries; track entry.id) {
+                  <p class="flex items-center gap-2">
+                    <span class="h-0.5 w-3 rounded-full" [style.background]="entry.color"></span>
+                    <span class="font-semibold tabular-nums">{{ entry.text }}</span>
+                    <span class="text-muted-foreground">{{ entry.label }}</span>
+                  </p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="mt-2 flex text-center text-xs text-muted-foreground" aria-hidden="true">
+          @for (slot of slots(); track $index) {
+            <span class="min-w-0 flex-1 truncate">{{ slot.label }}</span>
+          }
+        </div>
+      </div>
+    </section>
+  `,
+})
+export class DemoAreaChartCard<R extends string = string> {
+  /** Card heading. */
+  readonly title = input('Revenue by device');
+  /** Supporting text under the heading. */
+  readonly description = input('Web and mobile purchases.');
+  /** Big number; defaults to the total of all points. */
+  readonly headlineValue = input<number>();
+  /** Fractional change shown beside the big number. */
+  readonly headlineDelta = input<number>();
+  /** Lines to draw; sample data is used when omitted. */
+  readonly series = input<readonly AreaChartSeries[]>();
+  /** Options of the range switcher. */
+  readonly ranges = input<SegmentOption<R>[]>(DEMO_RANGES as SegmentOption<R>[]);
+  /** Selected range. */
+  readonly range = model<R>('30d' as R);
+  /** Number format for values. */
+  readonly valueFormat = input<NumberFormat>('currency');
+  /** Filled areas or plain lines. */
+  readonly mode = input<'area' | 'line'>('area');
+
+  protected readonly active = signal<number | null>(null);
+
+  private readonly shown = computed(() => this.series() ?? DEMO_SERIES[this.range()] ?? []);
+
+  protected readonly headline = computed(
+    () =>
+      this.headlineValue() ??
+      this.shown().reduce((sum, s) => sum + s.points.reduce((t, p) => t + p.value, 0), 0),
+  );
+
+  protected readonly lines = computed(() => {
+    const all = this.shown();
+    const top = Math.max(1, ...all.flatMap((s) => s.points.map((p) => p.value))) * 1.1;
+    return all.map((s) => {
+      const at = (i: number) => ((i + 0.5) / s.points.length) * 100;
+      const path = s.points.map((p, i) => `${at(i)},${100 - (p.value / top) * 100}`).join(' ');
+      return {
+        id: s.id,
+        label: s.label,
+        color: `var(--${s.tone ?? 'chart-1'})`,
+        path,
+        fill: `${at(0)},100 ${path} ${at(s.points.length - 1)},100`,
+      };
+    });
+  });
+
+  protected readonly slots = computed(() => {
+    const all = this.shown();
+    const format = new Intl.NumberFormat('en-US', {
+      notation: this.valueFormat() === 'compact' ? 'compact' : 'standard',
+      ...(this.valueFormat() === 'currency' && { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }),
+    });
+    return (all[0]?.points ?? []).map((point, i, points) => {
+      const entries = all.map((s) => ({
+        id: s.id,
+        label: s.label,
+        color: `var(--${s.tone ?? 'chart-1'})`,
+        text: format.format(s.points[i]?.value ?? 0),
+      }));
+      return {
+        label: point.label,
+        x: ((i + 0.5) / points.length) * 100,
+        entries,
+        summary: `${point.label}: ${entries.map((e) => `${e.label} ${e.text}`).join(', ')}`,
+      };
+    });
+  });
+
+  protected readonly current = computed(() => {
+    const index = this.active();
+    return index === null ? undefined : this.slots()[index];
+  });
+}

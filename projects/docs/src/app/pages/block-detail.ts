@@ -119,6 +119,11 @@ import { ThemeService } from '../theme.service';
                 <app-block-preview [slug]="b.name" />
               </div>
             </div>
+            @if (b.tier === 'pro') {
+              <p class="mt-2 text-xs text-muted-foreground">
+                This is a simplified demo. The Pro block includes everything in the description above.
+              </p>
+            }
           </div>
 
           <div hlmTabsContent="code" class="mt-3 min-w-0">

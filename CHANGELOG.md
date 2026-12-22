@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 - **`pricing-picker`**: prices with cents are shown in full instead of being rounded (`$9.99`, not `$10`).
+- **Docs previews**: All 10 Pro blocks now use independently written demo-only previews, on block pages and inside templates. No Pro block source is compiled into the site, and the build fails if any reaches published files (`npm run check:pro-leaks`).
+- **Docs loading**: Block pages download only the preview they show.
 - **Cards**: `shadow-card` and `shadow-card-hover` now replace the default `HlmCard` shadow instead of losing to it.
 - **CLI**: `arc-ng add` no longer tries to install the non-existent `@spartan-ng/helm` package.
 - **CLI**: `init` and `add` keep existing files that differ from the registry; pass `--overwrite` to replace them.
