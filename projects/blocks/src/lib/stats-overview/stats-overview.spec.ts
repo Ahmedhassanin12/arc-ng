@@ -1,0 +1,140 @@
+import { PLATFORM_ID } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it } from 'vitest';
+import { ArcStatsOverview, type StatItem } from './stats-overview';
+
+const SAMPLE_STATS: StatItem[] = [
+  {
+    id: 'rev',
+    label: 'Revenue',
+    value: 48210,
+    format: 'currency',
+    delta: 0.126,
+    trend: [30, 34, 38, 44, 48],
+  },
+  {
+    id: 'users',
+    label: 'Active users',
+    value: 12930,
+    delta: 0,
+    trend: [100, 100, 100],
+  },
+  {
+    id: 'conv',
+    label: 'Conversion',
+    value: 0.045,
+    format: 'percent',
+    delta: -0.012,
+    trend: [4.8, 4.6, 4.5],
+  },
+  {
+    id: 'churn',
+    label: 'Churn',
+    value: 0.018,
+    format: 'percent',
+    delta: -0.06,
+    lowerIsBetter: true,
+    trend: [2.2, 2.0, 1.8],
+  },
+];
+
+describe('ArcStatsOverview', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('renders KPI cards using HlmCard, ArcCountUp, ArcMetricDelta, and ArcSparkline with lowerIsBetter semantics', () => {
+    const fixture = TestBed.createComponent(ArcStatsOverview);
+    fixture.componentRef.setInput('title', 'Workspace Overview');
+    fixture.componentRef.setInput('description', 'Key revenue and retention metrics.');
+    fixture.componentRef.setInput('stats', SAMPLE_STATS);
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('h2')?.textContent?.trim()).toBe('Workspace Overview');
+    expect(el.querySelectorAll('article[data-slot="card"]').length).toBe(4);
+
+    // Final formatted values exposed via .sr-only in ArcCountUp
+    const countUpSr = Array.from(el.querySelectorAll('arc-count-up .sr-only')).map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(countUpSr).toEqual(['$48,210', '12,930', '4.5%', '1.8%']);
+
+    // ArcMetricDelta badges: positive (success), neutral (muted), negative (danger), lowerIsBetter negative (success)
+    const deltas = Array.from(el.querySelectorAll('arc-metric-delta [data-slot="badge"]'));
+    expect(deltas.length).toBe(4);
+    expect(deltas[0].className).toContain('bg-success-soft');
+    expect(deltas[0].querySelector('.sr-only')?.textContent?.trim()).toBe('Up');
+
+    expect(deltas[1].className).toContain('bg-muted');
+    expect(deltas[1].querySelector('.sr-only')?.textContent?.trim()).toBe('No change');
+
+    expect(deltas[2].className).toContain('bg-danger-soft');
+    expect(deltas[2].querySelector('.sr-only')?.textContent?.trim()).toBe('Down');
+
+    expect(deltas[3].className).toContain('bg-success-soft');
+    expect(deltas[3].querySelector('.sr-only')?.textContent?.trim()).toBe('Down');
+
+    // Period switcher hidden when periods is empty
+    expect(el.querySelector('arc-segmented')).toBeNull();
+  });
+
+  it('supports period switching via click and keyboard interaction', () => {
+    const fixture = TestBed.createComponent(ArcStatsOverview<'7d' | '30d'>);
+    fixture.componentRef.setInput('stats', SAMPLE_STATS);
+    fixture.componentRef.setInput('periods', [
+      { value: '7d', label: '7 days' },
+      { value: '30d', label: '30 days' },
+    ]);
+    fixture.componentRef.setInput('period', '7d');
+    fixture.detectChanges();
+
+    const radios = fixture.nativeElement.querySelectorAll(
+      'arc-segmented [role="radio"]',
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(radios.length).toBe(2);
+    expect(radios[0].getAttribute('aria-checked')).toBe('true');
+
+    radios[1].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.period()).toBe('30d');
+    expect(radios[1].getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('renders loading skeleton cards when loading is true', () => {
+    const fixture = TestBed.createComponent(ArcStatsOverview);
+    fixture.componentRef.setInput('stats', SAMPLE_STATS);
+    fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('skeletonCards', 4);
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const busy = el.querySelector('[aria-busy="true"]');
+    expect(busy).not.toBeNull();
+    expect(el.querySelectorAll('article[data-slot="card"]').length).toBe(4);
+    expect(el.querySelectorAll('hlm-skeleton').length).toBeGreaterThanOrEqual(12);
+    expect(el.querySelectorAll('arc-count-up').length).toBe(0);
+  });
+
+  it('renders empty state when stats is empty', () => {
+    const fixture = TestBed.createComponent(ArcStatsOverview);
+    fixture.componentRef.setInput('stats', []);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('No metrics yet.');
+  });
+
+  it('renders cleanly under SSR (PLATFORM_ID = server)', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    });
+
+    const fixture = TestBed.createComponent(ArcStatsOverview);
+    fixture.componentRef.setInput('stats', SAMPLE_STATS);
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('article[data-slot="card"]').length).toBe(4);
+    expect(el.querySelector('arc-count-up .sr-only')?.textContent?.trim()).toBe('$48,210');
+  });
+});

@@ -5,6 +5,15 @@
   "tier": "free",
   "category": "analytics",
   "files": ["stats-overview.ts"],
-  "uiDependencies": ["count-up", "segmented", "sparkline"],
+  "uiDependencies": [
+    "badge",
+    "card",
+    "count-up",
+    "metric-delta",
+    "segmented",
+    "skeleton",
+    "sparkline",
+    "utils"
+  ],
   "npmDependencies": []
 }

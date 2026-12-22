@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import {
   ArcCountUp,
+  ArcMetricDelta,
   ArcSegmented,
   ArcSparkline,
+  HlmCardImports,
+  HlmSkeletonImports,
   type NumberFormat,
   type SegmentOption,
 } from '@arc-ng/ui';
@@ -35,8 +38,15 @@ export interface StatItem {
 @Component({
   selector: 'arc-stats-overview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcCountUp, ArcSegmented, ArcSparkline],
-  host: { class: 'block' },
+  imports: [
+    ArcCountUp,
+    ArcMetricDelta,
+    ArcSegmented,
+    ArcSparkline,
+    HlmCardImports,
+    HlmSkeletonImports,
+  ],
+  host: { class: 'block min-w-0' },
   template: `
     <header class="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -50,45 +60,62 @@ export interface StatItem {
       }
     </header>
 
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      @for (stat of stats(); track stat.id; let i = $index) {
-        @let good = stat.lowerIsBetter ? stat.delta <= 0 : stat.delta >= 0;
-        <article
-          class="group relative overflow-hidden rounded-xl border bg-card p-5 text-card-foreground shadow-card transition-[box-shadow,translate] duration-(--duration-base) ease-out hover:-translate-y-0.5 hover:shadow-card-hover"
-          [style.animation]="'arc-rise var(--duration-slow) var(--ease-out) both'"
-          [style.animation-delay]="i * 60 + 'ms'"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-medium text-muted-foreground">{{ stat.label }}</h3>
-            <span
-              class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
-              [class]="good ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'"
-            >
-              <svg viewBox="0 0 12 12" class="size-3" aria-hidden="true"
-                   [class.rotate-180]="stat.delta < 0">
-                <path d="M6 2.5 9.5 7h-7z" fill="currentColor" />
-              </svg>
-              <span class="sr-only">{{ stat.delta < 0 ? 'Down' : 'Up' }}</span>
-              {{ formatDelta(stat.delta) }}
-            </span>
-          </div>
+    @if (loading()) {
+      <div
+        class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        aria-busy="true"
+        aria-label="Loading metrics"
+      >
+        @for (sk of skeletonIndices(); track sk) {
+          <article hlmCard class="gap-0 py-5 shadow-card">
+            <div hlmCardContent class="flex flex-col gap-3 px-5">
+              <div class="flex items-center justify-between gap-2">
+                <hlm-skeleton class="h-4 w-24" />
+                <hlm-skeleton class="h-5 w-14 rounded-full" />
+              </div>
+              <hlm-skeleton class="h-8 w-28" />
+              <hlm-skeleton class="mt-1 h-10 w-full rounded-md" />
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @for (stat of stats(); track stat.id; let i = $index) {
+          @let good = stat.lowerIsBetter ? stat.delta <= 0 : stat.delta >= 0;
+          <article
+            hlmCard
+            class="group relative gap-0 py-5 shadow-card transition-[box-shadow,translate] duration-(--duration-base) ease-out hover:-translate-y-0.5 hover:shadow-card-hover"
+            [style.animation]="'arc-rise var(--duration-slow) var(--ease-out) both'"
+            [style.animation-delay]="i * 60 + 'ms'"
+          >
+            <div hlmCardContent class="px-5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-medium text-muted-foreground">{{ stat.label }}</h3>
+                <arc-metric-delta
+                  [value]="stat.delta"
+                  [lowerIsBetter]="stat.lowerIsBetter ?? false"
+                />
+              </div>
 
-          <p class="mt-3 text-3xl font-semibold tracking-tight">
-            <arc-count-up [value]="stat.value" [format]="stat.format ?? 'number'" />
+              <p class="mt-3 text-3xl font-semibold tracking-tight">
+                <arc-count-up [value]="stat.value" [format]="stat.format ?? 'number'" />
+              </p>
+
+              <arc-sparkline
+                class="mt-4 h-10"
+                [points]="stat.trend"
+                [tone]="good ? 'success' : 'danger'"
+              />
+            </div>
+          </article>
+        } @empty {
+          <p class="col-span-full rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+            No metrics yet.
           </p>
-
-          <arc-sparkline
-            class="mt-4 h-10"
-            [points]="stat.trend"
-            [tone]="good ? 'success' : 'danger'"
-          />
-        </article>
-      } @empty {
-        <p class="col-span-full rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-          No metrics yet.
-        </p>
-      }
-    </div>
+        }
+      </div>
+    }
   `,
 })
 export class ArcStatsOverview<P extends string = string> {
@@ -100,15 +127,14 @@ export class ArcStatsOverview<P extends string = string> {
   readonly stats = input.required<StatItem[]>();
   /** Period options; pass an empty array to hide the switcher. */
   readonly periods = input<SegmentOption<P>[]>([]);
+  /** Displays skeleton placeholder cards when `true`. */
+  readonly loading = input(false);
+  /** Number of skeleton cards rendered while loading. */
+  readonly skeletonCards = input(4);
   /** Selected period (two-way bindable). Listen to `periodChange` to refetch. */
   readonly period = model<P>();
 
-  private readonly pct = new Intl.NumberFormat('en-US', {
-    style: 'percent',
-    maximumFractionDigits: 1,
-  });
-
-  protected formatDelta(d: number) {
-    return this.pct.format(Math.abs(d));
-  }
+  protected readonly skeletonIndices = computed(() =>
+    Array.from({ length: Math.max(1, this.skeletonCards()) }, (_, i) => i),
+  );
 }

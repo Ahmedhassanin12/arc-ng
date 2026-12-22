@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T07:33:02.443Z",
+  "generatedAt": "2026-12-22T07:56:24.858Z",
   "blocks": [
     {
       "name": "activity-feed",
@@ -292,9 +292,14 @@
       "dependencies": {
         "npm": [],
         "ui": [
+          "badge",
+          "card",
           "count-up",
+          "metric-delta",
           "segmented",
-          "sparkline"
+          "skeleton",
+          "sparkline",
+          "utils"
         ]
       }
     },
