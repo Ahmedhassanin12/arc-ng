@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   ArcSegmented,
   HlmAvatarImports,
@@ -9,7 +19,12 @@ import {
   type SegmentOption,
 } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideActivity } from '@ng-icons/lucide';
+import {
+  lucideActivity,
+  lucideCircleAlert,
+  lucideCircleCheck,
+  lucideTriangleAlert,
+} from '@ng-icons/lucide';
 
 export type ActivityTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
 
@@ -30,14 +45,14 @@ export interface ActivityItem {
   readonly timestamp: string;
   /** Category key matched against the segmented filter. */
   readonly category: string;
-  /** Semantic token tone for the avatar badge. */
+  /** Adds a status icon to the avatar for `success`, `warning` and `danger`. */
   readonly tone?: ActivityTone;
 }
 
 /**
  * Block: Recent Activity Feed (free)
  * Chronological workspace event timeline with optional category filter,
- * tone-coded avatar markers, staggered entrance, skeleton loading, and empty state.
+ * status icons, skeleton loading, and empty state. Filtering never changes the card's height.
  *
  * @example
  * <arc-activity-feed
@@ -60,27 +75,30 @@ export interface ActivityItem {
     HlmSkeletonImports,
     NgIcon,
   ],
-  providers: [provideIcons({ lucideActivity })],
+  providers: [
+    provideIcons({ lucideActivity, lucideCircleAlert, lucideCircleCheck, lucideTriangleAlert }),
+  ],
   host: { class: 'block min-w-0' },
   template: `
-    <article
-      hlmCard
-      class="gap-5 py-5 shadow-card sm:py-6"
-      [style.animation]="'arc-rise var(--duration-slow) var(--ease-out) both'"
-    >
-      <header hlmCardHeader class="flex flex-wrap items-start justify-between gap-4 px-5 sm:px-6">
+    <article hlmCard class="gap-4 py-4 sm:py-5">
+      <header hlmCardHeader class="flex flex-wrap items-start justify-between gap-4 px-4 sm:px-5">
         <div class="min-w-0">
-          <h2 hlmCardTitle class="font-semibold tracking-tight">{{ title() }}</h2>
+          <h2 hlmCardTitle class="text-sm font-semibold">{{ title() }}</h2>
           @if (description()) {
             <p hlmCardDescription class="mt-0.5">{{ description() }}</p>
           }
         </div>
         @if (categories().length > 0) {
-          <arc-segmented [options]="categories()" [(value)]="category" label="Activity category" />
+          <arc-segmented
+            [options]="categories()"
+            [value]="category()"
+            (valueChange)="setCategory($event ?? 'all')"
+            label="Activity category"
+          />
         }
       </header>
 
-      <div hlmCardContent class="px-5 sm:px-6">
+      <div #list hlmCardContent class="px-4 sm:px-5" [style.min-height.px]="keptHeight()">
         @if (loading()) {
           <div class="grid gap-4" role="status" aria-busy="true" aria-label="Loading activity feed">
             @for (sk of skeletonIndices(); track sk) {
@@ -95,21 +113,25 @@ export interface ActivityItem {
           </div>
         } @else if (filteredItems().length > 0) {
           <ol class="grid gap-1">
-            @for (item of filteredItems(); track item.id; let i = $index; let last = $last) {
-              <li
-                class="flex gap-3.5"
-                [style.animation]="'arc-rise var(--duration-base) var(--ease-out) both'"
-                [style.animation-delay]="rowDelay(i)"
-              >
+            @for (item of filteredItems(); track item.id; let last = $last) {
+              <li class="flex gap-3.5">
                 <!-- Avatar marker and connecting rail -->
                 <div class="flex flex-col items-center" aria-hidden="true">
-                  <hlm-avatar>
-                    <span
-                      hlmAvatarFallback
-                      class="text-xs font-semibold"
-                      [class]="toneClasses(item.tone)"
-                    >{{ item.actorInitials }}</span>
-                  </hlm-avatar>
+                  <span class="relative">
+                    <hlm-avatar>
+                      <span hlmAvatarFallback class="text-xs font-medium">{{
+                        item.actorInitials
+                      }}</span>
+                    </hlm-avatar>
+                    @if (toneIcon(item.tone); as icon) {
+                      <span
+                        class="absolute -end-1 -bottom-1 grid size-4 place-items-center rounded-full bg-card"
+                        [attr.data-tone]="item.tone"
+                      >
+                        <ng-icon [name]="icon.name" class="size-3.5" [class]="icon.color" />
+                      </span>
+                    }
+                  </span>
                   @if (!last) {
                     <hlm-separator
                       orientation="vertical"
@@ -121,7 +143,7 @@ export interface ActivityItem {
                 <button
                   type="button"
                   (click)="itemSelect.emit(item)"
-                  class="mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-lg px-2.5 py-1.5 text-left outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-start sm:justify-between"
+                  class="mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-left outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-start sm:justify-between"
                 >
                   <span class="min-w-0">
                     <span class="block text-sm text-foreground">
@@ -132,7 +154,9 @@ export interface ActivityItem {
                       }
                     </span>
                     @if (item.detail) {
-                      <span class="mt-0.5 block text-xs text-muted-foreground">{{ item.detail }}</span>
+                      <span class="mt-0.5 block text-sm text-muted-foreground">{{
+                        item.detail
+                      }}</span>
                     }
                   </span>
                   <span class="shrink-0 text-xs text-muted-foreground tabular-nums sm:pt-0.5">
@@ -143,11 +167,10 @@ export interface ActivityItem {
             }
           </ol>
         } @else {
-          <div class="flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-12 text-center">
-            <span
-              class="grid size-10 place-items-center rounded-full bg-muted text-muted-foreground"
-              aria-hidden="true"
-            >
+          <div
+            class="flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-12 text-center"
+          >
+            <span class="text-muted-foreground" aria-hidden="true">
               <ng-icon name="lucideActivity" class="size-5" />
             </span>
             @if (items().length === 0) {
@@ -155,14 +178,14 @@ export interface ActivityItem {
               <p class="mt-1 text-sm text-muted-foreground">{{ emptyDescription() }}</p>
             } @else {
               <p class="mt-3 text-sm font-semibold text-foreground">No events in this category</p>
-              <p class="mt-1 text-sm text-muted-foreground">Try switching to another filter above.</p>
+              <p class="mt-1 text-sm text-muted-foreground">Choose another category to see more.</p>
             }
           </div>
         }
       </div>
 
       @if (hasMore() && !loading() && items().length > 0) {
-        <footer hlmCardFooter class="justify-center border-t px-5 pt-5 sm:px-6">
+        <footer hlmCardFooter class="justify-center border-t px-4 pt-4 sm:px-5 sm:pt-5">
           <button hlmBtn variant="outline" size="sm" type="button" (click)="loadMore.emit()">
             Load more activity
           </button>
@@ -199,6 +222,10 @@ export class ArcActivityFeed {
   /** Emitted when the user clicks "Load more activity". */
   readonly loadMore = output<void>();
 
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+  /** Height of the unfiltered list, kept while a filter is on so the page below stays still. */
+  protected readonly keptHeight = signal<number | null>(null);
+
   protected readonly filteredItems = computed(() => {
     const cat = this.category();
     if (!cat || cat === 'all') return this.items();
@@ -209,22 +236,24 @@ export class ArcActivityFeed {
     Array.from({ length: Math.max(1, this.skeletonItems()) }, (_, i) => i),
   );
 
-  protected toneClasses(tone?: ActivityTone): string {
-    switch (tone) {
-      case 'success':
-        return 'bg-success-soft text-success';
-      case 'warning':
-        return 'bg-warning-soft text-warning';
-      case 'danger':
-        return 'bg-danger-soft text-danger';
-      case 'primary':
-        return 'bg-accent text-accent-foreground';
-      default:
-        return 'bg-muted text-muted-foreground';
+  protected setCategory(category: string): void {
+    if (category === 'all') this.keptHeight.set(null);
+    else if (this.keptHeight() === null) {
+      this.keptHeight.set(this.list()?.nativeElement.offsetHeight ?? null);
     }
+    this.category.set(category);
   }
 
-  protected rowDelay(index: number): string {
-    return `${Math.min(index, 8) * 60}ms`;
+  protected toneIcon(tone?: ActivityTone): { name: string; color: string } | null {
+    switch (tone) {
+      case 'success':
+        return { name: 'lucideCircleCheck', color: 'text-success' };
+      case 'warning':
+        return { name: 'lucideTriangleAlert', color: 'text-warning' };
+      case 'danger':
+        return { name: 'lucideCircleAlert', color: 'text-danger' };
+      default:
+        return null;
+    }
   }
 }

@@ -78,19 +78,19 @@ export interface DataTableBulkAction {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },
   template: \`
-    <section class="rounded-xl border bg-card p-5 text-card-foreground shadow-card">
+    <section class="rounded-lg border bg-card p-5 text-card-foreground">
       <header class="mb-4 flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-semibold">{{ title() }}</h2>
+          <h2 class="text-sm font-semibold">{{ title() }}</h2>
           @if (description()) {
-            <p class="text-xs text-muted-foreground">{{ description() }}</p>
+            <p class="text-sm text-muted-foreground">{{ description() }}</p>
           }
         </div>
-        <span class="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">Demo table</span>
+        <span class="rounded-md bg-muted px-2 py-0.5 text-sm text-muted-foreground">Demo table</span>
       </header>
       <div class="overflow-x-auto rounded-lg border">
         <table class="w-full border-collapse text-left text-sm">
-          <thead class="border-b bg-muted/50 text-xs text-muted-foreground">
+          <thead class="border-b bg-muted/50 text-sm text-muted-foreground">
             <tr>
               @for (col of columns(); track col.id) {
                 <th class="px-3 py-2 font-medium">{{ col.label }}</th>
@@ -101,7 +101,7 @@ export interface DataTableBulkAction {
             @for (row of displayedRows(); track trackKey(row, $index)) {
               <tr>
                 @for (col of columns(); track col.id) {
-                  <td class="px-3 py-2 text-xs text-foreground">{{ formatCell(col, row) }}</td>
+                  <td class="px-3 py-2 text-sm text-foreground">{{ formatCell(col, row) }}</td>
                 }
               </tr>
             }
@@ -165,24 +165,24 @@ export interface KanbanColumn {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },
   template: \`
-    <section class="rounded-xl border bg-card p-5 text-card-foreground shadow-card">
+    <section class="rounded-lg border bg-card p-5 text-card-foreground">
       <header class="mb-4 flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-semibold">{{ title() }}</h2>
+          <h2 class="text-sm font-semibold">{{ title() }}</h2>
           @if (description()) {
-            <p class="text-xs text-muted-foreground">{{ description() }}</p>
+            <p class="text-sm text-muted-foreground">{{ description() }}</p>
           }
         </div>
-        <span class="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">Demo board</span>
+        <span class="rounded-md bg-muted px-2 py-0.5 text-sm text-muted-foreground">Demo board</span>
       </header>
       <div class="grid gap-3 md:grid-cols-3">
         @for (col of columns(); track col.id) {
-          <div class="flex flex-col gap-2 rounded-lg border bg-muted/35 p-3">
-            <h3 class="text-xs font-semibold uppercase text-muted-foreground">
+          <div class="flex flex-col gap-2 rounded-lg bg-muted p-3">
+            <h3 class="text-sm font-semibold">
               {{ col.title }} ({{ col.cards.length }})
             </h3>
             @for (card of col.cards; track card.id) {
-              <div class="rounded-md border bg-card p-2.5 text-xs font-medium text-foreground shadow-card">
+              <div class="rounded-md border bg-card p-2.5 text-sm font-medium text-foreground">
                 {{ card.title }}
               </div>
             }
@@ -217,14 +217,14 @@ export interface DateRangeValue {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },
   template: \`
-    <section class="rounded-xl border bg-card p-5 text-card-foreground shadow-card">
+    <section class="rounded-lg border bg-card p-5 text-card-foreground">
       <header class="mb-3">
-        <h2 class="text-base font-semibold">{{ title() }}</h2>
+        <h2 class="text-sm font-semibold">{{ title() }}</h2>
         @if (description()) {
-          <p class="text-xs text-muted-foreground">{{ description() }}</p>
+          <p class="text-sm text-muted-foreground">{{ description() }}</p>
         }
       </header>
-      <p class="rounded-lg border bg-muted/40 px-3 py-2 text-xs font-medium text-foreground">
+      <p class="rounded-md border px-3 py-2 text-sm font-medium text-foreground">
         Selected window: {{ label() }}
       </p>
     </section>

@@ -4,8 +4,26 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ArcPricingPicker, type PricingPlan } from './pricing-picker';
 
 const PLANS: readonly PricingPlan[] = [
-  { id: 'free', name: 'Starter', description: 'For trying out.', monthlyPrice: 0, annualPrice: 0, features: ['Docs', 'Docs'], ctaLabel: 'Start free' },
-  { id: 'pro', name: 'Pro', description: 'For builders.', monthlyPrice: 15, annualPrice: 9.99, badge: 'Popular', highlighted: true, features: ['Everything'], ctaLabel: 'Get Pro' },
+  {
+    id: 'free',
+    name: 'Starter',
+    description: 'For trying out.',
+    monthlyPrice: 0,
+    annualPrice: 0,
+    features: ['Docs', 'Docs'],
+    ctaLabel: 'Start free',
+  },
+  {
+    id: 'pro',
+    name: 'Pro',
+    description: 'For builders.',
+    monthlyPrice: 15,
+    annualPrice: 9.99,
+    badge: 'Popular',
+    highlighted: true,
+    features: ['Everything'],
+    ctaLabel: 'Get Pro',
+  },
 ];
 
 function render(inputs: Record<string, unknown>) {
@@ -15,7 +33,7 @@ function render(inputs: Record<string, unknown>) {
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
 
-const cards = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('article[data-slot="card"]')];
+const cards = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('article')];
 const prices = (el: HTMLElement) =>
   [...el.querySelectorAll('arc-count-up .sr-only')].map((n) => n.textContent);
 
@@ -25,7 +43,7 @@ describe('ArcPricingPicker', () => {
   it('renders plans with card and badge primitives', () => {
     const { el } = render({ plans: PLANS });
     expect(cards(el).length).toBe(2);
-    expect([...el.querySelectorAll('h3[data-slot="card-title"]')].map((n) => n.textContent)).toEqual(['Starter', 'Pro']);
+    expect([...el.querySelectorAll('h3')].map((n) => n.textContent)).toEqual(['Starter', 'Pro']);
     expect(cards(el)[0].querySelectorAll('li').length).toBe(2);
     expect(cards(el)[0].querySelector('[data-slot="badge"]')).toBeNull();
     expect(cards(el)[1].querySelector('[data-slot="badge"]')?.textContent?.trim()).toBe('Popular');
@@ -42,7 +60,8 @@ describe('ArcPricingPicker', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.cycle()).toBe('monthly');
     expect(prices(el)).toEqual(['$0', '$15']);
-    expect(el.textContent).not.toContain('Save 33%');
+    // Stays, so the billing switch does not move.
+    expect(el.textContent).toContain('Save 33%');
   });
 
   it('selects a plan, emits it with the cycle, and moves the emphasis ring', () => {
@@ -56,7 +75,7 @@ describe('ArcPricingPicker', () => {
     fixture.detectChanges();
     expect(emitted).toEqual([{ plan: PLANS[0], cycle: 'annual' }]);
     expect(fixture.componentInstance.selectedPlanId()).toBe('free');
-    expect(cta.textContent?.trim()).toBe('Selected — Starter');
+    expect(cta.textContent?.trim()).toBe('Starter selected');
     expect(cards(el)[0].classList.contains('ring-primary')).toBe(true);
 
     fixture.componentRef.setInput('selectedPlanId', undefined);

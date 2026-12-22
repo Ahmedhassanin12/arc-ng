@@ -22,7 +22,13 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
     title: 'Project',
     description: 'Name it and choose where it runs.',
     fields: [
-      { id: 'project', label: 'Project name', type: 'text', placeholder: 'Billing API', required: true },
+      {
+        id: 'project',
+        label: 'Project name',
+        type: 'text',
+        placeholder: 'Billing API',
+        required: true,
+      },
       {
         id: 'region',
         label: 'Region',
@@ -40,7 +46,13 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
     title: 'Contact',
     description: 'Who should we notify about incidents?',
     fields: [
-      { id: 'contact', label: 'Contact email', type: 'email', placeholder: 'ops@acme.example', required: true },
+      {
+        id: 'contact',
+        label: 'Contact email',
+        type: 'email',
+        placeholder: 'ops@northstarlabs.example',
+        required: true,
+      },
       { id: 'digest', label: 'Send a weekly digest', type: 'checkbox' },
     ],
   },
@@ -56,7 +68,7 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
   imports: [HlmButtonImports, HlmCardImports, HlmCheckboxImports, HlmInputImports],
   host: { class: 'block min-w-0' },
   template: `
-    <section hlmCard class="shadow-card">
+    <section hlmCard>
       <div hlmCardHeader>
         <h2 hlmCardTitle>{{ title() }}</h2>
         <p hlmCardDescription>{{ description() }}</p>
@@ -65,14 +77,18 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
         @if (finished()) {
           <div class="grid justify-items-center gap-3 py-8 text-center" role="status">
             <p class="font-medium">All done. Nothing was sent, this is a demo.</p>
-            <button hlmBtn type="button" variant="outline" size="sm" (click)="restart()">Start over</button>
+            <button hlmBtn type="button" variant="outline" size="sm" (click)="restart()">
+              Start over
+            </button>
           </div>
         } @else {
           <ol class="mb-5 flex gap-2">
             @for (entry of steps(); track entry.id) {
               <li
-                class="flex-1 border-t-2 pt-2 text-xs"
-                [class]="$index <= position() ? 'border-primary font-medium text-foreground' : 'text-muted-foreground'"
+                class="flex-1 border-t-2 pt-2 text-sm"
+                [class]="
+                  $index === position() ? 'border-primary text-foreground' : 'text-muted-foreground'
+                "
                 [attr.aria-current]="$index === position() ? 'step' : null"
               >
                 {{ $index + 1 }}. {{ entry.title }}
@@ -89,12 +105,17 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
                 @let problem = problems()[field.id];
                 @if (field.type === 'checkbox') {
                   <label class="flex items-center gap-2 text-sm">
-                    <hlm-checkbox [checked]="answers()[field.id] === 'yes'" (checkedChange)="answer(field.id, $event ? 'yes' : '')" />
+                    <hlm-checkbox
+                      [checked]="answers()[field.id] === 'yes'"
+                      (checkedChange)="answer(field.id, $event ? 'yes' : '')"
+                    />
                     {{ field.label }}
                   </label>
                 } @else {
                   <div class="grid gap-1.5 text-sm">
-                    <label class="font-medium" [attr.for]="'demo-ms-' + field.id">{{ field.label }}</label>
+                    <label class="font-medium" [attr.for]="'demo-ms-' + field.id">{{
+                      field.label
+                    }}</label>
                     @if (field.type === 'select') {
                       <select
                         hlmInput
@@ -105,7 +126,10 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
                       >
                         <option value="">Choose one</option>
                         @for (option of field.options; track option.value) {
-                          <option [value]="option.value" [selected]="answers()[field.id] === option.value">
+                          <option
+                            [value]="option.value"
+                            [selected]="answers()[field.id] === option.value"
+                          >
                             {{ option.label }}
                           </option>
                         }
@@ -123,16 +147,27 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
                       />
                     }
                     @if (problem) {
-                      <p class="text-xs text-danger" [id]="'demo-ms-problem-' + field.id">{{ problem }}</p>
+                      <p class="text-sm text-danger" [id]="'demo-ms-problem-' + field.id">
+                        {{ problem }}
+                      </p>
                     }
                   </div>
                 }
               }
               <div class="flex justify-between gap-2">
-                <button hlmBtn type="button" variant="outline" size="sm" [disabled]="position() === 0" (click)="goBack()">
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  [disabled]="position() === 0"
+                  (click)="goBack()"
+                >
                   Back
                 </button>
-                <button hlmBtn type="submit" size="sm">{{ isFinal() ? submitLabel() : 'Continue' }}</button>
+                <button hlmBtn type="submit" size="sm">
+                  {{ isFinal() ? submitLabel() : 'Continue' }}
+                </button>
               </div>
             </form>
           }

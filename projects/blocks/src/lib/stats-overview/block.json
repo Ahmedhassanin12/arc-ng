@@ -1,13 +1,11 @@
 {
   "name": "stats-overview",
   "title": "Stats Overview",
-  "description": "KPI cards with animated values, deltas and sparklines, plus a period switcher.",
+  "description": "One panel of key figures with their change and trend, plus a period switcher.",
   "tier": "free",
   "category": "analytics",
   "files": ["stats-overview.ts"],
   "uiDependencies": [
-    "badge",
-    "card",
     "count-up",
     "metric-delta",
     "segmented",

@@ -14,11 +14,14 @@ Command-line installer for **Arc-NG** — motion-polished Angular 22 dashboard b
 # Initialize design tokens and Tailwind CSS v4 setup in your Angular app
 npx arc-ng init
 
-# List all available blocks (Free MIT and Pro)
+# List all blocks and components
 npx arc-ng list
 
 # Install a Free MIT block and its transitive UI dependencies
 npx arc-ng add stats-overview
+
+# Install one component
+npx arc-ng add dialog
 
 # Update installed blocks and UI files to the latest version
 npx arc-ng@latest update
@@ -28,6 +31,8 @@ npx arc-ng login <license-key>
 ```
 
 ### Your edits are safe
+
+The design uses [Hanken Grotesk](https://fontsource.org/fonts/hanken-grotesk) and [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono). The CLI does not install them. To use them, run `npm install @fontsource-variable/hanken-grotesk @fontsource-variable/jetbrains-mono` and import both packages in your global stylesheet. Without them, the system font is used.
 
 `init` and `add` never replace an existing file that differs from the registry. Those files are kept and listed in the output. Pass `--overwrite` to replace them:
 

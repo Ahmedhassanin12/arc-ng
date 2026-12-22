@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import {
   ArcSegmented,
   HlmButtonImports,
@@ -8,7 +16,13 @@ import {
   type SegmentOption,
 } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideAlertCircle, lucideCheckCircle2, lucideEye, lucideEyeOff, lucideMail } from '@ng-icons/lucide';
+import {
+  lucideAlertCircle,
+  lucideCheckCircle2,
+  lucideEye,
+  lucideEyeOff,
+  lucideMail,
+} from '@ng-icons/lucide';
 
 export type AuthMode = 'sign-in' | 'sign-up' | 'reset';
 
@@ -47,8 +61,17 @@ export interface AuthSubmitPayload {
 @Component({
   selector: 'arc-auth-screens',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcSegmented, HlmButtonImports, HlmCheckboxImports, HlmInputImports, HlmSkeletonImports, NgIcon],
-  providers: [provideIcons({ lucideEye, lucideEyeOff, lucideAlertCircle, lucideCheckCircle2, lucideMail })],
+  imports: [
+    ArcSegmented,
+    HlmButtonImports,
+    HlmCheckboxImports,
+    HlmInputImports,
+    HlmSkeletonImports,
+    NgIcon,
+  ],
+  providers: [
+    provideIcons({ lucideEye, lucideEyeOff, lucideAlertCircle, lucideCheckCircle2, lucideMail }),
+  ],
   host: { class: 'block min-w-0' },
   template: `
     <div class="mx-auto w-full max-w-md">
@@ -56,13 +79,10 @@ export interface AuthSubmitPayload {
         <arc-segmented [options]="modeOptions" [(value)]="mode" label="Authentication mode" />
       </div>
 
-      <article
-        class="rounded-xl border bg-card p-6 text-card-foreground shadow-card sm:p-7"
-        [style.animation]="'arc-rise var(--duration-slow) var(--ease-out) both'"
-      >
+      <article class="rounded-lg border bg-card p-5 text-card-foreground sm:p-6">
         @if (loading()) {
           <div class="grid gap-4" aria-busy="true" aria-label="Loading authentication form">
-            <hlm-skeleton class="mx-auto size-9 rounded-lg" />
+            <hlm-skeleton class="mx-auto size-9 rounded-md" />
             <hlm-skeleton class="mx-auto h-5 w-40" />
             <hlm-skeleton class="h-9 w-full" />
             <hlm-skeleton class="h-9 w-full" />
@@ -71,21 +91,25 @@ export interface AuthSubmitPayload {
         } @else {
           <header class="mb-6 text-center">
             <span
-              class="mx-auto grid size-9 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
+              class="mx-auto grid size-9 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground"
               aria-hidden="true"
             >
               {{ brandInitial() }}
             </span>
-            <h2 class="mt-3 text-lg font-semibold tracking-tight">{{ heading() }}</h2>
+            <h2 class="mt-3 text-xl font-semibold">{{ heading() }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">{{ subheading() }}</p>
           </header>
 
           @if (errorMessage()) {
             <p
               role="alert"
-              class="mb-4 flex items-center gap-2 rounded-lg bg-danger-soft px-3 py-2 text-xs font-medium text-danger"
+              class="mb-4 flex items-center gap-2 rounded-md border border-danger px-3 py-2 text-sm text-foreground"
             >
-              <ng-icon name="lucideAlertCircle" class="size-4 shrink-0" aria-hidden="true" />
+              <ng-icon
+                name="lucideAlertCircle"
+                class="size-4 shrink-0 text-danger"
+                aria-hidden="true"
+              />
               <span>{{ errorMessage() }}</span>
             </p>
           }
@@ -93,9 +117,13 @@ export interface AuthSubmitPayload {
           @if (successMessage()) {
             <p
               role="status"
-              class="mb-4 flex items-center gap-2 rounded-lg bg-success-soft px-3 py-2 text-xs font-medium text-success"
+              class="mb-4 flex items-center gap-2 rounded-md border px-3 py-2 text-sm text-foreground"
             >
-              <ng-icon name="lucideCheckCircle2" class="size-4 shrink-0" aria-hidden="true" />
+              <ng-icon
+                name="lucideCheckCircle2"
+                class="size-4 shrink-0 text-success"
+                aria-hidden="true"
+              />
               <span>{{ successMessage() }}</span>
             </p>
           }
@@ -113,17 +141,19 @@ export interface AuthSubmitPayload {
                 </button>
               }
             </div>
-            <div class="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+            <div class="my-5 flex items-center gap-3 text-sm text-muted-foreground">
               <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
               <span>or continue with email</span>
               <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
             </div>
           }
 
-          <form class="grid gap-4" novalidate (submit)="onSubmit($event)">
+          <form class="grid gap-1" novalidate (submit)="onSubmit($event)">
             @if (mode() === 'sign-up') {
               <div class="grid gap-1.5">
-                <label for="arc-auth-name" class="text-sm font-medium text-foreground">Full name</label>
+                <label for="arc-auth-name" class="text-sm font-medium text-foreground"
+                  >Full name</label
+                >
                 <input
                   hlmInput
                   id="arc-auth-name"
@@ -134,14 +164,14 @@ export interface AuthSubmitPayload {
                   [forceInvalid]="!!errors()['name']"
                   (input)="onFieldInput('name', $event)"
                 />
-                @if (errors()['name']) {
-                  <p class="text-xs font-medium text-danger" role="alert">{{ errors()['name'] }}</p>
-                }
+                <p class="min-h-5 text-sm text-danger" role="alert">{{ errors()['name'] }}</p>
               </div>
             }
 
             <div class="grid gap-1.5">
-              <label for="arc-auth-email" class="text-sm font-medium text-foreground">Email address</label>
+              <label for="arc-auth-email" class="text-sm font-medium text-foreground"
+                >Email address</label
+              >
               <input
                 hlmInput
                 id="arc-auth-email"
@@ -152,20 +182,20 @@ export interface AuthSubmitPayload {
                 [forceInvalid]="!!errors()['email']"
                 (input)="onFieldInput('email', $event)"
               />
-              @if (errors()['email']) {
-                <p class="text-xs font-medium text-danger" role="alert">{{ errors()['email'] }}</p>
-              }
+              <p class="min-h-5 text-sm text-danger" role="alert">{{ errors()['email'] }}</p>
             </div>
 
             @if (mode() !== 'reset') {
               <div class="grid gap-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="arc-auth-password" class="text-sm font-medium text-foreground">Password</label>
+                  <label for="arc-auth-password" class="text-sm font-medium text-foreground"
+                    >Password</label
+                  >
                   @if (mode() === 'sign-in') {
                     <button
                       type="button"
                       (click)="switchMode('reset')"
-                      class="rounded-sm text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                      class="rounded-sm text-sm font-medium text-primary outline-none underline decoration-input underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       Forgot password?
                     </button>
@@ -189,25 +219,33 @@ export interface AuthSubmitPayload {
                     [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
                     class="absolute end-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <ng-icon [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'" class="size-4" aria-hidden="true" />
+                    <ng-icon
+                      [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'"
+                      class="size-4"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
-                @if (mode() === 'sign-up' && password()) {
+                @if (mode() === 'sign-up') {
                   <div class="mt-1 flex items-center gap-2">
                     <div class="grid flex-1 grid-cols-4 gap-1">
                       @for (bar of [1, 2, 3, 4]; track bar) {
                         <span
                           class="h-1 rounded-full transition-colors"
-                          [class]="bar <= passwordStrength() ? strengthBarColor() : 'bg-muted'"
+                          [class]="
+                            password() && bar <= passwordStrength()
+                              ? strengthBarColor()
+                              : 'bg-accent'
+                          "
                         ></span>
                       }
                     </div>
-                    <span class="text-xs text-muted-foreground">{{ strengthLabel() }}</span>
+                    <span class="min-h-5 w-12 text-end text-sm text-muted-foreground" aria-live="polite">{{
+                      password() ? strengthLabel() : ''
+                    }}</span>
                   </div>
                 }
-                @if (errors()['password']) {
-                  <p class="text-xs font-medium text-danger" role="alert">{{ errors()['password'] }}</p>
-                }
+                <p class="min-h-5 text-sm text-danger" role="alert">{{ errors()['password'] }}</p>
               </div>
             }
 
@@ -218,7 +256,7 @@ export interface AuthSubmitPayload {
               </label>
             }
 
-            <button hlmBtn type="submit" class="mt-1 w-full" [disabled]="submitting()">
+            <button hlmBtn type="submit" class="mt-4 w-full" [disabled]="submitting()">
               @if (mode() === 'reset') {
                 <ng-icon name="lucideMail" aria-hidden="true" />
               }
@@ -226,20 +264,32 @@ export interface AuthSubmitPayload {
             </button>
           </form>
 
-          <p class="mt-5 text-center text-xs text-muted-foreground">
+          <p class="mt-5 text-center text-sm text-muted-foreground">
             @if (mode() === 'sign-in') {
               Don't have an account?
-              <button type="button" (click)="switchMode('sign-up')" class="font-medium text-primary hover:underline">
+              <button
+                type="button"
+                (click)="switchMode('sign-up')"
+                class="font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
+              >
                 Create one
               </button>
             } @else if (mode() === 'sign-up') {
               Already have an account?
-              <button type="button" (click)="switchMode('sign-in')" class="font-medium text-primary hover:underline">
+              <button
+                type="button"
+                (click)="switchMode('sign-in')"
+                class="font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
+              >
                 Sign in
               </button>
             } @else {
               Remembered your password?
-              <button type="button" (click)="switchMode('sign-in')" class="font-medium text-primary hover:underline">
+              <button
+                type="button"
+                (click)="switchMode('sign-in')"
+                class="font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
+              >
                 Back to sign in
               </button>
             }
@@ -287,7 +337,9 @@ export class ArcAuthScreens {
   protected readonly showPassword = signal(false);
   protected readonly errors = signal<Readonly<Record<string, string>>>({});
 
-  protected readonly brandInitial = computed(() => this.brandName().trim().charAt(0).toUpperCase() || 'A');
+  protected readonly brandInitial = computed(
+    () => this.brandName().trim().charAt(0).toUpperCase() || 'A',
+  );
 
   protected readonly heading = computed(() => {
     switch (this.mode()) {
@@ -303,16 +355,21 @@ export class ArcAuthScreens {
   protected readonly subheading = computed(() => {
     switch (this.mode()) {
       case 'sign-up':
-        return 'Start shipping dashboards in minutes.';
+        return 'Use your work email so teammates can find you.';
       case 'reset':
         return 'Enter your email and we will send a reset link.';
       default:
-        return 'Welcome back. Enter your credentials to continue.';
+        return 'Enter your email and password.';
     }
   });
 
   protected readonly submitLabel = computed(() => {
-    if (this.submitting()) return 'Please wait...';
+    if (this.submitting())
+      return this.mode() === 'reset'
+        ? 'Sending link…'
+        : this.mode() === 'sign-up'
+          ? 'Creating account…'
+          : 'Signing in…';
     switch (this.mode()) {
       case 'sign-up':
         return 'Create account';
@@ -379,7 +436,7 @@ export class ArcAuthScreens {
       errs['email'] = 'Enter a valid email address.';
     }
     if (mode !== 'reset' && this.password().length < 8) {
-      errs['password'] = 'Password must be at least 8 characters.';
+      errs['password'] = 'Use at least 8 characters.';
     }
 
     this.errors.set(errs);

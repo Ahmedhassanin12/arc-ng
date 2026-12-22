@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * End-to-end check of what a user gets: packs the CLI, creates a new Angular app,
- * adds every free block with real npm installs, then builds the app.
+ * adds every free block and component with real npm installs, copies in every usage
+ * example from the docs, then builds the app.
  *
  * Run `npm run build` first, then `npm run test:install`. Pass `--keep` to keep the app.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,9 +40,18 @@ try {
   run(app, npmCli, 'install', '--no-audit', '--no-fund', join(temp, tarball));
   run(app, npmCli, 'exec', '--', 'arc-ng', 'init');
 
-  const { blocks } = JSON.parse(readFileSync(join(root, 'registry', 'public', 'index.json'), 'utf8'));
+  const { blocks, ui } = JSON.parse(readFileSync(join(root, 'registry', 'public', 'index.json'), 'utf8'));
   const free = blocks.filter((block) => block.tier === 'free').map((block) => block.name);
-  for (const name of free) run(app, npmCli, 'exec', '--', 'arc-ng', 'add', name);
+  const components = ui.map((entry) => entry.name).filter((name) => name !== 'utils');
+  for (const name of [...free, ...components]) run(app, npmCli, 'exec', '--', 'arc-ng', 'add', name);
+
+  // The docs say to import from `src/app/ui` instead of `@arc-ng/ui`. The build type-checks each example.
+  const demos = join(root, 'projects', 'docs', 'src', 'app', 'demos', 'ui');
+  mkdirSync(join(app, 'src', 'app', 'usage'));
+  for (const file of readdirSync(demos)) {
+    const source = readFileSync(join(demos, file), 'utf8').replaceAll("'@arc-ng/ui'", "'../ui'");
+    writeFileSync(join(app, 'src', 'app', 'usage', file), source);
+  }
 
   const { npmVersions } = JSON.parse(readFileSync(join(root, 'registry', 'public', 'index.json'), 'utf8'));
   const { dependencies } = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'));
@@ -61,10 +71,10 @@ try {
     .filter((file) => file.endsWith('.css'))
     .map((file) => readFileSync(join(out, file), 'utf8'))
     .join('');
-  for (const selector of ['.bg-card', '.shadow-card', '.bg-success-soft']) {
+  for (const selector of ['.bg-card', '.text-figure', '.text-success']) {
     if (!css.includes(selector)) throw new Error(`Built CSS is missing ${selector}`);
   }
-  console.log(`\nInstalled and built ${free.length} free blocks: ${free.join(', ')}`);
+  console.log(`\nInstalled and built ${free.length} free blocks and ${components.length} components`);
 } finally {
   if (process.argv.includes('--keep')) console.log(`Kept ${app}`);
   else rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

@@ -1,0 +1,10 @@
+{
+  "name": "message-list",
+  "title": "AI Message List",
+  "description": "Conversation between a person and an AI assistant that follows new text, stays put when you scroll up, and has waiting, error, loading and empty states.",
+  "tier": "free",
+  "category": "ai",
+  "files": ["message-list.ts"],
+  "uiDependencies": ["button", "skeleton", "utils"],
+  "npmDependencies": ["@ng-icons/core", "@ng-icons/lucide"]
+}

@@ -19,9 +19,20 @@ describe('ArcCountUp', () => {
     vi.spyOn(performance, 'now').mockReturnValue(0);
 
     const fixture = TestBed.createComponent(ArcCountUp);
-    fixture.componentRef.setInput('value', 48210);
+    fixture.componentRef.setInput('value', 12000);
     fixture.componentRef.setInput('format', 'currency');
     fixture.componentRef.setInput('duration', 1000);
+    fixture.detectChanges();
+    // The first value never animates, so a page never opens on "$0".
+    expect(fixture.nativeElement.querySelector('[aria-hidden="true"]').textContent).toBe('$12,000');
+
+    // Angular may request frames of its own, so each step runs every pending callback.
+    const runFrame = (time: number) => {
+      for (const callback of rafCallbacks.splice(0)) callback(time);
+      fixture.detectChanges();
+    };
+    rafCallbacks.length = 0;
+    fixture.componentRef.setInput('value', 48210);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
@@ -33,17 +44,14 @@ describe('ArcCountUp', () => {
     expect(srOnly.textContent?.trim()).toBe('$48,210');
 
     // Simulate intermediate animation frame (t = 0.5)
-    expect(rafCallbacks.length).toBeGreaterThan(0);
-    rafCallbacks[0](500);
-    fixture.detectChanges();
+    runFrame(500);
 
     // Visual span shows intermediate value, while sr-only stays fixed at final value (never announces frames)
-    expect(visual.textContent?.trim()).not.toBe('$48,210');
+    expect(['$12,000', '$48,210']).not.toContain(visual.textContent?.trim());
     expect(srOnly.textContent?.trim()).toBe('$48,210');
 
     // Final frame completes visual tween
-    rafCallbacks[rafCallbacks.length - 1](1000);
-    fixture.detectChanges();
+    runFrame(1000);
     expect(visual.textContent?.trim()).toBe('$48,210');
     expect(srOnly.textContent?.trim()).toBe('$48,210');
   });

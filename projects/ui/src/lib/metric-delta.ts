@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { HlmBadgeImports } from '@arc-ng/ui/badge';
 
 /** Rounds a fractional delta to the precision shown as a percentage. */
 export function roundMetricDelta(value: number, maxFractionDigits = 1): number {
@@ -8,9 +7,8 @@ export function roundMetricDelta(value: number, maxFractionDigits = 1): number {
 }
 
 /**
- * Domain-specific KPI badge displaying a formatted percentage delta with
- * semantic polarity (`lowerIsBetter`), directional indicator, and screen-reader
- * direction label. Composes `HlmBadge` and token status utilities.
+ * Change against the previous period: an arrow for the direction, the percentage,
+ * and a colour for good or bad (`lowerIsBetter` flips it). Screen readers hear the direction.
  *
  * @example
  * <arc-metric-delta [value]="0.126" />
@@ -19,24 +17,26 @@ export function roundMetricDelta(value: number, maxFractionDigits = 1): number {
 @Component({
   selector: 'arc-metric-delta',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmBadgeImports],
   host: { class: 'inline-flex' },
   template: `
     <span
-      hlmBadge
-      variant="secondary"
-      class="gap-1 border-transparent px-2 py-0.5 text-xs font-semibold tabular-nums"
+      class="inline-flex items-center gap-1 text-sm font-medium tabular-nums"
+      data-slot="metric-delta"
       [class]="toneClass()"
       [attr.data-direction]="direction()"
     >
       @if (direction() !== 'flat') {
         <svg
-          viewBox="0 0 12 12"
-          class="size-3 shrink-0"
-          [class.rotate-180]="direction() === 'down'"
+          viewBox="0 0 24 24"
+          class="size-4 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
           aria-hidden="true"
         >
-          <path d="M6 2.5 9.5 7h-7z" fill="currentColor" />
+          <path [attr.d]="direction() === 'up' ? 'M7 17 17 7M8 7h9v9' : 'M7 7l10 10M17 8v9H8'" />
         </svg>
       }
       <span class="sr-only">{{ srDirection() }}&ngsp;</span>
@@ -74,8 +74,8 @@ export class ArcMetricDelta {
 
   protected readonly toneClass = computed(() => {
     const positive = this.isPositiveOutcome();
-    if (positive === null) return 'bg-muted text-muted-foreground';
-    return positive ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger';
+    if (positive === null) return 'text-muted-foreground';
+    return positive ? 'text-success' : 'text-danger';
   });
 
   protected readonly srDirection = computed(() => {

@@ -26,13 +26,13 @@ const DEMO_MONTHS: readonly BarChartDatum[] = [
   imports: [ArcCountUp, ArcMetricDelta, HlmButtonImports, HlmCardImports],
   host: { class: 'block min-w-0' },
   template: `
-    <section hlmCard class="shadow-card">
+    <section hlmCard>
       <div class="flex flex-wrap items-start justify-between gap-3 px-6">
         <div>
           <h2 hlmCardTitle>{{ title() }}</h2>
           <p hlmCardDescription>{{ description() }}</p>
           <p class="mt-2 flex items-center gap-2">
-            <arc-count-up class="text-2xl font-semibold" [value]="total()" format="currency" />
+            <arc-count-up class="text-figure font-semibold" [value]="total()" format="currency" />
             <arc-metric-delta [value]="change()" />
           </p>
         </div>
@@ -44,19 +44,19 @@ const DEMO_MONTHS: readonly BarChartDatum[] = [
           [attr.aria-pressed]="compare()"
           (click)="compare.set(!compare())"
         >
-          Compare with {{ previousLabel() }}
+          Show {{ previousLabel() }}
         </button>
       </div>
 
       <div hlmCardContent>
-        <ul class="mb-3 flex gap-4 text-xs text-muted-foreground" aria-label="Legend">
-          @if (compare()) {
-            <li class="flex items-center gap-1.5">
-              <span class="size-2.5 rounded-sm bg-muted-foreground/40" aria-hidden="true"></span>{{ previousLabel() }}
-            </li>
-          }
+        <ul class="mb-3 flex gap-4 text-sm" aria-label="Legend">
+          <li class="flex items-center gap-1.5" [class.invisible]="!compare()">
+            <span class="size-2.5 rounded-xs bg-(--chart-past)" aria-hidden="true"></span
+            >{{ previousLabel() }}
+          </li>
           <li class="flex items-center gap-1.5">
-            <span class="size-2.5 rounded-sm bg-primary" aria-hidden="true"></span>{{ currentLabel() }}
+            <span class="size-2.5 rounded-xs bg-(--chart-1)" aria-hidden="true"></span
+            >{{ currentLabel() }}
           </li>
         </ul>
 
@@ -70,14 +70,13 @@ const DEMO_MONTHS: readonly BarChartDatum[] = [
               (focus)="picked.set(bar.id)"
               (click)="picked.set(bar.id)"
             >
-              @if (compare()) {
-                <span
-                  class="w-1/4 max-w-6 rounded-t bg-muted-foreground/40 transition-[height] duration-(--duration-base) ease-out"
-                  [style.height.%]="bar.previousHeight"
-                ></span>
-              }
               <span
-                class="w-1/4 max-w-6 rounded-t bg-primary transition-[height] duration-(--duration-base) ease-out"
+                class="w-1/4 max-w-6 rounded-t-sm bg-(--chart-past)"
+                [class.invisible]="!compare()"
+                [style.height.%]="bar.previousHeight"
+              ></span>
+              <span
+                class="w-1/4 max-w-6 rounded-t-sm bg-(--chart-1)"
                 [style.height.%]="bar.currentHeight"
               ></span>
             </button>
@@ -129,6 +128,8 @@ export class DemoBarChartCard {
   });
 
   protected readonly detail = computed(
-    () => this.bars().find((bar) => bar.id === this.picked())?.summary ?? 'Point at a month to see its values.',
+    () =>
+      this.bars().find((bar) => bar.id === this.picked())?.summary ??
+      'Point at a month to see its values.',
   );
 }

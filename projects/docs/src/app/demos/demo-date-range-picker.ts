@@ -1,10 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import {
-  HlmBadgeImports,
-  HlmButtonImports,
-  HlmCardImports,
-  HlmSkeletonImports,
-} from '@arc-ng/ui';
+import { HlmBadgeImports, HlmButtonImports, HlmCardImports, HlmSkeletonImports } from '@arc-ng/ui';
 
 interface DemoQuickRange {
   readonly id: string;
@@ -35,10 +30,12 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
   host: { class: 'block min-w-0' },
   template: `
     <section hlmCard class="max-w-xl">
-      <div hlmCardHeader class="gap-2 sm:flex-row sm:items-start sm:justify-between">
+      <div hlmCardHeader class="gap-2 sm:flex sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 hlmCardTitle>Reporting window</h2>
-          <p hlmCardDescription>Choose a quick window or select start and end dates in December 2026.</p>
+          <p hlmCardDescription>
+            Choose a quick window or select start and end dates in December 2026.
+          </p>
         </div>
         <button hlmBtn type="button" variant="outline" size="xs" (click)="loading.set(!loading())">
           {{ loading() ? 'Show calendar' : 'Loading state' }}
@@ -53,7 +50,7 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
               <hlm-skeleton class="h-7 w-24 rounded-md" />
               <hlm-skeleton class="h-7 w-24 rounded-md" />
             </div>
-            <hlm-skeleton class="h-52 w-full rounded-lg" />
+            <hlm-skeleton class="h-52 w-full" />
           </div>
         } @else {
           <!-- Presets -->
@@ -63,7 +60,7 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
                 hlmBtn
                 type="button"
                 size="xs"
-                [variant]="isPresetActive(preset) ? 'default' : 'outline'"
+                [variant]="isPresetActive(preset) ? 'secondary' : 'outline'"
                 (click)="selectQuickRange(preset)"
               >
                 {{ preset.label }}
@@ -72,10 +69,10 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
           </div>
 
           <!-- Month Grid -->
-          <div class="rounded-lg border bg-background p-3">
+          <div class="rounded-md border p-3">
             <div class="mb-3 flex items-center justify-between">
               <span class="text-sm font-semibold text-foreground">December 2026</span>
-              <span hlmBadge variant="secondary" class="tabular-nums">{{ summaryLabel() }}</span>
+              <span class="text-sm text-muted-foreground">{{ summaryLabel() }}</span>
             </div>
 
             <div class="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
@@ -91,7 +88,7 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
                   (click)="pickDay(day)"
                   [attr.aria-pressed]="isBoundary(day)"
                   [attr.aria-label]="'December ' + day + ', 2026'"
-                  class="grid h-8 place-items-center rounded-md text-xs font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="grid h-8 place-items-center rounded-md text-sm tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   [class.bg-primary]="isBoundary(day)"
                   [class.text-primary-foreground]="isBoundary(day)"
                   [class.bg-accent]="!isBoundary(day) && isBetween(day)"
@@ -106,7 +103,7 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
 
           <!-- Footer -->
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-muted-foreground" aria-live="polite">
+            <p class="text-sm text-muted-foreground" aria-live="polite">
               {{ appliedBanner() || 'Click any two days to adjust the window.' }}
             </p>
             <div class="flex items-center gap-2">
@@ -120,7 +117,7 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
                 [disabled]="startDay() === null"
                 (click)="confirmSelection()"
               >
-                Apply
+                Apply dates
               </button>
             </div>
           </div>

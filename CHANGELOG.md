@@ -7,21 +7,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **AI blocks**: `prompt-input` and `message-list` (free), and `chat-panel`, `agent-steps`, `message-actions`, `usage-meter` and `suggested-prompts` (Pro).
+- **Components**: `command`, `sonner` (toast), `slider`, `calendar`, `date-picker` and `input-group`.
+- **CLI**: `arc-ng add` also installs single components, such as `arc-ng add dialog`, and `arc-ng list` shows them.
+- **Website**: new home, catalogue, component, template, showcase, Pro and pricing pages, with search (Ctrl+K), a light, dark or system theme, and previews at desktop, tablet and phone width. Every component, block, template and guide also has a Markdown version, listed in `/llms.txt`.
 - **Registry & CLI**: npm packages now have supported version ranges. `init`, `add` and `update` install within them and warn when an existing package is outside its range. The MCP `get_block` tool returns them as `npmPackages`.
 - **CLI**: `arc-ng update [block...]` refreshes installed files you have not edited and lists edited ones that have a newer version. Supports `--dry-run` and `--overwrite`. Installed versions are recorded in `arc-ng.lock.json`.
 - **`arc-count-up`**: `fractionDigits` input for a fixed number of decimal places.
 
 ### Changed
+- **Design**: new visual identity. Surfaces are neutral grey, the accent is near-black (off-white in dark mode) and marks only what is current, red always means danger, and there are separate light and dark values for every colour. Type is Hanken Grotesk and JetBrains Mono; load the fonts yourself or the system font is used.
+- **Tokens**: new chart colours in the order blue, teal, amber, magenta, olive and near-black. Added a neutral scale, `--primary-hover`, `--chart-6`, `--chart-past`, `--shadow-popover`, `--shadow-dialog`, `text-figure` and `text-display`. `--accent` is now a neutral highlight, and `--input` is a 3:1 outline for fields. `--outline` is a lighter one for buttons. `shadow-card`, `shadow-card-hover`, `ease-spring` and `arc-rise` are removed; use a border, `shadow-popover` or `shadow-dialog` instead.
+- **`stats-overview`**: one divided panel instead of separate cards. It no longer installs `badge` or `card`.
+- **`arc-count-up`**: shows its first value at once and animates only when the value changes. The default duration is 240ms.
+- **`arc-sparkline`**: a neutral line with a coloured dot on the latest point. **`arc-metric-delta`**: an arrow and coloured text instead of a badge.
+- **Buttons, checkboxes and menu items**: show the pointer cursor, and buttons no longer move when pressed.
+- **`checkbox`**: a partly selected checkbox shows a dash instead of a tick.
 - **CLI**: `login` saves the license key in your home folder instead of `.arc-ng.json`, which now holds only shared settings and can be committed. Keys saved by earlier versions keep working.
 - **Packages**: the CLI, MCP server and blocks packages now include the MIT license. The UI, CLI and MCP packages also include Spartan's copyright notice for the `helm` components.
-- **`pricing-picker`**: now built on the `card` and `badge` primitives.
+- **All blocks and primitives**: restyled to the new identity. Filtering, selecting and validating no longer move other content, status always has words, and entrance animations are gone.
+- **`pricing-picker`**: one divided panel instead of separate cards, so it no longer installs `card`.
 - **`activity-feed`**: now built on the `card`, `avatar` and `separator` primitives. "Load more activity" stays available when the selected category has no loaded events.
 
 ### Fixed
 - **`pricing-picker`**: prices with cents are shown in full instead of being rounded (`$9.99`, not `$10`).
 - **Docs previews**: All 10 Pro blocks now use independently written demo-only previews, on block pages and inside templates. No Pro block source is compiled into the site, and the build fails if any reaches published files (`npm run check:pro-leaks`).
 - **Docs loading**: Block pages download only the preview they show.
-- **Cards**: `shadow-card` and `shadow-card-hover` now replace the default `HlmCard` shadow instead of losing to it.
 - **CLI**: `arc-ng add` no longer tries to install the non-existent `@spartan-ng/helm` package.
 - **CLI**: `init` and `add` keep existing files that differ from the registry; pass `--overwrite` to replace them.
 - **`arc-sparkline`**: empty and single-point data no longer break rendering.

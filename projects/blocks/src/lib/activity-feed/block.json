@@ -1,7 +1,7 @@
 {
   "name": "activity-feed",
   "title": "Recent Activity Feed",
-  "description": "Timeline feed of workspace events with category segmented filter, tone-coded avatar badges, staggered entrance animation, load-more trigger, loading skeletons, and empty states.",
+  "description": "Timeline feed of workspace events with category segmented filter, status icons, load-more button, loading skeletons, and empty states.",
   "tier": "free",
   "category": "data",
   "files": ["activity-feed.ts"],

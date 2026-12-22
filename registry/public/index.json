@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T10:01:52.899Z",
+  "generatedAt": "2026-12-22T15:08:33.093Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -16,7 +16,7 @@
     {
       "name": "activity-feed",
       "title": "Recent Activity Feed",
-      "description": "Timeline feed of workspace events with category segmented filter, tone-coded avatar badges, staggered entrance animation, load-more trigger, loading skeletons, and empty states.",
+      "description": "Timeline feed of workspace events with category segmented filter, status icons, load-more button, loading skeletons, and empty states.",
       "tier": "free",
       "category": "data",
       "preview": "previews/activity-feed.png",
@@ -37,19 +37,36 @@
       }
     },
     {
-      "name": "area-chart-card",
-      "title": "Area / Line Chart Card",
-      "description": "Responsive SVG area and line chart card with range switcher, series toggles, draw-in motion, hover/keyboard crosshair tooltip, skeleton loading, and empty state.",
+      "name": "agent-steps",
+      "title": "AI Agent Steps",
+      "description": "What an AI agent did, step by step, with status, duration, the input and output of each tool call, and approval before sensitive steps.",
       "tier": "pro",
-      "category": "analytics",
-      "preview": "previews/area-chart-card.png",
+      "category": "ai",
+      "preview": "previews/agent-steps.png",
       "dependencies": {
         "npm": [
           "@ng-icons/core",
           "@ng-icons/lucide"
         ],
         "ui": [
+          "button",
+          "copy-button",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "area-chart-card",
+      "title": "Area / Line Chart Card",
+      "description": "Responsive SVG line and area chart card with range switcher, lines named where they end that you can show or hide, crosshair tooltip for pointer and keyboard, skeleton loading, and empty state.",
+      "tier": "pro",
+      "category": "analytics",
+      "preview": "previews/area-chart-card.png",
+      "dependencies": {
+        "npm": [],
+        "ui": [
           "count-up",
+          "metric-delta",
           "segmented",
           "skeleton",
           "utils"
@@ -82,10 +99,27 @@
     {
       "name": "bar-chart-card",
       "title": "Bar Chart Card",
-      "description": "Grouped bar chart card comparing current vs previous period with animated bars, total KPI delta, comparison toggle, hover/focus tooltip, skeleton loading, and empty state.",
+      "description": "Grouped bar chart card comparing current vs previous period with a labelled scale, total and change, previous-period toggle, hover/focus tooltip, skeleton loading, and empty state.",
       "tier": "pro",
       "category": "analytics",
       "preview": "previews/bar-chart-card.png",
+      "dependencies": {
+        "npm": [],
+        "ui": [
+          "count-up",
+          "metric-delta",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "chat-panel",
+      "title": "AI Chat Panel",
+      "description": "Chat panel that shows Markdown, tables and code while a reply is still arriving, follows new text until you scroll up, and has places for a composer, agent steps and message actions.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/chat-panel.png",
       "dependencies": {
         "npm": [
           "@ng-icons/core",
@@ -93,7 +127,7 @@
         ],
         "ui": [
           "button",
-          "count-up",
+          "copy-button",
           "skeleton",
           "utils"
         ]
@@ -108,10 +142,10 @@
       "preview": "previews/data-table.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -146,7 +180,7 @@
     {
       "name": "empty-states",
       "title": "Empty States Set",
-      "description": "Six accessible empty-state presets (no-data, no-results, error, no-access, offline, coming-soon) with token-toned icon emblems, customizable copy, actions, and skeleton mode.",
+      "description": "Six accessible empty-state presets (no-data, no-results, error, no-access, offline, coming-soon) with icons, customizable copy, actions, and skeleton mode.",
       "tier": "free",
       "category": "feedback",
       "preview": "previews/empty-states.png",
@@ -184,21 +218,60 @@
     {
       "name": "kanban-board",
       "title": "Kanban Board",
-      "description": "Drag-and-drop task board powered by Angular CDK with cross-column moves, keyboard Move To menu, inline quick-add cards, priority badges, skeletons, and empty state.",
+      "description": "Drag-and-drop task board powered by Angular CDK with cross-column moves, keyboard Move To menu, inline quick-add cards, priorities, skeletons, and empty state.",
       "tier": "pro",
       "category": "productivity",
       "preview": "previews/kanban-board.png",
       "dependencies": {
         "npm": [
           "@angular/cdk",
+          "@spartan-ng/brain",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
           "dropdown-menu",
           "input",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "message-actions",
+      "title": "AI Message Actions",
+      "description": "Copy, retry, helpful or not helpful, and paging between versions of a reply, with a menu for your own actions.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/message-actions.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "copy-button",
+          "dropdown-menu",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "message-list",
+      "title": "AI Message List",
+      "description": "Conversation between a person and an AI assistant that follows new text, stays put when you scroll up, and has waiting, error, loading and empty states.",
+      "tier": "free",
+      "category": "ai",
+      "preview": "previews/message-list.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
           "skeleton",
           "utils"
         ]
@@ -213,10 +286,10 @@
       "preview": "previews/multi-step-form.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -231,7 +304,7 @@
     {
       "name": "pricing-picker",
       "title": "Pricing / Plan Picker",
-      "description": "Responsive pricing cards with monthly/annual segmented toggle, animated prices, savings pill, highlighted recommended tier, feature checklist, skeletons, and empty state.",
+      "description": "Plans side by side in one panel with monthly/annual switch, animated prices, savings note, recommended plan, feature checklist, skeletons, and empty state.",
       "tier": "free",
       "category": "marketing",
       "preview": "previews/pricing-picker.png",
@@ -243,10 +316,28 @@
         "ui": [
           "badge",
           "button",
-          "card",
           "count-up",
           "segmented",
           "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "prompt-input",
+      "title": "AI Prompt Input",
+      "description": "Chat composer for AI features with a growing text field, file attachments by button, paste or drop, a model picker, and one button that sends or stops.",
+      "tier": "free",
+      "category": "ai",
+      "preview": "previews/prompt-input.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "dropdown-menu",
           "utils"
         ]
       }
@@ -260,10 +351,10 @@
       "preview": "previews/settings-sections.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -302,20 +393,34 @@
     {
       "name": "stats-overview",
       "title": "Stats Overview",
-      "description": "KPI cards with animated values, deltas and sparklines, plus a period switcher.",
+      "description": "One panel of key figures with their change and trend, plus a period switcher.",
       "tier": "free",
       "category": "analytics",
       "preview": "previews/stats-overview.png",
       "dependencies": {
         "npm": [],
         "ui": [
-          "badge",
-          "card",
           "count-up",
           "metric-delta",
           "segmented",
           "skeleton",
           "sparkline",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "suggested-prompts",
+      "title": "AI Suggested Prompts",
+      "description": "Start screen for an empty chat with a greeting and example prompts, grouped by topic.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/suggested-prompts.png",
+      "dependencies": {
+        "npm": [],
+        "ui": [
+          "segmented",
+          "skeleton",
           "utils"
         ]
       }
@@ -329,10 +434,10 @@
       "preview": "previews/team-members.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -354,10 +459,10 @@
       "preview": "previews/top-bar.png",
       "dependencies": {
         "npm": [
+          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide",
-          "@spartan-ng/brain"
+          "@ng-icons/lucide"
         ],
         "ui": [
           "button",
@@ -365,6 +470,25 @@
           "dropdown-menu",
           "input",
           "popover",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "usage-meter",
+      "title": "AI Usage Meter",
+      "description": "Card that shows how much of a token limit is used and by what, warns before it is full, and lists cost and other totals.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/usage-meter.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
           "skeleton",
           "utils"
         ]
@@ -394,6 +518,15 @@
       ]
     },
     {
+      "name": "calendar",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
+        "select",
+        "utils"
+      ]
+    },
+    {
       "name": "card",
       "kind": "helm",
       "uiDependencies": [
@@ -408,6 +541,15 @@
       ]
     },
     {
+      "name": "command",
+      "kind": "helm",
+      "uiDependencies": [
+        "dialog",
+        "input-group",
+        "utils"
+      ]
+    },
+    {
       "name": "copy-button",
       "kind": "primitive",
       "uiDependencies": [
@@ -418,6 +560,17 @@
       "name": "count-up",
       "kind": "primitive",
       "uiDependencies": []
+    },
+    {
+      "name": "date-picker",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
+        "calendar",
+        "input-group",
+        "popover",
+        "utils"
+      ]
     },
     {
       "name": "dialog",
@@ -442,6 +595,16 @@
       ]
     },
     {
+      "name": "input-group",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
+        "input",
+        "textarea",
+        "utils"
+      ]
+    },
+    {
       "name": "label",
       "kind": "helm",
       "uiDependencies": [
@@ -451,9 +614,7 @@
     {
       "name": "metric-delta",
       "kind": "primitive",
-      "uiDependencies": [
-        "badge"
-      ]
+      "uiDependencies": []
     },
     {
       "name": "popover",
@@ -485,6 +646,21 @@
       "name": "skeleton",
       "kind": "helm",
       "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "slider",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "sonner",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
         "utils"
       ]
     },

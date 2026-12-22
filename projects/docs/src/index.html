@@ -2,11 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Arc-NG — Motion-Polished Angular 22 Dashboard Blocks</title>
+  <title>Arc-NG: Angular UI library for dashboards</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="16 motion-polished Angular 22 dashboard blocks, 3 full-page templates, CLI, and MCP server built with signals, Tailwind v4, and spartan-ng.">
+  <meta name="description" content="The Angular UI library your AI agents can build with. Free components, dashboard blocks and templates for Angular 22 and Tailwind CSS 4.">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // Sets the theme before the first paint. ThemeService keeps it up to date afterwards.
+    (function () {
+      var mode;
+      try { mode = localStorage.getItem('arc-ng-theme'); } catch (e) {}
+      var dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

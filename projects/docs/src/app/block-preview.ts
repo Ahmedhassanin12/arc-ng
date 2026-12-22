@@ -13,16 +13,22 @@ import {
   type SidebarNavGroup,
   type StatItem,
 } from '@arc-ng/blocks';
+import { DemoAgentSteps } from './demos/demo-agent-steps';
+import { DemoMessageList, DemoPromptInput } from './demos/demo-ai-free';
 import { DemoAreaChartCard } from './demos/demo-area-chart-card';
 import { DemoBarChartCard } from './demos/demo-bar-chart-card';
+import { DemoChatPanel } from './demos/demo-chat-panel';
 import { DemoDataTable } from './demos/demo-data-table';
 import { DemoDateRangePicker } from './demos/demo-date-range-picker';
 import { DemoFileUpload } from './demos/demo-file-upload';
 import { DemoKanbanBoard } from './demos/demo-kanban-board';
+import { DemoMessageActions } from './demos/demo-message-actions';
 import { DemoMultiStepForm } from './demos/demo-multi-step-form';
 import { DemoSettingsSections } from './demos/demo-settings-sections';
+import { DemoSuggestedPrompts } from './demos/demo-suggested-prompts';
 import { DemoTeamMembers } from './demos/demo-team-members';
 import { DemoTopBar } from './demos/demo-top-bar';
+import { DemoUsageMeter } from './demos/demo-usage-meter';
 
 type Period = '7d' | '30d' | '90d';
 
@@ -68,19 +74,19 @@ const NAV_GROUPS: readonly SidebarNavGroup[] = [
 ];
 
 const ACTIVITIES: readonly ActivityItem[] = [
-  { id: 'a-1', actor: 'Maya Patel', actorInitials: 'MP', action: 'upgraded', target: 'Aether Energy', detail: 'Enterprise plan · +28 seats', timestamp: '6m ago', category: 'billing', tone: 'success' },
-  { id: 'a-2', actor: 'Liam Chen', actorInitials: 'LC', action: 'deployed', target: 'api-gateway v2.4.1', detail: 'us-east-1 · 0 errors', timestamp: '38m ago', category: 'deploys', tone: 'primary' },
+  { id: 'a-1', actor: 'Maya Patel', actorInitials: 'MP', action: 'upgraded', target: 'Aether Energy', detail: 'Enterprise plan, 28 more seats', timestamp: '6m ago', category: 'billing', tone: 'success' },
+  { id: 'a-2', actor: 'Liam Chen', actorInitials: 'LC', action: 'deployed', target: 'api-gateway v2.4.1', detail: 'us-east-1, no errors', timestamp: '38m ago', category: 'deploys', tone: 'primary' },
   { id: 'a-3', actor: 'Hannah Brooks', actorInitials: 'HB', action: 'rotated', target: 'webhook secret', detail: '4 endpoints verified', timestamp: '2h ago', category: 'security', tone: 'warning' },
 ];
 
 const PRICING_PLANS: readonly PricingPlan[] = [
-  { id: 'free', name: 'Open Source', description: 'Tokens, UI primitives, and 6 free blocks.', monthlyPrice: 0, annualPrice: 0, features: ['Design tokens', '11 spartan helm wrappers', '6 free blocks', 'MIT license'], ctaLabel: 'Start free' },
-  { id: 'pro', name: 'Pro', description: 'All 16 blocks and 3 templates for solo builders.', monthlyPrice: 15, annualPrice: 12, priceSuffix: '/mo', badge: 'Popular', highlighted: true, features: ['All 16 blocks', '3 full-page templates', 'Pro MCP server', 'Lifetime updates'], ctaLabel: 'Get Pro' },
-  { id: 'team', name: 'Team', description: 'Shared license for up to 10 developers.', monthlyPrice: 39, annualPrice: 29, priceSuffix: '/mo', features: ['Up to 10 seats', 'Priority support', 'Commercial license', 'Lifetime updates'], ctaLabel: 'Get Team' },
+  { id: 'starter', name: 'Starter', description: 'For one person trying things out.', monthlyPrice: 0, annualPrice: 0, features: ['1 project', '1,000 events a month', '7 days of history'], ctaLabel: 'Start free' },
+  { id: 'growth', name: 'Growth', description: 'For a team that ships every week.', monthlyPrice: 24, annualPrice: 19, features: ['10 projects', '100,000 events a month', '1 year of history', 'Email reports'], priceSuffix: '/mo', badge: 'Popular', highlighted: true, ctaLabel: 'Choose Growth' },
+  { id: 'business', name: 'Business', description: 'For several teams with stricter access.', monthlyPrice: 79, annualPrice: 64, priceSuffix: '/mo', features: ['Unlimited projects', '1 million events a month', '3 years of history', 'Single sign-on'], ctaLabel: 'Choose Business' },
 ];
 
 /**
- * Renders live interactive previews for all 6 free blocks from `@arc-ng/blocks`
+ * Renders live interactive previews for the free blocks from `@arc-ng/blocks`
  * and demo-only previews for Pro blocks. Each preview is its own `@defer` block, so a
  * page downloads only what it shows; previews are still prerendered on the server.
  */
@@ -104,6 +110,13 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     DemoMultiStepForm,
     DemoSettingsSections,
     DemoTeamMembers,
+    DemoPromptInput,
+    DemoMessageList,
+    DemoChatPanel,
+    DemoAgentSteps,
+    DemoMessageActions,
+    DemoUsageMeter,
+    DemoSuggestedPrompts,
   ],
   host: { class: 'block min-w-0' },
   template: `
@@ -123,8 +136,8 @@ const PRICING_PLANS: readonly PricingPlan[] = [
         @defer (on immediate; hydrate on immediate) {
           <div class="flex min-h-88 justify-start">
             <arc-sidebar-nav
-              brandName="Arc-NG"
-              brandSubtitle="Acme Cloud"
+              brandName="Northstar"
+              brandSubtitle="Analytics"
               [groups]="navGroups"
               footerTitle="Maya Patel"
               footerSubtitle="Owner"
@@ -149,7 +162,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
         @defer (on immediate; hydrate on immediate) {
           <arc-pricing-picker
             title="Pricing plans"
-            description="Transparent pricing for builders and teams."
+            description="Change or cancel at any time."
             [plans]="pricingPlans"
             [(cycle)]="billingCycle"
           />
@@ -167,7 +180,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('auth-screens') {
         @defer (on immediate; hydrate on immediate) {
-          <arc-auth-screens brandName="Arc-NG" [(mode)]="authMode" />
+          <arc-auth-screens brandName="Northstar" [(mode)]="authMode" />
         }
       }
       @case ('data-table') {
@@ -220,8 +233,43 @@ const PRICING_PLANS: readonly PricingPlan[] = [
           <app-demo-team-members />
         }
       }
+      @case ('prompt-input') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-prompt-input />
+        }
+      }
+      @case ('message-list') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-message-list />
+        }
+      }
+      @case ('agent-steps') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-agent-steps />
+        }
+      }
+      @case ('chat-panel') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-chat-panel />
+        }
+      }
+      @case ('message-actions') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-message-actions />
+        }
+      }
+      @case ('suggested-prompts') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-suggested-prompts />
+        }
+      }
+      @case ('usage-meter') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-demo-usage-meter />
+        }
+      }
       @default {
-        <p class="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
+        <p class="rounded-lg border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
           No live preview for {{ slug() }} yet.
         </p>
       }

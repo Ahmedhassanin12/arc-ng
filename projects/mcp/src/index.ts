@@ -114,20 +114,33 @@ const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   team: ['team-members', 'roles', 'invite', 'members'],
   members: ['team-members', 'users', 'roles'],
   invite: ['team-members', 'settings-sections'],
+  chat: ['chat-panel', 'message-list', 'prompt-input', 'conversation', 'assistant'],
+  chatbot: ['chat-panel', 'message-list', 'prompt-input', 'assistant'],
+  assistant: ['chat-panel', 'message-list', 'prompt-input'],
+  composer: ['prompt-input'],
+  prompt: ['prompt-input', 'suggested-prompts'],
+  markdown: ['chat-panel'],
+  tool: ['agent-steps'],
+  approval: ['agent-steps'],
+  feedback: ['message-actions'],
+  token: ['usage-meter'],
+  tokens: ['usage-meter'],
+  quota: ['usage-meter'],
 };
 
 const DESIGN_TOKEN_TABLE = `# Arc-NG Design Tokens & Usage Rules
 
 | Use | Utilities |
 |---|---|
-| Surfaces | \`bg-background\`, \`bg-card\`, \`bg-muted\`, \`bg-accent\`, \`bg-popover\` |
+| Surfaces | \`bg-background\`, \`bg-card\`, \`bg-popover\`, \`bg-muted\`; \`bg-accent\` is a neutral highlight |
 | Text | \`text-foreground\`, \`text-muted-foreground\`, \`text-card-foreground\`, \`text-popover-foreground\` |
+| Current item or next action | \`bg-primary\`, \`hover:bg-primary-hover\`, \`text-primary\` |
 | Status | \`text-success\`, \`bg-success-soft\`, \`text-warning\`, \`bg-warning-soft\`, \`text-danger\`, \`bg-danger-soft\` |
-| Charts | \`--chart-1\` .. \`--chart-5\` (use via \`var(--chart-N)\`) |
-| Lines | \`border\` (color comes from \`--border\`), \`border-input\`, \`ring-ring\` |
-| Shape | \`rounded-md\`, \`rounded-lg\`, \`rounded-xl\` |
-| Elevation | \`shadow-card\`, \`hover:shadow-card-hover\` |
-| Motion | \`duration-(--duration-fast|base|slow)\`, \`ease-out\`, \`ease-spring\`, \`arc-rise\`, \`arc-reveal\` |
+| Charts | \`--chart-1\` .. \`--chart-6\` in order (use via \`var(--chart-N)\`), \`--chart-past\` for the previous period |
+| Lines | \`border\` separates, \`border-outline\` for buttons, \`border-input\` for fields, \`ring-ring\` for focus |
+| Shape | \`rounded-md\` controls, \`rounded-lg\` cards and menus, \`rounded-xl\` dialogs |
+| Elevation | \`shadow-popover\` menus and tooltips, \`shadow-dialog\` dialogs; cards have a border and no shadow |
+| Motion | \`duration-(--duration-fast|base|slow)\`, \`ease-out\`; only where something changed |
 
 Rules:
 - Never use raw hex, rgb, or oklch colors inside components.
@@ -319,7 +332,7 @@ export function createMcpServer(): McpServer {
       title: 'List Arc-NG Blocks',
       description: 'List available Arc-NG dashboard blocks, optionally filtered by category or tier.',
       inputSchema: {
-        category: z.string().optional().describe('Optional category filter (e.g. analytics, data, forms, navigation).'),
+        category: z.string().optional().describe('Optional category filter (e.g. ai, analytics, data, forms, navigation).'),
         tier: z.enum(['free', 'pro']).optional().describe('Optional tier filter: free or pro.'),
       },
     },

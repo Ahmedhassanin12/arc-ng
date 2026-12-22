@@ -148,6 +148,10 @@
               {
                 "glob": "**/*",
                 "input": "projects/docs/public"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/docs/.generated-public"
               }
             ],
             "styles": [

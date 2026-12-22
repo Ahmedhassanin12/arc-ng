@@ -5,11 +5,16 @@ import { createCn } from 'cn/config';
 /**
  * Merges class values and resolves Tailwind CSS conflicts.
  *
- * Registers the Arc-NG elevation tokens so `shadow-card` replaces a default
+ * Registers the Arc-NG elevation tokens so `shadow-popover` replaces a default
  * such as `shadow-xs` instead of losing to it. Add further custom theme values here.
  */
 export const hlm = createCn({
-  extend: { classGroups: { shadow: [{ shadow: ['card', 'card-hover'] }] } },
+  extend: {
+    classGroups: {
+      shadow: [{ shadow: ['popover', 'dialog'] }],
+      'font-size': [{ text: ['figure', 'display'] }],
+    },
+  },
 });
 
 /**

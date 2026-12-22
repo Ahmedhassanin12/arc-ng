@@ -20,20 +20,26 @@ const PUBLISHED = [
   'projects/mcp/dist',
   'projects/mcp/registry-public',
 ];
-const TEXT_FILE = /\.(m?js|ts|css|html|json|txt)$/;
+const TEXT_FILE = /\.(m?js|ts|css|html|json|md|txt)$/;
 const MEMBER = /^ {2}(?:(?:private|protected|public|readonly|static|async|get|set) )*([A-Za-z_]\w{7,})\s*(?:[=(:<]|$)/gm;
+/** Names of helper functions of at least eight characters. */
+const FUNCTION = /^(?:export )?function (\w{8,})/gm;
 
 const identifiers = (text) => new Set(text.match(/[A-Za-z_]\w{7,}/g) ?? []);
 
-/** Member names of each Pro block that appear nowhere in public source or Pro templates. */
+/** Member names of each Pro block that appear nowhere in public source, Spartan or Pro templates. */
 export function collectFingerprints(proDir, publicText) {
   const known = identifiers(publicText);
   return new Map(
     readdirSync(join(proDir, 'blocks'), { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map(({ name }) => {
-        const source = readFileSync(join(proDir, 'blocks', name, `${name}.ts`), 'utf8').replaceAll('\r\n', '\n');
-        const members = new Set([...source.matchAll(MEMBER)].map((match) => match[1]));
+        const folder = join(proDir, 'blocks', name);
+        const source = readdirSync(folder)
+          .filter((file) => file.endsWith('.ts') && !file.endsWith('.spec.ts'))
+          .map((file) => readFileSync(join(folder, file), 'utf8').replaceAll('\r\n', '\n'))
+          .join('\n');
+        const members = new Set([MEMBER, FUNCTION].flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1])));
         return [name, [...members].filter((member) => !known.has(member))];
       }),
   );
@@ -66,9 +72,13 @@ function main() {
     .flatMap((project) => findFilesRecursive(join(root, 'projects', project, 'src')))
     .concat(findFilesRecursive(join(root, 'scripts')), findFilesRecursive(join(proDir, 'templates')))
     .filter((file) => /\.(ts|mjs|json)$/.test(file));
+  // Spartan's library is compiled into the site too, and shares a few common names such as `onPointerMove`.
+  const spartan = findFilesRecursive(join(root, 'node_modules', '@spartan-ng', 'brain', 'fesm2022')).filter((file) =>
+    file.endsWith('.mjs'),
+  );
   const fingerprints = collectFingerprints(
     proDir,
-    publicFiles.map((file) => readFileSync(file, 'utf8')).join('\n'),
+    [...publicFiles, ...spartan].map((file) => readFileSync(file, 'utf8')).join('\n'),
   );
   for (const [block, members] of fingerprints) {
     if (members.length < 3) throw new Error(`Pro leak check: too few fingerprints for ${block}.`);

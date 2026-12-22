@@ -137,10 +137,8 @@ describe('Wave 1 Spartan Helm Primitives (behavior, accessibility, SSR)', () => 
   });
 
   it('lets Arc-NG shadow tokens replace the default component shadow', () => {
-    expect(hlm('shadow-xs', 'shadow-card hover:shadow-card-hover')).toBe(
-      'shadow-card hover:shadow-card-hover',
-    );
-    expect(hlm('shadow-card', 'shadow-card-hover')).toBe('shadow-card-hover');
+    expect(hlm('shadow-xs', 'shadow-popover')).toBe('shadow-popover');
+    expect(hlm('shadow-popover', 'shadow-dialog')).toBe('shadow-dialog');
   });
 
   it('toggles HlmSwitch via click and Space key, updates aria-checked, and blocks interaction when disabled', () => {

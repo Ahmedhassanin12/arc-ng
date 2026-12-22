@@ -1,12 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-let nextId = 0;
-
 /**
- * Small trend line with a soft area fill. Draws itself in on render
- * and redraws when `points` change.
+ * Small trend line in neutral grey, with a coloured dot on the latest point.
  *
- * @example <arc-sparkline [points]="[4, 6, 5, 9, 12]" tone="success" />
+ * @example <arc-sparkline [points]="[4, 6, 5, 9, 12]" />
  */
 @Component({
   selector: 'arc-sparkline',
@@ -20,53 +17,43 @@ let nextId = 0;
       class="h-full w-full overflow-visible"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient [attr.id]="gradientId" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" [attr.stop-color]="color()" stop-opacity="0.22" />
-          <stop offset="100%" [attr.stop-color]="color()" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      @for (key of [g.line]; track key) {
-        <clipPath [attr.id]="clipId">
-          <rect
-            x="-4" y="-4" [attr.width]="width + 8" [attr.height]="height() + 8"
-            class="origin-left [transform-box:fill-box] animate-[arc-reveal_900ms_var(--ease-out)_both]"
-          />
-        </clipPath>
-        <g [attr.clip-path]="'url(#' + clipId + ')'">
-          <path [attr.d]="g.area" [attr.fill]="'url(#' + gradientId + ')'" />
-          <path
-            [attr.d]="g.line"
-            fill="none"
-            [attr.stroke]="color()"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            vector-effect="non-scaling-stroke"
-          />
-        </g>
-      }
+      <path
+        [attr.d]="g.line"
+        fill="none"
+        stroke="var(--chart-past)"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"
+      />
+      <!-- A zero-length line stays round when the drawing is stretched. -->
+      <path
+        data-slot="latest"
+        [attr.d]="g.latest"
+        fill="none"
+        [attr.stroke]="color()"
+        stroke-width="7"
+        stroke-linecap="round"
+        vector-effect="non-scaling-stroke"
+      />
     </svg>
   `,
 })
 export class ArcSparkline {
   /** Data points, oldest first. An empty array draws nothing; a single point draws a flat line. */
   readonly points = input.required<number[]>();
-  /** Color tone, mapped to design tokens. */
+  /** Colour of the latest point, mapped to design tokens. */
   readonly tone = input<'primary' | 'success' | 'danger'>('primary');
   /** Logical height of the drawing (the element itself sizes via CSS). */
   readonly height = input(40);
 
   protected readonly width = 120;
-  private readonly uid = nextId++;
-  protected readonly gradientId = `arc-spark-fill-${this.uid}`;
-  protected readonly clipId = `arc-spark-clip-${this.uid}`;
 
   protected readonly color = computed(() => `var(--${this.tone()})`);
 
   protected readonly geometry = computed(() => {
     const points = this.points();
-    if (points.length === 0) return { line: '', area: '' };
+    if (points.length === 0) return { line: '', latest: '' };
     const pts = points.length === 1 ? [points[0], points[0]] : points;
     const h = this.height();
     const pad = 4;
@@ -92,7 +79,7 @@ export class ArcSparkline {
       const c2y = p2.y - (p3.y - p1.y) / 6;
       line += ` C${c1x},${c1y} ${c2x},${c2y} ${p2.x},${p2.y}`;
     }
-    const area = `${line} L${this.width},${h} L0,${h} Z`;
-    return { line, area };
+    const last = coords[coords.length - 1];
+    return { line, latest: `M${last.x},${last.y}h0` };
   });
 }

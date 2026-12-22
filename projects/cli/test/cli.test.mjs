@@ -19,7 +19,7 @@ import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const cli = fileURLToPath(new URL('../dist/index.js', import.meta.url));
-const CARD = 'src/app/ui/helm/card/src/lib/hlm-card.ts';
+const SKELETON = 'src/app/ui/helm/skeleton/src/lib/hlm-skeleton.ts';
 const BLOCK = 'src/app/blocks/stats-overview/stats-overview.ts';
 const BARREL = 'src/app/ui/index.ts';
 const TOKENS = 'src/arc-tokens.css';
@@ -71,7 +71,7 @@ function createNewerRegistry(t, ...entries) {
   return dir;
 }
 
-const NEW_ENTRIES = ['ui/count-up', 'ui/card', 'stats-overview', 'tokens'];
+const NEW_ENTRIES = ['ui/count-up', 'ui/skeleton', 'stats-overview', 'tokens'];
 
 function createInstalledApp(t) {
   const app = createApp(t);
@@ -84,58 +84,68 @@ test('init and add keep edited files and report them', (t) => {
   const app = createApp(t);
   app.run('init');
   app.run('add', 'stats-overview');
-  for (const file of [CARD, BLOCK, BARREL, TOKENS]) app.edit(file);
+  for (const file of [SKELETON, BLOCK, BARREL, TOKENS]) app.edit(file);
 
   app.run('init');
   const output = app.run('add', 'stats-overview');
   app.run('add', 'activity-feed');
 
-  for (const file of [CARD, BLOCK, BARREL, TOKENS]) assert.ok(app.read(file).includes(EDIT), file);
-  assert.ok(output.includes(`! ${CARD}`));
+  for (const file of [SKELETON, BLOCK, BARREL, TOKENS]) assert.ok(app.read(file).includes(EDIT), file);
+  assert.ok(output.includes(`! ${SKELETON}`));
   assert.ok(output.includes(`! ${BLOCK}`));
   assert.ok(app.read(BARREL).includes("'./helm/button/src/index'"));
+});
+
+test('add installs a single component with what it needs, and list shows it', (t) => {
+  const app = createApp(t);
+  app.run('init');
+  app.run('add', 'dialog');
+  assert.ok(app.has('src/app/ui/helm/dialog/src/index.ts'));
+  assert.ok(app.has('src/app/ui/helm/button/src/index.ts'));
+  assert.match(app.read(BARREL), /dialog/);
+  assert.match(app.run('list'), /Components, all free \(28\)[\s\S]*dialog/);
 });
 
 test('add --overwrite replaces edited files, wherever the flag is placed', (t) => {
   const app = createApp(t);
   app.run('init');
   app.run('add', 'stats-overview');
-  app.edit(CARD);
+  app.edit(SKELETON);
   app.run('add', '--overwrite', 'stats-overview');
-  assert.ok(!app.read(CARD).includes(EDIT));
+  assert.ok(!app.read(SKELETON).includes(EDIT));
 });
 
 test('update refreshes untouched files and keeps edited ones', (t) => {
   const app = createInstalledApp(t);
-  app.edit(CARD);
+  app.edit(SKELETON);
   const registry = createNewerRegistry(t, ...NEW_ENTRIES);
   const output = app.run('update', '--registry', registry);
 
   for (const file of [COUNT_UP, BLOCK, TOKENS]) assert.ok(app.read(file).includes(NEWER), file);
   assert.ok(app.read(TOKENS).includes('hlm-tailwind-preset.css'));
-  assert.ok(app.read(CARD).includes(EDIT));
-  assert.ok(!app.read(CARD).includes(NEWER));
-  assert.ok(output.includes(`! ${CARD}`));
+  assert.ok(app.read(SKELETON).includes(EDIT));
+  assert.ok(!app.read(SKELETON).includes(NEWER));
+  assert.ok(output.includes(`! ${SKELETON}`));
 
   // Deleting a listed file is the documented way to take its new version.
-  app.remove(CARD);
+  app.remove(SKELETON);
   app.run('update', '--registry', registry);
-  assert.ok(app.read(CARD).includes(NEWER));
+  assert.ok(app.read(SKELETON).includes(NEWER));
   assert.match(app.run('update', '--registry', registry), /Everything is up to date/);
 });
 
 test('update --overwrite replaces only edited files that have a newer version', (t) => {
   const app = createInstalledApp(t);
-  app.edit(CARD);
+  app.edit(SKELETON);
   app.edit(BLOCK);
-  app.run('update', '--overwrite', '--registry', createNewerRegistry(t, 'ui/card'));
-  assert.ok(!app.read(CARD).includes(EDIT));
+  app.run('update', '--overwrite', '--registry', createNewerRegistry(t, 'ui/skeleton'));
+  assert.ok(!app.read(SKELETON).includes(EDIT));
   assert.ok(app.read(BLOCK).includes(EDIT));
 });
 
 test('update says nothing about edited files that are otherwise current', (t) => {
   const app = createInstalledApp(t);
-  app.edit(CARD);
+  app.edit(SKELETON);
   assert.match(app.run('update'), /Everything is up to date/);
 });
 
@@ -170,9 +180,9 @@ test('update does not bring back a removed block, and a locked Pro block does no
 test('files installed before the lock file existed are kept', (t) => {
   const app = createInstalledApp(t);
   app.remove(LOCK);
-  const output = app.run('update', '--registry', createNewerRegistry(t, 'ui/card'));
-  assert.ok(output.includes(`! ${CARD}`));
-  assert.ok(!app.read(CARD).includes(NEWER));
+  const output = app.run('update', '--registry', createNewerRegistry(t, 'ui/skeleton'));
+  assert.ok(output.includes(`! ${SKELETON}`));
+  assert.ok(!app.read(SKELETON).includes(NEWER));
   assert.ok(app.read(LOCK).includes(BLOCK));
 });
 

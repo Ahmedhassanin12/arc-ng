@@ -53,6 +53,8 @@ interface TokensRegistry {
 interface RegistryIndex {
   /** Supported version range per npm package. */
   readonly npmVersions?: Readonly<Record<string, string>>;
+  /** Free components, installable on their own. */
+  readonly ui: readonly { readonly name: string }[];
   readonly blocks: readonly {
     readonly name: string;
     readonly title: string;
@@ -454,6 +456,8 @@ function cmdList(registryDir: string): void {
     const tierBadge = b.tier === 'pro' ? '[pro] ' : '[free]';
     console.log(`  ${tierBadge}  ${b.name.padEnd(20)} ${b.category.padEnd(13)} ${b.description}`);
   }
+  const components = index.ui.filter((entry) => entry.name !== 'utils').map((entry) => entry.name);
+  console.log(`\nComponents, all free (${components.length}):\n\n  ${components.join(', ')}`);
 }
 
 interface Registries {
@@ -640,16 +644,20 @@ async function cmdAdd(
   flags: Record<string, string | boolean>,
 ): Promise<void> {
   if (!blockName) {
-    throw new Error('Usage: arc-ng add <block>');
+    throw new Error('Usage: arc-ng add <block or component>');
   }
 
   const config = readArcConfig(cwd);
-  const block = await createBlockLoader(registries, config, flags)(blockName);
-  const uiEntries = collectUiEntries(registries.publicDir, block.dependencies.ui);
-  const npmDeps = collectNpmDependencies([block], uiEntries);
+  const index = readRegistryIndex(registries.publicDir);
+  const isComponent =
+    !index?.blocks.some((b) => b.name === blockName) && index?.ui.some((entry) => entry.name === blockName);
+  const block = isComponent ? null : await createBlockLoader(registries, config, flags)(blockName);
+  const blocks = block ? [block] : [];
+  const uiEntries = collectUiEntries(registries.publicDir, block ? block.dependencies.ui : [blockName]);
+  const npmDeps = collectNpmDependencies(blocks, uiEntries);
 
   const installer = new FileInstaller(cwd, flags['overwrite'] === true ? OVERWRITE_ALL : KEEP_EXISTING);
-  installFiles(installer, cwd, config, [block], uiEntries);
+  installFiles(installer, cwd, config, blocks, uiEntries);
   if (uiEntries.size > 0) updateUiBarrel(cwd, config.uiDir, uiEntries);
 
   // Enable spartan preset CSS if this block depends on @spartan-ng/brain
@@ -665,11 +673,11 @@ async function cmdAdd(
   if (!flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
 
   const written = installer.paths('created', 'updated');
-  console.log(`\nAdded "${block.title}" (${block.tier}):`);
+  console.log(`\nAdded "${block?.title ?? blockName}" (${block?.tier ?? 'free component'}):`);
   for (const file of written) console.log(`  + ${file}`);
   if (written.length === 0) console.log('  No files needed changes.');
   printFiles(
-    'These files are older than this block expects. Run "arc-ng update" to refresh them:',
+    'These files are older than this version expects. Run "arc-ng update" to refresh them:',
     '~',
     installer.paths('outdated'),
   );
@@ -679,7 +687,7 @@ async function cmdAdd(
     installer.paths('edited', 'conflict'),
   );
   printUnsupported(npmPlan);
-  if (block.example) {
+  if (block?.example) {
     console.log(`\nUsage:\n${block.example}`);
   }
 }
@@ -790,7 +798,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
     console.log('Usage:');
     console.log('  arc-ng init                  Add Arc-NG design tokens and Tailwind v4 setup');
     console.log('  arc-ng list                  List all available blocks and tiers');
-    console.log('  arc-ng add <block>           Copy a block and its dependencies into your app');
+    console.log('  arc-ng add <name>            Copy a block or component and its dependencies into your app');
     console.log('  arc-ng update [block...]     Update installed files you have not edited');
     console.log('  arc-ng login <license-key>   Validate and save a Pro license key in your home folder');
     console.log('');
