@@ -10,12 +10,13 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const cli = fileURLToPath(new URL('../dist/index.js', import.meta.url));
 const CARD = 'src/app/ui/helm/card/src/lib/hlm-card.ts';
@@ -33,7 +34,9 @@ function createApp(t) {
   mkdirSync(join(cwd, 'src'));
   writeFileSync(join(cwd, 'angular.json'), '{}');
   writeFileSync(join(cwd, 'package.json'), '{}');
-  const env = { ...process.env, ARC_NG_LICENSE_KEY: '' };
+  // Keeps the tests away from the real home folder and any saved license key.
+  const home = join(cwd, 'home');
+  const env = { ...process.env, ARC_NG_LICENSE_KEY: '', HOME: home, USERPROFILE: home };
   const spawn = (...args) =>
     spawnSync(process.execPath, [cli, ...args, '--skip-install'], { cwd, env, encoding: 'utf8' });
   const run = (...args) => {
@@ -43,6 +46,7 @@ function createApp(t) {
   };
   return {
     cwd,
+    env,
     run,
     spawn,
     read: (f) => readFileSync(join(cwd, f), 'utf8'),
@@ -215,4 +219,57 @@ test('warns about installed packages outside the supported range', (t) => {
     assert.match(output, /! @ng-icons\/core 35\.1\.0/);
     assert.doesNotMatch(output, /! cn /);
   }
+});
+
+/** Replaces the license service: accepts "good-key" and echoes every key it is asked about. */
+function stubLicenseService(app) {
+  const stub = join(app.cwd, 'stub-license.mjs');
+  writeFileSync(
+    stub,
+    `globalThis.fetch = async (_url, { body }) => {
+      const key = new URLSearchParams(body).get('license_key');
+      console.log('checked ' + key);
+      return { ok: true, status: 200, json: async () => ({ valid: key === 'good-key', error: 'unknown key' }) };
+    };`,
+  );
+  app.env.NODE_OPTIONS = `--import=${pathToFileURL(stub).href}`;
+}
+
+const CONFIG = '.arc-ng.json';
+const CREDENTIALS = 'home/.arc-ng/credentials.json';
+
+test('login keeps the key out of the project, and init leaves settings committable', (t) => {
+  const app = createApp(t);
+  stubLicenseService(app);
+  app.run('init');
+  assert.doesNotMatch(app.has('.gitignore') ? app.read('.gitignore') : '', /arc-ng/);
+
+  app.run('login', 'good-key');
+  assert.equal(JSON.parse(app.read(CREDENTIALS)).licenseKey, 'good-key');
+  assert.ok(!app.read(CONFIG).includes('good-key'));
+  if (process.platform !== 'win32') {
+    assert.equal(statSync(join(app.cwd, CREDENTIALS)).mode & 0o777, 0o600);
+  }
+  assert.match(app.spawn('add', 'data-table').stdout, /checked good-key/);
+});
+
+test('a rejected key is not saved', (t) => {
+  const app = createApp(t);
+  stubLicenseService(app);
+  assert.equal(app.spawn('login', 'bad-key').status, 1);
+  assert.ok(!app.has(CREDENTIALS));
+});
+
+test('a key saved in the project by an earlier version works, stays ignored, and moves on login', (t) => {
+  const app = createApp(t);
+  stubLicenseService(app);
+  writeFileSync(join(app.cwd, CONFIG), JSON.stringify({ uiDir: 'src/ui', licenseKey: 'old-key' }));
+  app.run('init');
+  assert.match(app.read('.gitignore'), /\.arc-ng\.json/);
+  assert.match(app.spawn('add', 'data-table').stdout, /checked old-key/);
+
+  app.run('login', 'good-key');
+  assert.deepEqual(Object.keys(JSON.parse(app.read(CONFIG))), ['uiDir', 'blocksDir', 'tokensFile']);
+  assert.equal(JSON.parse(app.read(CONFIG)).uiDir, 'src/ui');
+  assert.match(app.spawn('add', 'data-table').stdout, /checked good-key/);
 });

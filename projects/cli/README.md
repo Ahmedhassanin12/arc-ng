@@ -23,7 +23,7 @@ npx arc-ng add stats-overview
 # Update installed blocks and UI files to the latest version
 npx arc-ng@latest update
 
-# Save a Pro license key locally in .arc-ng.json (automatically added to .gitignore)
+# Save a Pro license key in your home folder (~/.arc-ng/credentials.json)
 npx arc-ng login <license-key>
 ```
 
@@ -53,3 +53,13 @@ Missing packages are installed at the versions Arc-NG supports. Packages you alr
 
 - **Free blocks & UI primitives (MIT):** Bundled with this package so `init`, `list`, and `add <free-block>` work offline out of the box.
 - **Pro blocks:** Never bundled in the public package. Pro installation requires a valid Lemon Squeezy license key and access to the private Pro registry (hosted License API arrives in Stage 5).
+
+### License key and shared settings
+
+`arc-ng login` saves your key outside the project, so it can't be committed by accident. `--key` and `ARC_NG_LICENSE_KEY` take priority over it, which suits CI.
+
+`.arc-ng.json` holds only shared settings such as `uiDir`, so commit it. If an earlier version saved a key in it, that key still works; run `arc-ng login` again to move it out before you commit the file.
+
+## License
+
+This package, including the free blocks and UI files it installs, is [MIT licensed](./LICENSE). Pro blocks and templates are not part of this package and are covered by the separate Pro license.

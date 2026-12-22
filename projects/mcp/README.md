@@ -62,3 +62,7 @@ claude mcp add arc-ng -e ARC_NG_LICENSE_KEY=YOUR_KEY -- npx -y arc-ng-mcp
   }
 }
 ```
+
+## License
+
+This package, including the free blocks and UI files it returns, is [MIT licensed](./LICENSE). Pro blocks and templates are not part of this package and are covered by the separate Pro license.

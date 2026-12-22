@@ -1,6 +1,7 @@
 {
   "name": "@arc-ng/blocks",
   "version": "0.0.1",
+  "license": "MIT",
   "private": true,
   "sideEffects": false,
   "peerDependencies": {

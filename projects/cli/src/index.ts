@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import semver from 'semver';
@@ -12,6 +13,7 @@ interface ArcConfig {
   uiDir: string;
   blocksDir: string;
   tokensFile: string;
+  /** Written by earlier versions; `login` now saves the key in the home folder. */
   licenseKey?: string;
 }
 
@@ -136,8 +138,31 @@ function readArcConfig(cwd: string): ArcConfig {
 }
 
 function writeArcConfig(cwd: string, config: ArcConfig): void {
+  // Without a key the file holds only shared settings and is safe to commit.
+  if (config.licenseKey) ensureGitignoreHasArcConfig(cwd);
   writeFileSync(join(cwd, '.arc-ng.json'), JSON.stringify(config, null, 2) + '\n', 'utf8');
-  ensureGitignoreHasArcConfig(cwd);
+}
+
+function credentialsPath(): string {
+  return join(homedir(), '.arc-ng', 'credentials.json');
+}
+
+function readSavedLicenseKey(): string | undefined {
+  const path = credentialsPath();
+  if (!existsSync(path)) return undefined;
+  try {
+    return (JSON.parse(readFileSync(path, 'utf8')) as { licenseKey?: string }).licenseKey;
+  } catch {
+    throw new Error(`${path} is not valid JSON. Run "arc-ng login <license-key>" to replace it.`);
+  }
+}
+
+function saveLicenseKey(licenseKey: string): void {
+  const path = credentialsPath();
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  writeFileSync(path, JSON.stringify({ licenseKey }, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+  // `mode` only applies to new files.
+  chmodSync(path, 0o600);
 }
 
 function ensureGitignoreHasArcConfig(cwd: string): void {
@@ -385,9 +410,9 @@ async function cmdInit(
   ensureStylesImports(stylesPath, relTokens);
   console.log('Updated src/styles.css with Tailwind v4 and Arc-NG tokens.');
 
-  // Persist .arc-ng.json & protect in .gitignore
+  // Persist shared settings
   writeArcConfig(cwd, config);
-  console.log('Created .arc-ng.json (added to .gitignore).');
+  console.log('Wrote .arc-ng.json.');
 
   // Ensure Tailwind v4 packages
   const npmPlan = planNpmDependencies(cwd, registryDir, ['tailwindcss', '@tailwindcss/postcss', 'postcss']);
@@ -408,9 +433,14 @@ async function cmdLogin(cwd: string, licenseKey: string | undefined): Promise<vo
   if (!check.valid) {
     throw new Error(check.error ?? 'Invalid license key.');
   }
-  const config = readArcConfig(cwd);
-  writeArcConfig(cwd, { ...config, licenseKey });
-  console.log('License key saved to .arc-ng.json (ignored by git).');
+  saveLicenseKey(licenseKey);
+  console.log(`License key saved to ${credentialsPath()} for all your projects.`);
+
+  const { licenseKey: oldKey, ...config } = readArcConfig(cwd);
+  if (oldKey) {
+    writeArcConfig(cwd, config);
+    console.log('Removed the old key from .arc-ng.json. You can now take that file out of .gitignore and commit it.');
+  }
 }
 
 function cmdList(registryDir: string): void {
@@ -454,7 +484,8 @@ function createBlockLoader(
     if (isPro) {
       const key =
         (typeof flags['key'] === 'string' ? flags['key'] : undefined) ??
-        process.env['ARC_NG_LICENSE_KEY'] ??
+        (process.env['ARC_NG_LICENSE_KEY'] || undefined) ??
+        readSavedLicenseKey() ??
         config.licenseKey;
       if (!key) {
         throw new Error(
@@ -761,7 +792,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
     console.log('  arc-ng list                  List all available blocks and tiers');
     console.log('  arc-ng add <block>           Copy a block and its dependencies into your app');
     console.log('  arc-ng update [block...]     Update installed files you have not edited');
-    console.log('  arc-ng login <license-key>   Validate and save a Pro license key to .arc-ng.json');
+    console.log('  arc-ng login <license-key>   Validate and save a Pro license key in your home folder');
     console.log('');
     console.log('Options:');
     console.log('  --overwrite                  Replace existing files that differ (init, add, update)');

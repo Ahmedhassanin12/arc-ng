@@ -1,6 +1,7 @@
 {
   "name": "arc-ng-mcp",
   "version": "0.0.1",
+  "license": "MIT",
   "type": "module",
   "description": "Model Context Protocol server for Arc-NG Angular 22 dashboard blocks and design tokens.",
   "main": "./dist/index.js",
