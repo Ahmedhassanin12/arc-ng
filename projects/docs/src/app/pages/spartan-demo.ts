@@ -69,7 +69,7 @@ import {
               type="text"
               placeholder="Acme Analytics"
               [value]="workspaceName()"
-              (input)="workspaceName.set($any($event.target).value)"
+              (input)="onWorkspaceNameInput($event)"
             />
           </label>
           <label class="grid gap-1.5 text-sm font-medium">
@@ -306,6 +306,11 @@ export class SpartanDemo {
   protected readonly plan = signal('pro');
   protected readonly lastAction = signal('None yet');
   protected readonly dialogResult = signal('');
+
+  protected onWorkspaceNameInput(event: Event): void {
+    const target = event.target as HTMLInputElement | null;
+    this.workspaceName.set(target?.value ?? '');
+  }
 
   protected onPlanChange(value: string | string[] | null | undefined): void {
     if (typeof value === 'string') {

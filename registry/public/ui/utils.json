@@ -12,13 +12,14 @@
     },
     {
       "path": "src/lib/provide-spartan-hlm.ts",
-      "content": "import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';\nimport { type EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';\n\n/**\n * Provides default configuration for Spartan Helm components.\n *\n * This utility configures the Angular CDK overlay to disable the `usePopover`\n * behavior introduced in Angular 21, which causes CDK overlay-based components\n * (sheets, dialogs, tooltips, etc.) to render above `position: fixed` elements\n * like `<hlm-toaster>`.\n *\n * @returns {EnvironmentProviders} Environment providers to be added to the application config.\n *\n * @example\n * ```ts\n * // app.config.ts\n * import { provideSpartanHlm } from '@arc-ng/ui/utils';\n *\n * export const appConfig: ApplicationConfig = {\n *   providers: [\n *     provideSpartanHlm(),\n *     // ... other providers\n *   ],\n * };\n * ```\n */\nexport function provideSpartanHlm(): EnvironmentProviders {\n  return makeEnvironmentProviders([\n    {\n      provide: OVERLAY_DEFAULT_CONFIG,\n      useValue: { usePopover: false },\n    },\n  ]);\n}\n"
+      "content": "import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';\nimport { type EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';\n\n/**\n * Provides default configuration for Spartan Helm components.\n *\n * This utility configures the Angular CDK overlay to disable the `usePopover`\n * behavior introduced in Angular 21, which causes CDK overlay-based components\n * (sheets, dialogs, tooltips, etc.) to render above `position: fixed` elements\n * like `<hlm-toaster>`.\n *\n * @returns {EnvironmentProviders} Environment providers to be added to the application config.\n *\n * @example\n * ```ts\n * // app.config.ts\n * import { provideSpartanHlm } from '@spartan-ng/helm/utils';\n *\n * export const appConfig: ApplicationConfig = {\n *   providers: [\n *     provideSpartanHlm(),\n *     // ... other providers\n *   ],\n * };\n * ```\n */\nexport function provideSpartanHlm(): EnvironmentProviders {\n  return makeEnvironmentProviders([\n    {\n      provide: OVERLAY_DEFAULT_CONFIG,\n      useValue: { usePopover: false },\n    },\n  ]);\n}\n"
     }
   ],
   "uiDependencies": [],
   "npmDependencies": [
     "@angular/cdk",
     "@spartan-ng/brain",
+    "@spartan-ng/helm",
     "cn"
   ]
 }

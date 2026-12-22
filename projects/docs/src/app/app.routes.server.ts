@@ -15,6 +15,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'templates/analytics', renderMode: RenderMode.Prerender },
   { path: 'templates/crm', renderMode: RenderMode.Prerender },
   { path: 'docs', renderMode: RenderMode.Prerender },
+  { path: 'primitives', renderMode: RenderMode.Prerender },
   { path: 'spartan', renderMode: RenderMode.Prerender },
   { path: '**', renderMode: RenderMode.Client },
 ];

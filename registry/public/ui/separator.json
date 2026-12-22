@@ -1,0 +1,20 @@
+{
+  "name": "separator",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmSeparator } from './lib/hlm-separator';\n\nexport * from './lib/hlm-separator';\n\nexport const HlmSeparatorImports = [HlmSeparator] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-separator.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnSeparator } from '@spartan-ng/brain/separator';\nimport { classes } from '@arc-ng/ui/utils';\n\nexport const hlmSeparatorClass =\n  'inline-flex shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch';\n\n@Directive({\n  selector: '[hlmSeparator],hlm-separator',\n  exportAs: 'hlmSeparator',\n  hostDirectives: [{ directive: BrnSeparator, inputs: ['orientation', 'decorative'] }],\n  host: {\n    'data-slot': 'separator',\n  },\n})\nexport class HlmSeparator {\n  constructor() {\n    classes(() => hlmSeparatorClass);\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "@spartan-ng/brain"
+  ]
+}

@@ -39,6 +39,13 @@
               "declarationMap": true
             }
           }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/ui/tsconfig.spec.json",
+            "runner": "vitest"
+          }
         }
       }
     },

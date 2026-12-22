@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vitest/globals"],
+    "paths": {
+      "@arc-ng/ui/utils": ["./projects/ui/src/lib/helm/utils/src/index.ts"],
+      "@arc-ng/ui/button": ["./projects/ui/src/lib/helm/button/src/index.ts"],
+      "@arc-ng/ui/badge": ["./projects/ui/src/lib/helm/badge/src/index.ts"],
+      "@arc-ng/ui/card": ["./projects/ui/src/lib/helm/card/src/index.ts"],
+      "@arc-ng/ui/avatar": ["./projects/ui/src/lib/helm/avatar/src/index.ts"],
+      "@arc-ng/ui/label": ["./projects/ui/src/lib/helm/label/src/index.ts"],
+      "@arc-ng/ui/textarea": ["./projects/ui/src/lib/helm/textarea/src/index.ts"],
+      "@arc-ng/ui/switch": ["./projects/ui/src/lib/helm/switch/src/index.ts"],
+      "@arc-ng/ui/separator": ["./projects/ui/src/lib/helm/separator/src/index.ts"]
+    }
+  },
+  "include": [
+    "src/**/*.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}

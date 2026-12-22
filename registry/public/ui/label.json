@@ -1,0 +1,20 @@
+{
+  "name": "label",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmLabel } from './lib/hlm-label';\n\nexport * from './lib/hlm-label';\n\nexport const HlmLabelImports = [HlmLabel] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-label.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnLabel } from '@spartan-ng/brain/label';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmLabel]',\n  exportAs: 'hlmLabel',\n  hostDirectives: [{ directive: BrnLabel, inputs: ['id', 'for'] }],\n  host: { 'data-slot': 'label' },\n})\nexport class HlmLabel {\n  constructor() {\n    classes(\n      () =>\n        'gap-2 text-sm leading-none font-medium group-data-[disabled=true]:opacity-50 peer-disabled:opacity-50 flex items-center select-none group-data-[disabled=true]:pointer-events-none peer-disabled:cursor-not-allowed',\n    );\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "@spartan-ng/brain"
+  ]
+}

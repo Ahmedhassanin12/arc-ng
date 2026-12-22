@@ -48,6 +48,11 @@ export const routes: Routes = [
     title: 'Arc-NG — Documentation',
   },
   {
+    path: 'primitives',
+    loadComponent: () => import('./pages/primitives-showcase').then((m) => m.PrimitivesShowcase),
+    title: 'Arc-NG — Primitives Showcase',
+  },
+  {
     path: 'spartan',
     loadComponent: () => import('./pages/spartan-demo').then((m) => m.SpartanDemo),
     title: 'Arc-NG — Spartan UI',

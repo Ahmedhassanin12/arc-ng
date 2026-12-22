@@ -1,0 +1,20 @@
+{
+  "name": "textarea",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmTextarea } from './lib/hlm-textarea';\n\nexport * from './lib/hlm-textarea';\n\nexport const HlmTextareaImports = [HlmTextarea] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-textarea.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';\nimport { BrnTextarea } from '@spartan-ng/brain/textarea';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmTextarea]',\n  exportAs: 'hlmTextarea',\n  hostDirectives: [\n    { directive: BrnTextarea, inputs: ['id', 'forceInvalid', 'aria-invalid'] },\n    { directive: BrnFieldControlDescribedBy, inputs: ['aria-describedby'] },\n  ],\n  host: { 'data-slot': 'textarea' },\n})\nexport class HlmTextarea {\n  constructor() {\n    classes(\n      () =>\n        'border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 data-[matches-spartan-invalid=true]:ring-destructive/20 dark:data-[matches-spartan-invalid=true]:ring-destructive/40 data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 rounded-md border bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 data-[matches-spartan-invalid=true]:ring-3 md:text-sm placeholder:text-muted-foreground flex field-sizing-content min-h-16 w-full outline-none disabled:cursor-not-allowed disabled:opacity-50',\n    );\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "@spartan-ng/brain"
+  ]
+}

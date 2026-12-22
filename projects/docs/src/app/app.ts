@@ -49,6 +49,13 @@ import { ThemeService } from './theme.service';
               Docs
             </a>
             <a
+              routerLink="/primitives"
+              routerLinkActive="bg-muted text-foreground"
+              class="rounded-md px-2.5 py-1.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
+            >
+              Primitives
+            </a>
+            <a
               routerLink="/spartan"
               routerLinkActive="bg-muted text-foreground"
               class="rounded-md px-2.5 py-1.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:px-3"

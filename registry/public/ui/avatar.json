@@ -1,0 +1,40 @@
+{
+  "name": "avatar",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmAvatar } from './lib/hlm-avatar';\nimport { HlmAvatarBadge } from './lib/hlm-avatar-badge';\nimport { HlmAvatarFallback } from './lib/hlm-avatar-fallback';\nimport { HlmAvatarGroup } from './lib/hlm-avatar-group';\nimport { HlmAvatarGroupCount } from './lib/hlm-avatar-group-count';\nimport { HlmAvatarImage } from './lib/hlm-avatar-image';\n\nexport * from './lib/hlm-avatar';\nexport * from './lib/hlm-avatar-badge';\nexport * from './lib/hlm-avatar-fallback';\nexport * from './lib/hlm-avatar-group';\nexport * from './lib/hlm-avatar-group-count';\nexport * from './lib/hlm-avatar-image';\n\nexport const HlmAvatarImports = [\n  HlmAvatar,\n  HlmAvatarBadge,\n  HlmAvatarFallback,\n  HlmAvatarGroup,\n  HlmAvatarGroupCount,\n  HlmAvatarImage,\n] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-avatar-badge.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAvatarBadge],hlm-avatar-badge',\n  exportAs: 'hlmAvatarBadge',\n  host: {\n    'data-slot': 'avatar-badge',\n  },\n})\nexport class HlmAvatarBadge {\n  constructor() {\n    classes(() => [\n      'bg-primary text-primary-foreground ring-background absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-blend-color ring-2 select-none',\n      'group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>ng-icon]:hidden',\n      'group-data-[size=default]/avatar:size-2.5 group-data-[size=default]/avatar:[&>ng-icon]:text-[length:--spacing(2)]',\n      'group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>ng-icon]:text-[length:--spacing(2)]',\n    ]);\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-avatar-fallback.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnAvatarFallback } from '@spartan-ng/brain/avatar';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAvatarFallback]',\n  exportAs: 'hlmAvatarFallback',\n  hostDirectives: [BrnAvatarFallback],\n  host: {\n    'data-slot': 'avatar-fallback',\n  },\n})\nexport class HlmAvatarFallback {\n  constructor() {\n    classes(\n      () =>\n        'bg-muted text-muted-foreground rounded-full flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-avatar-group-count.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAvatarGroupCount],hlm-avatar-group-count',\n  exportAs: 'hlmAvatarGroupCount',\n  host: {\n    'data-slot': 'avatar-group-count',\n  },\n})\nexport class HlmAvatarGroupCount {\n  constructor() {\n    classes(\n      () =>\n        'bg-muted text-muted-foreground ring-background relative flex size-8 shrink-0 items-center justify-center rounded-full text-sm ring-2 group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>ng-icon]:text-base group-has-data-[size=lg]/avatar-group:[&>ng-icon]:text-xl group-has-data-[size=sm]/avatar-group:[&>ng-icon]:text-xs',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-avatar-group.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAvatarGroup],hlm-avatar-group',\n  exportAs: 'hlmAvatarGroup',\n  host: {\n    'data-slot': 'avatar-group',\n  },\n})\nexport class HlmAvatarGroup {\n  constructor() {\n    classes(\n      () =>\n        '*:data-[slot=avatar]:ring-background group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-avatar-image.ts",
+      "content": "import { Directive, inject } from '@angular/core';\nimport { BrnAvatarImage } from '@spartan-ng/brain/avatar';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: 'img[hlmAvatarImage]',\n  exportAs: 'hlmAvatarImage',\n  hostDirectives: [{ directive: BrnAvatarImage, inputs: ['hostStyles'] }],\n  host: {\n    'data-slot': 'avatar-image',\n  },\n})\nexport class HlmAvatarImage {\n  public readonly canShow = inject(BrnAvatarImage).canShow;\n\n  constructor() {\n    classes(() => 'rounded-full aspect-square size-full object-cover');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-avatar.ts",
+      "content": "import { Directive, input } from '@angular/core';\nimport { BrnAvatar } from '@spartan-ng/brain/avatar';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAvatar],hlm-avatar',\n  exportAs: 'hlmAvatar',\n  hostDirectives: [BrnAvatar],\n  host: {\n    'data-slot': 'avatar',\n    '[attr.data-size]': 'size()',\n  },\n})\nexport class HlmAvatar {\n  public readonly size = input<'default' | 'sm' | 'lg'>('default');\n\n  constructor() {\n    classes(\n      () =>\n        'size-8 rounded-full after:rounded-full data-[size=lg]:size-10 data-[size=sm]:size-6 group/avatar after:border-border relative flex shrink-0 select-none after:absolute after:inset-0 after:border after:mix-blend-darken dark:after:mix-blend-lighten',\n    );\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "@spartan-ng/brain"
+  ]
+}

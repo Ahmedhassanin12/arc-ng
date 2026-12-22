@@ -1,0 +1,46 @@
+{
+  "name": "card",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmCard } from './lib/hlm-card';\nimport { HlmCardAction } from './lib/hlm-card-action';\nimport { HlmCardContent } from './lib/hlm-card-content';\nimport { HlmCardDescription } from './lib/hlm-card-description';\nimport { HlmCardFooter } from './lib/hlm-card-footer';\nimport { HlmCardHeader } from './lib/hlm-card-header';\nimport { HlmCardTitle } from './lib/hlm-card-title';\n\nexport * from './lib/hlm-card';\nexport * from './lib/hlm-card-action';\nexport * from './lib/hlm-card-content';\nexport * from './lib/hlm-card-description';\nexport * from './lib/hlm-card-footer';\nexport * from './lib/hlm-card-header';\nexport * from './lib/hlm-card-title';\nexport * from './lib/hlm-card.token';\n\nexport const HlmCardImports = [\n  HlmCard,\n  HlmCardAction,\n  HlmCardContent,\n  HlmCardDescription,\n  HlmCardFooter,\n  HlmCardHeader,\n  HlmCardTitle,\n] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-card-action.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmCardAction]',\n  exportAs: 'hlmCardAction',\n  host: { 'data-slot': 'card-action' },\n})\nexport class HlmCardAction {\n  constructor() {\n    classes(() => 'col-start-2 row-span-2 row-start-1 self-start justify-self-end');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-card-content.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmCardContent]',\n  exportAs: 'hlmCardContent',\n  host: { 'data-slot': 'card-content' },\n})\nexport class HlmCardContent {\n  constructor() {\n    classes(() => 'px-(--card-spacing)');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-card-description.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmCardDescription]',\n  exportAs: 'hlmCardDescription',\n  host: { 'data-slot': 'card-description' },\n})\nexport class HlmCardDescription {\n  constructor() {\n    classes(() => 'text-muted-foreground text-sm');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-card-footer.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmCardFooter],hlm-card-footer',\n  exportAs: 'hlmCardFooter',\n  host: { 'data-slot': 'card-footer' },\n})\nexport class HlmCardFooter {\n  constructor() {\n    classes(\n      () => 'rounded-b-xl px-(--card-spacing) [.border-t]:pt-(--card-spacing) flex items-center',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-card-header.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmCardHeader],hlm-card-header',\n  exportAs: 'hlmCardHeader',\n  host: { 'data-slot': 'card-header' },\n})\nexport class HlmCardHeader {\n  constructor() {\n    classes(\n      () =>\n        'gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-card-title.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmCardTitle]',\n  exportAs: 'hlmCardTitle',\n  host: { 'data-slot': 'card-title' },\n})\nexport class HlmCardTitle {\n  constructor() {\n    classes(() => 'text-base leading-normal font-medium group-data-[size=sm]/card:text-sm');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-card.token.ts",
+      "content": "import { inject, InjectionToken, type ValueProvider } from '@angular/core';\n\nexport type HlmCardConfig = {\n  size: 'sm' | 'default';\n};\n\nconst defaultConfig: HlmCardConfig = {\n  size: 'default',\n};\n\nconst HlmCardConfigToken = new InjectionToken<HlmCardConfig>('HlmCardConfig');\n\nexport function provideHlmCardConfig(config: Partial<HlmCardConfig>): ValueProvider {\n  return { provide: HlmCardConfigToken, useValue: { ...defaultConfig, ...config } };\n}\n\nexport function injectHlmCardConfig(): HlmCardConfig {\n  return inject(HlmCardConfigToken, { optional: true }) ?? defaultConfig;\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-card.ts",
+      "content": "import { Directive, input } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\nimport { HlmCardConfig, injectHlmCardConfig } from './hlm-card.token';\n\n@Directive({\n  selector: '[hlmCard],hlm-card',\n  exportAs: 'hlmCard',\n  host: {\n    'data-slot': 'card',\n    '[attr.data-size]': 'size()',\n  },\n})\nexport class HlmCard {\n  private readonly _defaultConfig = injectHlmCardConfig();\n  public readonly size = input<HlmCardConfig['size']>(this._defaultConfig.size);\n\n  constructor() {\n    classes(\n      () =>\n        'ring-foreground/10 bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col',\n    );\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": []
+}

@@ -14,7 +14,7 @@ import { type EnvironmentProviders, makeEnvironmentProviders } from '@angular/co
  * @example
  * ```ts
  * // app.config.ts
- * import { provideSpartanHlm } from '@arc-ng/ui/utils';
+ * import { provideSpartanHlm } from '@spartan-ng/helm/utils';
  *
  * export const appConfig: ApplicationConfig = {
  *   providers: [

@@ -21,15 +21,22 @@
       "default": "./tokens.css"
     },
     "./utils": "./src/lib/helm/utils/src/index.ts",
+    "./avatar": "./src/lib/helm/avatar/src/index.ts",
+    "./badge": "./src/lib/helm/badge/src/index.ts",
     "./button": "./src/lib/helm/button/src/index.ts",
+    "./card": "./src/lib/helm/card/src/index.ts",
     "./checkbox": "./src/lib/helm/checkbox/src/index.ts",
     "./dialog": "./src/lib/helm/dialog/src/index.ts",
     "./dropdown-menu": "./src/lib/helm/dropdown-menu/src/index.ts",
     "./input": "./src/lib/helm/input/src/index.ts",
+    "./label": "./src/lib/helm/label/src/index.ts",
     "./popover": "./src/lib/helm/popover/src/index.ts",
     "./select": "./src/lib/helm/select/src/index.ts",
+    "./separator": "./src/lib/helm/separator/src/index.ts",
     "./skeleton": "./src/lib/helm/skeleton/src/index.ts",
+    "./switch": "./src/lib/helm/switch/src/index.ts",
     "./tabs": "./src/lib/helm/tabs/src/index.ts",
+    "./textarea": "./src/lib/helm/textarea/src/index.ts",
     "./tooltip": "./src/lib/helm/tooltip/src/index.ts"
   }
 }

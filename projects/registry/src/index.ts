@@ -478,7 +478,12 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
   const uiEntries: UiRegistryEntry[] = [];
 
   for (const entry of readdirSync(uiRoot, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith('.ts')) {
+    if (
+      entry.isFile() &&
+      entry.name.endsWith('.ts') &&
+      !entry.name.endsWith('.spec.ts') &&
+      !entry.name.endsWith('.d.ts')
+    ) {
       const name = entry.name.replace(/\.ts$/, '');
       const content = readFileSync(join(uiRoot, entry.name), 'utf8');
       const uiEntry: UiRegistryEntry = {
