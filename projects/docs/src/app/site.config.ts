@@ -23,7 +23,7 @@ export interface SiteConfig {
 export const SITE_CONFIG: SiteConfig = {
   brandName: 'Arc-NG',
   tagline: 'Motion-polished Angular 22 dashboard blocks built on signals, Tailwind v4, and spartan-ng.',
-  githubUrl: 'https://github.com/arc-ng/arc-ng',
+  githubUrl: 'https://github.com/Ahmedhassanin12/arc-ng',
   docsUrl: 'https://arc-ng.dev/docs',
   waitlistEndpoint: '',
   checkoutUrls: {
