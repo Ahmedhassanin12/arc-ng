@@ -66,3 +66,6 @@ Thumbs.db
 /projects/mcp/dist
 /projects/mcp/registry-public
 /projects/mcp/assets
+
+# Generated Markdown pages and llms.txt
+/projects/docs/.generated-public

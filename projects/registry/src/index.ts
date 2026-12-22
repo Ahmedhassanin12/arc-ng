@@ -260,9 +260,27 @@ function findPrecedingJsDoc(source: string, matchStart: number): string {
     .join(' ');
 }
 
-function extractApiMembers(source: string): ApiMemberDoc[] {
+/** Splits call arguments into the first one (the default value) and the rest (the options). */
+function splitFirstArgument(args: string): [first: string, rest: string] {
+  let depth = 0;
+  let quote = '';
+  for (let i = 0; i < args.length; i++) {
+    const ch = args[i];
+    if (quote) {
+      if (ch === '\\') i++;
+      else if (ch === quote) quote = '';
+    } else if (ch === "'" || ch === '"' || ch === '`') quote = ch;
+    else if ('([{'.includes(ch)) depth++;
+    else if (')]}'.includes(ch)) depth--;
+    else if (ch === ',' && depth === 0) return [args.slice(0, i).trim(), args.slice(i + 1)];
+  }
+  return [args.trim(), ''];
+}
+
+/** Lists the inputs, models and outputs declared in a component's source. */
+export function extractApiMembers(source: string): ApiMemberDoc[] {
   const members: ApiMemberDoc[] = [];
-  const declRe = /readonly\s+(\w+)\s*=\s*(input\.required|input|model|output)/g;
+  const declRe = /(?:public\s+)?readonly\s+(\w+)\s*=\s*(input\.required|input|model\.required|model|output)/g;
   for (const m of source.matchAll(declRe)) {
     const matchStart = m.index ?? 0;
     const name = m[1];
@@ -282,15 +300,17 @@ function extractApiMembers(source: string): ApiMemberDoc[] {
     if (source[cursor] !== '(') continue;
     const callArgs = readBalanced(source, cursor, '(', ')');
     if (!callArgs) continue;
-    const arg = callArgs.text.trim();
+    const required = fn.endsWith('.required');
+    // Required inputs have no default value, so their only argument is the options.
+    const [arg, options] = required ? ['', callArgs.text] : splitFirstArgument(callArgs.text);
+    const alias = options.match(/\balias:\s*'([^']+)'/)?.[1];
     const description = findPrecedingJsDoc(source, matchStart);
     const kind: ApiMemberDoc['kind'] =
-      fn === 'model' ? 'model' : fn === 'output' ? 'output' : 'input';
-    const required = fn === 'input.required';
+      fn.startsWith('model') ? 'model' : fn === 'output' ? 'output' : 'input';
     const type = explicitType || inferDefaultType(arg);
 
     members.push({
-      name,
+      name: alias ?? name,
       kind,
       required,
       type,

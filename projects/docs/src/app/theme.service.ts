@@ -1,32 +1,61 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, effect, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
+
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+/** Also read by the inline script in `index.html`, which prevents a flash of the wrong theme. */
+const STORAGE_KEY = 'arc-ng-theme';
+
+const parseMode = (value: string | null): ThemeMode =>
+  value === 'light' || value === 'dark' ? value : 'system';
 
 /**
- * Manages light/dark mode on `<html>` so Tailwind tokens and CDK overlay portals
- * stay in sync across client navigation and SSR prerendering.
+ * Keeps the `dark` class on `<html>` in step with the chosen theme, the system
+ * setting, and other tabs or preview frames of this site.
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly window = isPlatformBrowser(inject(PLATFORM_ID)) ? this.document.defaultView : null;
+  private readonly systemDark = signal(false);
+  private readonly chosen = signal<ThemeMode>('system');
 
-  /** Whether dark mode is active. */
-  readonly dark = signal(false);
+  /** The visitor's choice. */
+  readonly mode = this.chosen.asReadonly();
+  /** Whether the page is dark right now. */
+  readonly dark = computed(() => this.chosen() === 'dark' || (this.chosen() === 'system' && this.systemDark()));
 
   constructor() {
-    effect(() => {
-      const enabled = this.dark();
-      if (this.isBrowser) {
-        this.document.documentElement.classList.toggle('dark', enabled);
-      }
+    const window = this.window;
+    if (!window) return;
+
+    // Missing in some test environments.
+    const query = window.matchMedia?.('(prefers-color-scheme: dark)');
+    this.systemDark.set(query?.matches ?? false);
+    query?.addEventListener('change', (event) => this.systemDark.set(event.matches));
+
+    this.chosen.set(this.readStored());
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY || event.key === null) this.chosen.set(parseMode(event.newValue));
     });
+
+    effect(() => this.document.documentElement.classList.toggle('dark', this.dark()));
   }
 
-  toggle(): void {
-    this.dark.update((v) => !v);
+  setMode(mode: ThemeMode): void {
+    this.chosen.set(mode);
+    try {
+      this.window?.localStorage.setItem(STORAGE_KEY, mode);
+    } catch {
+      // Storage can be blocked. The choice then lasts until the page is closed.
+    }
   }
 
-  setDark(enabled: boolean): void {
-    this.dark.set(enabled);
+  private readStored(): ThemeMode {
+    try {
+      return parseMode(this.window?.localStorage.getItem(STORAGE_KEY) ?? null);
+    } catch {
+      return 'system';
+    }
   }
 }

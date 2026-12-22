@@ -74,9 +74,9 @@ const ACTIVITIES: readonly ActivityItem[] = [
 ];
 
 const PRICING_PLANS: readonly PricingPlan[] = [
-  { id: 'free', name: 'Open Source', description: 'Tokens, UI primitives, and 6 free blocks.', monthlyPrice: 0, annualPrice: 0, features: ['Design tokens', '11 spartan helm wrappers', '6 free blocks', 'MIT license'], ctaLabel: 'Start free' },
-  { id: 'pro', name: 'Pro', description: 'All 16 blocks and 3 templates for solo builders.', monthlyPrice: 15, annualPrice: 12, priceSuffix: '/mo', badge: 'Popular', highlighted: true, features: ['All 16 blocks', '3 full-page templates', 'Pro MCP server', 'Lifetime updates'], ctaLabel: 'Get Pro' },
-  { id: 'team', name: 'Team', description: 'Shared license for up to 10 developers.', monthlyPrice: 39, annualPrice: 29, priceSuffix: '/mo', features: ['Up to 10 seats', 'Priority support', 'Commercial license', 'Lifetime updates'], ctaLabel: 'Get Team' },
+  { id: 'starter', name: 'Starter', description: 'For one person trying things out.', monthlyPrice: 0, annualPrice: 0, features: ['1 project', '1,000 events a month', '7 days of history'], ctaLabel: 'Start free' },
+  { id: 'growth', name: 'Growth', description: 'For a team that ships every week.', monthlyPrice: 24, annualPrice: 19, features: ['10 projects', '100,000 events a month', '1 year of history', 'Email reports'], priceSuffix: '/mo', badge: 'Popular', highlighted: true, ctaLabel: 'Choose Growth' },
+  { id: 'business', name: 'Business', description: 'For several teams with stricter access.', monthlyPrice: 79, annualPrice: 64, priceSuffix: '/mo', features: ['Unlimited projects', '1 million events a month', '3 years of history', 'Single sign-on'], ctaLabel: 'Choose Business' },
 ];
 
 /**
@@ -123,8 +123,8 @@ const PRICING_PLANS: readonly PricingPlan[] = [
         @defer (on immediate; hydrate on immediate) {
           <div class="flex min-h-88 justify-start">
             <arc-sidebar-nav
-              brandName="Arc-NG"
-              brandSubtitle="Northstar Labs"
+              brandName="Northstar"
+              brandSubtitle="Analytics"
               [groups]="navGroups"
               footerTitle="Maya Patel"
               footerSubtitle="Owner"
@@ -149,7 +149,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
         @defer (on immediate; hydrate on immediate) {
           <arc-pricing-picker
             title="Pricing plans"
-            description="Transparent pricing for builders and teams."
+            description="Change or cancel at any time."
             [plans]="pricingPlans"
             [(cycle)]="billingCycle"
           />
@@ -167,7 +167,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('auth-screens') {
         @defer (on immediate; hydrate on immediate) {
-          <arc-auth-screens brandName="Arc-NG" [(mode)]="authMode" />
+          <arc-auth-screens brandName="Northstar" [(mode)]="authMode" />
         }
       }
       @case ('data-table') {

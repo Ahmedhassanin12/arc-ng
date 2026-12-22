@@ -30,7 +30,7 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
   host: { class: 'block min-w-0' },
   template: `
     <section hlmCard class="max-w-xl">
-      <div hlmCardHeader class="gap-2 sm:flex-row sm:items-start sm:justify-between">
+      <div hlmCardHeader class="gap-2 sm:flex sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 hlmCardTitle>Reporting window</h2>
           <p hlmCardDescription>

@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **Components**: `command`, `sonner` (toast), `slider`, `calendar`, `date-picker` and `input-group`.
+- **CLI**: `arc-ng add` also installs single components, such as `arc-ng add dialog`, and `arc-ng list` shows them.
+- **Website**: new home, catalogue, component, template, showcase, Pro and pricing pages, with search (Ctrl+K), a light, dark or system theme, and previews at desktop, tablet and phone width. Every component, block, template and guide also has a Markdown version, listed in `/llms.txt`.
 - **Registry & CLI**: npm packages now have supported version ranges. `init`, `add` and `update` install within them and warn when an existing package is outside its range. The MCP `get_block` tool returns them as `npmPackages`.
 - **CLI**: `arc-ng update [block...]` refreshes installed files you have not edited and lists edited ones that have a newer version. Supports `--dry-run` and `--overwrite`. Installed versions are recorded in `arc-ng.lock.json`.
 - **`arc-count-up`**: `fractionDigits` input for a fixed number of decimal places.

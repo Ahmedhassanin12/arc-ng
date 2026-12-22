@@ -93,7 +93,7 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
   host: { class: 'block min-w-0' },
   template: `
     <section hlmCard>
-      <div hlmCardHeader class="gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div hlmCardHeader class="gap-3 sm:flex sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 hlmCardTitle>Product roadmap</h2>
           <p hlmCardDescription>
@@ -199,24 +199,22 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
                           hlmBtn
                           type="button"
                           variant="ghost"
-                          size="xs"
+                          size="icon-xs"
                           [disabled]="laneIdx === 0"
                           [attr.aria-label]="'Move ' + task.title + ' left'"
                           (click)="shiftTask(laneIdx, laneIdx - 1, task.id)"
                         >
                           <ng-icon name="lucideArrowLeft" class="size-3" aria-hidden="true" />
-                          Prev
                         </button>
                         <button
                           hlmBtn
                           type="button"
                           variant="ghost"
-                          size="xs"
+                          size="icon-xs"
                           [disabled]="laneIdx === lanes().length - 1"
                           [attr.aria-label]="'Move ' + task.title + ' right'"
                           (click)="shiftTask(laneIdx, laneIdx + 1, task.id)"
                         >
-                          Next
                           <ng-icon name="lucideArrowRight" class="size-3" aria-hidden="true" />
                         </button>
                       </div>

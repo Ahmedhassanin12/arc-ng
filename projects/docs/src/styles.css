@@ -11,3 +11,71 @@ html {
 
 @source "../../ui/src";
 @source "../../blocks/src";
+
+/* Links in text have no colour of their own, so they are always underlined. */
+@utility site-link {
+  @apply rounded-xs underline decoration-input underline-offset-4 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+/* Links in menus and lists, where position already shows that they are links. */
+@utility site-nav-link {
+  @apply rounded-md text-muted-foreground outline-none transition-colors duration-(--duration-fast) hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+@utility site-container {
+  @apply mx-auto w-full max-w-[84rem] px-4 sm:px-6 lg:px-8;
+}
+
+/* Written pages, rendered from Markdown. */
+@utility site-prose {
+  @apply max-w-[68ch] text-base/7;
+  & > * + * { @apply mt-4; }
+  & a { @apply site-link; }
+  & ul { @apply list-disc space-y-2 ps-5; }
+  & strong { @apply font-semibold; }
+  & :not(pre) > code { @apply rounded-sm bg-accent px-1 py-0.5 text-sm wrap-anywhere; }
+  & table { @apply block w-full overflow-x-auto text-sm; }
+  & td:first-child { @apply whitespace-nowrap; }
+  & th { @apply border-b py-2 pe-6 text-start font-medium text-muted-foreground; }
+  & td { @apply border-b py-2 pe-6 align-top; }
+}
+
+.code-keyword, .code-name { font-weight: 600; }
+.code-string { color: var(--chart-1); }
+.code-comment { color: var(--muted-foreground); }
+
+/* A live page drawn at --site-thumb-width and scaled to the width it has. */
+.site-thumb {
+  --site-thumb-width: 26rem;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.site-thumb > * {
+  width: var(--site-thumb-width);
+  transform: scale(tan(atan2(100cqw, var(--site-thumb-width))));
+  transform-origin: 0 0;
+}
+@media (width >= 40rem) {
+  .site-thumb { --site-thumb-width: 68rem; }
+}
+
+/* Panels of previews. The last row always fills the width, so no hole is left at its end. */
+@utility site-grid-2 {
+  @apply grid overflow-hidden sm:grid-cols-2;
+}
+@utility site-grid-3 {
+  @apply grid overflow-hidden sm:grid-cols-2 lg:grid-cols-3;
+}
+@media (width >= 40rem) {
+  .site-grid-2 > :last-child:nth-child(odd) { grid-column: span 2; }
+  /* A block on its own row keeps the size of the others, with its text beside it. */
+  .site-wide-row:last-child:nth-child(odd) { flex-direction: row; }
+  .site-wide-row:last-child:nth-child(odd) > * { width: 50%; }
+}
+@media (40rem <= width < 64rem) {
+  .site-grid-3 > :last-child:nth-child(odd) { grid-column: span 2; }
+}
+@media (width >= 64rem) {
+  .site-grid-3 > :last-child:nth-child(3n + 1) { grid-column: span 3; }
+  .site-grid-3 > :last-child:nth-child(3n + 2) { grid-column: span 2; }
+}

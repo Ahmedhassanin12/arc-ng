@@ -99,7 +99,7 @@ const DEMO_ROWS: readonly DemoCustomerRow[] = [
   host: { class: 'block min-w-0' },
   template: `
     <section hlmCard class="overflow-hidden">
-      <div hlmCardHeader class="gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div hlmCardHeader class="gap-3 sm:flex sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 hlmCardTitle>Customers</h2>
           <p hlmCardDescription>

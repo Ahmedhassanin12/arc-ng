@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T13:02:05.834Z",
+  "generatedAt": "2026-12-22T13:56:58.485Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -386,6 +386,15 @@
       ]
     },
     {
+      "name": "calendar",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
+        "select",
+        "utils"
+      ]
+    },
+    {
       "name": "card",
       "kind": "helm",
       "uiDependencies": [
@@ -400,6 +409,15 @@
       ]
     },
     {
+      "name": "command",
+      "kind": "helm",
+      "uiDependencies": [
+        "dialog",
+        "input-group",
+        "utils"
+      ]
+    },
+    {
       "name": "copy-button",
       "kind": "primitive",
       "uiDependencies": [
@@ -410,6 +428,17 @@
       "name": "count-up",
       "kind": "primitive",
       "uiDependencies": []
+    },
+    {
+      "name": "date-picker",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
+        "calendar",
+        "input-group",
+        "popover",
+        "utils"
+      ]
     },
     {
       "name": "dialog",
@@ -430,6 +459,16 @@
       "name": "input",
       "kind": "helm",
       "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "input-group",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
+        "input",
+        "textarea",
         "utils"
       ]
     },
@@ -475,6 +514,21 @@
       "name": "skeleton",
       "kind": "helm",
       "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "slider",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "sonner",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
         "utils"
       ]
     },

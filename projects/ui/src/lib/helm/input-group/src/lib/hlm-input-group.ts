@@ -1,0 +1,19 @@
+import { Directive } from '@angular/core';
+import { classes } from '@arc-ng/ui/utils';
+
+@Directive({
+  selector: '[hlmInputGroup],hlm-input-group',
+  exportAs: 'hlmInputGroup',
+  host: {
+    'data-slot': 'input-group',
+    role: 'group',
+  },
+})
+export class HlmInputGroup {
+  constructor() {
+    classes(
+      () =>
+        'border-input bg-card has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring has-[[data-slot][data-matches-spartan-invalid=true]]:ring-destructive/20 has-[[data-slot][data-matches-spartan-invalid=true]]:border-destructive h-9 rounded-md border transition-colors duration-(--duration-fast) pointer-coarse:min-h-11 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:ring-1 has-[[data-slot][data-matches-spartan-invalid=true]]:ring-3 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5 group/input-group relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto',
+    );
+  }
+}

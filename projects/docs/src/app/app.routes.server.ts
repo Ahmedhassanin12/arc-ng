@@ -1,21 +1,26 @@
-import { RenderMode, ServerRoute } from '@angular/ssr';
-import { REGISTRY_BLOCK_SLUGS } from './generated/registry-catalog';
+import { RenderMode, type ServerRoute } from '@angular/ssr';
+import { SITE_ITEMS, SITE_TEMPLATES } from './generated/site/catalog';
+
+const slugsOf = (kind: 'component' | 'block') =>
+  SITE_ITEMS.filter((item) => item.kind === kind).map(({ name }) => ({ slug: name }));
 
 export const serverRoutes: ServerRoute[] = [
-  { path: '', renderMode: RenderMode.Prerender },
-  { path: 'blocks', renderMode: RenderMode.Prerender },
+  { path: 'components/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: async () => slugsOf('component') },
+  { path: 'blocks/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: async () => slugsOf('block') },
   {
-    path: 'blocks/:slug',
+    path: 'templates/:slug',
     renderMode: RenderMode.Prerender,
-    getPrerenderParams: async () => REGISTRY_BLOCK_SLUGS.map((slug) => ({ slug })),
+    getPrerenderParams: async () => SITE_TEMPLATES.map(({ name }) => ({ slug: name })),
   },
-  { path: 'showcase', renderMode: RenderMode.Prerender },
-  { path: 'templates', renderMode: RenderMode.Prerender },
-  { path: 'templates/saas-admin', renderMode: RenderMode.Prerender },
-  { path: 'templates/analytics', renderMode: RenderMode.Prerender },
-  { path: 'templates/crm', renderMode: RenderMode.Prerender },
-  { path: 'docs', renderMode: RenderMode.Prerender },
-  { path: 'primitives', renderMode: RenderMode.Prerender },
-  { path: 'spartan', renderMode: RenderMode.Prerender },
+  ...SITE_TEMPLATES.map(({ name }): ServerRoute => ({ path: `preview/${name}`, renderMode: RenderMode.Prerender })),
+  {
+    path: 'preview/:name',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => SITE_ITEMS.map(({ name }) => ({ name })),
+  },
+  ...[
+    '', 'components', 'blocks', 'templates', 'showcase', 'pro', 'pricing', 'docs', 'docs/ai', 'changelog',
+    'roadmap', 'licensing', 'licence', 'terms', 'privacy', 'refunds', 'primitives', 'spartan',
+  ].map((path): ServerRoute => ({ path, renderMode: RenderMode.Prerender })),
   { path: '**', renderMode: RenderMode.Client },
 ];

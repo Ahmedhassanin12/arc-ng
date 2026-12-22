@@ -96,6 +96,16 @@ test('init and add keep edited files and report them', (t) => {
   assert.ok(app.read(BARREL).includes("'./helm/button/src/index'"));
 });
 
+test('add installs a single component with what it needs, and list shows it', (t) => {
+  const app = createApp(t);
+  app.run('init');
+  app.run('add', 'dialog');
+  assert.ok(app.has('src/app/ui/helm/dialog/src/index.ts'));
+  assert.ok(app.has('src/app/ui/helm/button/src/index.ts'));
+  assert.match(app.read(BARREL), /dialog/);
+  assert.match(app.run('list'), /Components, all free \(28\)[\s\S]*dialog/);
+});
+
 test('add --overwrite replaces edited files, wherever the flag is placed', (t) => {
   const app = createApp(t);
   app.run('init');

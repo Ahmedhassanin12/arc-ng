@@ -1,0 +1,40 @@
+import { NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input, type Type } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
+import { BlockPreview } from '../block-preview';
+import { ComponentPreview } from '../component-preview';
+import { findItem } from '../site-data';
+
+/** These open downwards, so their button sits at the top to leave room. */
+const OPENS_BELOW: ReadonlySet<string> = new Set(['date-picker', 'dropdown-menu', 'popover', 'select']);
+
+/** One component, block or template without the site around it. Shown inside `PreviewFrame`. */
+@Component({
+  selector: 'app-preview-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [BlockPreview, ComponentPreview, NgComponentOutlet],
+  template: `
+    @if (template(); as component) {
+      <ng-container [ngComponentOutlet]="component" />
+    } @else if (item()?.kind === 'block') {
+      <main class="p-4 sm:p-6"><app-block-preview [slug]="name()" /></main>
+    } @else if (item()) {
+      <main class="flex min-h-104 justify-center p-6" [class.items-center]="!opensBelow()">
+        <app-component-preview [name]="name()" />
+      </main>
+    }
+  `,
+})
+export class PreviewPage {
+  /** Registry name from the address. */
+  readonly name = input.required<string>();
+  /** Template to show, loaded by the route. */
+  readonly template = input<Type<unknown> | null>(null);
+
+  protected readonly item = computed(() => findItem(this.name()));
+  protected readonly opensBelow = computed(() => OPENS_BELOW.has(this.name()));
+
+  constructor() {
+    inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
+  }
+}

@@ -17,119 +17,130 @@
           "utils"
         ]
       },
-      "example": "<arc-area-chart-card /* see documentation for bindings */ />",
+      "example": "<arc-area-chart-card\n  title=\"Recurring revenue\"\n  [headlineValue]=\"48210\"\n  [headlineDelta]=\"0.126\"\n  [series]=\"series()\"\n  [ranges]=\"ranges\"\n  [(range)]=\"range\" />",
       "api": [
         {
           "name": "title",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Revenue trend'",
+          "description": "Card title."
         },
         {
           "name": "description",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "description": "Optional supporting description."
         },
         {
           "name": "headlineValue",
           "kind": "input",
           "required": false,
           "type": "number",
-          "description": "Optional input binding."
+          "description": "Optional headline KPI value shown above the chart."
         },
         {
           "name": "headlineFormat",
           "kind": "input",
           "required": false,
           "type": "NumberFormat",
-          "description": "Optional input binding."
+          "defaultValue": "'currency'",
+          "description": "Display format for `headlineValue`."
         },
         {
           "name": "headlineDelta",
           "kind": "input",
           "required": false,
           "type": "number",
-          "description": "Optional input binding."
+          "description": "Optional period-over-period delta fraction (0.12 = +12%)."
         },
         {
           "name": "series",
           "kind": "input",
           "required": true,
           "type": "readonly AreaChartSeries[]",
-          "description": "Required input binding."
+          "description": "Series plotted on the chart."
         },
         {
           "name": "ranges",
           "kind": "input",
           "required": false,
           "type": "SegmentOption<R>[]",
-          "description": "Optional input binding."
+          "defaultValue": "[]",
+          "description": "Optional time-range options rendered via `ArcSegmented`."
         },
         {
           "name": "valueFormat",
           "kind": "input",
           "required": false,
           "type": "NumberFormat",
-          "description": "Optional input binding."
+          "defaultValue": "'currency'",
+          "description": "Display format for Y-axis ticks and tooltips."
         },
         {
           "name": "currency",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'USD'",
+          "description": "ISO currency code when using `currency` formatting."
         },
         {
           "name": "locale",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'en-US'",
+          "description": "Locale used for value formatting."
         },
         {
           "name": "mode",
           "kind": "input",
           "required": false,
           "type": "'area' | 'line'",
-          "description": "Optional input binding."
+          "defaultValue": "'line'",
+          "description": "Plain lines, or a light fill under each line; `area` suits a single series."
         },
         {
           "name": "height",
           "kind": "input",
           "required": false,
           "type": "number",
-          "description": "Optional input binding."
+          "defaultValue": "240",
+          "description": "Logical chart height in px."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Displays skeleton placeholders when `true`."
         },
         {
           "name": "emptyTitle",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'No chart data'",
+          "description": "Heading shown when no points are available."
         },
         {
           "name": "emptyDescription",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Data points will appear here once recorded.'",
+          "description": "Supporting message shown when no points are available."
         },
         {
           "name": "range",
           "kind": "model",
           "required": false,
           "type": "R",
-          "description": "Optional model binding."
+          "description": "Selected range (two-way bindable)."
         }
       ]
     },
@@ -149,105 +160,116 @@
           "utils"
         ]
       },
-      "example": "<arc-bar-chart-card /* see documentation for bindings */ />",
+      "example": "<arc-bar-chart-card\n  title=\"Monthly revenue\"\n  [data]=\"monthlyData()\"\n  [(showComparison)]=\"compare\"\n  (barSelect)=\"onSelectMonth($event)\" />",
       "api": [
         {
           "name": "title",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Monthly comparison'",
+          "description": "Card title."
         },
         {
           "name": "description",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "description": "Optional sub-heading."
         },
         {
           "name": "data",
           "kind": "input",
           "required": true,
           "type": "readonly BarChartDatum[]",
-          "description": "Required input binding."
+          "description": "Bar groups to render."
         },
         {
           "name": "currentLabel",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Current period'",
+          "description": "Legend label for the current period bars."
         },
         {
           "name": "previousLabel",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Previous period'",
+          "description": "Legend label for the previous period bars."
         },
         {
           "name": "valueFormat",
           "kind": "input",
           "required": false,
           "type": "NumberFormat",
-          "description": "Optional input binding."
+          "defaultValue": "'currency'",
+          "description": "Number format for total KPI, tooltips, and labels."
         },
         {
           "name": "currency",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'USD'",
+          "description": "ISO currency code when using `currency` format."
         },
         {
           "name": "locale",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'en-US'",
+          "description": "Locale used for formatting."
         },
         {
           "name": "height",
           "kind": "input",
           "required": false,
           "type": "number",
-          "description": "Optional input binding."
+          "defaultValue": "220",
+          "description": "Chart plot height in px."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Displays skeleton placeholders when `true`."
         },
         {
           "name": "emptyTitle",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'No comparison data'",
+          "description": "Heading shown when `data` is empty."
         },
         {
           "name": "emptyDescription",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Add data points to compare periods.'",
+          "description": "Supporting message shown when `data` is empty."
         },
         {
           "name": "showComparison",
           "kind": "model",
           "required": false,
           "type": "boolean",
-          "description": "Optional model binding."
+          "defaultValue": "true",
+          "description": "Toggles display of previous-period comparison bars (two-way bindable)."
         },
         {
           "name": "barSelect",
           "kind": "output",
           "required": false,
           "type": "BarChartDatum",
-          "description": "Emits barSelect events."
+          "description": "Emitted when a user clicks a bar group."
         }
       ]
     },
@@ -275,168 +297,185 @@
           "utils"
         ]
       },
-      "example": "<arc-data-table /* see documentation for bindings */ />",
+      "example": "<arc-data-table\n  title=\"Customers\"\n  description=\"Active accounts and monthly recurring revenue.\"\n  [rows]=\"customers()\"\n  [columns]=\"columns\"\n  [trackBy]=\"trackCustomer\"\n  [filters]=\"filters\"\n  [bulkActions]=\"bulkActions\"\n  [rowActions]=\"rowActions\"\n  (bulkAction)=\"onBulkAction($event)\"\n  (rowAction)=\"onRowAction($event)\" />",
       "api": [
         {
           "name": "title",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Records'",
+          "description": "Section heading shown above the table card."
         },
         {
           "name": "description",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "description": "Optional sub-heading describing the dataset."
         },
         {
           "name": "rows",
           "kind": "input",
           "required": true,
           "type": "readonly T[]",
-          "description": "Required input binding."
+          "description": "Dataset rows rendered in the table."
         },
         {
           "name": "columns",
           "kind": "input",
           "required": true,
           "type": "readonly DataTableColumn<T>[]",
-          "description": "Required input binding."
+          "description": "Column definitions controlling accessors, formatting, sorting, and visibility."
         },
         {
           "name": "filters",
           "kind": "input",
           "required": false,
           "type": "readonly DataTableFilter<T>[]",
-          "description": "Optional input binding."
+          "defaultValue": "[]",
+          "description": "Optional faceted filter dropdown definitions."
         },
         {
           "name": "bulkActions",
           "kind": "input",
           "required": false,
           "type": "readonly DataTableBulkAction[]",
-          "description": "Optional input binding."
+          "defaultValue": "[]",
+          "description": "Optional bulk actions shown when one or more rows are selected."
         },
         {
           "name": "rowActions",
           "kind": "input",
           "required": false,
           "type": "readonly DataTableRowAction<T>[]",
-          "description": "Optional input binding."
+          "defaultValue": "[]",
+          "description": "Optional overflow actions rendered per row."
         },
         {
           "name": "selectable",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Enables row selection checkboxes (automatically enabled when `bulkActions` is non-empty)."
         },
         {
           "name": "searchPlaceholder",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Search'",
+          "description": "Search input placeholder; pass an empty string to hide the search box."
         },
         {
           "name": "pageSizeOptions",
           "kind": "input",
           "required": false,
           "type": "readonly number[]",
-          "description": "Optional input binding."
+          "defaultValue": "[5, 10, 25, 50]",
+          "description": "Available page size choices in the pagination footer."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Displays skeleton placeholder rows when `true`."
         },
         {
           "name": "skeletonRows",
           "kind": "input",
           "required": false,
           "type": "number",
-          "description": "Optional input binding."
+          "defaultValue": "5",
+          "description": "Number of skeleton rows rendered while `loading` is `true`."
         },
         {
           "name": "emptyTitle",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'No records yet'",
+          "description": "Heading shown in the empty state when `rows` is empty."
         },
         {
           "name": "emptyDescription",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Records will appear here once added.'",
+          "description": "Supporting message shown in the empty state when `rows` is empty."
         },
         {
           "name": "locale",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'en-US'",
+          "description": "Locale used for number, currency, percent, date, and text sorting."
         },
         {
           "name": "search",
           "kind": "model",
           "required": false,
           "type": "string",
-          "description": "Optional model binding."
+          "defaultValue": "''",
+          "description": "Search query (two-way bindable)."
         },
         {
           "name": "sort",
           "kind": "model",
           "required": false,
           "type": "DataTableSort | null",
-          "description": "Optional model binding."
+          "defaultValue": "null",
+          "description": "Current sort column and direction (two-way bindable)."
         },
         {
           "name": "page",
           "kind": "model",
           "required": false,
           "type": "number",
-          "description": "Optional model binding."
+          "defaultValue": "1",
+          "description": "Current 1-based page index (two-way bindable)."
         },
         {
           "name": "pageSize",
           "kind": "model",
           "required": false,
           "type": "number",
-          "description": "Optional model binding."
+          "defaultValue": "10",
+          "description": "Number of rows shown per page (two-way bindable)."
         },
         {
           "name": "selectedIds",
           "kind": "model",
           "required": false,
           "type": "readonly string[]",
-          "description": "Optional model binding."
+          "defaultValue": "[]",
+          "description": "Selected row ids (two-way bindable)."
         },
         {
           "name": "bulkAction",
           "kind": "output",
           "required": false,
           "type": "DataTableBulkActionEvent<T>",
-          "description": "Emits bulkAction events."
+          "description": "Emitted when a bulk action button is clicked for the selected rows."
         },
         {
           "name": "rowAction",
           "kind": "output",
           "required": false,
           "type": "DataTableRowActionEvent<T>",
-          "description": "Emits rowAction events."
+          "description": "Emitted when a row overflow menu action is selected."
         },
         {
           "name": "rowClick",
           "kind": "output",
           "required": false,
           "type": "T",
-          "description": "Emits rowClick events."
+          "description": "Emitted when a table row is clicked."
         }
       ]
     },
@@ -458,70 +497,75 @@
           "utils"
         ]
       },
-      "example": "<arc-date-range-picker /* see documentation for bindings */ />",
+      "example": "<arc-date-range-picker\n  title=\"Reporting window\"\n  [(range)]=\"selectedRange\"\n  (rangeApply)=\"onApplyRange($event)\" />",
       "api": [
         {
           "name": "title",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Date range'",
+          "description": "Card title."
         },
         {
           "name": "description",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "description": "Optional description."
         },
         {
           "name": "presets",
           "kind": "input",
           "required": false,
           "type": "readonly DateRangePreset[]",
-          "description": "Optional input binding."
+          "defaultValue": "DEFAULT_DATE_RANGE_PRESETS",
+          "description": "Quick-select presets displayed beside the calendar."
         },
         {
           "name": "minDate",
           "kind": "input",
           "required": false,
           "type": "Date",
-          "description": "Optional input binding."
+          "description": "Earliest selectable date."
         },
         {
           "name": "maxDate",
           "kind": "input",
           "required": false,
           "type": "Date",
-          "description": "Optional input binding."
+          "description": "Latest selectable date."
         },
         {
           "name": "locale",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'en-US'",
+          "description": "Locale used for month headings and formatted dates."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Displays skeleton placeholders when `true`."
         },
         {
           "name": "range",
           "kind": "model",
           "required": false,
           "type": "DateRangeValue",
-          "description": "Optional model binding."
+          "defaultValue": "{ start: null, end: null }",
+          "description": "Currently selected start/end range (two-way bindable)."
         },
         {
           "name": "rangeApply",
           "kind": "output",
           "required": false,
           "type": "DateRangeValue",
-          "description": "Emits rangeApply events."
+          "description": "Emitted when the user clicks \"Apply dates\" with a complete range."
         }
       ]
     },
@@ -543,91 +587,99 @@
           "utils"
         ]
       },
-      "example": "<arc-file-upload /* see documentation for bindings */ />",
+      "example": "<arc-file-upload\n  title=\"Attachments\"\n  [(files)]=\"uploads\"\n  (filesAdded)=\"onFilesAdded($event)\"\n  (fileRetry)=\"onRetry($event)\"\n  (fileRemove)=\"onRemove($event)\" />",
       "api": [
         {
           "name": "title",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Upload files'",
+          "description": "Card title."
         },
         {
           "name": "description",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "description": "Optional subtitle."
         },
         {
           "name": "accept",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'.pdf,.png,.jpg,.csv'",
+          "description": "Accepted file extensions or MIME types."
         },
         {
           "name": "multiple",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "true",
+          "description": "Allows picking multiple files at once when `true`."
         },
         {
           "name": "maxSizeMb",
           "kind": "input",
           "required": false,
           "type": "number",
-          "description": "Optional input binding."
+          "defaultValue": "10",
+          "description": "Maximum size per file in megabytes."
         },
         {
           "name": "maxFiles",
           "kind": "input",
           "required": false,
           "type": "number",
-          "description": "Optional input binding."
+          "defaultValue": "5",
+          "description": "Maximum total number of files allowed in the list."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Displays skeleton placeholders when `true`."
         },
         {
           "name": "emptyHint",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Files you add will appear here.'",
+          "description": "Empty-list helper text."
         },
         {
           "name": "files",
           "kind": "model",
           "required": false,
           "type": "readonly UploadFileItem[]",
-          "description": "Optional model binding."
+          "defaultValue": "[]",
+          "description": "Current upload list (two-way bindable)."
         },
         {
           "name": "filesAdded",
           "kind": "output",
           "required": false,
           "type": "readonly File[]",
-          "description": "Emits filesAdded events."
+          "description": "Emitted with newly accepted `File` objects ready for upload."
         },
         {
           "name": "fileRemove",
           "kind": "output",
           "required": false,
           "type": "UploadFileItem",
-          "description": "Emits fileRemove events."
+          "description": "Emitted when a file is removed from the list."
         },
         {
           "name": "fileRetry",
           "kind": "output",
           "required": false,
           "type": "UploadFileItem",
-          "description": "Emits fileRetry events."
+          "description": "Emitted when the user clicks retry on a failed item."
         }
       ]
     },
@@ -653,77 +705,89 @@
           "utils"
         ]
       },
-      "example": "<arc-kanban-board /* see documentation for bindings */ />",
+      "example": "<arc-kanban-board\n  title=\"Sprint 14\"\n  [(columns)]=\"boardColumns\"\n  (cardMove)=\"onCardMove($event)\"\n  (cardAdd)=\"onCardAdd($event)\" />",
       "api": [
         {
           "name": "title",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Sprint board'",
+          "description": "Section heading."
         },
         {
           "name": "description",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "description": "Optional description."
         },
         {
           "name": "allowAdd",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "true",
+          "description": "Displays inline quick-add card controls when `true`."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Displays skeleton columns when `true`."
         },
         {
           "name": "emptyTitle",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'No columns yet'",
+          "description": "Heading shown when `columns` is empty."
         },
         {
           "name": "emptyDescription",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Add a column to start organizing work.'",
+          "description": "Supporting message shown when `columns` is empty."
+        },
+        {
+          "name": "columns",
+          "kind": "model",
+          "required": true,
+          "type": "readonly KanbanColumn[]",
+          "description": "Board columns and cards (two-way bindable)."
         },
         {
           "name": "cardMove",
           "kind": "output",
           "required": false,
           "type": "KanbanMoveEvent",
-          "description": "Emits cardMove events."
+          "description": "Emitted when a card moves via drag-and-drop or the keyboard menu."
         },
         {
           "name": "cardClick",
           "kind": "output",
           "required": false,
           "type": "KanbanCard",
-          "description": "Emits cardClick events."
+          "description": "Emitted when a card body is clicked."
         },
         {
           "name": "cardAdd",
           "kind": "output",
           "required": false,
-          "type": "{ readonly columnId: string; readonly title: string }",
-          "description": "Emits cardAdd events."
+          "type": "{ readonly columnId: string; readonly title: string; }",
+          "description": "Emitted when a new card is submitted via quick-add."
         },
         {
           "name": "cardDelete",
           "kind": "output",
           "required": false,
-          "type": "{ readonly columnId: string; readonly card: KanbanCard }",
-          "description": "Emits cardDelete events."
+          "type": "{ readonly columnId: string; readonly card: KanbanCard; }",
+          "description": "Emitted when a card is deleted via the card menu."
         }
       ]
     },
@@ -750,91 +814,99 @@
           "utils"
         ]
       },
-      "example": "<arc-multi-step-form /* see documentation for bindings */ />",
+      "example": "<arc-multi-step-form\n  title=\"Create workspace\"\n  [steps]=\"wizardSteps\"\n  [(values)]=\"formValues\"\n  [(activeStep)]=\"currentStep\"\n  (completed)=\"onComplete($event)\" />",
       "api": [
         {
           "name": "title",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Set up your workspace'",
+          "description": "Form card title."
         },
         {
           "name": "description",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "description": "Optional description shown under the title."
         },
         {
           "name": "steps",
           "kind": "input",
           "required": true,
           "type": "readonly MultiStepConfig[]",
-          "description": "Required input binding."
+          "description": "Ordered step definitions with fields and validation rules."
         },
         {
           "name": "submitLabel",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Finish setup'",
+          "description": "Submit button label on the final step."
         },
         {
           "name": "submitting",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Disables navigation while submitting when `true`."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Displays skeleton placeholders when `true`."
         },
         {
           "name": "emptyTitle",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'No steps configured'",
+          "description": "Heading shown when `steps` is empty."
         },
         {
           "name": "emptyDescription",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Provide at least one step to render this form.'",
+          "description": "Supporting message shown when `steps` is empty."
         },
         {
           "name": "activeStep",
           "kind": "model",
           "required": false,
           "type": "number",
-          "description": "Optional model binding."
+          "defaultValue": "0",
+          "description": "Zero-based active step index (two-way bindable)."
         },
         {
           "name": "values",
           "kind": "model",
           "required": false,
           "type": "Readonly<Record<string, string | boolean>>",
-          "description": "Optional model binding."
+          "defaultValue": "{}",
+          "description": "Key/value map of form field values (two-way bindable)."
         },
         {
           "name": "stepChange",
           "kind": "output",
           "required": false,
           "type": "number",
-          "description": "Emits stepChange events."
+          "description": "Emitted when the active step changes."
         },
         {
           "name": "completed",
           "kind": "output",
           "required": false,
           "type": "Readonly<Record<string, string | boolean>>",
-          "description": "Emits completed events."
+          "description": "Emitted when the final step passes validation and is submitted."
         }
       ]
     },
@@ -863,105 +935,111 @@
           "utils"
         ]
       },
-      "example": "<arc-settings-sections /* see documentation for bindings */ />",
+      "example": "<arc-settings-sections\n  workspaceName=\"Northstar Labs\"\n  [profile]=\"profile()\"\n  [team]=\"members()\"\n  [billing]=\"billing\"\n  (profileSave)=\"onSaveProfile($event)\"\n  (inviteMember)=\"onInvite($event)\"\n  (deleteWorkspace)=\"onDelete($event)\" />",
       "api": [
         {
           "name": "title",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Workspace settings'",
+          "description": "Card title."
         },
         {
           "name": "description",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "description": "Optional subtitle."
         },
         {
           "name": "workspaceName",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Northstar Labs'",
+          "description": "Name required to confirm workspace deletion."
         },
         {
           "name": "profile",
           "kind": "input",
           "required": true,
           "type": "SettingsProfile",
-          "description": "Required input binding."
+          "description": "Current profile settings bound to the Profile tab form."
         },
         {
           "name": "team",
           "kind": "input",
           "required": false,
           "type": "readonly SettingsTeamMember[]",
-          "description": "Optional input binding."
+          "defaultValue": "[]",
+          "description": "Team members shown in the Team tab."
         },
         {
           "name": "billing",
           "kind": "input",
           "required": false,
           "type": "SettingsBillingInfo",
-          "description": "Optional input binding."
+          "description": "Optional billing summary shown in the Billing tab."
         },
         {
           "name": "saving",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Disables Save while persisting changes."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Displays skeleton loading state when `true`."
         },
         {
           "name": "activeTab",
           "kind": "model",
           "required": false,
           "type": "SettingsTabId",
-          "description": "Optional model binding."
+          "defaultValue": "'profile'",
+          "description": "Active settings tab (two-way bindable)."
         },
         {
           "name": "profileSave",
           "kind": "output",
           "required": false,
           "type": "SettingsProfile",
-          "description": "Emits profileSave events."
+          "description": "Emitted when the user submits Profile changes."
         },
         {
           "name": "inviteMember",
           "kind": "output",
           "required": false,
-          "type": "{ readonly email: string; readonly role: SettingsTeamMember['role'] }",
-          "description": "Emits inviteMember events."
+          "type": "{ readonly email: string; readonly role: SettingsTeamMember['role']; }",
+          "description": "Emitted when the user submits a team invitation."
         },
         {
           "name": "removeMember",
           "kind": "output",
           "required": false,
           "type": "SettingsTeamMember",
-          "description": "Emits removeMember events."
+          "description": "Emitted when a non-owner member is removed."
         },
         {
           "name": "manageBilling",
           "kind": "output",
           "required": false,
           "type": "void",
-          "description": "Emits manageBilling events."
+          "description": "Emitted when \"Manage billing\" is clicked."
         },
         {
           "name": "deleteWorkspace",
           "kind": "output",
           "required": false,
           "type": "string",
-          "description": "Emits deleteWorkspace events."
+          "description": "Emitted after the user confirms deletion by typing the workspace name."
         }
       ]
     },
@@ -989,84 +1067,88 @@
           "utils"
         ]
       },
-      "example": "<arc-team-members /* see documentation for bindings */ />",
+      "example": "<arc-team-members\n  title=\"Team members\"\n  [members]=\"members()\"\n  [seatLimit]=\"10\"\n  (memberInvite)=\"onInvite($event)\"\n  (roleChange)=\"onRoleChange($event)\"\n  (memberRemove)=\"onRemove($event)\" />",
       "api": [
         {
           "name": "title",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Team members'",
+          "description": "Section title."
         },
         {
           "name": "description",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "description": "Optional subtitle."
         },
         {
           "name": "members",
           "kind": "input",
           "required": true,
           "type": "readonly TeamMember[]",
-          "description": "Required input binding."
+          "description": "Team member list."
         },
         {
           "name": "seatLimit",
           "kind": "input",
           "required": false,
           "type": "number",
-          "description": "Optional input binding."
+          "description": "Optional seat cap shown beside the member count."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Displays skeleton rows when `true`."
         },
         {
           "name": "emptyTitle",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'No team members'",
+          "description": "Heading shown when `members` is empty."
         },
         {
           "name": "emptyDescription",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Invite teammates to collaborate in this workspace.'",
+          "description": "Supporting message shown when `members` is empty."
         },
         {
           "name": "memberInvite",
           "kind": "output",
           "required": false,
           "type": "TeamInvitePayload",
-          "description": "Emits memberInvite events."
+          "description": "Emitted when the Invite modal form is submitted."
         },
         {
           "name": "roleChange",
           "kind": "output",
           "required": false,
-          "type": "{ readonly member: TeamMember; readonly role: TeamRole }",
-          "description": "Emits roleChange events."
+          "type": "{ readonly member: TeamMember; readonly role: TeamRole; }",
+          "description": "Emitted when a member's inline role dropdown changes."
         },
         {
           "name": "resendInvite",
           "kind": "output",
           "required": false,
           "type": "TeamMember",
-          "description": "Emits resendInvite events."
+          "description": "Emitted when \"Resend invite\" is clicked for a pending member."
         },
         {
           "name": "memberRemove",
           "kind": "output",
           "required": false,
           "type": "TeamMember",
-          "description": "Emits memberRemove events."
+          "description": "Emitted when \"Remove member\" is clicked."
         }
       ]
     },
@@ -1094,119 +1176,128 @@
           "utils"
         ]
       },
-      "example": "<arc-top-bar /* see documentation for bindings */ />",
+      "example": "<arc-top-bar\n  [breadcrumbs]=\"breadcrumbs\"\n  [commands]=\"commands\"\n  [notifications]=\"notifications()\"\n  [user]=\"currentUser\"\n  [userMenuItems]=\"menuItems\"\n  (commandSelect)=\"onCommand($event)\"\n  (markAllRead)=\"onMarkAllRead()\" />",
       "api": [
         {
           "name": "breadcrumbs",
           "kind": "input",
           "required": false,
           "type": "readonly TopBarBreadcrumb[]",
-          "description": "Optional input binding."
+          "defaultValue": "[]",
+          "description": "Breadcrumb items rendered on the left side."
         },
         {
           "name": "commands",
           "kind": "input",
           "required": false,
           "type": "readonly TopBarCommand[]",
-          "description": "Optional input binding."
+          "defaultValue": "[]",
+          "description": "Searchable command list shown in the ⌘K palette."
         },
         {
           "name": "notifications",
           "kind": "input",
           "required": false,
           "type": "readonly TopBarNotification[]",
-          "description": "Optional input binding."
+          "defaultValue": "[]",
+          "description": "Notification items listed in the bell popover."
         },
         {
           "name": "user",
           "kind": "input",
           "required": true,
           "type": "TopBarUser",
-          "description": "Required input binding."
+          "description": "Signed-in user details displayed in the account menu."
         },
         {
           "name": "userMenuItems",
           "kind": "input",
           "required": false,
           "type": "readonly TopBarMenuItem[]",
-          "description": "Optional input binding."
+          "defaultValue": "[]",
+          "description": "Action items rendered inside the account dropdown menu."
         },
         {
           "name": "showMenuButton",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "true",
+          "description": "Displays the sidebar menu toggle button when `true`."
         },
         {
           "name": "searchPlaceholder",
           "kind": "input",
           "required": false,
           "type": "string",
-          "description": "Optional input binding."
+          "defaultValue": "'Search commands'",
+          "description": "Placeholder text for the search trigger and palette input."
         },
         {
           "name": "enableShortcut",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "true",
+          "description": "Enables the global `⌘K` / `Ctrl+K` shortcut when `true`."
         },
         {
           "name": "loading",
           "kind": "input",
           "required": false,
           "type": "boolean",
-          "description": "Optional input binding."
+          "defaultValue": "false",
+          "description": "Renders skeleton placeholders when `true`."
         },
         {
           "name": "commandOpen",
           "kind": "model",
           "required": false,
           "type": "boolean",
-          "description": "Optional model binding."
+          "defaultValue": "false",
+          "description": "Command palette open state (two-way bindable)."
         },
         {
           "name": "menuToggle",
           "kind": "output",
           "required": false,
           "type": "void",
-          "description": "Emits menuToggle events."
+          "description": "Emitted when the sidebar toggle button is clicked."
         },
         {
           "name": "breadcrumbSelect",
           "kind": "output",
           "required": false,
           "type": "TopBarBreadcrumb",
-          "description": "Emits breadcrumbSelect events."
+          "description": "Emitted when a parent breadcrumb link is clicked."
         },
         {
           "name": "commandSelect",
           "kind": "output",
           "required": false,
           "type": "TopBarCommand",
-          "description": "Emits commandSelect events."
+          "description": "Emitted when a command is chosen from the palette."
         },
         {
           "name": "notificationSelect",
           "kind": "output",
           "required": false,
           "type": "TopBarNotification",
-          "description": "Emits notificationSelect events."
+          "description": "Emitted when a notification item is clicked."
         },
         {
           "name": "markAllRead",
           "kind": "output",
           "required": false,
           "type": "void",
-          "description": "Emits markAllRead events."
+          "description": "Emitted when the user clicks \"Mark all read\"."
         },
         {
           "name": "userMenuSelect",
           "kind": "output",
           "required": false,
           "type": "TopBarMenuItem",
-          "description": "Emits userMenuSelect events."
+          "description": "Emitted when a user menu item is clicked."
         }
       ]
     }
