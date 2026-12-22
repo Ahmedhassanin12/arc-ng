@@ -1,6 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { HlmBadgeImports } from '@arc-ng/ui/badge';
 
+/** Rounds a fractional delta to the precision shown as a percentage. */
+export function roundMetricDelta(value: number, maxFractionDigits = 1): number {
+  const factor = 10 ** (maxFractionDigits + 2);
+  return (Math.sign(value) * Math.round(Math.abs(value) * factor)) / factor;
+}
+
 /**
  * Domain-specific KPI badge displaying a formatted percentage delta with
  * semantic polarity (`lowerIsBetter`), directional indicator, and screen-reader
@@ -33,7 +39,7 @@ import { HlmBadgeImports } from '@arc-ng/ui/badge';
           <path d="M6 2.5 9.5 7h-7z" fill="currentColor" />
         </svg>
       }
-      <span class="sr-only">{{ srDirection() }}</span>
+      <span class="sr-only">{{ srDirection() }}&ngsp;</span>
       <span>{{ formatted() }}</span>
     </span>
   `,
@@ -48,15 +54,20 @@ export class ArcMetricDelta {
   /** Maximum decimal places shown in the percentage string. */
   readonly maxFractionDigits = input(1);
 
+  /** Displayed precision decides the direction, so "0%" is never shown as up or down. */
+  private readonly rounded = computed(() =>
+    roundMetricDelta(this.value(), this.maxFractionDigits()),
+  );
+
   protected readonly direction = computed<'up' | 'down' | 'flat'>(() => {
-    const v = this.value();
+    const v = this.rounded();
     if (v > 0) return 'up';
     if (v < 0) return 'down';
     return 'flat';
   });
 
   protected readonly isPositiveOutcome = computed(() => {
-    const v = this.value();
+    const v = this.rounded();
     if (v === 0) return null;
     return this.lowerIsBetter() ? v < 0 : v > 0;
   });
@@ -79,6 +90,6 @@ export class ArcMetricDelta {
       style: 'percent',
       maximumFractionDigits: this.maxFractionDigits(),
     });
-    return formatter.format(Math.abs(this.value()));
+    return formatter.format(Math.abs(this.rounded()));
   });
 }

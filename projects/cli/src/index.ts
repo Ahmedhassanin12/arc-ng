@@ -67,6 +67,9 @@ const DEFAULT_CONFIG: ArcConfig = {
   tokensFile: 'src/arc-tokens.css',
 };
 
+/** Flags that never take a value, so `add --overwrite <block>` parses correctly. */
+const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['overwrite', 'skip-install']);
+
 function toPosix(p: string): string {
   return p.replaceAll('\\', '/');
 }
@@ -83,7 +86,7 @@ function parseArgs(argv: readonly string[]): {
     if (token.startsWith('--')) {
       const key = token.slice(2);
       const next = argv[i + 1];
-      if (next !== undefined && !next.startsWith('--')) {
+      if (!BOOLEAN_FLAGS.has(key) && next !== undefined && !next.startsWith('--')) {
         flags[key] = next;
         i++;
       } else {
@@ -211,14 +214,26 @@ function rewriteRelativeImport(fromFile: string, toPathWithoutExt: string): stri
   return rel.startsWith('.') ? rel : `./${rel}`;
 }
 
+type WriteResult = 'created' | 'overwritten' | 'unchanged' | 'kept';
+
+/** Writes a registry file, keeping an existing file that differs unless `overwrite` is set. */
+function writeRegistryFile(dest: string, content: string, overwrite: boolean): WriteResult {
+  const exists = existsSync(dest);
+  if (exists) {
+    const normalize = (s: string) => s.replaceAll('\r\n', '\n');
+    if (normalize(readFileSync(dest, 'utf8')) === normalize(content)) return 'unchanged';
+    if (!overwrite) return 'kept';
+  }
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, content, 'utf8');
+  return exists ? 'overwritten' : 'created';
+}
+
 function updateUiBarrel(cwd: string, uiDir: string, entries: ReadonlyMap<string, UiRegistryEntry>): void {
   const barrelPath = join(cwd, uiDir, 'index.ts');
-  const existingLines = existsSync(barrelPath)
-    ? readFileSync(barrelPath, 'utf8')
-        .split(/\r?\n/)
-        .filter((l) => l.trim().startsWith('export '))
-    : [];
-  const exportSet = new Set<string>(existingLines);
+  const existing = existsSync(barrelPath) ? readFileSync(barrelPath, 'utf8') : '';
+  const existingLines = new Set(existing.split(/\r?\n/).map((l) => l.trim()));
+  const exportSet = new Set<string>();
   for (const entry of entries.values()) {
     if (entry.kind === 'primitive') {
       exportSet.add(`export * from './${entry.name}';`);
@@ -226,12 +241,20 @@ function updateUiBarrel(cwd: string, uiDir: string, entries: ReadonlyMap<string,
       exportSet.add(`export * from './helm/${entry.name}/src/index';`);
     }
   }
-  const sorted = [...exportSet].sort();
+  // Only append what is missing so hand-written exports and comments survive.
+  const missing = [...exportSet].filter((line) => !existingLines.has(line)).sort();
+  if (missing.length === 0) return;
+  const separator = existing.length > 0 && !existing.endsWith('\n') ? '\n' : '';
   mkdirSync(dirname(barrelPath), { recursive: true });
-  writeFileSync(barrelPath, sorted.join('\n') + '\n', 'utf8');
+  writeFileSync(barrelPath, `${existing}${separator}${missing.join('\n')}\n`, 'utf8');
 }
 
-async function cmdInit(cwd: string, registryDir: string, skipInstall: boolean): Promise<void> {
+async function cmdInit(
+  cwd: string,
+  registryDir: string,
+  skipInstall: boolean,
+  overwrite: boolean,
+): Promise<void> {
   if (!existsSync(join(cwd, 'angular.json')) || !existsSync(join(cwd, 'package.json'))) {
     throw new Error(`No Angular workspace found at "${cwd}". Run this inside an Angular project root.`);
   }
@@ -256,9 +279,12 @@ async function cmdInit(cwd: string, registryDir: string, skipInstall: boolean): 
 
   // Tokens file
   const targetTokens = join(cwd, config.tokensFile);
-  mkdirSync(dirname(targetTokens), { recursive: true });
-  writeFileSync(targetTokens, tokens.tokensCss, 'utf8');
-  console.log(`Wrote ${config.tokensFile}`);
+  const tokensResult = writeRegistryFile(targetTokens, tokens.tokensCss, overwrite);
+  console.log(
+    tokensResult === 'kept'
+      ? `Kept existing ${config.tokensFile} (pass --overwrite to replace it).`
+      : `Wrote ${config.tokensFile}`,
+  );
 
   // Wire src/styles.css
   const stylesPath = join(cwd, 'src', 'styles.css');
@@ -373,7 +399,14 @@ async function cmdAdd(
   }
 
   const uiBarrelTarget = join(cwd, config.uiDir, 'index');
+  const overwrite = flags['overwrite'] === true;
   const copiedFiles: string[] = [];
+  const keptFiles: string[] = [];
+  const copyFile = (dest: string, content: string): void => {
+    const result = writeRegistryFile(dest, content, overwrite);
+    if (result === 'unchanged') return;
+    (result === 'kept' ? keptFiles : copiedFiles).push(toPosix(relative(cwd, dest)));
+  };
 
   // Copy UI primitives and helm components
   for (const uiEntry of uiMap.values()) {
@@ -389,15 +422,12 @@ async function cmdAdd(
           return `from ${quote}${rewriteRelativeImport(dest, target)}${quote}`;
         },
       );
-      mkdirSync(dirname(dest), { recursive: true });
-      writeFileSync(dest, rewritten, 'utf8');
-      copiedFiles.push(toPosix(relative(cwd, dest)));
+      copyFile(dest, rewritten);
     }
   }
 
   if (uiMap.size > 0) {
     updateUiBarrel(cwd, config.uiDir, uiMap);
-    copiedFiles.push(toPosix(join(config.uiDir, 'index.ts')));
   }
 
   // Copy block files with @arc-ng/ui rewritten to local barrel
@@ -410,9 +440,7 @@ async function cmdAdd(
         const target = join(cwd, config.uiDir, 'helm', sub, 'src', 'index');
         return `from ${q}${rewriteRelativeImport(dest, target)}${q}`;
       });
-    mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, rewritten, 'utf8');
-    copiedFiles.push(toPosix(relative(cwd, dest)));
+    copyFile(dest, rewritten);
   }
 
   // Enable spartan preset CSS if this block depends on @spartan-ng/brain
@@ -438,6 +466,13 @@ async function cmdAdd(
   for (const file of copiedFiles) {
     console.log(`  + ${file}`);
   }
+  if (copiedFiles.length === 0) console.log('  No files needed changes.');
+  if (keptFiles.length > 0) {
+    console.log('\nKept existing files that differ from the registry (pass --overwrite to replace them):');
+    for (const file of keptFiles) {
+      console.log(`  ! ${file}`);
+    }
+  }
   if (block.example) {
     console.log(`\nUsage:\n${block.example}`);
   }
@@ -457,13 +492,17 @@ export async function runCli(argv: readonly string[]): Promise<number> {
     console.log('  arc-ng list                  List all available blocks and tiers');
     console.log('  arc-ng add <block>           Copy a block and its dependencies into your app');
     console.log('  arc-ng login <license-key>   Validate and save a Pro license key to .arc-ng.json');
+    console.log('');
+    console.log('Options:');
+    console.log('  --overwrite                  Replace existing files that differ (init, add)');
+    console.log('  --skip-install               Do not run npm install (init, add)');
     return 0;
   }
 
   try {
     switch (command) {
       case 'init':
-        await cmdInit(cwd, publicRegistryDir, flags['skip-install'] === true);
+        await cmdInit(cwd, publicRegistryDir, flags['skip-install'] === true, flags['overwrite'] === true);
         return 0;
       case 'list':
         cmdList(publicRegistryDir);

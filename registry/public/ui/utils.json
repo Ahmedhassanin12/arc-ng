@@ -19,7 +19,6 @@
   "npmDependencies": [
     "@angular/cdk",
     "@spartan-ng/brain",
-    "@spartan-ng/helm",
     "cn"
   ]
 }

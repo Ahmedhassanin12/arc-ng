@@ -4,6 +4,16 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **CLI**: `arc-ng add` no longer tries to install the non-existent `@spartan-ng/helm` package.
+- **CLI**: `init` and `add` keep existing files that differ from the registry; pass `--overwrite` to replace them.
+- **`arc-sparkline`**: empty and single-point data no longer break rendering.
+- **`arc-segmented`**: stays keyboard reachable when no value is selected.
+- **`arc-metric-delta`**: changes that round to 0% are shown as "No change".
+- **Tokens**: light-mode `--success`, `--warning` and `--danger` meet WCAG AA on their soft backgrounds.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

@@ -32,6 +32,7 @@ export interface SegmentOption<T extends string = string> {
   template: `
     <span
       aria-hidden="true"
+      [class.invisible]="!hasSelection()"
       class="absolute inset-y-1 left-1 rounded-md bg-card shadow-card transition-transform duration-(--duration-base) ease-spring"
       [style.width]="'calc((100% - 0.5rem) / ' + options().length + ')'"
       [style.transform]="'translateX(' + selectedIndex() * 100 + '%)'"
@@ -42,7 +43,7 @@ export interface SegmentOption<T extends string = string> {
         type="button"
         role="radio"
         [attr.aria-checked]="opt.value === value()"
-        [tabIndex]="opt.value === value() ? 0 : -1"
+        [tabIndex]="i === selectedIndex() ? 0 : -1"
         (click)="value.set(opt.value)"
         class="relative z-10 rounded-md px-3 py-1.5 font-medium transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
         [class.text-foreground]="opt.value === value()"
@@ -63,6 +64,11 @@ export class ArcSegmented<T extends string = string> {
 
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('btn');
 
+  protected readonly hasSelection = computed(() =>
+    this.options().some((o) => o.value === this.value()),
+  );
+
+  /** Selected option, or the first one so the group stays reachable by keyboard. */
   protected readonly selectedIndex = computed(() =>
     Math.max(0, this.options().findIndex((o) => o.value === this.value())),
   );

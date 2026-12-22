@@ -18,7 +18,8 @@
     "test:ui": "ng test ui --watch=false",
     "test:blocks": "ng test blocks --watch=false",
     "test:docs": "ng test docs --watch=false",
-    "test": "npm run test:ui && npm run test:blocks && npm run test:docs"
+    "test:tools": "node --test projects/registry/test/registry.test.mjs projects/cli/test/cli.test.mjs",
+    "test": "npm run test:ui && npm run test:blocks && npm run test:docs && npm run test:tools"
   },
   "workspaces": [
     "projects/registry",

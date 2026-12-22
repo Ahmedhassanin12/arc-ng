@@ -51,6 +51,17 @@ describe('ArcMetricDelta', () => {
     expect(fixture.nativeElement.querySelector('.sr-only')?.textContent?.trim()).toBe('No change');
   });
 
+  it('treats a delta that rounds to 0% as no change and separates the label from the value', () => {
+    const fixture = TestBed.createComponent(ArcMetricDelta);
+    fixture.componentRef.setInput('value', 0.0003);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent.trim()).toBe('No change 0%');
+
+    fixture.componentRef.setInput('maxFractionDigits', 2);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent.trim()).toBe('Up 0.03%');
+  });
+
   it('renders cleanly on the server platform (SSR)', () => {
     TestBed.configureTestingModule({
       providers: [{ provide: PLATFORM_ID, useValue: 'server' }],

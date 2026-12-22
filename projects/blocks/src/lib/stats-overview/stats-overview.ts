@@ -6,6 +6,7 @@ import {
   ArcSparkline,
   HlmCardImports,
   HlmSkeletonImports,
+  roundMetricDelta,
   type NumberFormat,
   type SegmentOption,
 } from '@arc-ng/ui';
@@ -82,7 +83,6 @@ export interface StatItem {
     } @else {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @for (stat of stats(); track stat.id; let i = $index) {
-          @let good = stat.lowerIsBetter ? stat.delta <= 0 : stat.delta >= 0;
           <article
             hlmCard
             class="group relative gap-0 py-5 shadow-card transition-[box-shadow,translate] duration-(--duration-base) ease-out hover:-translate-y-0.5 hover:shadow-card-hover"
@@ -105,7 +105,7 @@ export interface StatItem {
               <arc-sparkline
                 class="mt-4 h-10"
                 [points]="stat.trend"
-                [tone]="good ? 'success' : 'danger'"
+                [tone]="trendTone(stat)"
               />
             </div>
           </article>
@@ -137,4 +137,11 @@ export class ArcStatsOverview<P extends string = string> {
   protected readonly skeletonIndices = computed(() =>
     Array.from({ length: Math.max(1, this.skeletonCards()) }, (_, i) => i),
   );
+
+  /** Sparkline tone matching the delta badge: neutral when the change rounds to zero. */
+  protected trendTone(stat: StatItem): 'primary' | 'success' | 'danger' {
+    const delta = roundMetricDelta(stat.delta);
+    if (delta === 0) return 'primary';
+    return delta > 0 !== (stat.lowerIsBetter ?? false) ? 'success' : 'danger';
+  }
 }

@@ -50,7 +50,7 @@ let nextId = 0;
   `,
 })
 export class ArcSparkline {
-  /** Data points, oldest first. */
+  /** Data points, oldest first. An empty array draws nothing; a single point draws a flat line. */
   readonly points = input.required<number[]>();
   /** Color tone, mapped to design tokens. */
   readonly tone = input<'primary' | 'success' | 'danger'>('primary');
@@ -65,7 +65,9 @@ export class ArcSparkline {
   protected readonly color = computed(() => `var(--${this.tone()})`);
 
   protected readonly geometry = computed(() => {
-    const pts = this.points();
+    const points = this.points();
+    if (points.length === 0) return { line: '', area: '' };
+    const pts = points.length === 1 ? [points[0], points[0]] : points;
     const h = this.height();
     const pad = 4;
     const min = Math.min(...pts);

@@ -24,6 +24,14 @@ npx arc-ng add stats-overview
 npx arc-ng login <license-key>
 ```
 
+### Your edits are safe
+
+`init` and `add` never replace an existing file that differs from the registry. Those files are kept and listed in the output. Pass `--overwrite` to replace them:
+
+```bash
+npx arc-ng add stats-overview --overwrite
+```
+
 ## Free vs Pro Registry
 
 - **Free blocks & UI primitives (MIT):** Bundled with this package so `init`, `list`, and `add <free-block>` work offline out of the box.

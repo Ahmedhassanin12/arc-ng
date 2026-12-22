@@ -309,23 +309,30 @@ function inferDefaultType(arg: string | undefined): string {
   return 'unknown';
 }
 
+/**
+ * Matches the specifier of real top-level `import … from` / `export … from`
+ * statements. Anchored to column 0 so `@example` code inside JSDoc is ignored.
+ */
+const MODULE_SPECIFIER_RE = /^(?:import|export)\s[^;'"]*?from\s+['"]([^'"]+)['"]/gm;
+
 function detectUiDependencies(contents: readonly string[], selfName: string): string[] {
   const deps = new Set<string>();
-  const re = /from\s+['"]@arc-ng\/ui\/([a-z0-9-]+)['"]/g;
   for (const content of contents) {
-    for (const m of content.matchAll(re)) {
-      if (m[1] !== selfName) deps.add(m[1]);
+    for (const m of content.matchAll(MODULE_SPECIFIER_RE)) {
+      const ui = m[1].match(/^@arc-ng\/ui\/([a-z0-9-]+)$/);
+      if (ui && ui[1] !== selfName) deps.add(ui[1]);
     }
   }
   return [...deps].sort();
 }
 
-function detectNpmDependencies(contents: readonly string[]): string[] {
+/** Lists the npm packages imported by the given sources (Angular and Arc-NG excluded). */
+export function detectNpmDependencies(contents: readonly string[]): string[] {
   const deps = new Set<string>();
-  const re = /from\s+['"]((?:@[^/'"]+\/[^/'"]+)|[^./'"][^/'"]*)[^'"]*['"]/g;
   for (const content of contents) {
-    for (const m of content.matchAll(re)) {
-      const pkg = m[1];
+    for (const m of content.matchAll(MODULE_SPECIFIER_RE)) {
+      const pkg = m[1].match(/^(?:@[^/]+\/[^/]+|[^./][^/]*)/)?.[0];
+      if (!pkg) continue;
       if (
         pkg.startsWith('@angular/core') ||
         pkg.startsWith('@angular/common') ||
@@ -339,6 +346,22 @@ function detectNpmDependencies(contents: readonly string[]): string[] {
     }
   }
   return [...deps].sort();
+}
+
+/** Fails the build when a registry entry asks users to install a package this repo does not use. */
+function assertKnownNpmDependencies(root: string, entries: ReadonlyMap<string, readonly string[]>): void {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+    readonly dependencies?: Readonly<Record<string, string>>;
+  };
+  const known = new Set(Object.keys(pkg.dependencies ?? {}));
+  for (const [name, deps] of entries) {
+    const unknown = deps.filter((dep) => !known.has(dep));
+    if (unknown.length > 0) {
+      throw new Error(
+        `Registry entry "${name}" lists npm packages missing from the root package.json dependencies: ${unknown.join(', ')}.`,
+      );
+    }
+  }
 }
 
 function readBlocksFromDir(blocksRoot: string, expectedTier: BlockTier): RegistryEntry[] {
@@ -531,6 +554,13 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
     }
   }
   uiEntries.sort((a, b) => a.name.localeCompare(b.name));
+  assertKnownNpmDependencies(
+    root,
+    new Map([
+      ...uiEntries.map((u) => [`ui/${u.name}`, u.npmDependencies] as const),
+      ...freeBlockEntries.map((b) => [b.name, b.dependencies.npm] as const),
+    ]),
+  );
 
   // 3. Tokens -> registry/public/tokens.json
   const tokensPath = join(root, 'projects', 'ui', 'src', 'styles', 'tokens.css');

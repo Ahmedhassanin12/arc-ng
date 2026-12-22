@@ -79,7 +79,7 @@ describe('ArcStatsOverview', () => {
     expect(el.querySelector('arc-segmented')).toBeNull();
   });
 
-  it('supports period switching via click and keyboard interaction', () => {
+  it('supports period switching via click and arrow keys', () => {
     const fixture = TestBed.createComponent(ArcStatsOverview<'7d' | '30d'>);
     fixture.componentRef.setInput('stats', SAMPLE_STATS);
     fixture.componentRef.setInput('periods', [
@@ -99,6 +99,43 @@ describe('ArcStatsOverview', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.period()).toBe('30d');
     expect(radios[1].getAttribute('aria-checked')).toBe('true');
+
+    radios[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.period()).toBe('7d');
+  });
+
+  it('keeps the period switcher keyboard reachable when no period is set', () => {
+    const fixture = TestBed.createComponent(ArcStatsOverview<'7d' | '30d'>);
+    fixture.componentRef.setInput('stats', SAMPLE_STATS);
+    fixture.componentRef.setInput('periods', [
+      { value: '7d', label: '7 days' },
+      { value: '30d', label: '30 days' },
+    ]);
+    fixture.detectChanges();
+
+    const radios = [...fixture.nativeElement.querySelectorAll('[role="radio"]')] as HTMLButtonElement[];
+    expect(radios.map((r) => r.tabIndex)).toEqual([0, -1]);
+  });
+
+  it('renders a metric without trend data and matches sparkline tone to the delta badge', () => {
+    const fixture = TestBed.createComponent(ArcStatsOverview);
+    fixture.componentRef.setInput('stats', [
+      { id: 'new', label: 'New metric', value: 1, delta: 0.1, trend: [] },
+      ...SAMPLE_STATS,
+    ]);
+    fixture.detectChanges();
+
+    const tones = [...fixture.nativeElement.querySelectorAll('arc-sparkline stop:first-child')].map(
+      (s: Element) => s.getAttribute('stop-color'),
+    );
+    expect(tones).toEqual([
+      'var(--success)',
+      'var(--success)',
+      'var(--primary)',
+      'var(--danger)',
+      'var(--success)',
+    ]);
   });
 
   it('renders loading skeleton cards when loading is true', () => {
