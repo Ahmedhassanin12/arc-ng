@@ -965,6 +965,7 @@
           "button",
           "copy-button",
           "dropdown-menu",
+          "tooltip",
           "utils"
         ]
       },
@@ -1264,6 +1265,36 @@
           "description": "Disables Save while persisting changes."
         },
         {
+          "name": "inviting",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Set to `true` in the `inviteMember` handler while the invite is being sent."
+        },
+        {
+          "name": "inviteErrorMessage",
+          "kind": "input",
+          "required": false,
+          "type": "string | null",
+          "description": "Why the last invite failed. The typed email is kept. Clear it before sending again."
+        },
+        {
+          "name": "deleting",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Set to `true` in the `deleteWorkspace` handler while deleting. The dialog stays open until it is `false` again. Without it, the dialog closes at once."
+        },
+        {
+          "name": "deleteErrorMessage",
+          "kind": "input",
+          "required": false,
+          "type": "string | null",
+          "description": "Why deleting failed. The dialog stays open to try again. Clear it before deleting again."
+        },
+        {
           "name": "loading",
           "kind": "input",
           "required": false,
@@ -1324,8 +1355,11 @@
       "category": "ai",
       "preview": "previews/suggested-prompts.png",
       "dependencies": {
-        "npm": [],
+        "npm": [
+          "@ng-icons/core"
+        ],
         "ui": [
+          "button",
           "segmented",
           "skeleton",
           "utils"
@@ -1354,6 +1388,14 @@
           "required": true,
           "type": "readonly SuggestedPrompt[]",
           "description": "Prompts to offer. Four to six work best."
+        },
+        {
+          "name": "layout",
+          "kind": "input",
+          "required": false,
+          "type": "'grid' | 'chips'",
+          "defaultValue": "'grid'",
+          "description": "`'grid'` shows the full prompts. `'chips'` takes less room, for example under a composer."
         },
         {
           "name": "topics",
@@ -1428,7 +1470,7 @@
           "utils"
         ]
       },
-      "example": "<arc-team-members\n  title=\"Team members\"\n  [members]=\"members()\"\n  [seatLimit]=\"10\"\n  (memberInvite)=\"onInvite($event)\"\n  (roleChange)=\"onRoleChange($event)\"\n  (memberRemove)=\"onRemove($event)\" />",
+      "example": "<arc-team-members\n  title=\"Team members\"\n  [members]=\"members()\"\n  [seatLimit]=\"10\"\n  [inviting]=\"inviting()\"\n  [inviteErrorMessage]=\"inviteError()\"\n  (memberInvite)=\"onInvite($event)\"\n  (roleChange)=\"onRoleChange($event)\"\n  (memberRemove)=\"onRemove($event)\" />",
       "api": [
         {
           "name": "title",
@@ -1482,6 +1524,21 @@
           "type": "string",
           "defaultValue": "'Invite teammates to collaborate in this workspace.'",
           "description": "Supporting message shown when `members` is empty."
+        },
+        {
+          "name": "inviting",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Set to `true` in the `memberInvite` handler while the invite is being sent. The dialog stays open until it is `false` again. Without it, the dialog closes at once."
+        },
+        {
+          "name": "inviteErrorMessage",
+          "kind": "input",
+          "required": false,
+          "type": "string | null",
+          "description": "Why the last invite failed. The dialog stays open and keeps what was typed. Clear it before sending again."
         },
         {
           "name": "memberInvite",
@@ -1676,6 +1733,7 @@
         ],
         "ui": [
           "button",
+          "popover",
           "skeleton",
           "utils"
         ]
@@ -1750,6 +1808,14 @@
           "type": "string",
           "defaultValue": "'Nothing used yet.'",
           "description": "Text shown when nothing is used yet."
+        },
+        {
+          "name": "compact",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Shows only a ring with the percentage. It opens the rest, for example in a composer."
         },
         {
           "name": "loading",

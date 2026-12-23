@@ -28,11 +28,20 @@ const LOCK = 'arc-ng.lock.json';
 const EDIT = '\n// my edit\n';
 const NEWER = '\n/* newer version */\n';
 
+const application = (root, ...styles) => ({
+  projectType: 'application',
+  root,
+  sourceRoot: root ? `${root}/src` : 'src',
+  architect: { build: { options: { styles } } },
+});
+const workspace = (projects) => JSON.stringify({ version: 1, projects }, null, 2) + '\n';
+
 function createApp(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'arc-ng-cli-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   mkdirSync(join(cwd, 'src'));
-  writeFileSync(join(cwd, 'angular.json'), '{}');
+  writeFileSync(join(cwd, 'angular.json'), workspace({ app: application('', 'src/styles.css') }));
+  writeFileSync(join(cwd, 'src/styles.css'), '');
   writeFileSync(join(cwd, 'package.json'), '{}');
   // Keeps the tests away from the real home folder and any saved license key.
   const home = join(cwd, 'home');
@@ -53,6 +62,10 @@ function createApp(t) {
     edit: (f) => appendFileSync(join(cwd, f), EDIT),
     remove: (f) => rmSync(join(cwd, f), { recursive: true }),
     has: (f) => existsSync(join(cwd, f)),
+    write: (f, content) => {
+      mkdirSync(join(cwd, f, '..'), { recursive: true });
+      writeFileSync(join(cwd, f), content);
+    },
   };
 }
 
@@ -104,6 +117,109 @@ test('add installs a single component with what it needs, and list shows it', (t
   assert.ok(app.has('src/app/ui/helm/button/src/index.ts'));
   assert.match(app.read(BARREL), /dialog/);
   assert.match(app.run('list'), /Components, all free \(28\)[\s\S]*dialog/);
+});
+
+const IMPORTS = '@import "tailwindcss";\n@import "./arc-tokens.css";\n';
+
+test('init sets up the stylesheet the app loads, once', (t) => {
+  const app = createApp(t);
+  app.write('src/styles.css', 'body { margin: 0; }\n');
+  app.run('init');
+  app.run('init');
+  assert.equal(app.read('src/styles.css'), IMPORTS + 'body { margin: 0; }\n');
+});
+
+test('init keeps an existing Tailwind import and puts the tokens after it', (t) => {
+  const app = createApp(t);
+  for (const existing of ["@import 'tailwindcss';", '@import "tailwindcss" source("../lib");', '@import url("tailwindcss");']) {
+    app.write('src/styles.css', `/* @import "tailwindcss"; */\n${existing}\n\nbody { margin: 0; }\n`);
+    app.run('init');
+    assert.equal(
+      app.read('src/styles.css'),
+      `/* @import "tailwindcss"; */\n${existing}\n@import "./arc-tokens.css";\n\nbody { margin: 0; }\n`,
+    );
+  }
+});
+
+test('init gives a Sass app its own stylesheet and adds it to angular.json', (t) => {
+  const app = createApp(t);
+  app.write('angular.json', workspace({ app: application('', 'src/styles.scss') }));
+  app.write('src/styles.scss', '@use "tailwindcss";\n$brand: red;\n');
+  const output = app.run('init');
+  app.run('init');
+
+  assert.equal(app.read('src/arc-ng.css'), IMPORTS);
+  assert.equal(app.read('src/styles.scss'), '@use "tailwindcss";\n$brand: red;\n');
+  assert.ok(!app.has('src/styles.css') || app.read('src/styles.css') === '');
+  assert.equal(app.read('angular.json'), workspace({ app: application('', 'src/arc-ng.css', 'src/styles.scss') }));
+  assert.match(output, /Remove the Tailwind import from src\/styles\.scss/);
+});
+
+test('init leaves an angular.json with comments alone and says what to add', (t) => {
+  const app = createApp(t);
+  const json = '// ours\n' + workspace({ app: application('', 'src/styles.scss') }).replace('"version": 1,', '"version": 1, /* https://x */');
+  app.write('angular.json', json);
+  app.write('src/styles.scss', '');
+  assert.match(app.run('init'), /Add "src\/arc-ng\.css" as the first entry of "styles"/);
+  assert.equal(app.read('angular.json'), json);
+});
+
+test('init asks which application to set up, and installs into it', (t) => {
+  const app = createApp(t);
+  const projects = { shop: application('apps/shop', 'apps/shop/src/styles.css'), admin: application('apps/admin', 'apps/admin/src/styles.css') };
+  app.write('angular.json', workspace(projects));
+  app.write('apps/admin/src/styles.css', '');
+  const { status, stderr } = app.spawn('init');
+  assert.equal(status, 1);
+  assert.match(stderr, /shop, admin.*--project/);
+  assert.ok(!app.has('.arc-ng.json') && !app.has('.postcssrc.json'));
+  assert.match(app.spawn('init', '--project', 'nope').stderr, /no application "nope"/);
+
+  app.run('init', '--project=admin');
+  app.run('add', 'badge');
+  assert.equal(app.read('apps/admin/src/styles.css'), IMPORTS);
+  assert.ok(app.has('apps/admin/src/app/ui/helm/badge/src/index.ts'));
+});
+
+test('add installs every name it is given, or nothing if one is wrong', (t) => {
+  const app = createApp(t);
+  app.run('init');
+  assert.equal(app.spawn('add', 'badge', 'nope').status, 1);
+  assert.ok(!app.has('src/app/ui'));
+
+  app.run('add', 'badge', 'tooltip', 'stats-overview');
+  assert.ok(app.has(BLOCK));
+  for (const name of ['badge', 'tooltip']) assert.ok(app.has(`src/app/ui/helm/${name}/src/index.ts`), name);
+});
+
+test('add --dry-run lists the files and writes nothing', (t) => {
+  const app = createApp(t);
+  app.run('init');
+  const before = [TOKENS, LOCK].map(app.read);
+  const output = app.run('add', 'stats-overview', '--dry-run');
+  assert.ok(output.includes(`+ ${BLOCK}`));
+  assert.match(output, /Would install from npm:[\s\S]*@spartan-ng\/brain/);
+  assert.ok(!app.has('src/app'));
+  assert.deepEqual([TOKENS, LOCK].map(app.read), before);
+});
+
+test('options that are unknown or do not apply stop the command', (t) => {
+  const app = createApp(t);
+  assert.match(app.spawn('add', 'badge', '--dryrun').stderr, /Unknown option "--dryrun"/);
+  assert.match(app.spawn('add', 'badge', '--cwd').stderr, /--cwd needs a value/);
+  assert.match(app.spawn('init', '--dry-run').stderr, /not with "init"/);
+  assert.ok(!app.has('src/app') && !app.has('.postcssrc.json'));
+  assert.match(app.run('add', '--help'), /Usage:/);
+});
+
+test('update can be limited to one component', (t) => {
+  const app = createInstalledApp(t);
+  const registry = createNewerRegistry(t, 'ui/count-up', 'ui/skeleton');
+  app.run('update', 'skeleton', '--registry', registry);
+  assert.ok(app.read(SKELETON).includes(NEWER));
+  assert.ok(!app.read(COUNT_UP).includes(NEWER));
+  assert.match(app.spawn('update', 'slider').stderr, /"slider" is not installed/);
+  assert.match(app.spawn('update', 'nope').stderr, /"nope" not found/);
 });
 
 test('add --overwrite replaces edited files, wherever the flag is placed', (t) => {
@@ -231,15 +347,30 @@ test('warns about installed packages outside the supported range', (t) => {
   }
 });
 
-/** Replaces the license service: accepts "good-key" and echoes every key it is asked about. */
+/**
+ * Replaces the license service and sets the Pro product to 42. "good-key" was sold for it,
+ * "other-key" for another shop's product. Echoes every key it is asked about.
+ */
 function stubLicenseService(app) {
   const stub = join(app.cwd, 'stub-license.mjs');
   writeFileSync(
     stub,
-    `globalThis.fetch = async (_url, { body }) => {
+    `import { registerHooks } from 'node:module';
+    registerHooks({
+      load(url, context, next) {
+        const result = next(url, context);
+        if (!url.endsWith('/dist/license.js')) return result;
+        return { ...result, source: String(result.source).replace('LICENSE_PRODUCT_IDS = []', 'LICENSE_PRODUCT_IDS = [42]') };
+      },
+    });
+    globalThis.fetch = async (_url, { body }) => {
       const key = new URLSearchParams(body).get('license_key');
       console.log('checked ' + key);
-      return { ok: true, status: 200, json: async () => ({ valid: key === 'good-key', error: 'unknown key' }) };
+      return { ok: true, status: 200, json: async () => ({
+        valid: key === 'good-key' || key === 'other-key',
+        error: 'unknown key',
+        meta: { product_id: key === 'good-key' ? 42 : 7 },
+      }) };
     };`,
   );
   app.env.NODE_OPTIONS = `--import=${pathToFileURL(stub).href}`;
@@ -267,6 +398,15 @@ test('a rejected key is not saved', (t) => {
   const app = createApp(t);
   stubLicenseService(app);
   assert.equal(app.spawn('login', 'bad-key').status, 1);
+  assert.ok(!app.has(CREDENTIALS));
+});
+
+test('a key for another product is refused, and so is every key before Pro is on sale', (t) => {
+  const app = createApp(t);
+  assert.match(app.spawn('login', 'good-key').stderr, /not on sale yet/);
+  stubLicenseService(app);
+  assert.match(app.spawn('login', 'other-key').stderr, /another product/);
+  assert.match(app.spawn('add', 'data-table', '--key', 'other-key').stderr, /another product/);
   assert.ok(!app.has(CREDENTIALS));
 });
 

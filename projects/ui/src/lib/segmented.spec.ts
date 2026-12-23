@@ -30,4 +30,21 @@ describe('ArcSegmented', () => {
     expect([...el.querySelectorAll('button')].map((r) => r.tabIndex)).toEqual([-1, 0]);
     expect(el.querySelector('[aria-hidden="true"]')?.classList.contains('invisible')).toBe(false);
   });
+
+  it('follows the reading direction with the left and right arrows', () => {
+    const fixture = TestBed.createComponent(ArcSegmented);
+    fixture.componentRef.setInput('options', [...OPTIONS, { value: 'c', label: 'C' }]);
+    fixture.componentRef.setInput('value', 'a');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const press = (key: string) => {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      return fixture.componentInstance.value();
+    };
+
+    expect(press('ArrowRight')).toBe('b');
+    el.style.direction = 'rtl';
+    expect(press('ArrowLeft')).toBe('c');
+    expect(press('ArrowRight')).toBe('b');
+  });
 });

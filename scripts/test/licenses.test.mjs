@@ -24,3 +24,7 @@ test('packages that ship Spartan code carry its copyright notice', () => {
     assert.ok(JSON.parse(read(`${dir}/package.json`)).files.includes('THIRD_PARTY_NOTICES.md'), dir);
   }
 });
+
+test('the CLI and MCP server check license keys in the same way', () => {
+  assert.equal(read('projects/mcp/src/license.ts'), read('projects/cli/src/license.ts'));
+});

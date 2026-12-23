@@ -33,9 +33,9 @@ export interface SegmentOption<T extends string = string> {
     <span
       aria-hidden="true"
       [class.invisible]="!hasSelection()"
-      class="absolute inset-y-0.5 left-0.5 rounded-sm bg-accent transition-transform duration-(--duration-base) ease-out"
+      class="absolute inset-y-0.5 start-0.5 translate-x-(--arc-segment) rounded-sm bg-accent transition-transform duration-(--duration-base) ease-out rtl:-translate-x-(--arc-segment)"
       [style.width]="'calc((100% - 0.25rem) / ' + options().length + ')'"
-      [style.transform]="'translateX(' + selectedIndex() * 100 + '%)'"
+      [style.--arc-segment]="selectedIndex() * 100 + '%'"
     ></span>
     @for (opt of options(); track opt.value; let i = $index) {
       <button
@@ -76,10 +76,12 @@ export class ArcSegmented<T extends string = string> {
   protected onKeydown(e: KeyboardEvent) {
     const n = this.options().length;
     const i = this.selectedIndex();
+    const rtl = getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl';
+    const [forward, back] = rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
     const next =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
+      e.key === forward || e.key === 'ArrowDown'
         ? (i + 1) % n
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+        : e.key === back || e.key === 'ArrowUp'
           ? (i - 1 + n) % n
           : e.key === 'Home'
             ? 0
