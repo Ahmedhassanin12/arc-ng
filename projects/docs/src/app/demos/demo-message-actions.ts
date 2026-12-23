@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { ArcCopyButton, HlmButtonImports } from '@arc-ng/ui';
+import { ArcCopyButton, HlmButtonImports, HlmTooltipImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideChevronRight, lucideRefreshCw, lucideThumbsDown, lucideThumbsUp } from '@ng-icons/lucide';
 
@@ -13,13 +13,14 @@ const DRAFTS = [
 @Component({
   selector: 'app-demo-message-actions',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcCopyButton, HlmButtonImports, NgIcon],
+  imports: [ArcCopyButton, HlmButtonImports, HlmTooltipImports, NgIcon],
   providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucideRefreshCw, lucideThumbsDown, lucideThumbsUp })],
   host: { class: 'block min-w-0' },
   template: `
-    <section class="mx-auto max-w-2xl rounded-lg border bg-card p-5" aria-label="Demo reply">
+    <section class="mx-auto max-w-2xl" aria-label="Demo reply">
+      <p class="ms-auto mb-6 w-fit rounded-xl bg-accent px-4 py-2.5 text-base/7">Why did churn go up?</p>
       <p class="min-h-28 text-base/7 sm:min-h-14" aria-live="polite">{{ draft() }}</p>
-      <div class="mt-3 flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+      <div class="mt-2 -ms-2 flex flex-wrap items-center gap-0.5 text-sm text-muted-foreground">
         <button hlmBtn variant="ghost" size="icon-sm" type="button" aria-label="Earlier draft" [disabled]="page() === 0" (click)="page.set(page() - 1)">
           <ng-icon name="lucideChevronLeft" aria-hidden="true" />
         </button>
@@ -27,17 +28,17 @@ const DRAFTS = [
         <button hlmBtn variant="ghost" size="icon-sm" type="button" aria-label="Later draft" [disabled]="page() === written() - 1" (click)="page.set(page() + 1)">
           <ng-icon name="lucideChevronRight" aria-hidden="true" />
         </button>
-        <arc-copy-button [value]="draft()" variant="ghost" size="icon" ariaLabel="Copy the reply" />
-        <button hlmBtn variant="ghost" size="icon" type="button" aria-label="Write another draft" [disabled]="written() === total" (click)="another()">
+        <arc-copy-button [value]="draft()" variant="ghost" size="icon" class="[&_button]:size-8" ariaLabel="Copy the reply" hlmTooltip="Copy" />
+        <button hlmBtn variant="ghost" size="icon-sm" type="button" hlmTooltip="Write another draft" aria-label="Write another draft" [disabled]="written() === total" (click)="another()">
           <ng-icon name="lucideRefreshCw" aria-hidden="true" />
         </button>
-        <button hlmBtn variant="ghost" size="icon" type="button" aria-label="Good reply" [attr.aria-pressed]="vote() === 'good'" [class.text-primary]="vote() === 'good'" (click)="cast('good')">
+        <button hlmBtn variant="ghost" size="icon-sm" type="button" hlmTooltip="Good reply" aria-label="Good reply" [attr.aria-pressed]="vote() === 'good'" [class]="vote() === 'good' ? 'bg-accent text-primary' : ''" (click)="cast('good')">
           <ng-icon name="lucideThumbsUp" aria-hidden="true" />
         </button>
-        <button hlmBtn variant="ghost" size="icon" type="button" aria-label="Bad reply" [attr.aria-pressed]="vote() === 'bad'" [class.text-primary]="vote() === 'bad'" (click)="cast('bad')">
+        <button hlmBtn variant="ghost" size="icon-sm" type="button" hlmTooltip="Bad reply" aria-label="Bad reply" [attr.aria-pressed]="vote() === 'bad'" [class]="vote() === 'bad' ? 'bg-accent text-primary' : ''" (click)="cast('bad')">
           <ng-icon name="lucideThumbsDown" aria-hidden="true" />
         </button>
-        <span role="status">{{ vote() ? 'Thanks for telling us' : '' }}</span>
+        <span class="ms-2" role="status">{{ vote() ? 'Thanks for telling us' : '' }}</span>
       </div>
     </section>
   `,

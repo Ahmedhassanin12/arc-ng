@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { HlmButtonImports, HlmTabsImports } from '@arc-ng/ui';
+import { HlmButtonImports, HlmSelectImports, HlmTabsImports } from '@arc-ng/ui';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 import { ApiTable } from '../shared/api-table';
+import { ComponentExample } from '../shared/component-example';
 import { CodeBlock } from '../shared/code-block';
 import { InstallCommand } from '../shared/install-command';
 import { PreviewFrame } from '../shared/preview-frame';
 import { TierBadge } from '../shared/tier-badge';
-import { SiteSidebar } from '../shell/site-sidebar';
-import type { ItemDetail, ItemKind } from '../site-content';
-import { findItem, itemPath } from '../site-data';
+import type { ItemDetail, ItemExample, ItemKind } from '../site-content';
+import { findItem, itemPath, itemsOf } from '../site-data';
 import { NotFound } from './not-found';
 
 /** Page of one component or block. */
@@ -19,28 +21,55 @@ import { NotFound } from './not-found';
   imports: [
     ApiTable,
     CodeBlock,
+    ComponentExample,
     HlmButtonImports,
+    HlmSelectImports,
     HlmTabsImports,
     InstallCommand,
+    NgIcon,
     NotFound,
     PreviewFrame,
     RouterLink,
-    SiteSidebar,
     TierBadge,
   ],
+  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
   template: `
     @let item = this.item();
     @let detail = this.detail();
     @if (item && detail && item.kind === kind()) {
-      <div class="site-container flex gap-10">
-        <app-site-sidebar />
-        <article class="grid min-w-0 flex-1 gap-12 py-8 lg:py-12">
+      <div class="flex gap-10">
+        <article class="grid min-w-0 flex-1 gap-12 py-8 lg:py-10">
           <header>
+            <div class="mb-6 flex items-center justify-between gap-4 text-sm">
+              <nav aria-label="Breadcrumb">
+                <ol class="flex items-center gap-2 text-muted-foreground">
+                  <li><a [routerLink]="'/' + kind() + 's'" class="site-nav-link">{{ kind() === 'block' ? 'Blocks' : 'Components' }}</a></li>
+                  <li class="flex items-center gap-2"><ng-icon name="lucideChevronRight" class="size-4" aria-hidden="true" />{{ item.category }}</li>
+                </ol>
+              </nav>
+              <!-- A missing neighbour keeps its place, so the other button never moves. -->
+              <div class="flex gap-1">
+                @if (neighbours().previous; as other) {
+                  <a hlmBtn variant="outline" size="icon" [routerLink]="path(other)" [attr.aria-label]="'Previous: ' + other.title" [title]="other.title">
+                    <ng-icon name="lucideChevronLeft" aria-hidden="true" />
+                  </a>
+                } @else {
+                  <span class="size-9"></span>
+                }
+                @if (neighbours().next; as other) {
+                  <a hlmBtn variant="outline" size="icon" [routerLink]="path(other)" [attr.aria-label]="'Next: ' + other.title" [title]="other.title">
+                    <ng-icon name="lucideChevronRight" aria-hidden="true" />
+                  </a>
+                } @else {
+                  <span class="size-9"></span>
+                }
+              </div>
+            </div>
             <div class="flex items-center gap-3">
-              <h1 class="text-figure font-semibold">{{ item.title }}</h1>
+              <h1 class="text-display font-semibold">{{ item.title }}</h1>
               <app-tier-badge [tier]="item.tier" />
             </div>
-            <p class="mt-2 max-w-[68ch] text-base/7 text-muted-foreground">{{ detail.description }}</p>
+            <p class="mt-3 max-w-[60ch] text-base/7 text-muted-foreground">{{ detail.description }}</p>
             <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
               <app-install-command [command]="command()" />
               <a [href]="markdownPath()" class="site-link text-sm">View as Markdown</a>
@@ -48,11 +77,12 @@ import { NotFound } from './not-found';
           </header>
 
           <hlm-tabs tab="preview" class="block min-w-0">
-            <hlm-tabs-list aria-label="Preview or code">
+            <!-- The preview draws its own controls at the other end of this row. -->
+            <hlm-tabs-list aria-label="Preview or code" class="relative z-10">
               <button hlmTabsTrigger="preview" type="button">Preview</button>
               <button hlmTabsTrigger="code" type="button">Code</button>
             </hlm-tabs-list>
-            <div hlmTabsContent="preview" class="mt-4">
+            <div hlmTabsContent="preview" class="-mt-9 pointer-coarse:-mt-12">
               <app-preview-frame [name]="item.name" [title]="item.title" />
               @if (item.tier === 'pro') {
                 <p class="mt-3 text-sm text-muted-foreground">
@@ -60,23 +90,24 @@ import { NotFound } from './not-found';
                 </p>
               }
             </div>
-            <div hlmTabsContent="code" class="mt-4 min-h-104">
+            <div hlmTabsContent="code" class="mt-3 min-h-104">
               @if (file(); as open) {
-                @if (detail.files.length > 1) {
-                  <label class="mb-3 flex flex-wrap items-center gap-2 text-sm">
-                    File
-                    <select
-                      class="h-9 max-w-full rounded-md border border-input bg-card px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      (change)="openFile($event)"
-                    >
-                      @for (option of detail.files; track option.path; let i = $index) {
-                        <option [value]="i" [selected]="option === open">{{ option.path }}</option>
-                      }
-                    </select>
-                    <span class="text-muted-foreground">{{ detail.files.length }} files</span>
-                  </label>
-                }
-                <app-code-block [code]="open.content" language="ts" [label]="open.path" [limitHeight]="true" />
+                <app-code-block [code]="open.content" language="ts" [label]="open.path" [limitHeight]="true">
+                  @if (detail.files.length > 1) {
+                    <hlm-select codeTitle [value]="open.path" (valueChange)="openFile($event)">
+                      <hlm-select-trigger size="sm" class="max-w-full border-0 bg-transparent font-mono" aria-label="File">
+                        <hlm-select-value />
+                      </hlm-select-trigger>
+                      <hlm-select-content *hlmSelectPortal class="w-auto font-mono">
+                        <hlm-select-group>
+                          @for (option of detail.files; track option.path) {
+                            <hlm-select-item [value]="option.path">{{ option.path }}</hlm-select-item>
+                          }
+                        </hlm-select-group>
+                      </hlm-select-content>
+                    </hlm-select>
+                  }
+                </app-code-block>
               } @else {
                 <div class="grid min-h-104 place-content-center justify-items-start gap-4 rounded-lg border bg-card p-6 sm:justify-items-center sm:text-center">
                   <h2 class="text-xl font-semibold">The code comes with Pro</h2>
@@ -89,31 +120,37 @@ import { NotFound } from './not-found';
             </div>
           </hlm-tabs>
 
-          @if (detail.usage) {
+          @if (examples().length) {
+            <section class="grid min-w-0 gap-10" aria-labelledby="examples">
+              <div>
+                <h2 id="examples" class="scroll-mt-32 lg:scroll-mt-20 text-xl font-semibold">Examples</h2>
+                <p class="mt-2 max-w-[68ch] text-sm/6 text-muted-foreground">
+                  Every case works here. In your app, import from <code class="text-foreground">src/app/ui</code> instead of
+                  <code class="text-foreground">&#64;arc-ng/ui</code>.
+                </p>
+              </div>
+              @for (example of examples(); track example.id) {
+                <app-component-example [example]="example" />
+              }
+            </section>
+          } @else if (detail.usage) {
             <section class="min-w-0" aria-labelledby="usage">
               <h2 id="usage" class="text-xl font-semibold">Usage</h2>
-              @if (item.kind === 'component') {
-                <p class="mt-2 mb-4 max-w-[68ch] text-sm/6 text-muted-foreground">
-                  The code of the preview above. After you add it to your app, import from
-                  <code class="text-foreground">src/app/ui</code> instead of <code class="text-foreground">&#64;arc-ng/ui</code>.
-                </p>
-              } @else {
-                <p class="mt-2 mb-4 max-w-[68ch] text-sm/6 text-muted-foreground">
-                  The block gets all its data from you and tells you what people do.
-                </p>
-              }
+              <p class="mt-2 mb-4 max-w-[68ch] text-sm/6 text-muted-foreground">
+                The block gets all its data from you and tells you what people do.
+              </p>
               <app-code-block [code]="detail.usage" [language]="detail.usageLanguage" />
             </section>
           }
 
           <section class="min-w-0" aria-labelledby="api">
-            <h2 id="api" class="mb-4 text-xl font-semibold">Inputs and outputs</h2>
+            <h2 id="api" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-xl font-semibold">Inputs and outputs</h2>
             <app-api-table [parts]="detail.api" />
           </section>
 
           @if (detail.keyboard.length) {
             <section aria-labelledby="keyboard">
-              <h2 id="keyboard" class="mb-4 text-xl font-semibold">Keyboard</h2>
+              <h2 id="keyboard" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-xl font-semibold">Keyboard</h2>
               <table class="w-full max-w-3xl text-sm">
                 <thead class="text-muted-foreground">
                   <tr class="border-b">
@@ -134,7 +171,7 @@ import { NotFound } from './not-found';
           }
 
           <section aria-labelledby="accessibility">
-            <h2 id="accessibility" class="mb-4 text-xl font-semibold">Accessibility</h2>
+            <h2 id="accessibility" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-xl font-semibold">Accessibility</h2>
             <ul class="max-w-[68ch] list-disc space-y-2 ps-5 text-base/7">
               @for (note of detail.accessibility; track note) {
                 <li>{{ note }}</li>
@@ -178,6 +215,16 @@ import { NotFound } from './not-found';
             </ul>
           </section>
         </article>
+        @if (examples().length) {
+          <nav aria-label="On this page" class="sticky top-14 hidden h-fit max-h-[calc(100dvh-3.5rem)] w-44 shrink-0 overflow-y-auto py-10 text-sm xl:block">
+            <h2 class="font-medium">On this page</h2>
+            <ul class="mt-3 grid gap-2">
+              @for (entry of contents(); track entry.id) {
+                <li [class.ps-3]="entry.nested"><a [routerLink]="[]" [fragment]="entry.id" class="site-nav-link">{{ entry.title }}</a></li>
+              }
+            </ul>
+          </nav>
+        }
       </div>
     } @else {
       <app-not-found />
@@ -191,6 +238,8 @@ export class ItemPage {
   readonly kind = input.required<ItemKind>();
   /** Reference content, loaded by the route. */
   readonly detail = input<ItemDetail | null>(null);
+  /** Every case of a component, loaded by the route. Empty for blocks. */
+  readonly examples = input<readonly ItemExample[]>([]);
 
   protected readonly item = computed(() => findItem(this.slug()));
   protected readonly command = computed(() => `npx arc-ng add ${this.slug()}`);
@@ -202,6 +251,18 @@ export class ItemPage {
   });
   protected readonly related = computed(() => this.resolve(this.detail()?.related));
   protected readonly dependencies = computed(() => this.resolve(this.detail()?.dependencies.ui));
+  protected readonly neighbours = computed(() => {
+    const items = itemsOf(this.kind());
+    const index = items.findIndex((item) => item.name === this.slug());
+    return { previous: items[index - 1], next: items[index + 1] };
+  });
+  protected readonly contents = computed(() => [
+    { id: 'examples', title: 'Examples', nested: false },
+    ...this.examples().map(({ id, title }) => ({ id, title, nested: true })),
+    { id: 'api', title: 'Inputs and outputs', nested: false },
+    ...(this.detail()?.keyboard.length ? [{ id: 'keyboard', title: 'Keyboard', nested: false }] : []),
+    { id: 'accessibility', title: 'Accessibility', nested: false },
+  ]);
   protected readonly path = itemPath;
 
   constructor() {
@@ -212,8 +273,9 @@ export class ItemPage {
     });
   }
 
-  protected openFile(event: Event): void {
-    this.file.set(this.detail()?.files[Number((event.target as HTMLSelectElement).value)]);
+  protected openFile(path: string | null | undefined): void {
+    const file = this.detail()?.files.find((option) => option.path === path);
+    if (file) this.file.set(file);
   }
 
   private resolve(names: readonly string[] = []) {

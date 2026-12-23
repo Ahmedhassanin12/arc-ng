@@ -17,9 +17,9 @@ const OPENS_BELOW: ReadonlySet<string> = new Set(['date-picker', 'dropdown-menu'
     @if (template(); as component) {
       <ng-container [ngComponentOutlet]="component" />
     } @else if (item()?.kind === 'block') {
-      <main class="p-4 sm:p-6"><app-block-preview [slug]="name()" /></main>
+      <main class="grid min-h-104 items-center bg-muted p-4 sm:p-8"><app-block-preview class="mx-auto w-full max-w-5xl" [slug]="name()" /></main>
     } @else if (item()) {
-      <main class="flex min-h-104 justify-center p-6" [class.items-center]="!opensBelow()">
+      <main class="flex min-h-104 justify-center bg-muted p-6" [class.items-center]="!opensBelow()">
         <app-component-preview [name]="name()" />
       </main>
     }

@@ -12,8 +12,13 @@ import {
   HlmBadgeImports,
   HlmButtonImports,
   HlmCardImports,
+  HlmDropdownMenuImports,
+  HlmInputGroupImports,
   HlmInputImports,
+  HlmSelectImports,
 } from '@arc-ng/ui';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideEllipsis, lucideMail, lucideSearch, lucideUserMinus } from '@ng-icons/lucide';
 
 export type TeamRole = 'Owner' | 'Admin' | 'Editor' | 'Viewer';
 export interface TeamMember {
@@ -67,7 +72,18 @@ const DEMO_TEAM: readonly TeamMember[] = [
 @Component({
   selector: 'app-demo-team-members',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmAvatarImports, HlmBadgeImports, HlmButtonImports, HlmCardImports, HlmInputImports],
+  imports: [
+    HlmAvatarImports,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmCardImports,
+    HlmDropdownMenuImports,
+    HlmInputGroupImports,
+    HlmInputImports,
+    HlmSelectImports,
+    NgIcon,
+  ],
+  providers: [provideIcons({ lucideEllipsis, lucideMail, lucideSearch, lucideUserMinus })],
   host: { class: 'block min-w-0' },
   template: `
     <section hlmCard>
@@ -88,22 +104,25 @@ const DEMO_TEAM: readonly TeamMember[] = [
             [value]="address()"
             (input)="onAddress($event)"
           />
-          <button hlmBtn type="submit" size="sm" [disabled]="!canInvite()">Send invite</button>
+          <button hlmBtn type="submit" [disabled]="!canInvite()">Send invite</button>
         </form>
-        <input
-          hlmInput
-          type="search"
-          aria-label="Filter teammates"
-          placeholder="Filter by name or email"
-          [value]="needle()"
-          (input)="onNeedle($event)"
-        />
+        <hlm-input-group>
+          <input
+            hlmInputGroupInput
+            type="search"
+            aria-label="Filter teammates"
+            placeholder="Filter by name or email"
+            [value]="needle()"
+            (input)="onNeedle($event)"
+          />
+          <hlm-input-group-addon><ng-icon name="lucideSearch" aria-hidden="true" /></hlm-input-group-addon>
+        </hlm-input-group>
 
         <!-- Keeps the height of the full list while filtering. -->
         <ul class="divide-y divide-border" [style.min-height.rem]="people().length * 4">
           @for (person of visible(); track person.id) {
             <li class="flex flex-wrap items-center min-h-16 gap-3 py-2 text-sm">
-              <hlm-avatar size="sm"
+              <hlm-avatar
                 ><span hlmAvatarFallback>{{ person.initials }}</span></hlm-avatar
               >
               <div class="min-w-40 flex-1">
@@ -114,28 +133,45 @@ const DEMO_TEAM: readonly TeamMember[] = [
                 <span hlmBadge variant="secondary">{{ person.status }}</span>
               }
               @if (person.role === 'Owner') {
-                <span hlmBadge variant="outline">Owner</span>
+                <span class="w-28 px-3">Owner</span>
+                <span class="size-8" aria-hidden="true"></span>
               } @else {
-                <select
-                  hlmInput
-                  class="w-auto"
-                  [attr.aria-label]="'Role for ' + person.name"
-                  (change)="onRole(person, $event)"
-                >
-                  @for (role of roles; track role) {
-                    <option [value]="role" [selected]="role === person.role">{{ role }}</option>
-                  }
-                </select>
+                <hlm-select [value]="person.role" (valueChange)="onRole(person, $event)">
+                  <hlm-select-trigger size="sm" class="w-28" [attr.aria-label]="'Role for ' + person.name">
+                    <hlm-select-value />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-group>
+                      @for (role of roles; track role) {
+                        <hlm-select-item [value]="role">{{ role }}</hlm-select-item>
+                      }
+                    </hlm-select-group>
+                  </hlm-select-content>
+                </hlm-select>
                 <button
                   hlmBtn
                   type="button"
                   variant="ghost"
-                  size="xs"
-                  [attr.aria-label]="'Remove ' + person.name"
-                  (click)="remove(person)"
+                  size="icon-sm"
+                  align="end"
+                  [attr.aria-label]="'Actions for ' + person.name"
+                  [hlmDropdownMenuTrigger]="memberMenu"
                 >
-                  Remove
+                  <ng-icon name="lucideEllipsis" aria-hidden="true" />
                 </button>
+                <ng-template #memberMenu>
+                  <hlm-dropdown-menu class="w-48">
+                    <a hlmDropdownMenuItem [href]="'mailto:' + person.email">
+                      <ng-icon name="lucideMail" aria-hidden="true" />
+                      Send an email
+                    </a>
+                    <hlm-dropdown-menu-separator />
+                    <button hlmDropdownMenuItem variant="destructive" type="button" (triggered)="remove(person)">
+                      <ng-icon name="lucideUserMinus" aria-hidden="true" />
+                      Remove from team
+                    </button>
+                  </hlm-dropdown-menu>
+                </ng-template>
               }
             </li>
           } @empty {
@@ -208,8 +244,8 @@ export class DemoTeamMembers {
     this.memberInvite.emit({ email, role: 'Viewer' });
   }
 
-  protected onRole(member: TeamMember, event: Event): void {
-    const role = (event.target as HTMLSelectElement).value as TeamRole;
+  protected onRole(member: TeamMember, role: TeamRole | null | undefined): void {
+    if (!role || role === member.role) return;
     this.people.update((list) => list.map((p) => (p.id === member.id ? { ...p, role } : p)));
     this.roleChange.emit({ member, role });
   }

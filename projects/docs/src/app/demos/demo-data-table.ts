@@ -103,24 +103,8 @@ const DEMO_ROWS: readonly DemoCustomerRow[] = [
         <div>
           <h2 hlmCardTitle>Customers</h2>
           <p hlmCardDescription>
-            Subscription accounts, billing status, and monthly recurring revenue.
+            Plans, payment status and monthly revenue.
           </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            hlmBtn
-            type="button"
-            variant="outline"
-            size="xs"
-            (click)="loading.set(!loading())"
-          >
-            {{ loading() ? 'Show rows' : 'Loading state' }}
-          </button>
-          @if (rows().length < initialCount) {
-            <button hlmBtn type="button" variant="secondary" size="xs" (click)="restoreDemoRows()">
-              Restore demo
-            </button>
-          }
         </div>
       </div>
 
@@ -295,6 +279,15 @@ const DEMO_ROWS: readonly DemoCustomerRow[] = [
         </div>
       </div>
     </section>
+    <!-- Only for this demo, so outside the card. -->
+    <div class="mt-3 flex flex-wrap gap-2" data-demo-only>
+      <button hlmBtn type="button" variant="outline" size="sm" (click)="loading.set(!loading())">
+        {{ loading() ? 'Show rows' : 'Show loading state' }}
+      </button>
+      @if (rows().length < initialCount) {
+        <button hlmBtn type="button" variant="ghost" size="sm" (click)="restoreDemoRows()">Bring back removed rows</button>
+      }
+    </div>
   `,
 })
 export class DemoDataTable {

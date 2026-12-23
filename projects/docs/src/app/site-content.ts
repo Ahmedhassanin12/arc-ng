@@ -1,7 +1,19 @@
 /** Shapes of the data `scripts/build-docs-content.mjs` writes to `generated/site/`. */
 
+import type { Type } from '@angular/core';
+
 export type ItemKind = 'component' | 'block';
 export type ItemTier = 'free' | 'pro';
+
+export interface ItemExample {
+  /** Used in the address of the case. */
+  readonly id: string;
+  readonly title: string;
+  /** When to use it, in a sentence. */
+  readonly text: string;
+  readonly component: Type<unknown>;
+  readonly code: string;
+}
 
 export interface SiteItem {
   readonly kind: ItemKind;

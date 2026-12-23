@@ -14,7 +14,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ArcSegmented } from '@arc-ng/ui';
+import { HlmButtonImports } from '@arc-ng/ui';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideMaximize2, lucideMonitor, lucideMoon, lucideSmartphone, lucideSun, lucideTablet } from '@ng-icons/lucide';
 import { ThemeService } from '../theme.service';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
@@ -28,15 +30,57 @@ const WIDTHS: Readonly<Record<Viewport, number | null>> = { desktop: null, table
 @Component({
   selector: 'app-preview-frame',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcSegmented],
+  imports: [HlmButtonImports, NgIcon],
+  providers: [
+    provideIcons({ lucideMaximize2, lucideMonitor, lucideMoon, lucideSmartphone, lucideSun, lucideTablet }),
+  ],
   host: { class: 'block min-w-0' },
   template: `
-    <div class="flex flex-wrap items-center gap-2 pb-3">
-      <div class="hidden sm:block"><arc-segmented [options]="viewports" [(value)]="viewport" label="Preview width" /></div>
-      <arc-segmented [options]="themes" [(value)]="theme" label="Preview theme" />
-      <ng-content />
+    <div class="flex h-9 items-center justify-end gap-1 pointer-coarse:h-11">
+      <div class="hidden gap-1 sm:flex" role="group" aria-label="Preview width">
+        @for (option of viewports; track option.value) {
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon"
+            type="button"
+            [class]="viewport() === option.value ? 'bg-accent' : 'text-muted-foreground'"
+            [attr.aria-label]="option.label"
+            [attr.aria-pressed]="viewport() === option.value"
+            [title]="option.label"
+            (click)="viewport.set(option.value)"
+          >
+            <ng-icon [name]="option.icon" aria-hidden="true" />
+          </button>
+        }
+      </div>
+      <span class="mx-1 hidden h-5 border-s sm:block"></span>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon"
+        type="button"
+        class="text-muted-foreground"
+        [attr.aria-label]="'Show the preview in ' + (theme() === 'dark' ? 'light' : 'dark') + ' mode'"
+        [title]="theme() === 'dark' ? 'Light mode' : 'Dark mode'"
+        (click)="theme.set(theme() === 'dark' ? 'light' : 'dark')"
+      >
+        <ng-icon [name]="theme() === 'dark' ? 'lucideSun' : 'lucideMoon'" aria-hidden="true" />
+      </button>
+      <a
+        hlmBtn
+        variant="ghost"
+        size="icon"
+        class="text-muted-foreground"
+        target="_blank"
+        aria-label="Open the preview in a new tab"
+        title="Open in a new tab"
+        [href]="'/preview/' + name()"
+      >
+        <ng-icon name="lucideMaximize2" aria-hidden="true" />
+      </a>
     </div>
-    <div class="overflow-x-auto rounded-lg border bg-muted">
+    <div class="mt-3 overflow-x-auto rounded-lg border bg-muted">
       <iframe
         #frame
         [src]="src()"
@@ -70,13 +114,9 @@ export class PreviewFrame {
   readonly fixedHeight = input(false);
 
   protected readonly viewports = [
-    { value: 'desktop' as const, label: 'Desktop' },
-    { value: 'tablet' as const, label: 'Tablet' },
-    { value: 'mobile' as const, label: 'Mobile' },
-  ];
-  protected readonly themes = [
-    { value: 'light' as const, label: 'Light' },
-    { value: 'dark' as const, label: 'Dark' },
+    { value: 'desktop' as const, label: 'Full width', icon: 'lucideMonitor' },
+    { value: 'tablet' as const, label: 'Tablet', icon: 'lucideTablet' },
+    { value: 'mobile' as const, label: 'Phone', icon: 'lucideSmartphone' },
   ];
   protected readonly viewport = signal<Viewport>('desktop');
   protected readonly theme = linkedSignal<'light' | 'dark'>(() => (this.site.dark() ? 'dark' : 'light'));

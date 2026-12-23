@@ -27,9 +27,7 @@ import { NotFound } from './not-found';
           <a hlmBtn routerLink="/pricing">Get Pro</a>
         </header>
 
-        <app-preview-frame class="mt-8" [name]="template.name" [title]="template.title" [minHeight]="800" [fixedHeight]="true">
-          <a [href]="'/preview/' + template.name" class="site-link ms-auto text-sm">Open full screen</a>
-        </app-preview-frame>
+        <app-preview-frame class="mt-6 block" [name]="template.name" [title]="template.title" [minHeight]="800" [fixedHeight]="true" />
         <p class="mt-3 text-sm text-muted-foreground">Pro blocks in this preview are simplified demos.</p>
 
         <div class="mt-12 grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">

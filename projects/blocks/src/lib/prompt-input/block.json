@@ -1,7 +1,7 @@
 {
   "name": "prompt-input",
   "title": "AI Prompt Input",
-  "description": "Chat composer for AI features with a growing text field, file attachments by button, paste or drop, a model picker, and one button that sends or stops.",
+  "description": "Chat composer for AI features with a growing text field, file attachments by button, paste or drop, tools to turn on, a model picker, and one button that sends or stops.",
   "tier": "free",
   "category": "ai",
   "files": ["prompt-input.ts"],

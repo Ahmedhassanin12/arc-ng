@@ -34,7 +34,7 @@ import { ThemeMenu } from './theme-menu';
     >
 
     <header class="sticky top-0 z-40 border-b bg-background">
-      <div class="site-container flex h-14 items-center gap-2">
+      <div class="flex h-14 items-center gap-2 px-4 sm:px-6 lg:px-5">
         <a routerLink="/" class="me-4 flex shrink-0 items-center gap-2 rounded-md font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
             <path d="M3.5 19.5a8.5 8.5 0 0 1 17 0" />

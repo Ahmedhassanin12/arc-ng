@@ -4,7 +4,9 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { routes } from './app.routes';
+import { ComponentPicture } from './component-picture';
 import { ComponentPreview } from './component-preview';
+import { Catalog } from './pages/catalog';
 import { SITE_TEMPLATES } from './generated/site/catalog';
 import { loadItemDetail } from './generated/site/loaders';
 import { FOOTER_GROUPS, MAIN_LINKS } from './shell/nav-links';
@@ -15,6 +17,12 @@ const items = [...itemsOf('component'), ...itemsOf('block')];
 // Missing in jsdom. The command list scrolls its active item into view.
 beforeAll(() => {
   Element.prototype.scrollIntoView ??= () => undefined;
+  // Missing too. Without it nothing counts as visible, so gallery pictures stay unloaded.
+  globalThis.IntersectionObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof IntersectionObserver;
 });
 
 describe('site content', () => {
@@ -25,12 +33,46 @@ describe('site content', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector(`app-${name}-demo`)?.childElementCount).toBeGreaterThan(0);
   });
 
+  it.each(itemsOf('component').map((item) => item.name))('has a gallery picture of %s', (name) => {
+    const fixture = TestBed.createComponent(ComponentPicture);
+    fixture.componentRef.setInput('name', name);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).childElementCount).toBeGreaterThan(0);
+  });
+
   it.each(items.map((item) => item.name))('has complete documentation for %s', async (name) => {
     const detail = await loadItemDetail(name);
     expect(detail?.description).toBeTruthy();
     expect(detail?.usage).toBeTruthy();
     expect(detail?.accessibility.length).toBeGreaterThan(0);
     for (const related of detail?.related ?? []) expect(findItem(related), related).toBeTruthy();
+  });
+
+  it('filters the gallery by category, price and words', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Catalog);
+    fixture.componentRef.setInput('kind', 'block');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const titles = () => Array.from(el.querySelectorAll('li h2 a')).map((link) => link.textContent.trim());
+    const click = (selector: string, name: string) => {
+      Array.from(el.querySelectorAll<HTMLElement>(selector)).find((button) => button.textContent.trim().startsWith(name))!.click();
+      fixture.detectChanges();
+    };
+    expect(titles().length).toBe(itemsOf('block').length);
+
+    click('[aria-pressed]', 'AI');
+    expect(titles()).toContain('Chat panel');
+    click('[role=radio]', 'Free');
+    expect(titles().sort()).toEqual(['Message list', 'Prompt input']);
+
+    const field = el.querySelector('input')!;
+    field.value = 'nothing like this';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(titles()).toEqual([]);
+    click('button', 'Clear filters');
+    expect(titles().length).toBe(itemsOf('block').length);
   });
 
   it('ships code only for free items', async () => {

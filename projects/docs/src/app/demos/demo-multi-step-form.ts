@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { HlmButtonImports, HlmCardImports, HlmCheckboxImports, HlmInputImports } from '@arc-ng/ui';
+import { HlmButtonImports, HlmCardImports, HlmCheckboxImports, HlmInputImports, HlmSelectImports } from '@arc-ng/ui';
 
 interface DemoFormField {
   readonly id: string;
@@ -65,7 +65,7 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
 @Component({
   selector: 'app-demo-multi-step-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, HlmCardImports, HlmCheckboxImports, HlmInputImports],
+  imports: [HlmButtonImports, HlmCardImports, HlmCheckboxImports, HlmInputImports, HlmSelectImports],
   host: { class: 'block min-w-0' },
   template: `
     <section hlmCard>
@@ -117,23 +117,23 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
                       field.label
                     }}</label>
                     @if (field.type === 'select') {
-                      <select
-                        hlmInput
-                        [id]="'demo-ms-' + field.id"
-                        [attr.aria-invalid]="!!problem"
-                        [attr.aria-describedby]="problem ? 'demo-ms-problem-' + field.id : null"
-                        (change)="onInput(field.id, $event)"
-                      >
-                        <option value="">Choose one</option>
-                        @for (option of field.options; track option.value) {
-                          <option
-                            [value]="option.value"
-                            [selected]="answers()[field.id] === option.value"
-                          >
-                            {{ option.label }}
-                          </option>
-                        }
-                      </select>
+                      <hlm-select [value]="answers()[field.id] || null" [itemToString]="optionLabel(field)" (valueChange)="answer(field.id, $event ?? '')">
+                        <hlm-select-trigger
+                          class="w-full"
+                          [buttonId]="'demo-ms-' + field.id"
+                          [attr.aria-invalid]="!!problem"
+                          [attr.aria-describedby]="problem ? 'demo-ms-problem-' + field.id : null"
+                        >
+                          <hlm-select-value placeholder="Choose one" />
+                        </hlm-select-trigger>
+                        <hlm-select-content *hlmSelectPortal>
+                          <hlm-select-group>
+                            @for (option of field.options; track option.value) {
+                              <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+                            }
+                          </hlm-select-group>
+                        </hlm-select-content>
+                      </hlm-select>
                     } @else {
                       <input
                         hlmInput
@@ -193,8 +193,13 @@ export class DemoMultiStepForm {
   protected readonly step = computed(() => this.steps()[this.position()]);
   protected readonly isFinal = computed(() => this.position() >= this.steps().length - 1);
 
+  /** Shows the label of the chosen option instead of its value. */
+  protected optionLabel(field: DemoFormField): (value: string) => string {
+    return (value) => field.options?.find((option) => option.value === value)?.label ?? value;
+  }
+
   protected onInput(id: string, event: Event): void {
-    this.answer(id, (event.target as HTMLInputElement | HTMLSelectElement).value);
+    this.answer(id, (event.target as HTMLInputElement).value);
   }
 
   protected answer(id: string, value: string): void {

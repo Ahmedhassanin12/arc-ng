@@ -1,5 +1,9 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { HlmInputGroupImports } from '@arc-ng/ui/input-group';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideSearch } from '@ng-icons/lucide';
 import { groupItems, itemPath, itemsOf } from '../site-data';
 import { GUIDE_LINKS, type NavLink } from './nav-links';
 
@@ -14,23 +18,67 @@ const toGroups = (kind: 'component' | 'block'): readonly SidebarGroup[] =>
     links: group.items.map((item) => ({ label: item.title, path: itemPath(item), pro: item.tier === 'pro' })),
   }));
 
-const SECTIONS: readonly { readonly title: string; readonly groups: readonly SidebarGroup[] }[] = [
+interface SidebarSection {
+  readonly title: string;
+  readonly path?: string;
+  readonly count?: number;
+  readonly groups: readonly SidebarGroup[];
+}
+
+const SECTIONS: readonly SidebarSection[] = [
   { title: 'Guides', groups: [{ title: '', links: GUIDE_LINKS }] },
-  { title: 'Components', groups: toGroups('component') },
-  { title: 'Blocks', groups: toGroups('block') },
+  { title: 'Components', path: '/components', count: itemsOf('component').length, groups: toGroups('component') },
+  { title: 'Blocks', path: '/blocks', count: itemsOf('block').length, groups: toGroups('block') },
 ];
 
-/** Every guide, component and block, beside documentation pages on wide screens. */
+/** Search and links for every guide, component and block. The parent sets its place and size. */
 @Component({
   selector: 'app-site-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive],
-  host: { class: 'sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 overflow-y-auto py-8 [scrollbar-width:thin] lg:block' },
+  imports: [HlmInputGroupImports, NgIcon, RouterLink, RouterLinkActive],
+  providers: [provideIcons({ lucideSearch })],
+  host: { class: 'flex-col' },
   template: `
-    <nav aria-label="Documentation" class="grid gap-8 text-sm">
-      @for (section of sections; track section.title) {
-        <div class="grid gap-4">
-          <h2 class="px-2 font-semibold">{{ section.title }}</h2>
+    <div class="border-b p-3">
+      <hlm-input-group>
+        <input
+          hlmInputGroupInput
+          type="search"
+          placeholder="Search library"
+          aria-label="Search the library"
+          autocomplete="off"
+          [value]="query()"
+          (input)="onQuery($event)"
+          (keydown.enter)="openFirst()"
+          (keydown.escape)="query.set('')"
+        />
+        <hlm-input-group-addon><ng-icon name="lucideSearch" aria-hidden="true" /></hlm-input-group-addon>
+      </hlm-input-group>
+    </div>
+
+    <nav
+      #list
+      aria-label="Documentation"
+      class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 text-sm [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
+    >
+      @for (section of sections(); track section.title) {
+        <div class="grid gap-3 not-first:mt-4 not-first:border-t not-first:pt-4">
+          <h2 class="font-semibold">
+            @if (section.path) {
+              <a
+                [routerLink]="section.path"
+                routerLinkActive="bg-accent"
+                [routerLinkActiveOptions]="{ exact: true }"
+                ariaCurrentWhenActive="page"
+                class="flex items-center justify-between rounded-md px-2 py-1.5 pointer-coarse:min-h-11 outline-none transition-colors duration-(--duration-fast) hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              >
+                {{ section.title }}
+                <span class="font-normal text-muted-foreground">{{ section.count }}</span>
+              </a>
+            } @else {
+              <span class="block px-2 py-1.5">{{ section.title }}</span>
+            }
+          </h2>
           @for (group of section.groups; track group.title) {
             <div>
               @if (group.title) {
@@ -44,7 +92,7 @@ const SECTIONS: readonly { readonly title: string; readonly groups: readonly Sid
                       routerLinkActive="bg-accent font-medium"
                       [routerLinkActiveOptions]="{ exact: true }"
                       ariaCurrentWhenActive="page"
-                      class="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      class="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 outline-none transition-colors duration-(--duration-fast) hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                     >
                       {{ link.label }}
                       @if (link.pro) {
@@ -57,19 +105,58 @@ const SECTIONS: readonly { readonly title: string; readonly groups: readonly Sid
             </div>
           }
         </div>
+      } @empty {
+        <p class="px-2 py-1.5 text-muted-foreground" role="status">Nothing matches "{{ query() }}". Try a shorter word.</p>
       }
     </nav>
   `,
 })
 export class SiteSidebar {
-  protected readonly sections = SECTIONS;
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+  protected readonly query = signal('');
+  protected readonly sections = computed(() => {
+    const words = this.query().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return SECTIONS;
+    return SECTIONS.map((section) => ({
+      ...section,
+      groups: section.groups
+        .map((group) => ({
+          ...group,
+          links: group.links.filter((link) => words.every((word) => `${link.label} ${group.title}`.toLowerCase().includes(word))),
+        }))
+        .filter((group) => group.links.length),
+    })).filter((section) => section.groups.length);
+  });
 
   constructor() {
-    const sidebar = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    // Scrolls only the sidebar, so the page itself stays where it is.
-    afterNextRender(() => {
-      const current = sidebar.querySelector<HTMLElement>('[aria-current=page]');
-      if (current && current.offsetTop > sidebar.clientHeight / 2) sidebar.scrollTop = current.offsetTop - sidebar.clientHeight / 2;
+    this.revealCurrent();
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationEnd) this.revealCurrent();
     });
+  }
+
+  protected onQuery(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  protected openFirst(): void {
+    const first = this.query().trim() && this.sections()[0]?.groups[0]?.links[0];
+    if (first) void this.router.navigateByUrl(first.path);
+  }
+
+  /** Scrolls only the list, and only when the current page is out of sight. */
+  private revealCurrent(): void {
+    afterNextRender(
+      () => {
+        const list = this.list().nativeElement;
+        const current = list.querySelector<HTMLElement>('[aria-current=page]');
+        if (!current) return;
+        const top = current.offsetTop - list.scrollTop;
+        if (top < 0 || top > list.clientHeight - current.offsetHeight) list.scrollTop = current.offsetTop - list.clientHeight / 2;
+      },
+      { injector: this.injector },
+    );
   }
 }

@@ -168,6 +168,14 @@ const sentence = (text) => {
   return /[.!?)]$/.test(first) ? first : `${first}.`;
 };
 
+/** Every case of a component, in the order of `components.json`. */
+function componentExamples(name, examples) {
+  return examples.map((example) => {
+    const code = read(docs, 'src', 'app', 'demos', 'ui', name, `${example.id}.ts`).trim();
+    return { ...example, code, className: code.match(/export class (\w+)/)[1] };
+  });
+}
+
 /** One entry per directive or component in the source, with its own and forwarded members. */
 function componentApi(files) {
   const buttonSource = read(root, 'projects', 'ui', 'src', 'lib', 'helm', 'button', 'src', 'lib', 'hlm-button.ts');
@@ -298,12 +306,14 @@ function apiMarkdown(members) {
 
 const listMarkdown = (items) => items.map((item) => `- ${item}`).join('\n');
 
-function itemMarkdown(item, detail, items) {
+function itemMarkdown(item, detail, items, cases = []) {
   const kind = item.kind === 'block' ? 'blocks' : 'components';
   const parts = [`# ${item.title}`, detail.description];
   if (item.tier === 'pro') parts.push('This is a Pro block. Adding it needs a licence key.');
   parts.push('## Install', `\`\`\`bash\nnpx arc-ng add ${item.name}\n\`\`\``);
   if (detail.usage) parts.push('## Usage', `\`\`\`${detail.usageLanguage}\n${detail.usage}\n\`\`\``);
+  if (cases.length) parts.push('## Examples');
+  for (const { title, text, code } of cases) parts.push(`### ${title}`, text, `\`\`\`ts\n${code}\n\`\`\``);
   parts.push('## Inputs and outputs');
   for (const part of detail.api.filter((p) => p.members.length)) {
     if (part.selector) parts.push(`### \`${part.selector}\``);
@@ -331,10 +341,12 @@ const blockText = readJson(docs, 'content', 'blocks.json');
 
 const items = [];
 const details = new Map();
+const examples = new Map();
 
 for (const [name, text] of Object.entries(componentText)) {
   const entry = readJson(registry, 'ui', `${name}.json`);
   items.push({ kind: 'component', name, title: text.title, category: text.category, summary: text.description, tier: 'free' });
+  examples.set(name, componentExamples(name, text.examples));
   details.set(name, {
     description: text.description,
     usage: read(docs, 'src', 'app', 'demos', 'ui', `${name}.ts`).trim(),
@@ -422,11 +434,20 @@ for (const [name, source] of pageSources) {
 }
 writeModule(
   'loaders.ts',
-  `import type { ItemDetail, SitePage } from '../../site-content';\n\n${loader('loadItemDetail', 'ItemDetail', 'details', [...details.keys()])}\n${loader('loadSitePage', 'SitePage', 'pages', [...pageSources.keys()])}`,
+  `import type { ItemDetail, ItemExample, SitePage } from '../../site-content';\n\n${loader('loadItemDetail', 'ItemDetail', 'details', [...details.keys()])}\n${loader('loadSitePage', 'SitePage', 'pages', [...pageSources.keys()])}\n${loader('loadExamples', 'readonly ItemExample[]', 'examples', [...examples.keys()]).replace('[]> | null', '[]').replace('| null>', '>').replace('return null', 'return []')}`,
 );
 
+for (const [name, cases] of examples) {
+  writeModule(
+    `examples/${name}.ts`,
+    `import type { ItemExample } from '../../../site-content';\n${cases.map((c) => `import { ${c.className} } from '../../../demos/ui/${name}/${c.id}';\n`).join('')}\nconst examples: readonly ItemExample[] = [\n${cases
+      .map((c) => `  { id: '${c.id}', title: ${JSON.stringify(c.title)}, text: ${JSON.stringify(c.text)}, component: ${c.className}, code: ${JSON.stringify(c.code)} },\n`)
+      .join('')}];\nexport default examples;\n`,
+  );
+}
+
 for (const item of items) {
-  writePublic(`${item.kind}s/${item.name}.md`, itemMarkdown(item, details.get(item.name), itemsByName));
+  writePublic(`${item.kind}s/${item.name}.md`, itemMarkdown(item, details.get(item.name), itemsByName, examples.get(item.name)));
 }
 for (const template of templates) {
   writePublic(

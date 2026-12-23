@@ -134,7 +134,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('sidebar-nav') {
         @defer (on immediate; hydrate on immediate) {
-          <div class="flex min-h-88 justify-start">
+          <div class="flex min-h-96 flex-col overflow-hidden rounded-lg border bg-background md:flex-row">
             <arc-sidebar-nav
               brandName="Northstar"
               brandSubtitle="Analytics"
@@ -144,6 +144,11 @@ const PRICING_PLANS: readonly PricingPlan[] = [
               [(activeId)]="activeNavId"
               [(collapsed)]="sidebarCollapsed"
             />
+            <div class="grid flex-1 content-start gap-4 p-6" aria-hidden="true">
+              <span class="h-5 w-40 rounded-md bg-accent"></span>
+              <span class="grid grid-cols-2 gap-4"><span class="h-20 rounded-lg border bg-card"></span><span class="h-20 rounded-lg border bg-card"></span></span>
+              <span class="h-40 rounded-lg border bg-card"></span>
+            </div>
           </div>
         }
       }
@@ -200,7 +205,17 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('top-bar') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-top-bar />
+          <div class="overflow-hidden rounded-lg border bg-background p-3">
+            <app-demo-top-bar />
+            <div class="grid gap-4 p-3 pt-6" aria-hidden="true">
+              <span class="h-5 w-40 rounded-md bg-accent"></span>
+              <span class="grid grid-cols-3 gap-4">
+                <span class="h-20 rounded-lg border bg-card"></span><span class="h-20 rounded-lg border bg-card"></span
+                ><span class="h-20 rounded-lg border bg-card"></span>
+              </span>
+              <span class="h-32 rounded-lg border bg-card"></span>
+            </div>
+          </div>
         }
       }
       @case ('area-chart-card') {

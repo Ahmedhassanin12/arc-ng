@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input } f
 import { Meta } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { CodeBlock } from '../shared/code-block';
-import { SiteSidebar } from '../shell/site-sidebar';
 import type { SitePage } from '../site-content';
 import { NotFound } from './not-found';
 
@@ -10,16 +9,13 @@ import { NotFound } from './not-found';
 @Component({
   selector: 'app-content-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, NotFound, RouterLink, SiteSidebar],
+  imports: [CodeBlock, NotFound, RouterLink],
   template: `
     @if (page(); as page) {
-      <div class="site-container flex gap-10">
-        @if (guide()) {
-          <app-site-sidebar />
-        }
+      <div class="flex gap-10" [class.site-container]="!guide()">
         <article class="min-w-0 flex-1 py-10 lg:py-12" (click)="followLink($event)">
           <header class="max-w-[68ch]">
-            <h1 class="text-figure font-semibold">{{ page.title }}</h1>
+            <h1 class="text-display font-semibold">{{ page.title }}</h1>
             <p class="mt-2 text-base/7 text-muted-foreground">{{ page.description }}</p>
             <a [href]="markdownPath()" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
           </header>
@@ -27,10 +23,10 @@ import { NotFound } from './not-found';
             @for (section of page.sections; track $index) {
               @switch (section.kind) {
                 @case ('h2') {
-                  <h2 [id]="section.id" class="mt-6 scroll-mt-20 text-xl font-semibold first:mt-0">{{ section.text }}</h2>
+                  <h2 [id]="section.id" class="mt-6 scroll-mt-32 lg:scroll-mt-20 text-xl font-semibold first:mt-0">{{ section.text }}</h2>
                 }
                 @case ('h3') {
-                  <h3 [id]="section.id" class="mt-2 scroll-mt-20 text-base font-semibold">{{ section.text }}</h3>
+                  <h3 [id]="section.id" class="mt-2 scroll-mt-32 lg:scroll-mt-20 text-base font-semibold">{{ section.text }}</h3>
                 }
                 @case ('code') {
                   <app-code-block [code]="section.code" [language]="section.language" />
@@ -65,7 +61,7 @@ export class ContentPage {
   readonly page = input<SitePage | null>(null);
   /** Address of the page, without the first slash. */
   readonly address = input.required<string>();
-  /** Shows the documentation sidebar. */
+  /** Part of the documentation, which has its own frame and a list of headings. */
   readonly guide = input(false);
 
   protected readonly markdownPath = computed(() => `/${this.address()}.md`);

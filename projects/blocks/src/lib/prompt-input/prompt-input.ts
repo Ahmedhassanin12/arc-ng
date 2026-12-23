@@ -16,7 +16,7 @@ import {
   lucideChevronDown,
   lucideCircleAlert,
   lucideFile,
-  lucidePaperclip,
+  lucidePlus,
   lucideSquare,
   lucideX,
 } from '@ng-icons/lucide';
@@ -28,6 +28,15 @@ export interface PromptModel {
   readonly name: string;
   /** Short explanation of when to choose it. */
   readonly description?: string;
+}
+
+export interface PromptTool {
+  /** Stable tool id sent with the prompt. */
+  readonly id: string;
+  /** What the tool does, such as `'Search the web'`. */
+  readonly label: string;
+  /** Icon as SVG, such as `lucideGlobe` from `@ng-icons/lucide`. */
+  readonly icon: string;
 }
 
 export interface PromptAttachment {
@@ -48,6 +57,8 @@ export interface PromptSubmission {
   readonly attachments: readonly PromptAttachment[];
   /** Chosen model, or `null` when there is no picker. */
   readonly modelId: string | null;
+  /** Ids of the tools that are on. */
+  readonly toolIds: readonly string[];
 }
 
 let nextId = 0;
@@ -62,6 +73,8 @@ let nextId = 0;
  *   [(value)]="draft"
  *   [models]="models"
  *   [(modelId)]="modelId"
+ *   [tools]="[{ id: 'web', label: 'Search the web', icon: lucideGlobe }]"
+ *   [(activeTools)]="toolIds"
  *   [status]="replying() ? 'streaming' : 'ready'"
  *   (send)="ask($event)"
  *   (stop)="cancel()" />
@@ -76,15 +89,15 @@ let nextId = 0;
       lucideChevronDown,
       lucideCircleAlert,
       lucideFile,
-      lucidePaperclip,
+      lucidePlus,
       lucideSquare,
       lucideX,
     }),
   ],
-  host: { class: 'block min-w-0' },
+  host: { class: '@container block min-w-0' },
   template: `
     <form
-      class="rounded-lg border bg-card text-card-foreground transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring"
+      class="rounded-xl border bg-card text-card-foreground transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring"
       [class.border-input]="!dragging()"
       [class.border-primary]="dragging()"
       [class.bg-muted]="dragging()"
@@ -96,16 +109,20 @@ let nextId = 0;
       @if (attachments().length > 0) {
         <ul class="flex flex-wrap gap-2 px-3 pt-3" aria-label="Attached files">
           @for (file of attachments(); track file.id) {
-            <li class="flex max-w-full items-center gap-2 rounded-md border py-1 ps-2 pe-1 text-sm">
-              <ng-icon name="lucideFile" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span class="min-w-0 truncate">{{ file.name }}</span>
-              <span class="shrink-0 text-muted-foreground tabular-nums">{{ formatBytes(file.sizeBytes) }}</span>
+            <li class="flex max-w-full min-w-0 items-center gap-3 rounded-lg border p-2 text-sm/5">
+              <span class="grid size-9 shrink-0 place-items-center rounded-md bg-muted" aria-hidden="true">
+                <ng-icon name="lucideFile" class="size-4 text-muted-foreground" />
+              </span>
+              <span class="grid min-w-0">
+                <span class="truncate font-medium">{{ file.name }}</span>
+                <span class="text-muted-foreground tabular-nums">{{ formatBytes(file.sizeBytes) }}</span>
+              </span>
               <button
                 hlmBtn
                 variant="ghost"
                 size="icon-xs"
                 type="button"
-                class="pointer-coarse:size-11"
+                class="self-start text-muted-foreground pointer-coarse:size-11"
                 [disabled]="disabled()"
                 [attr.aria-label]="'Remove ' + file.name"
                 (click)="removeAttachment(file.id)"
@@ -120,7 +137,7 @@ let nextId = 0;
       <textarea
         #field
         rows="2"
-        class="block field-sizing-content max-h-48 min-h-16 w-full resize-none bg-transparent px-3 pt-3 pb-1 text-base/6 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        class="block field-sizing-content max-h-48 min-h-18 w-full resize-none bg-transparent px-4 pt-4 pb-1 text-base/6 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
         [attr.aria-label]="label()"
         [attr.aria-describedby]="hintId"
         [placeholder]="placeholder()"
@@ -131,7 +148,7 @@ let nextId = 0;
         (paste)="onPaste($event)"
       ></textarea>
 
-      <div class="flex items-center gap-1 p-2">
+      <div class="flex items-center gap-1 p-2.5">
         @if (allowAttachments()) {
           <input
             #picker
@@ -148,27 +165,47 @@ let nextId = 0;
             variant="ghost"
             size="icon-sm"
             type="button"
-            class="pointer-coarse:size-11"
+            class="rounded-full text-muted-foreground pointer-coarse:size-11"
             aria-label="Attach files"
             [disabled]="disabled()"
             (click)="picker.click()"
           >
-            <ng-icon name="lucidePaperclip" aria-hidden="true" />
+            <ng-icon name="lucidePlus" class="text-xl" aria-hidden="true" />
           </button>
         }
+        @for (tool of tools(); track tool.id) {
+          @let on = activeTools().includes(tool.id);
+          <!-- The words leave narrow composers, but stay the name of the button. -->
+          <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            type="button"
+            class="rounded-full border font-normal pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+            [class]="on ? 'border-input bg-accent text-foreground' : 'border-transparent text-muted-foreground'"
+            [disabled]="disabled()"
+            [attr.aria-pressed]="on"
+            (click)="toggleTool(tool.id)"
+          >
+            <ng-icon [svg]="tool.icon" aria-hidden="true" />
+            <span class="@max-md:sr-only">{{ tool.label }}</span>
+          </button>
+        }
+        <span class="flex-1"></span>
         @if (models().length > 0) {
           <button
             hlmBtn
             variant="ghost"
             size="sm"
             type="button"
-            class="min-w-0 font-normal pointer-coarse:min-h-11"
+            class="min-w-0 rounded-full font-normal text-muted-foreground pointer-coarse:min-h-11"
+            align="end"
             [disabled]="disabled()"
             [attr.aria-label]="'Model: ' + modelName()"
             [hlmDropdownMenuTrigger]="modelMenu"
           >
             <span class="truncate">{{ modelName() }}</span>
-            <ng-icon name="lucideChevronDown" class="text-muted-foreground" aria-hidden="true" />
+            <ng-icon name="lucideChevronDown" aria-hidden="true" />
           </button>
           <ng-template #modelMenu>
             <hlm-dropdown-menu class="w-64">
@@ -199,7 +236,7 @@ let nextId = 0;
         <button
           hlmBtn
           size="icon-sm"
-          class="ms-auto pointer-coarse:size-11"
+          class="ms-1 rounded-full pointer-coarse:size-11"
           [type]="streaming() ? 'button' : 'submit'"
           [disabled]="disabled() || (!streaming() && !canSend())"
           [attr.aria-label]="streaming() ? 'Stop the reply' : 'Send'"
@@ -250,6 +287,8 @@ export class ArcPromptInput {
   readonly disabled = input(false);
   /** Models to choose from. The picker is hidden when empty. */
   readonly models = input<readonly PromptModel[]>([]);
+  /** Tools people can turn on for a prompt, such as web search. */
+  readonly tools = input<readonly PromptTool[]>([]);
   /** Lets people attach files. */
   readonly allowAttachments = input(true);
   /** Accepted file extensions or MIME types, as in a file input. Empty accepts everything. */
@@ -265,6 +304,9 @@ export class ArcPromptInput {
   readonly attachments = model<readonly PromptAttachment[]>([]);
   /** Id of the chosen model (two-way bindable). The first model is used when empty. */
   readonly modelId = model<string | null>(null);
+
+  /** Ids of the tools that are on (two-way bindable). They stay on after sending. */
+  readonly activeTools = model<readonly string[]>([]);
 
   /** Emitted with the prompt when the user sends it. */
   readonly send = output<PromptSubmission>();
@@ -308,6 +350,10 @@ export class ArcPromptInput {
     // The button turns back into a submit button, which must not send the draft.
     event.preventDefault();
     this.stop.emit();
+  }
+
+  protected toggleTool(id: string): void {
+    this.activeTools.update((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
   }
 
   protected onPicked(picker: HTMLInputElement): void {
@@ -356,6 +402,7 @@ export class ArcPromptInput {
       text: this.value().trim(),
       attachments: this.attachments(),
       modelId: this.activeModel()?.id ?? null,
+      toolIds: this.activeTools(),
     });
     this.value.set('');
     this.attachments.set([]);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T15:08:33.093Z",
+  "generatedAt": "2026-12-22T18:00:55.523Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -326,7 +326,7 @@
     {
       "name": "prompt-input",
       "title": "AI Prompt Input",
-      "description": "Chat composer for AI features with a growing text field, file attachments by button, paste or drop, a model picker, and one button that sends or stops.",
+      "description": "Chat composer for AI features with a growing text field, file attachments by button, paste or drop, tools to turn on, a model picker, and one button that sends or stops.",
       "tier": "free",
       "category": "ai",
       "preview": "previews/prompt-input.png",

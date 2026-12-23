@@ -1,8 +1,23 @@
 const escapeHtml = (text: string): string =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-const mark = (kind: 'keyword' | 'string' | 'comment' | 'name', text: string): string =>
-  `<span class="code-${kind}">${escapeHtml(text)}</span>`;
+type Kind =
+  | 'attribute'
+  | 'comment'
+  | 'decorator'
+  | 'function'
+  | 'keyword'
+  | 'number'
+  | 'property'
+  | 'punctuation'
+  | 'string'
+  | 'tag'
+  | 'type';
+
+const as =
+  (kind: Kind) =>
+  (text: string): string =>
+    `<span class="code-${kind}">${escapeHtml(text)}</span>`;
 
 type Rule = readonly [pattern: string, render: (text: string) => string];
 
@@ -20,35 +35,70 @@ function tokenize(code: string, rules: readonly Rule[]): string {
   return html + escapeHtml(code.slice(end));
 }
 
-const asComment = (text: string) => mark('comment', text);
-const asString = (text: string) => mark('string', text);
-const asKeyword = (text: string) => mark('keyword', text);
-
-const HTML_RULES: readonly Rule[] = [
-  ['<!--[\\s\\S]*?-->', asComment],
-  ['</?[a-zA-Z][\\w-]*', (text) => escapeHtml(text.match(/^<\/?/)![0]) + mark('name', text.replace(/^<\/?/, ''))],
-  ['"[^"]*"', asString],
-  ['@(?:if|else|for|empty|switch|case|default|let|defer)\\b', asKeyword],
-];
+const NUMBER: Rule = ['(?<![\\w$#-])\\d[\\d_]*(?:\\.\\d+)?', as('number')];
+const QUOTED: Rule = ["'(?:\\\\.|[^'\\\\\\n])*'|\"(?:\\\\.|[^\"\\\\\\n])*\"", as('string')];
 
 const KEYWORDS =
-  'import|export|from|const|let|class|interface|type|extends|implements|return|if|else|for|of|new|readonly|public|private|protected|static|function|this|true|false|null|undefined|typeof|async|await|switch|case|default|as|in';
+  'import|export|from|const|let|class|interface|type|extends|implements|return|if|else|for|of|new|readonly|public|private|protected|static|function|this|true|false|null|undefined|typeof|keyof|async|await|switch|case|default|as|in|void|string|number|boolean|unknown';
 
-const TS_RULES: readonly Rule[] = [
-  ['//[^\\n]*|/\\*[\\s\\S]*?\\*/', asComment],
+const SCRIPT_RULES: readonly Rule[] = [
+  ['//[^\\n]*|/\\*[\\s\\S]*?\\*/', as('comment')],
   // Angular templates are HTML inside a string.
-  ['`(?:\\\\.|[^`\\\\])*`', (text) => (/<[a-z]/i.test(text) ? tokenize(text, HTML_RULES) : asString(text))],
-  ["'(?:\\\\.|[^'\\\\\\n])*'|\"(?:\\\\.|[^\"\\\\\\n])*\"", asString],
-  [`(?<![\\w$.])(?:${KEYWORDS})(?![\\w$])`, asKeyword],
-  ['@[A-Z]\\w*', asKeyword],
+  [
+    '`(?:\\\\.|[^`\\\\])*`',
+    (text) => (/<[a-z]/i.test(text) ? tokenize(text, MARKUP_RULES) : as('string')(text)),
+  ],
+  QUOTED,
+  ['@[A-Z]\\w*', as('decorator')],
+  // Names of object keys and members come first, because words such as "default" are also keywords.
+  ['(?<![\\w$.])[a-z_$][\\w$]*(?=\\??:(?!:))|(?<=\\.)[a-z_$][\\w$]*(?![\\w$]*\\s*\\()', as('property')],
+  [`(?<![\\w$.])(?:${KEYWORDS})(?![\\w$])`, as('keyword')],
+  ['(?<![\\w$])[a-z_$][\\w$]*(?=(?:<[\\w\\s|\\[\\],\'"]+>)?\\()', as('function')],
+  ['(?<![\\w$])[A-Z][\\w$]*', as('type')],
+  NUMBER,
+  ['=>|[{}()\\[\\];,.:?=+*/&|!<>-]+', as('punctuation')],
+];
+
+/** Inside one HTML tag. */
+const TAG_RULES: readonly Rule[] = [
+  ['^</?[a-zA-Z][\\w-]*', (text) => as('punctuation')(text.match(/^<\/?/)![0]) + as('tag')(text.replace(/^<\/?/, ''))],
+  ['"[^"]*"|\'[^\']*\'', as('string')],
+  ['[*#(\\[@]*[a-zA-Z][\\w.:-]*[)\\]]*', as('attribute')],
+  ['=|/?>', as('punctuation')],
+];
+
+const MARKUP_RULES: readonly Rule[] = [
+  ['<!--[\\s\\S]*?-->', as('comment')],
+  ['</?[a-zA-Z][\\w-]*(?:[^<>"\']|"[^"]*"|\'[^\']*\')*>', (text) => tokenize(text, TAG_RULES)],
+  ['\\{\\{[\\s\\S]*?\\}\\}', (text) => tokenize(text, SCRIPT_RULES)],
+  ['@(?:if|else|for|empty|switch|case|default|let|defer|placeholder)\\b', as('keyword')],
 ];
 
 const RULES: Readonly<Record<string, readonly Rule[]>> = {
-  ts: TS_RULES,
-  html: HTML_RULES,
-  bash: [['^#[^\\n]*|(?<=\\n)#[^\\n]*', asComment]],
-  json: [['"[^"]*"(?=\\s*:)', (text) => mark('name', text)], ['"[^"]*"', asString]],
-  css: [['/\\*[\\s\\S]*?\\*/', asComment], ['"[^"]*"', asString], ['@[\\w-]+', asKeyword], ['--[\\w-]+', (text) => mark('name', text)]],
+  ts: SCRIPT_RULES,
+  html: MARKUP_RULES,
+  bash: [
+    ['(?<=^|\\n)#[^\\n]*', as('comment')],
+    ['(?<=^|\\n)[\\w./-]+', as('function')],
+    ['(?<=\\s)--?[\\w-]+', as('attribute')],
+    QUOTED,
+  ],
+  json: [['"[^"]*"(?=\\s*:)', as('property')], ['"[^"]*"', as('string')], ['\\b(?:true|false|null)\\b', as('keyword')], NUMBER, ['[{}\\[\\],:]+', as('punctuation')]],
+  css: [
+    ['/\\*[\\s\\S]*?\\*/', as('comment')],
+    QUOTED,
+    ['@[\\w-]+', as('keyword')],
+    ['--[\\w-]+|[a-z-]+(?=\\s*:)', as('property')],
+    ['[\\w-]+(?=\\()', as('function')],
+    NUMBER,
+    ['[{}();:,]+', as('punctuation')],
+  ],
+  sql: [
+    ['--[^\\n]*', as('comment')],
+    QUOTED,
+    ['\\b(?:select|from|where|and|or|order|by|group|desc|asc|join|on|limit|as|count|sum)\\b', as('keyword')],
+    NUMBER,
+  ],
 };
 
 /** Returns escaped HTML with `code-*` classes, styled in `styles.css`. */
