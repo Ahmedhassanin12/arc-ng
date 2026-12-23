@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { Router, provideRouter } from '@angular/router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import components from '../../content/components.json';
 import { DemoKanbanBoard } from './demos/demo-kanban-board';
 import { loadExamples } from './generated/site/loaders';
 import { CodeBlock } from './shared/code-block';
+import { DocsLayout } from './shell/docs-layout';
 import { SiteSidebar } from './shell/site-sidebar';
 
 describe('Component examples', () => {
@@ -52,6 +53,38 @@ describe('Docs sidebar', () => {
     expect(el.textContent).toContain('Dropdown menu');
     await search('');
     expect(links()).toBe(all);
+  });
+});
+
+describe('Library drawer on small screens', () => {
+  async function open() {
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', children: [] }])] });
+    const fixture = TestBed.createComponent(DocsLayout);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelector('button[brnSheetTrigger]') as HTMLButtonElement;
+    trigger.click();
+    await fixture.whenStable();
+    return { trigger, panel: () => document.querySelector<HTMLElement>('[role=dialog]') };
+  }
+  const closed = (panel: () => HTMLElement | null) => vi.waitFor(() => expect(panel()).toBeNull());
+
+  it('opens the whole library with a name, and closes again', async () => {
+    const { trigger, panel } = await open();
+    const title = document.getElementById(panel()!.getAttribute('aria-labelledby')!);
+    expect(title!.textContent).toBe('Library');
+    expect(panel()!.querySelectorAll('nav a').length).toBeGreaterThan(50);
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    panel()!.querySelector<HTMLButtonElement>('[aria-label="Close library"]')!.click();
+    await closed(panel);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('closes after going to a page', async () => {
+    const { panel } = await open();
+    panel()!.querySelector<HTMLAnchorElement>('a[href="/components/button"]')!.click();
+    await closed(panel);
+    expect(TestBed.inject(Router).url).toBe('/components/button');
   });
 });
 

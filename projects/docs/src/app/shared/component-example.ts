@@ -15,7 +15,7 @@ import { CodeBlock } from './code-block';
   host: { class: 'block min-w-0' },
   template: `
     @let item = example();
-    <h3 [id]="item.id" class="scroll-mt-20 text-base font-semibold">{{ item.title }}</h3>
+    <h3 [id]="item.id" class="scroll-mt-32 lg:scroll-mt-20 text-base font-semibold">{{ item.title }}</h3>
     <p class="mt-1 max-w-[68ch] text-sm/6 text-muted-foreground">{{ item.text }}</p>
     <div class="mt-4 overflow-hidden rounded-lg border">
       <div class="flex min-h-48 items-center justify-center overflow-x-auto p-6 sm:p-10">

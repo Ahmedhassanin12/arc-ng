@@ -23,10 +23,10 @@ import { NotFound } from './not-found';
             @for (section of page.sections; track $index) {
               @switch (section.kind) {
                 @case ('h2') {
-                  <h2 [id]="section.id" class="mt-6 scroll-mt-20 text-xl font-semibold first:mt-0">{{ section.text }}</h2>
+                  <h2 [id]="section.id" class="mt-6 scroll-mt-32 lg:scroll-mt-20 text-xl font-semibold first:mt-0">{{ section.text }}</h2>
                 }
                 @case ('h3') {
-                  <h3 [id]="section.id" class="mt-2 scroll-mt-20 text-base font-semibold">{{ section.text }}</h3>
+                  <h3 [id]="section.id" class="mt-2 scroll-mt-32 lg:scroll-mt-20 text-base font-semibold">{{ section.text }}</h3>
                 }
                 @case ('code') {
                   <app-code-block [code]="section.code" [language]="section.language" />

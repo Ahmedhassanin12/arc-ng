@@ -21,7 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - **AI blocks**: new look with larger message bubbles, a rounded composer and a clearer list of agent steps.
-- **Website**: the library list is attached to the left edge and has a search field. Code is shown in an editor window with line numbers and syntax colours.
+- **Website**: the library list is attached to the left edge and has a search field. On phones and tablets, "Browse library" opens the same list in a drawer. Code is shown in an editor window with line numbers and syntax colours.
 - **Website**: the component and block pages are now galleries that show each item whole and in use, with category filters and the library list beside them. Item pages have previous and next buttons and one row of preview controls.
 - **Design**: new visual identity. Surfaces are neutral grey, the accent is near-black (off-white in dark mode) and marks only what is current, red always means danger, and there are separate light and dark values for every colour. Type is Hanken Grotesk and JetBrains Mono; load the fonts yourself or the system font is used.
 - **Tokens**: new chart colours in the order blue, teal, amber, magenta, olive and near-black. Added a neutral scale, `--primary-hover`, `--chart-6`, `--chart-past`, `--shadow-popover`, `--shadow-dialog`, `text-figure` and `text-display`. `--accent` is now a neutral highlight, and `--input` is a 3:1 outline for fields. `--outline` is a lighter one for buttons. `shadow-card`, `shadow-card-hover`, `ease-spring` and `arc-rise` are removed; use a border, `shadow-popover` or `shadow-dialog` instead.

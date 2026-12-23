@@ -78,8 +78,8 @@ const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
           </p>
         </header>
 
-        <div #start class="mt-6 scroll-mt-14"></div>
-        <div class="top-14 z-20 -mx-1 grid gap-3 border-b bg-background sm:sticky px-1 py-3">
+        <div #start class="mt-6 scroll-mt-26 lg:scroll-mt-14"></div>
+        <div class="top-26 z-20 -mx-1 lg:top-14 grid gap-3 border-b bg-background sm:sticky px-1 py-3">
           <div class="flex flex-wrap gap-3">
             <hlm-input-group class="min-w-48 flex-1">
               <input

@@ -31,13 +31,13 @@ const SECTIONS: readonly SidebarSection[] = [
   { title: 'Blocks', path: '/blocks', count: itemsOf('block').length, groups: toGroups('block') },
 ];
 
-/** Every guide, component and block, beside documentation pages on wide screens. */
+/** Search and links for every guide, component and block. The parent sets its place and size. */
 @Component({
   selector: 'app-site-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmInputGroupImports, NgIcon, RouterLink, RouterLinkActive],
   providers: [provideIcons({ lucideSearch })],
-  host: { class: 'sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 flex-col border-e lg:flex' },
+  host: { class: 'flex-col' },
   template: `
     <div class="border-b p-3">
       <hlm-input-group>
@@ -70,7 +70,7 @@ const SECTIONS: readonly SidebarSection[] = [
                 routerLinkActive="bg-accent"
                 [routerLinkActiveOptions]="{ exact: true }"
                 ariaCurrentWhenActive="page"
-                class="flex items-center justify-between rounded-md px-2 py-1.5 outline-none transition-colors duration-(--duration-fast) hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                class="flex items-center justify-between rounded-md px-2 py-1.5 pointer-coarse:min-h-11 outline-none transition-colors duration-(--duration-fast) hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 {{ section.title }}
                 <span class="font-normal text-muted-foreground">{{ section.count }}</span>
@@ -92,7 +92,7 @@ const SECTIONS: readonly SidebarSection[] = [
                       routerLinkActive="bg-accent font-medium"
                       [routerLinkActiveOptions]="{ exact: true }"
                       ariaCurrentWhenActive="page"
-                      class="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 outline-none transition-colors duration-(--duration-fast) hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      class="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 outline-none transition-colors duration-(--duration-fast) hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                     >
                       {{ link.label }}
                       @if (link.pro) {

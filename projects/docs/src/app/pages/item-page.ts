@@ -123,7 +123,7 @@ import { NotFound } from './not-found';
           @if (examples().length) {
             <section class="grid min-w-0 gap-10" aria-labelledby="examples">
               <div>
-                <h2 id="examples" class="scroll-mt-20 text-xl font-semibold">Examples</h2>
+                <h2 id="examples" class="scroll-mt-32 lg:scroll-mt-20 text-xl font-semibold">Examples</h2>
                 <p class="mt-2 max-w-[68ch] text-sm/6 text-muted-foreground">
                   Every case works here. In your app, import from <code class="text-foreground">src/app/ui</code> instead of
                   <code class="text-foreground">&#64;arc-ng/ui</code>.
@@ -144,13 +144,13 @@ import { NotFound } from './not-found';
           }
 
           <section class="min-w-0" aria-labelledby="api">
-            <h2 id="api" class="scroll-mt-20 mb-4 text-xl font-semibold">Inputs and outputs</h2>
+            <h2 id="api" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-xl font-semibold">Inputs and outputs</h2>
             <app-api-table [parts]="detail.api" />
           </section>
 
           @if (detail.keyboard.length) {
             <section aria-labelledby="keyboard">
-              <h2 id="keyboard" class="scroll-mt-20 mb-4 text-xl font-semibold">Keyboard</h2>
+              <h2 id="keyboard" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-xl font-semibold">Keyboard</h2>
               <table class="w-full max-w-3xl text-sm">
                 <thead class="text-muted-foreground">
                   <tr class="border-b">
@@ -171,7 +171,7 @@ import { NotFound } from './not-found';
           }
 
           <section aria-labelledby="accessibility">
-            <h2 id="accessibility" class="scroll-mt-20 mb-4 text-xl font-semibold">Accessibility</h2>
+            <h2 id="accessibility" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-xl font-semibold">Accessibility</h2>
             <ul class="max-w-[68ch] list-disc space-y-2 ps-5 text-base/7">
               @for (note of detail.accessibility; track note) {
                 <li>{{ note }}</li>
