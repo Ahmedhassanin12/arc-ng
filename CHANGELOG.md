@@ -19,6 +19,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Website**: every component page shows each case on its own, 118 in all, with a preview and its code.
 - **`arc-count-up`**: `fractionDigits` input for a fixed number of decimal places.
 
+- **CLI**: `add` takes several names, `update` also takes component names, and `add --dry-run` shows what would change. `init --project <name>` chooses the application in a workspace with several.
+- **`team-members`** and **`settings-sections`** (Pro): `inviting` and `inviteErrorMessage`, and `deleting` and `deleteErrorMessage` in settings, show progress and failures.
+
 ### Changed
 - **AI blocks**: new look with larger message bubbles, a rounded composer and a clearer list of agent steps.
 - **Website**: the library list is attached to the left edge and has a search field. On phones and tablets, "Browse library" opens the same list in a drawer. Code is shown in an editor window with line numbers and syntax colours.
@@ -37,6 +40,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`activity-feed`**: now built on the `card`, `avatar` and `separator` primitives. "Load more activity" stays available when the selected category has no loaded events.
 
 ### Fixed
+- **CLI**: `init` sets up the stylesheet named in `angular.json`. Sass and Less apps get their own `arc-ng.css`; before, their styles were never loaded. An existing Tailwind import is kept in any quote style, and the tokens come after it.
+- **CLI**: unknown options stop the command instead of being ignored.
+- **CLI and MCP server**: a license key only counts if it was sold for Arc-NG Pro. Until the product is set up, no key is accepted.
+- **`arc-segmented`**: the highlight and arrow keys follow the reading direction in right-to-left layouts.
+- **`file-upload`** (Pro): dropped files are checked against `accept` and `multiple`.
+- **`team-members`** and **`settings-sections`** (Pro): the invite and delete dialogs wait for the result, and keep what was typed if it fails.
 - **`kanban-board`** (Pro): the card you drag keeps its background, border and spacing.
 - **`dropdown-menu`**: radio items are 44px high on touch screens, like the other items, and shortcuts keep their distance from the label.
 - **`pricing-picker`**: prices with cents are shown in full instead of being rounded (`$9.99`, not `$10`).

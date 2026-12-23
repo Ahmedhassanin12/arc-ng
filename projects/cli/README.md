@@ -20,8 +20,9 @@ npx arc-ng list
 # Install a Free MIT block and its transitive UI dependencies
 npx arc-ng add stats-overview
 
-# Install one component
+# Install one component, or several at once
 npx arc-ng add dialog
+npx arc-ng add dialog tooltip stats-overview
 
 # Update installed blocks and UI files to the latest version
 npx arc-ng@latest update
@@ -29,6 +30,10 @@ npx arc-ng@latest update
 # Save a Pro license key in your home folder (~/.arc-ng/credentials.json)
 npx arc-ng login <license-key>
 ```
+
+### What `init` changes
+
+`init` adds Tailwind and the design tokens to the global CSS file listed in `angular.json`. Tailwind 4 doesn't work inside Sass or Less, so those apps get a separate `arc-ng.css`, which `init` adds to `angular.json`. In a workspace with several applications, choose one with `--project <name>`.
 
 ### Your edits are safe
 
@@ -44,8 +49,8 @@ npx arc-ng add stats-overview --overwrite
 
 `npx arc-ng@latest update` refreshes every installed file you have not edited, adds files that newer versions need, and lists edited files that have a newer version without touching them. Use `@latest`, because each CLI release contains its own copy of the blocks.
 
-- `arc-ng update stats-overview` updates one block and the UI files it uses.
-- `--dry-run` shows what would change.
+- `arc-ng update stats-overview` updates one block and the UI files it uses. Component names work too.
+- `--dry-run` shows what would change. It also works with `add`.
 - `--overwrite` also replaces the listed files, losing your edits in them. To take the new version of a single file, delete it and run `update` again.
 
 `init`, `add` and `update` record what they installed in `arc-ng.lock.json`. Commit it, so your team gets the same result.

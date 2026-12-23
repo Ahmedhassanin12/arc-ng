@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import { validateLicenseKey, type LicenseCheck } from './license.js';
 
 export const MCP_SERVER_NAME = 'arc-ng';
 export const MCP_SERVER_VERSION = '0.0.1';
@@ -178,42 +179,21 @@ function readJsonFile<T>(filePath: string): T {
   return JSON.parse(readFileSync(filePath, 'utf8')) as T;
 }
 
-const licenseCache = new Map<string, { valid: boolean; error?: string }>();
+const licenseCache = new Map<string, LicenseCheck>();
 
-async function validateProLicense(): Promise<{ valid: boolean; error?: string }> {
+async function validateProLicense(): Promise<LicenseCheck> {
   const key = process.env['ARC_NG_LICENSE_KEY']?.trim();
   if (!key) {
     return {
       valid: false,
-      error:
-        'Pro block access requires a valid Lemon Squeezy license key in ARC_NG_LICENSE_KEY.',
+      error: 'Pro block access requires a valid Lemon Squeezy license key in ARC_NG_LICENSE_KEY.',
     };
   }
   const cached = licenseCache.get(key);
-  if (cached?.valid) return cached;
-
-  try {
-    const response = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: new URLSearchParams({ license_key: key }).toString(),
-    });
-    const data = (await response.json()) as { valid?: boolean; error?: string };
-    const result =
-      response.ok && data.valid
-        ? { valid: true }
-        : { valid: false, error: data.error ?? `License validation failed (HTTP ${response.status}).` };
-    if (result.valid) licenseCache.set(key, result);
-    return result;
-  } catch (err) {
-    return {
-      valid: false,
-      error: err instanceof Error ? err.message : 'Unable to reach Lemon Squeezy license API.',
-    };
-  }
+  if (cached) return cached;
+  const result = await validateLicenseKey(key);
+  if (result.valid) licenseCache.set(key, result);
+  return result;
 }
 
 function resolveUiDependencies(

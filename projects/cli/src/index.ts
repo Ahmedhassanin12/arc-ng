@@ -6,6 +6,8 @@ import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import semver from 'semver';
+import { validateLicenseKey } from './license.js';
+import { addStyleImports, findAppStyles } from './stylesheet.js';
 
 export const CLI_VERSION = '0.0.1';
 
@@ -72,14 +74,15 @@ interface PackageJsonShape {
 /** Records each installed file as it was written, to tell user edits from outdated files. */
 const LOCK_FILE = 'arc-ng.lock.json';
 
-const DEFAULT_CONFIG: ArcConfig = {
-  uiDir: 'src/app/ui',
-  blocksDir: 'src/app/blocks',
-  tokensFile: 'src/arc-tokens.css',
-};
+const defaultConfig = (sourceRoot = 'src'): ArcConfig => ({
+  uiDir: `${sourceRoot}/app/ui`,
+  blocksDir: `${sourceRoot}/app/blocks`,
+  tokensFile: `${sourceRoot}/arc-tokens.css`,
+});
 
 /** Flags that never take a value, so `add --overwrite <block>` parses correctly. */
-const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['overwrite', 'skip-install', 'dry-run']);
+const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['overwrite', 'skip-install', 'dry-run', 'help', 'version']);
+const VALUE_FLAGS: ReadonlySet<string> = new Set(['cwd', 'registry', 'private-registry', 'key', 'project']);
 
 function toPosix(p: string): string {
   return p.replaceAll('\\', '/');
@@ -94,14 +97,20 @@ function parseArgs(argv: readonly string[]): {
   const flags: Record<string, string | boolean> = {};
   for (let i = 0; i < argv.length; i++) {
     const token = argv[i];
-    if (token.startsWith('--')) {
-      const key = token.slice(2);
-      const next = argv[i + 1];
-      if (!BOOLEAN_FLAGS.has(key) && next !== undefined && !next.startsWith('--')) {
-        flags[key] = next;
-        i++;
-      } else {
+    if (token === '-h' || token === '-v') {
+      flags[token === '-h' ? 'help' : 'version'] = true;
+    } else if (token.startsWith('--')) {
+      const equals = token.indexOf('=');
+      const key = token.slice(2, equals < 0 ? undefined : equals);
+      if (BOOLEAN_FLAGS.has(key) && equals < 0) {
         flags[key] = true;
+      } else if (VALUE_FLAGS.has(key)) {
+        const value = equals < 0 ? argv[++i] : token.slice(equals + 1);
+        if (!value || value.startsWith('--')) throw new Error(`--${key} needs a value.`);
+        flags[key] = value;
+      } else {
+        // A mistyped --dry-run must not write files.
+        throw new Error(`Unknown option "${token}". Run "arc-ng --help" to see the options.`);
       }
     } else {
       positional.push(token);
@@ -127,14 +136,15 @@ function resolvePrivateRegistryDir(flags: Record<string, string | boolean>): str
   return resolve(pkgRoot, '..', '..', 'registry', 'private');
 }
 
-function readArcConfig(cwd: string): ArcConfig {
+function readArcConfig(cwd: string, sourceRoot?: string): ArcConfig {
+  const defaults = defaultConfig(sourceRoot);
   const configPath = join(cwd, '.arc-ng.json');
-  if (!existsSync(configPath)) return { ...DEFAULT_CONFIG };
+  if (!existsSync(configPath)) return defaults;
   const parsed = JSON.parse(readFileSync(configPath, 'utf8')) as Partial<ArcConfig>;
   return {
-    uiDir: parsed.uiDir ?? DEFAULT_CONFIG.uiDir,
-    blocksDir: parsed.blocksDir ?? DEFAULT_CONFIG.blocksDir,
-    tokensFile: parsed.tokensFile ?? DEFAULT_CONFIG.tokensFile,
+    uiDir: parsed.uiDir ?? defaults.uiDir,
+    blocksDir: parsed.blocksDir ?? defaults.blocksDir,
+    tokensFile: parsed.tokensFile ?? defaults.tokensFile,
     ...(parsed.licenseKey ? { licenseKey: parsed.licenseKey } : {}),
   };
 }
@@ -198,44 +208,6 @@ function runNpmInstall(cwd: string, packages: readonly string[]): void {
   if (result.status !== 0) {
     throw new Error(`npm install failed for: ${packages.join(', ')}`);
   }
-}
-
-export async function validateLicenseKey(
-  licenseKey: string,
-): Promise<{ valid: boolean; error?: string }> {
-  try {
-    const body = new URLSearchParams({ license_key: licenseKey });
-    const response = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: body.toString(),
-    });
-    const data = (await response.json()) as { valid?: boolean; error?: string };
-    if (!response.ok || !data.valid) {
-      return { valid: false, error: data.error ?? `License validation failed (HTTP ${response.status}).` };
-    }
-    return { valid: true };
-  } catch (err) {
-    return {
-      valid: false,
-      error: err instanceof Error ? err.message : 'Unable to reach Lemon Squeezy license API.',
-    };
-  }
-}
-
-function ensureStylesImports(stylesPath: string, tokensRelativePath: string): void {
-  const twImport = '@import "tailwindcss";';
-  const tokenImport = `@import "${tokensRelativePath}";`;
-  const current = existsSync(stylesPath) ? readFileSync(stylesPath, 'utf8') : '';
-  const additions: string[] = [];
-  if (!current.includes(twImport)) additions.push(twImport);
-  if (!current.includes(tokenImport)) additions.push(tokenImport);
-  if (additions.length === 0) return;
-  mkdirSync(dirname(stylesPath), { recursive: true });
-  writeFileSync(stylesPath, `${additions.join('\n')}\n${current}`, 'utf8');
 }
 
 function rewriteRelativeImport(fromFile: string, toPathWithoutExt: string): string {
@@ -370,9 +342,9 @@ function withSpartanPreset(css: string, tokens: TokensRegistry): string {
 async function cmdInit(
   cwd: string,
   registryDir: string,
-  skipInstall: boolean,
-  overwrite: boolean,
+  flags: Record<string, string | boolean>,
 ): Promise<void> {
+  if (flags['dry-run']) throw new Error('--dry-run works with "arc-ng add" and "arc-ng update", not with "init".');
   if (!existsSync(join(cwd, 'angular.json')) || !existsSync(join(cwd, 'package.json'))) {
     throw new Error(`No Angular workspace found at "${cwd}". Run this inside an Angular project root.`);
   }
@@ -382,7 +354,9 @@ async function cmdInit(
     throw new Error(`Registry tokens not found at "${tokensPath}". Run npm run build:registry first.`);
   }
   const tokens = JSON.parse(readFileSync(tokensPath, 'utf8')) as TokensRegistry;
-  const config = readArcConfig(cwd);
+  const project = typeof flags['project'] === 'string' ? flags['project'] : undefined;
+  const styles = findAppStyles(cwd, project);
+  const config = readArcConfig(cwd, styles.sourceRoot);
 
   // PostCSS config for Tailwind v4
   const postcssPath = join(cwd, '.postcssrc.json');
@@ -397,7 +371,7 @@ async function cmdInit(
 
   // Tokens file
   const targetTokens = join(cwd, config.tokensFile);
-  const installer = new FileInstaller(cwd, overwrite ? OVERWRITE_ALL : KEEP_EXISTING);
+  const installer = new FileInstaller(cwd, flags['overwrite'] ? OVERWRITE_ALL : KEEP_EXISTING);
   const tokensResult = installer.write(targetTokens, tokensContent(targetTokens, tokens));
   installer.saveLock();
   console.log(
@@ -406,11 +380,12 @@ async function cmdInit(
       : `Kept existing ${config.tokensFile} (pass --overwrite to replace it).`,
   );
 
-  // Wire src/styles.css
-  const stylesPath = join(cwd, 'src', 'styles.css');
-  const relTokens = rewriteRelativeImport(stylesPath, targetTokens);
-  ensureStylesImports(stylesPath, relTokens);
-  console.log('Updated src/styles.css with Tailwind v4 and Arc-NG tokens.');
+  // Wire the stylesheet the app loads
+  const stylesPath = join(cwd, styles.stylesheet);
+  addStyleImports(stylesPath, rewriteRelativeImport(stylesPath, targetTokens));
+  console.log(`Added Tailwind v4 and the Arc-NG tokens to ${styles.stylesheet}.`);
+  const registered = styles.register?.();
+  if (registered === 'registered') console.log(`Added ${styles.stylesheet} to the styles in angular.json.`);
 
   // Persist shared settings
   writeArcConfig(cwd, config);
@@ -418,10 +393,18 @@ async function cmdInit(
 
   // Ensure Tailwind v4 packages
   const npmPlan = planNpmDependencies(cwd, registryDir, ['tailwindcss', '@tailwindcss/postcss', 'postcss']);
-  if (!skipInstall) {
+  if (!flags['skip-install']) {
     runNpmInstall(cwd, npmPlan.missing);
   }
   printUnsupported(npmPlan);
+
+  const todo = styles.duplicates.map(
+    (file) => `Remove the Tailwind import from ${file}. ${styles.stylesheet} loads it now.`,
+  );
+  if (registered === 'manual') {
+    todo.push(`Add "${styles.stylesheet}" as the first entry of "styles" in angular.json. It has comments, so it was not changed.`);
+  }
+  printFiles('Do this to finish the setup:', '!', todo);
 
   console.log('\nArc-NG initialized! Try: arc-ng add stats-overview');
 }
@@ -468,6 +451,10 @@ interface Registries {
 function readRegistryIndex(publicDir: string): RegistryIndex | null {
   const indexPath = join(publicDir, 'index.json');
   return existsSync(indexPath) ? (JSON.parse(readFileSync(indexPath, 'utf8')) as RegistryIndex) : null;
+}
+
+function isComponent(index: RegistryIndex | null, name: string): boolean {
+  return !index?.blocks.some((b) => b.name === name) && (index?.ui.some((entry) => entry.name === name) ?? false);
 }
 
 /** Returns a function that loads blocks, checking the license at most once per run. */
@@ -640,42 +627,56 @@ function printFiles(heading: string, marker: string, paths: readonly string[]): 
 async function cmdAdd(
   cwd: string,
   registries: Registries,
-  blockName: string | undefined,
+  names: readonly string[],
   flags: Record<string, string | boolean>,
 ): Promise<void> {
-  if (!blockName) {
-    throw new Error('Usage: arc-ng add <block or component>');
+  if (names.length === 0) {
+    throw new Error('Usage: arc-ng add <block or component>...');
   }
 
   const config = readArcConfig(cwd);
+  const dryRun = flags['dry-run'] === true;
   const index = readRegistryIndex(registries.publicDir);
-  const isComponent =
-    !index?.blocks.some((b) => b.name === blockName) && index?.ui.some((entry) => entry.name === blockName);
-  const block = isComponent ? null : await createBlockLoader(registries, config, flags)(blockName);
-  const blocks = block ? [block] : [];
-  const uiEntries = collectUiEntries(registries.publicDir, block ? block.dependencies.ui : [blockName]);
+  const loadBlock = createBlockLoader(registries, config, flags);
+  const blocks: BlockRegistryEntry[] = [];
+  const components: string[] = [];
+  // Everything is loaded before anything is written, so one wrong name changes nothing.
+  for (const name of new Set(names)) {
+    if (isComponent(index, name)) components.push(name);
+    else blocks.push(await loadBlock(name));
+  }
+  const uiEntries = collectUiEntries(registries.publicDir, [
+    ...blocks.flatMap((block) => block.dependencies.ui),
+    ...components,
+  ]);
   const npmDeps = collectNpmDependencies(blocks, uiEntries);
 
-  const installer = new FileInstaller(cwd, flags['overwrite'] === true ? OVERWRITE_ALL : KEEP_EXISTING);
+  const installer = new FileInstaller(cwd, flags['overwrite'] === true ? OVERWRITE_ALL : KEEP_EXISTING, dryRun);
   installFiles(installer, cwd, config, blocks, uiEntries);
-  if (uiEntries.size > 0) updateUiBarrel(cwd, config.uiDir, uiEntries);
-
-  // Enable spartan preset CSS if this block depends on @spartan-ng/brain
-  if (npmDeps.has('@spartan-ng/brain')) {
-    const tokens = JSON.parse(
-      readFileSync(join(registries.publicDir, 'tokens.json'), 'utf8'),
-    ) as TokensRegistry;
-    installer.amend(join(cwd, config.tokensFile), (css) => withSpartanPreset(css, tokens));
-  }
-  installer.saveLock();
-
   const npmPlan = planNpmDependencies(cwd, registries.publicDir, npmDeps);
-  if (!flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
 
+  if (!dryRun) {
+    if (uiEntries.size > 0) updateUiBarrel(cwd, config.uiDir, uiEntries);
+    // Enable spartan preset CSS if anything here depends on @spartan-ng/brain
+    if (npmDeps.has('@spartan-ng/brain')) {
+      const tokens = JSON.parse(
+        readFileSync(join(registries.publicDir, 'tokens.json'), 'utf8'),
+      ) as TokensRegistry;
+      installer.amend(join(cwd, config.tokensFile), (css) => withSpartanPreset(css, tokens));
+    }
+    installer.saveLock();
+    if (!flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
+  }
+
+  const titles = [
+    ...blocks.map((block) => `"${block.title}" (${block.tier})`),
+    ...components.map((name) => `"${name}" (free component)`),
+  ].join(', ');
   const written = installer.paths('created', 'updated');
-  console.log(`\nAdded "${block?.title ?? blockName}" (${block?.tier ?? 'free component'}):`);
+  console.log(`\n${dryRun ? 'Would add' : 'Added'} ${titles}:`);
   for (const file of written) console.log(`  + ${file}`);
   if (written.length === 0) console.log('  No files needed changes.');
+  if (dryRun) printFiles('Would install from npm:', '+', npmPlan.missing);
   printFiles(
     'These files are older than this version expects. Run "arc-ng update" to refresh them:',
     '~',
@@ -687,8 +688,9 @@ async function cmdAdd(
     installer.paths('edited', 'conflict'),
   );
   printUnsupported(npmPlan);
-  if (block?.example) {
-    console.log(`\nUsage:\n${block.example}`);
+  if (dryRun) return;
+  for (const { example } of blocks) {
+    if (example) console.log(`\nUsage:\n${example}`);
   }
 }
 
@@ -703,18 +705,24 @@ async function cmdUpdate(
   const config = readArcConfig(cwd);
   const dryRun = flags['dry-run'] === true;
   const isInstalled = (name: string) => existsSync(join(cwd, config.blocksDir, name));
+  const installedUi = installedUiNames(cwd, registries.publicDir, config);
 
   for (const name of requested) {
-    if (!index.blocks.some((block) => block.name === name)) {
-      throw new Error(`Block "${name}" not found. Run "arc-ng list" to see available blocks.`);
+    const component = isComponent(index, name);
+    if (!component && !index.blocks.some((block) => block.name === name)) {
+      throw new Error(`"${name}" not found. Run "arc-ng list" to see available blocks and components.`);
     }
-    if (!isInstalled(name)) throw new Error(`"${name}" is not installed. Run "arc-ng add ${name}" first.`);
+    if (!(component ? installedUi.includes(name) : isInstalled(name))) {
+      throw new Error(`"${name}" is not installed. Run "arc-ng add ${name}" first.`);
+    }
   }
 
   const loadBlock = createBlockLoader(registries, config, flags);
   const blocks: BlockRegistryEntry[] = [];
   const skipped: string[] = [];
-  const names = requested.length > 0 ? requested : index.blocks.map((b) => b.name).filter(isInstalled);
+  const names = requested.length > 0
+    ? requested.filter((name) => !isComponent(index, name))
+    : index.blocks.map((b) => b.name).filter(isInstalled);
   for (const name of new Set(names)) {
     try {
       blocks.push(await loadBlock(name));
@@ -726,7 +734,7 @@ async function cmdUpdate(
   }
 
   const uiNames = blocks.flatMap((block) => block.dependencies.ui);
-  if (requested.length === 0) uiNames.push(...installedUiNames(cwd, registries.publicDir, config));
+  uiNames.push(...(requested.length > 0 ? requested.filter((name) => isComponent(index, name)) : installedUi));
   const uiEntries = collectUiEntries(registries.publicDir, uiNames);
   const npmDeps = collectNpmDependencies(blocks, uiEntries);
 
@@ -745,7 +753,7 @@ async function cmdUpdate(
   }
 
   if (installer.results.length === 0 && skipped.length === 0) {
-    console.log('Nothing to update. Run "arc-ng add <block>" to install a block.');
+    console.log('Nothing to update. Run "arc-ng add <name>" to install a block or component.');
     return;
   }
 
@@ -784,6 +792,15 @@ function installedUiNames(cwd: string, publicDir: string, config: ArcConfig): st
 }
 
 export async function runCli(argv: readonly string[]): Promise<number> {
+  try {
+    return await dispatch(argv);
+  } catch (err) {
+    console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+async function dispatch(argv: readonly string[]): Promise<number> {
   const { command, positional, flags } = parseArgs(argv);
   const cwd = typeof flags['cwd'] === 'string' ? resolve(flags['cwd']) : process.cwd();
   const publicRegistryDir = resolvePublicRegistryDir(flags);
@@ -792,47 +809,47 @@ export async function runCli(argv: readonly string[]): Promise<number> {
     privateDir: resolvePrivateRegistryDir(flags),
   };
 
-  if (!command || command === '--help' || command === '-h') {
+  if (flags['version']) {
+    console.log(CLI_VERSION);
+    return 0;
+  }
+  if (!command || flags['help']) {
     console.log(`arc-ng v${CLI_VERSION}`);
     console.log('');
     console.log('Usage:');
     console.log('  arc-ng init                  Add Arc-NG design tokens and Tailwind v4 setup');
     console.log('  arc-ng list                  List all available blocks and tiers');
-    console.log('  arc-ng add <name>            Copy a block or component and its dependencies into your app');
-    console.log('  arc-ng update [block...]     Update installed files you have not edited');
+    console.log('  arc-ng add <name...>         Copy blocks or components and their dependencies into your app');
+    console.log('  arc-ng update [name...]      Update installed files you have not edited');
     console.log('  arc-ng login <license-key>   Validate and save a Pro license key in your home folder');
     console.log('');
     console.log('Options:');
+    console.log('  --project <name>             Application to set up, if the workspace has several (init)');
     console.log('  --overwrite                  Replace existing files that differ (init, add, update)');
-    console.log('  --dry-run                    Show what would change without writing (update)');
+    console.log('  --dry-run                    Show what would change without writing (add, update)');
     console.log('  --skip-install               Do not run npm install (init, add, update)');
     return 0;
   }
 
-  try {
-    switch (command) {
-      case 'init':
-        await cmdInit(cwd, publicRegistryDir, flags['skip-install'] === true, flags['overwrite'] === true);
-        return 0;
-      case 'list':
-        cmdList(publicRegistryDir);
-        return 0;
-      case 'login':
-        await cmdLogin(cwd, positional[0]);
-        return 0;
-      case 'add':
-        await cmdAdd(cwd, registries, positional[0], flags);
-        return 0;
-      case 'update':
-        await cmdUpdate(cwd, registries, positional, flags);
-        return 0;
-      default:
-        console.error(`Unknown command: "${command}". Run "arc-ng --help" for usage.`);
-        return 1;
-    }
-  } catch (err) {
-    console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
-    return 1;
+  switch (command) {
+    case 'init':
+      await cmdInit(cwd, publicRegistryDir, flags);
+      return 0;
+    case 'list':
+      cmdList(publicRegistryDir);
+      return 0;
+    case 'login':
+      await cmdLogin(cwd, positional[0]);
+      return 0;
+    case 'add':
+      await cmdAdd(cwd, registries, positional, flags);
+      return 0;
+    case 'update':
+      await cmdUpdate(cwd, registries, positional, flags);
+      return 0;
+    default:
+      console.error(`Unknown command: "${command}". Run "arc-ng --help" for usage.`);
+      return 1;
   }
 }
 
