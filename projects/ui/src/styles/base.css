@@ -1,0 +1,32 @@
+/* ============================================================
+   Arc-NG page styles (optional)
+
+   For an app that has no page styles yet. Unlike tokens.css, this file does
+   style your whole app. `arc-ng init` adds it only to an empty stylesheet.
+   Components and blocks look right without it.
+   ============================================================ */
+/* `dark:` follows the .dark class, like the tokens do. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Tailwind 4 leaves the arrow cursor on buttons. */
+  :where(button, select, summary, label[for]):not(:disabled) {
+    cursor: pointer;
+  }
+}

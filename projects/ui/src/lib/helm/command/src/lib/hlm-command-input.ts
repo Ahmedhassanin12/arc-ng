@@ -27,7 +27,7 @@ import { classes } from '@arc-ng/ui/utils';
       />
 
       <hlm-input-group-addon>
-        <ng-icon name="lucideSearch" class="size-4 shrink-0 text-muted-foreground" />
+        <ng-icon name="lucideSearch" class="icon-4 shrink-0 icon-muted-foreground" />
       </hlm-input-group-addon>
     </hlm-input-group>
   `,
@@ -39,6 +39,6 @@ export class HlmCommandInput {
   public readonly placeholder = input<string>('');
 
   constructor() {
-    classes(() => 'block border-b');
+    classes(() => 'block border-b border-border');
   }
 }

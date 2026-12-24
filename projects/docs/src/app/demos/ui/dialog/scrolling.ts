@@ -14,7 +14,7 @@ import { HlmButtonImports, HlmDialogImports } from '@arc-ng/ui';
           <h2 hlmDialogTitle>January changes</h2>
           <p hlmDialogDescription>{{ changes.length }} improvements this month.</p>
         </hlm-dialog-header>
-        <ul class="-mx-6 max-h-48 divide-y overflow-y-auto border-y px-6" tabindex="0" aria-label="Changes">
+        <ul class="-mx-6 max-h-48 divide-y divide-border overflow-y-auto border-y border-border px-6" tabindex="0" aria-label="Changes">
           @for (change of changes; track change) {
             <li class="py-3">{{ change }}</li>
           }

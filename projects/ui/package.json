@@ -20,6 +20,9 @@
     "./tokens.css": {
       "default": "./tokens.css"
     },
+    "./base.css": {
+      "default": "./base.css"
+    },
     "./utils": "./src/lib/helm/utils/src/index.ts",
     "./avatar": "./src/lib/helm/avatar/src/index.ts",
     "./badge": "./src/lib/helm/badge/src/index.ts",

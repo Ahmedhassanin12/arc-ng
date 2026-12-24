@@ -53,7 +53,7 @@ import { listVariants } from './hlm-tabs-list';
       (keydown)="_handleKeydown($event)"
     >
       <div
-        class="relative grow transition-transform"
+        class="relative grow transition-transform duration-(--duration-fast)"
         #tabList
         role="tablist"
         (cdkObserveContent)="_onContentChanges()"

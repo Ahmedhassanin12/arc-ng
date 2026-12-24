@@ -19,7 +19,7 @@ export const serverRoutes: ServerRoute[] = [
     getPrerenderParams: async () => SITE_ITEMS.map(({ name }) => ({ name })),
   },
   ...[
-    '', 'components', 'blocks', 'templates', 'showcase', 'pro', 'pricing', 'docs', 'docs/ai', 'changelog',
+    '', 'components', 'blocks', 'templates', 'showcase', 'pro', 'pricing', 'docs', 'docs/foundations', 'docs/ai', 'changelog',
     'roadmap', 'licensing', 'licence', 'terms', 'privacy', 'refunds', 'primitives', 'spartan',
   ].map((path): ServerRoute => ({ path, renderMode: RenderMode.Prerender })),
   { path: '**', renderMode: RenderMode.Client },

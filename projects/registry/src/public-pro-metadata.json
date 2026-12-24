@@ -120,8 +120,7 @@
           "kind": "input",
           "required": false,
           "type": "NumberFormat",
-          "defaultValue": "'currency'",
-          "description": "Display format for `headlineValue`."
+          "description": "Display format for `headlineValue`. Uses `valueFormat` when not set."
         },
         {
           "name": "headlineDelta",
@@ -1660,6 +1659,14 @@
           "description": "Enables the global `⌘K` / `Ctrl+K` shortcut when `true`."
         },
         {
+          "name": "flush",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Joins the edge of the app: one dividing line instead of a card."
+        },
+        {
           "name": "loading",
           "kind": "input",
           "required": false,
@@ -1839,7 +1846,7 @@
     {
       "name": "saas-admin",
       "title": "SaaS Admin",
-      "description": "Multi-view administration dashboard for revenue, customers, team access, settings, and plans.",
+      "description": "The back office of a subscription business: revenue, customers, team, plan and settings.",
       "route": "/templates/saas-admin",
       "blocks": [
         "sidebar-nav",
@@ -1850,14 +1857,15 @@
         "data-table",
         "team-members",
         "settings-sections",
-        "pricing-picker"
+        "pricing-picker",
+        "usage-meter"
       ],
-      "wiring": "Shared activeSection signal switches views from both ArcSidebarNav and ArcTopBar ⌘K commands; shared period signal syncs ArcStatsOverview and ArcAreaChartCard."
+      "wiring": "One section signal decides which screen shows. The sidebar, the command menu and the account menu all set it. The chosen period changes the key figures and the chart together."
     },
     {
       "name": "analytics",
       "title": "Analytics",
-      "description": "Telemetry and growth analytics dashboard with dual-series traffic charts, comparisons, channels, and exports.",
+      "description": "Visits, channels and exports of a product team, with an assistant that answers questions.",
       "route": "/templates/analytics",
       "blocks": [
         "sidebar-nav",
@@ -1868,14 +1876,18 @@
         "date-range-picker",
         "activity-feed",
         "data-table",
-        "file-upload"
+        "file-upload",
+        "chat-panel",
+        "agent-steps",
+        "message-actions",
+        "prompt-input"
       ],
-      "wiring": "ArcSidebarNav and ArcTopBar drive Overview, Channels & Revenue, and Exports & Reports views; shared period signal drives KPIs and traffic chart."
+      "wiring": "One section signal decides which screen shows. The period is shared by the key figures and the chart of visits. The assistant is a chat panel with agent steps and message actions, ready for your model."
     },
     {
       "name": "crm",
-      "title": "CRM Workspace",
-      "description": "Sales pipeline workspace featuring drag-and-drop deal stages, accounts table, onboarding wizard, and team directory.",
+      "title": "CRM",
+      "description": "The deals of a sales team as a board and as a table, with a form for new ones.",
       "route": "/templates/crm",
       "blocks": [
         "sidebar-nav",
@@ -1888,7 +1900,7 @@
         "file-upload",
         "team-members"
       ],
-      "wiring": "ArcSidebarNav switches between Pipeline (Kanban + stats + touchpoints), Accounts (DataTable), New Deal (MultiStepForm + FileUpload), and Sales Team (TeamMembers)."
+      "wiring": "One list of deals fills the board, the table and the list of deals that close soon. Moving a card updates the board signal, so you can save it from one place."
     }
   ]
 }

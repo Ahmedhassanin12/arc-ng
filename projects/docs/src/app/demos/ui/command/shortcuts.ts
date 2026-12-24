@@ -10,7 +10,7 @@ import { lucideMail, lucidePlus, lucideSettings } from '@ng-icons/lucide';
   providers: [provideIcons({ lucideMail, lucidePlus, lucideSettings })],
   host: { class: 'flex w-full justify-center' },
   template: `
-    <hlm-command class="h-auto w-full max-w-sm border">
+    <hlm-command class="h-auto w-full max-w-sm border border-border">
       <hlm-command-input placeholder="Type a command" />
       <hlm-command-list>
         <hlm-command-group>

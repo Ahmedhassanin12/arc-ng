@@ -1,5 +1,5 @@
-import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, type Type } from '@angular/core';
+import { DOCUMENT, NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, type Type } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { BlockPreview } from '../block-preview';
 import { ComponentPreview } from '../component-preview';
@@ -36,5 +36,8 @@ export class PreviewPage {
 
   constructor() {
     inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
+    const page = inject(DOCUMENT).documentElement;
+    // Templates scroll inside, so the page itself keeps no room for a scrollbar.
+    effect(() => page.classList.toggle('site-app', this.template() !== null));
   }
 }

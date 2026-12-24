@@ -12,7 +12,7 @@ import { SITE_CONFIG } from '../site.config';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, HlmButtonImports],
   template: `
-    <section class="mx-auto max-w-xl rounded-lg border bg-card p-8 text-center text-card-foreground">
+    <section class="mx-auto max-w-xl rounded-lg shadow-panel border border-border bg-card p-8 text-center text-card-foreground">
       <span class="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
         Pro Template
       </span>

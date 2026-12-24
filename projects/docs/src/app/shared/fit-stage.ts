@@ -20,7 +20,7 @@ import {
   selector: 'app-fit-stage',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'site-stage relative block overflow-hidden rounded-lg border bg-muted',
+    class: 'site-stage relative block overflow-hidden rounded-lg border border-border bg-muted',
     inert: '',
     'aria-hidden': 'true',
   },

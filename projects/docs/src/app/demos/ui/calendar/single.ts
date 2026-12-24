@@ -7,7 +7,7 @@ import { HlmCalendarImports } from '@arc-ng/ui';
   imports: [HlmCalendarImports],
   host: { class: 'flex w-full justify-center' },
   template: `
-    <hlm-calendar class="rounded-lg border bg-card" [date]="date()" (dateChange)="date.set($event)" />
+    <hlm-calendar class="rounded-lg shadow-panel border border-border bg-card" [date]="date()" (dateChange)="date.set($event)" />
   `,
 })
 export class CalendarSingleExample {

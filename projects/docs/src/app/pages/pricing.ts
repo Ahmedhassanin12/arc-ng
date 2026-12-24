@@ -38,12 +38,12 @@ const FAQ: readonly FaqEntry[] = [
       </section>
 
       <section aria-labelledby="compare" class="max-w-4xl">
-        <h2 id="compare" class="mb-4 text-xl font-semibold">What is included</h2>
+        <h2 id="compare" class="mb-4 text-title font-semibold">What is included</h2>
         <app-plan-comparison />
       </section>
 
       <section aria-labelledby="licence" class="max-w-[68ch]">
-        <h2 id="licence" class="text-xl font-semibold">Licence in short</h2>
+        <h2 id="licence" class="text-title font-semibold">Licence in short</h2>
         <ul class="mt-4 list-disc space-y-2 ps-5 text-base/7">
           <li>The free parts are under the MIT licence.</li>
           <li>Personal covers one developer, Team up to 10 in the same company.</li>
@@ -56,7 +56,7 @@ const FAQ: readonly FaqEntry[] = [
       </section>
 
       <section aria-labelledby="faq" class="max-w-4xl">
-        <h2 id="faq" class="mb-4 text-xl font-semibold">Questions</h2>
+        <h2 id="faq" class="mb-4 text-title font-semibold">Questions</h2>
         <app-faq-list [entries]="faq" />
       </section>
     </div>

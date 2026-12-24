@@ -25,10 +25,10 @@ import { SITE_COUNTS, itemPath, itemsOf } from '../site-data';
       </header>
 
       <section aria-labelledby="all">
-        <h2 id="all" class="text-xl font-semibold">What you get</h2>
-        <ul class="mt-4 grid gap-x-10 border-t sm:grid-cols-2">
+        <h2 id="all" class="text-title font-semibold">What you get</h2>
+        <ul class="mt-4 grid gap-x-10 border-t border-border sm:grid-cols-2">
           @for (block of blocks; track block.name) {
-            <li class="border-b py-4 text-sm/6">
+            <li class="border-b border-border py-4 text-sm/6">
               <a [routerLink]="path(block)" class="site-link font-medium">{{ block.title }}</a>
               <p class="mt-1 text-muted-foreground">{{ block.summary }}</p>
             </li>
@@ -37,7 +37,7 @@ import { SITE_COUNTS, itemPath, itemsOf } from '../site-data';
       </section>
 
       <section aria-labelledby="try">
-        <h2 id="try" class="text-xl font-semibold">Try six of them</h2>
+        <h2 id="try" class="text-title font-semibold">Try six of them</h2>
         <p class="mt-2 mb-8 max-w-[60ch] text-base/7 text-muted-foreground">
           These are simplified demos. The Pro blocks have more options, listed on each page.
         </p>
@@ -45,11 +45,11 @@ import { SITE_COUNTS, itemPath, itemsOf } from '../site-data';
       </section>
 
       <section aria-labelledby="templates">
-        <h2 id="templates" class="text-xl font-semibold">Templates</h2>
+        <h2 id="templates" class="text-title font-semibold">Templates</h2>
         <ul class="mt-6 grid gap-8 md:grid-cols-3">
           @for (template of templates; track template.name) {
             <li>
-              <div class="overflow-hidden rounded-lg border"><app-template-thumb [name]="template.name" /></div>
+              <div class="overflow-hidden rounded-lg border border-border"><app-template-thumb [name]="template.name" /></div>
               <h3 class="mt-3 text-sm font-medium"><a [routerLink]="['/templates', template.name]" class="site-link">{{ template.title }}</a></h3>
               <p class="mt-1 text-sm/6 text-muted-foreground">{{ template.description }}</p>
             </li>
@@ -58,7 +58,7 @@ import { SITE_COUNTS, itemPath, itemsOf } from '../site-data';
       </section>
 
       <section aria-labelledby="compare" class="max-w-4xl">
-        <h2 id="compare" class="mb-4 text-xl font-semibold">Free and Pro</h2>
+        <h2 id="compare" class="mb-4 text-title font-semibold">Free and Pro</h2>
         <app-plan-comparison />
       </section>
     </div>

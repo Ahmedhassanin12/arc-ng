@@ -27,6 +27,9 @@ quieter neutral. Hues appear only in status and charts. Red always means danger,
 fills the area behind text. Links have no colour of their own, so always underline them.
 
 ## Design tokens (projects/ui/src/styles/tokens.css) — never hard-code values
+`tokens.css` only defines names: no rules for `*`, `body`, `button` or any other element, and no
+`!important`. Page styles are in the optional `base.css`. Components must look right without it, so
+each one names its own border colour, icon size and pointer. `/docs/foundations` shows every token.
 | Use | Utilities |
 |---|---|
 | Surfaces | `bg-background` `bg-card` `bg-popover` `bg-muted`; `bg-accent` is a neutral highlight |
@@ -34,15 +37,16 @@ fills the area behind text. Links have no colour of their own, so always underli
 | Accent | `bg-primary` `hover:bg-primary-hover` `text-primary` |
 | Status | `text-success` `bg-success-soft` `text-warning` `bg-warning-soft` `text-danger` `bg-danger-soft` |
 | Charts | `--chart-1` .. `--chart-6` in order (use via `var(--chart-N)`), starting with blue and teal; `--chart-past` for earlier periods beside a current one in `--chart-1`. Name lines where they end instead of in a legend, and keep the scale when a line is hidden |
-| Lines | `border` separates (faint); `border-outline` for buttons; `border-input` for fields and checkboxes (3:1); `ring-ring` for focus |
-| Shape | `rounded-md` controls, `rounded-lg` cards and menus, `rounded-xl` dialogs, chat bubbles and composers, `rounded-full` avatars, dots, and the pills and send button of AI blocks |
-| Elevation | `shadow-popover` menus and tooltips, `shadow-dialog` dialogs; cards have a border and no shadow |
-| Type | `text-xs` 12 axis labels and timestamps only, `text-sm` 14 interface, `text-base` 16 reading, `text-xl` 20 titles, `text-figure` 28 key figures, `text-display` 40 website headline |
+| Lines | `border border-border` and `divide-y divide-border` separate (faint, and never without the colour); `border-outline` for buttons; `border-input` for fields and checkboxes (3:1); `ring-ring` for focus |
+| Shape | `rounded-sm` 6px menu items, `rounded-md` 8px controls, `rounded-lg` 12px cards and menus, `rounded-xl` 16px dialogs, chat bubbles and composers, `rounded-full` avatars, dots, and the pills and send button of AI blocks |
+| Elevation | `shadow-popover` menus and tooltips, `shadow-dialog` dialogs; cards have a border and `shadow-panel`, a light top line seen only in the dark |
+| Type | `text-xs` 12 axis labels and timestamps only, `text-sm` 14 interface, `text-base` 16 reading, `text-title` 20 titles, `text-figure` 28 key figures, `text-display` 40 page headings. Website only: `text-headline` 32 to 48, `text-hero` 44 to 72. `font-mono` for commands, versions and code |
 | Weight | `font-normal` `font-medium` `font-semibold` |
-| Motion | `duration-(--duration-fast|base|slow)` (120, 180, 240ms) with `ease-out` |
+| Motion | `duration-(--duration-fast|base|slow)` (120, 180, 240ms) with `ease-standard`. Every transition names one of them, because that is how reduced motion works |
+| Icons | `icon-4`, `icon-5` for size and `icon-muted-foreground`, `icon-danger` for colour, on `<ng-icon>` (its own styles win over `size-*` and `text-*`) |
 
 Spacing: 4, 8, 12, 16, 20, 24, 32, 48, 64px. Controls are 32 or 36px high and at least
-44px on touch (`pointer-coarse:min-h-11`). Icons: Lucide, 16 or 20px, 1.5px stroke.
+44px on touch (`pointer-coarse:min-h-11`). Plain buttons need `cursor-pointer`. The website also uses 96 and 128px between sections. Icons: Lucide, 16 or 20px, 1.5px stroke.
 
 No raw hex/rgb/oklch colors, no arbitrary pixel spacing, no `dark:` color
 overrides (dark mode works by swapping tokens).
@@ -51,7 +55,8 @@ overrides (dark mode works by swapping tokens).
 - Gradients, glows, glass blur, noise, or coloured washes as decoration.
 - ALL-CAPS tracked labels, one coloured word in a heading, `01 / 02` markers for things that
   are not a sequence, `→` on buttons or links, details joined with ` · `.
-- Entrance animations, or cards that lift on hover.
+- Entrance animations in components and blocks, or cards that lift on hover. (The website may bring in each
+  section once: opacity and 10px, 600ms, off for reduced motion.)
 - Content that jumps. Selecting, filtering, sorting or paging must not move or resize anything
   the user did not act on: reserve the space, or swap content in place.
 - Rows of identical rounded cards. Group related items in one panel with dividers. (Only the

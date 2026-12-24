@@ -14,7 +14,7 @@ import { lucideLoaderCircle } from '@ng-icons/lucide';
       <span [class.invisible]="saving()">Save changes</span>
       @if (saving()) {
         <span class="absolute inset-0 grid place-items-center">
-          <ng-icon name="lucideLoaderCircle" class="animate-spin" aria-label="Saving" />
+          <ng-icon name="lucideLoaderCircle" class="motion-safe:animate-spin" aria-label="Saving" />
         </span>
       }
     </button>

@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import semver from 'semver';
 import { detectNpmDependencies } from '../../../dist/registry/index.js';
+import { contrast, readTokens, resolveToken } from '../../../scripts/design-tokens.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -35,21 +36,6 @@ test('every npm dependency in the public registry has a range this repo itself s
   }
 });
 
-/** WCAG relative luminance of an `oklch(L C H)` color. */
-function luminance([l, c, h]) {
-  const a = c * Math.cos((h * Math.PI) / 180);
-  const b = c * Math.sin((h * Math.PI) / 180);
-  const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const [r, g, bl] = [
-    4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S,
-    -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S,
-    -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S,
-  ].map((x) => Math.min(1, Math.max(0, x)));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-}
-
 /** Every text or edge colour, the surfaces it may sit on, and the ratio it needs. */
 const SURFACES = ['background', 'card', 'popover', 'muted'];
 const CONTRAST = [
@@ -67,27 +53,51 @@ const CONTRAST = [
 ];
 
 test('every text, control edge and chart colour meets its contrast target in both themes', () => {
-  const css = read('projects/ui/src/styles/tokens.css');
-  const parse = (block) => Object.fromEntries([...block.matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]));
-  const light = parse(css.match(/:root \{([\s\S]*?)\n\}/)[1]);
-  const themes = { light, dark: { ...light, ...parse(css.match(/\n\.dark \{([\s\S]*?)\n\}/)[1]) } };
+  const { light, dark } = readTokens(read('projects/ui/src/styles/tokens.css'));
   const failures = [];
-  for (const [theme, tokens] of Object.entries(themes)) {
-    const color = (name) => {
-      const value = tokens[name];
-      const alias = value?.match(/^var\(--([\w-]+)\)$/);
-      if (alias) return color(alias[1]);
-      const oklch = value?.match(/^oklch\(([\d. ]+)\)$/);
-      assert.ok(oklch, `${theme} --${name} is not an opaque oklch colour: ${value}`);
-      return luminance(oklch[1].split(' ').map(Number));
-    };
+  for (const [theme, tokens] of Object.entries({ light, dark })) {
     for (const [fg, surfaces, min] of CONTRAST) {
       for (const bg of surfaces) {
-        const [x, y] = [color(fg), color(bg)];
-        const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+        const ratio = contrast(resolveToken(tokens, fg), resolveToken(tokens, bg));
         if (ratio < min) failures.push(`${theme} ${fg} on ${bg}: ${ratio.toFixed(2)}, needs ${min}`);
       }
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('the tokens file defines names only, so it cannot restyle an app', () => {
+  const css = read('projects/ui/src/styles/tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!css.includes('!important'));
+  assert.ok(!css.includes('@layer base'));
+  const selectors = [...css.matchAll(/(?:^|[{};])\s*([^{};@]+?)\s*\{/g)].map((match) => match[1].replace(/\s+/g, ' '));
+  assert.deepEqual([...new Set(selectors)].sort(), ['.dark', '.light', ':root', ':root, .light', 'from', 'to'].sort());
+});
+
+/** Files that end up in someone's app. */
+const shipped = (dir) =>
+  readdirSync(new URL(`${dir}/`, root), { recursive: true })
+    .map((file) => `${dir}/${String(file).replaceAll('\\', '/')}`)
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.spec.ts'));
+
+test('components and blocks name their border colour, icon size and pointer themselves', () => {
+  const LINE = /(?<![\w-])(?:border(?:-[xytrblse])?|divide-[xy])(?=[\s"'`])/;
+  const COLOUR = /(?<![\w-])(?:border|divide)(?:-[xytrblse])?-(?:border|input|outline|primary|foreground|background|transparent|current|success|warning|danger|destructive|ring|muted|\()/;
+  const problems = [];
+  for (const file of [...shipped('projects/ui/src/lib'), ...shipped('projects/blocks/src/lib')]) {
+    const source = read(file);
+    for (const [, classes] of source.matchAll(/(?<![\w-])class="([^"]*)"/g)) {
+      if (LINE.test(`${classes} `) && !COLOUR.test(classes)) problems.push(`${file}: no border colour in "${classes}"`);
+    }
+    for (const [tag] of source.matchAll(/<ng-icon\b(?:"[^"]*"|[^">])*>/g)) {
+      if (/[\s"](?:size-\d|text-(?:muted|success|warning|danger|primary|foreground))/.test(tag)) problems.push(`${file}: use icon-* on ${tag}`);
+    }
+    for (const [tag] of source.matchAll(/<button\b(?:"[^"]*"|[^">])*>/g)) {
+      // These directives, and calendar days and tab arrows, bring the button styles with them.
+      const styledElsewhere =
+        /\shlm(?:Btn|TabsTrigger|DropdownMenu(?:Item|Checkbox|Radio)|InputGroupButton)\b|\[class\]="_(?:btn|paginationButton|computed)Class/.test(tag);
+      if (!styledElsewhere && !tag.includes('cursor-')) problems.push(`${file}: no cursor on ${tag}`);
+    }
+  }
+  assert.deepEqual(problems, []);
 });

@@ -57,16 +57,16 @@ import type { ClassValue } from 'cn';
         />
       </ng-template>
       <ng-template #successIcon>
-        <ng-icon name="lucideCircleCheck" class="text-success overflow-visible! text-base" />
+        <ng-icon name="lucideCircleCheck" class="icon-success overflow-visible! icon-4" />
       </ng-template>
       <ng-template #errorIcon>
-        <ng-icon name="lucideOctagonX" class="text-danger overflow-visible! text-base" />
+        <ng-icon name="lucideOctagonX" class="icon-danger overflow-visible! icon-4" />
       </ng-template>
       <ng-template #infoIcon>
-        <ng-icon name="lucideInfo" class="overflow-visible! text-base" />
+        <ng-icon name="lucideInfo" class="overflow-visible! icon-4" />
       </ng-template>
       <ng-template #warningIcon>
-        <ng-icon name="lucideTriangleAlert" class="text-warning overflow-visible! text-base" />
+        <ng-icon name="lucideTriangleAlert" class="icon-warning overflow-visible! icon-4" />
       </ng-template>
       <button
         *brnToastAction="let action; let toast = toast"

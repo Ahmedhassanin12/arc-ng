@@ -21,12 +21,12 @@ import { SiteSidebar } from './site-sidebar';
   providers: [provideIcons({ lucidePanelLeft, lucideX })],
   host: { class: 'block lg:flex' },
   template: `
-    <app-site-sidebar class="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 border-e lg:flex" />
+    <app-site-sidebar class="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 border-e border-border lg:flex" />
 
     <brn-sheet
       side="left"
       autoFocus="dialog"
-      class="sticky top-14 z-30 block border-b bg-background lg:hidden"
+      class="sticky top-14 z-30 block border-b border-border bg-background lg:hidden"
       [scrollStrategy]="scrollLock"
       [state]="drawer()"
       (stateChanged)="drawer.set($event)"
@@ -40,7 +40,7 @@ import { SiteSidebar } from './site-sidebar';
       </div>
       <div
         *brnSheetContent
-        class="flex h-dvh w-72 max-w-[calc(100vw-3rem)] flex-col border-e bg-background shadow-dialog duration-(--duration-base) ease-out data-closed:animate-out data-closed:slide-out-to-left data-open:animate-in data-open:slide-in-from-left"
+        class="flex h-dvh w-72 max-w-[calc(100vw-3rem)] flex-col border-e border-border bg-background shadow-dialog duration-(--duration-base) ease-standard data-closed:animate-out data-closed:slide-out-to-left data-open:animate-in data-open:slide-in-from-left"
         [attr.data-state]="drawer()"
       >
         <div class="flex h-14 shrink-0 items-center justify-between ps-5 pe-3">
@@ -49,7 +49,7 @@ import { SiteSidebar } from './site-sidebar';
             <ng-icon name="lucideX" aria-hidden="true" />
           </button>
         </div>
-        <app-site-sidebar class="flex min-h-0 flex-1 border-t" />
+        <app-site-sidebar class="flex min-h-0 flex-1 border-t border-border" />
       </div>
     </brn-sheet>
 

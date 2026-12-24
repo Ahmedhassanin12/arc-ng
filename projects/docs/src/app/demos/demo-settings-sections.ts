@@ -3,6 +3,7 @@ import {
   Component,
   input,
   linkedSignal,
+  model,
   output,
   signal,
 } from '@angular/core';
@@ -12,10 +13,12 @@ import {
   HlmCardImports,
   HlmDialogImports,
   HlmInputImports,
+  HlmSkeletonImports,
   HlmSwitchImports,
   HlmTabsImports,
 } from '@arc-ng/ui';
 
+export type SettingsTabId = 'profile' | 'team' | 'billing' | 'danger';
 export interface SettingsProfile {
   readonly name: string;
   readonly email: string;
@@ -99,6 +102,7 @@ const DEMO_BILLING: SettingsBillingInfo = {
     HlmCardImports,
     HlmDialogImports,
     HlmInputImports,
+    HlmSkeletonImports,
     HlmSwitchImports,
     HlmTabsImports,
   ],
@@ -106,11 +110,19 @@ const DEMO_BILLING: SettingsBillingInfo = {
   template: `
     <section hlmCard>
       <div hlmCardHeader>
-        <h2 hlmCardTitle>{{ title() }}</h2>
-        <p hlmCardDescription>Manage {{ workspaceName() }}.</p>
+        <h2 hlmCardTitle class="text-sm font-semibold">{{ title() }}</h2>
+        <p hlmCardDescription>{{ description() ?? 'Manage ' + workspaceName() + '.' }}</p>
       </div>
       <div hlmCardContent>
-        <hlm-tabs tab="profile" class="w-full">
+        @if (loading()) {
+          <div class="grid gap-4" aria-busy="true" aria-label="Loading settings">
+            <hlm-skeleton class="h-9 w-full" />
+            <hlm-skeleton class="h-14 w-full" />
+            <hlm-skeleton class="h-14 w-full" />
+            <hlm-skeleton class="h-8 w-32" />
+          </div>
+        } @else {
+        <hlm-tabs [tab]="activeTab()" class="w-full" (tabActivated)="move($event)">
           <hlm-tabs-list aria-label="Settings sections" class="w-full">
             <button hlmTabsTrigger="profile" type="button">Profile</button>
             <button hlmTabsTrigger="team" type="button">Team</button>
@@ -142,7 +154,7 @@ const DEMO_BILLING: SettingsBillingInfo = {
                 />
               </div>
               <div class="flex items-center gap-3">
-                <button hlmBtn type="submit" size="sm">Save changes</button>
+                <button hlmBtn type="submit" size="sm" [disabled]="saving()">{{ saving() ? 'Saving' : 'Save changes' }}</button>
                 <span class="text-sm text-muted-foreground" aria-live="polite">{{ notice() }}</span>
               </div>
             </form>
@@ -225,6 +237,7 @@ const DEMO_BILLING: SettingsBillingInfo = {
             </div>
           </div>
         </hlm-tabs>
+        }
       </div>
     </section>
   `,
@@ -232,6 +245,8 @@ const DEMO_BILLING: SettingsBillingInfo = {
 export class DemoSettingsSections {
   /** Card heading. */
   readonly title = input('Settings');
+  /** Supporting text under the heading. */
+  readonly description = input<string>();
   /** Name of the workspace being edited. */
   readonly workspaceName = input('Northstar Labs');
   /** Profile being edited. */
@@ -241,12 +256,23 @@ export class DemoSettingsSections {
   /** Plan shown in the Billing tab. */
   readonly billing = input<SettingsBillingInfo>(DEMO_BILLING);
 
+  /** Locks the profile while it is being saved. */
+  readonly saving = input(false);
+  /** Placeholder instead of the settings. */
+  readonly loading = input(false);
+  /** Open section. */
+  readonly activeTab = model<SettingsTabId>('profile');
+
   /** Emits the edited profile. */
   readonly profileSave = output<SettingsProfile>();
 
   protected readonly draft = linkedSignal(() => this.profile());
   protected readonly notice = signal('');
   protected readonly typed = signal('');
+
+  protected move(tab: string): void {
+    this.activeTab.set(tab as SettingsTabId);
+  }
 
   protected edit(key: 'name' | 'email', event: Event): void {
     const value = (event.target as HTMLInputElement).value;

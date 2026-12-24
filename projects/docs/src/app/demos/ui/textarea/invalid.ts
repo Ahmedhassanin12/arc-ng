@@ -14,7 +14,7 @@ import { lucideCircleAlert } from '@ng-icons/lucide';
       <label hlmLabel for="textarea-invalid">Reason for the refund</label>
       <textarea hlmTextarea id="textarea-invalid" rows="3" aria-invalid="true" aria-describedby="textarea-invalid-text"></textarea>
       <p id="textarea-invalid-text" class="flex items-center gap-1.5 text-sm text-danger">
-        <ng-icon name="lucideCircleAlert" class="size-4 shrink-0" aria-hidden="true" />
+        <ng-icon name="lucideCircleAlert" class="icon-4 shrink-0" aria-hidden="true" />
         Add a reason, so the customer knows why.
       </p>
     </div>

@@ -8,7 +8,7 @@
     },
     {
       "path": "src/lib/hlm-skeleton.ts",
-      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmSkeleton],hlm-skeleton',\n  exportAs: 'hlmSkeleton',\n  host: {\n    'data-slot': 'skeleton',\n  },\n})\nexport class HlmSkeleton {\n  constructor() {\n    classes(() => 'bg-muted rounded-md block motion-safe:animate-pulse');\n  }\n}\n"
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmSkeleton],hlm-skeleton',\n  exportAs: 'hlmSkeleton',\n  host: {\n    'data-slot': 'skeleton',\n  },\n})\nexport class HlmSkeleton {\n  constructor() {\n    classes(() => 'bg-accent rounded-md block motion-safe:animate-pulse');\n  }\n}\n"
     }
   ],
   "uiDependencies": [

@@ -7,7 +7,7 @@ import { HlmSkeletonImports } from '@arc-ng/ui';
   imports: [HlmSkeletonImports],
   host: { class: 'flex w-full justify-center' },
   template: `
-    <div class="w-full max-w-md divide-y" role="status" aria-label="Loading invoices">
+    <div class="w-full max-w-md divide-y divide-border" role="status" aria-label="Loading invoices">
       @for (row of [1, 2, 3, 4]; track row) {
         <div class="flex items-center gap-4 py-3">
           <hlm-skeleton class="h-4 w-20" />

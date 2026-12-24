@@ -31,6 +31,9 @@ const contentPage = (path: string, title: string, name = path, guide = false): R
   resolve: { page: () => loadSitePage(name) },
 });
 
+/** Pages about the product end with the footer. Docs, galleries and previews are tools, so they do not. */
+const withFooter = (route: Route): Route => ({ ...route, data: { ...route.data, footer: true } });
+
 export const routes: Routes = [
   ...SITE_TEMPLATES.map(({ name, title }) => ({
     path: `preview/${name}`,
@@ -48,12 +51,12 @@ export const routes: Routes = [
     path: '',
     component: SiteLayout,
     children: [
-      {
+      withFooter({
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./pages/landing').then((m) => m.Landing),
         title: `${BRAND}: Angular UI library for dashboards`,
-      },
+      }),
       {
         path: '',
         loadComponent: () => import('./shell/docs-layout').then((m) => m.DocsLayout),
@@ -73,6 +76,11 @@ export const routes: Routes = [
       },
       itemPage('block'),
           contentPage('docs', 'Installation', 'docs', true),
+          {
+            path: 'docs/foundations',
+            loadComponent: () => import('./pages/foundations').then((m) => m.Foundations),
+            title: titleOf('Design system'),
+          },
           contentPage('docs/ai', 'AI docs', 'ai', true),
         ],
       },
@@ -91,19 +99,19 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/showcase').then((m) => m.Showcase),
         title: titleOf('Showcase'),
       },
-      { path: 'pro', loadComponent: () => import('./pages/pro').then((m) => m.ProPage), title: titleOf('Pro') },
-      {
+      withFooter({ path: 'pro', loadComponent: () => import('./pages/pro').then((m) => m.ProPage), title: titleOf('Pro') }),
+      withFooter({
         path: 'pricing',
         loadComponent: () => import('./pages/pricing').then((m) => m.PricingPage),
         title: titleOf('Pricing'),
-      },
-      contentPage('changelog', 'Changelog'),
-      contentPage('roadmap', 'Roadmap'),
-      contentPage('licensing', 'Licensing'),
-      contentPage('licence', 'Licence'),
-      contentPage('terms', 'Terms'),
-      contentPage('privacy', 'Privacy'),
-      contentPage('refunds', 'Refunds'),
+      }),
+      withFooter(contentPage('changelog', 'Changelog')),
+      withFooter(contentPage('roadmap', 'Roadmap')),
+      withFooter(contentPage('licensing', 'Licensing')),
+      withFooter(contentPage('licence', 'Licence')),
+      withFooter(contentPage('terms', 'Terms')),
+      withFooter(contentPage('privacy', 'Privacy')),
+      withFooter(contentPage('refunds', 'Refunds')),
       // Addresses from before the redesign.
       { path: 'primitives', redirectTo: 'components' },
       { path: 'spartan', redirectTo: 'components' },

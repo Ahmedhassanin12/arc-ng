@@ -12,7 +12,7 @@ import { HlmCardImports } from '@arc-ng/ui';
         <h4 hlmCardTitle>Next invoice</h4>
         <p hlmCardDescription>1 February 2027</p>
       </div>
-      <p hlmCardContent class="text-xl font-semibold tabular-nums">$456.00</p>
+      <p hlmCardContent class="text-title font-semibold tabular-nums">$456.00</p>
     </section>
   `,
 })

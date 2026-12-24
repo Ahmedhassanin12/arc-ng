@@ -1,7 +1,7 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { DemoDataTable } from './demo-data-table';
+import { DemoCustomersTable } from './demo-data-table';
 import { DemoDateRangePicker } from './demo-date-range-picker';
 import { DemoKanbanBoard } from './demo-kanban-board';
 
@@ -10,16 +10,16 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
     TestBed.resetTestingModule();
   });
 
-  describe('DemoDataTable', () => {
-    it('renders 6 customers, filters by search and status, supports empty/loading states', () => {
-      const fixture = TestBed.createComponent(DemoDataTable);
+  describe('DemoCustomersTable', () => {
+    it('renders 6 customers, filters by search and status, shows an empty state', () => {
+      const fixture = TestBed.createComponent(DemoCustomersTable);
       fixture.detectChanges();
       const el: HTMLElement = fixture.nativeElement;
 
       expect(el.querySelectorAll('tbody tr').length).toBe(6);
 
       // Search filter
-      const input = el.querySelector('input#demo-dt-search') as HTMLInputElement;
+      const input = el.querySelector('input[type=search]') as HTMLInputElement;
       input.value = 'Helios';
       input.dispatchEvent(new Event('input'));
       fixture.detectChanges();
@@ -40,25 +40,18 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
       fixture.detectChanges();
       expect(el.querySelectorAll('tbody tr').length).toBe(6);
 
-      // Loading skeleton toggle
-      const loadBtn = Array.from(el.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Show loading state'),
-      ) as HTMLButtonElement;
-      loadBtn.click();
-      fixture.detectChanges();
-      expect(el.querySelector('[aria-busy="true"]')).not.toBeNull();
     });
 
     it('renders cleanly under SSR (PLATFORM_ID = server)', () => {
       TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
-      const fixture = TestBed.createComponent(DemoDataTable);
+      const fixture = TestBed.createComponent(DemoCustomersTable);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(6);
     });
   });
 
   describe('DemoKanbanBoard', () => {
-    it('moves cards between lanes, adds a new card, and toggles loading state', () => {
+    it('moves cards between lanes and adds a new card', () => {
       const fixture = TestBed.createComponent(DemoKanbanBoard);
       fixture.detectChanges();
       const el: HTMLElement = fixture.nativeElement;
@@ -80,7 +73,7 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
       expect([lane(0), lane(1), lane(2)]).toEqual([2, 3, 2]);
 
       // Quick-add a card
-      const input = el.querySelector('input#demo-kb-input') as HTMLInputElement;
+      const input = el.querySelector('form input') as HTMLInputElement;
       input.value = 'Audit preview bundles';
       input.dispatchEvent(new Event('input'));
       fixture.detectChanges();

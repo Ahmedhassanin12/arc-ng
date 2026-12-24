@@ -32,14 +32,15 @@ function toJson(value: unknown): string {
       <h3 id="terminal" class="text-base font-semibold">With the command line</h3>
       <p class="mt-1 mb-4 max-w-[60ch] text-sm/6 text-muted-foreground">
         Set up your app once, then add pieces by name. The code lands in your project, so it is yours to change.
+        <a routerLink="/docs" class="site-link text-foreground">Read the installation guide</a>
       </p>
       <app-code-block [code]="cli" language="bash" label="Terminal" />
-      <p class="mt-4 text-sm"><a routerLink="/docs" class="site-link">Read the installation guide</a></p>
     </section>
     <section class="min-w-0" aria-labelledby="agent">
       <h3 id="agent" class="text-base font-semibold">With your AI agent</h3>
       <p class="mt-1 mb-4 max-w-[60ch] text-sm/6 text-muted-foreground">
         Connect the MCP server. Your agent can then search the blocks, read their code and follow the design rules.
+        <a routerLink="/docs/ai" class="site-link text-foreground">Read the AI docs</a>
       </p>
       <hlm-tabs tab="claude" class="block">
         <hlm-tabs-list aria-label="AI tool">
@@ -54,7 +55,6 @@ function toJson(value: unknown): string {
           </div>
         }
       </hlm-tabs>
-      <p class="mt-4 text-sm"><a routerLink="/docs/ai" class="site-link">Read the AI docs</a></p>
     </section>
   `,
 })

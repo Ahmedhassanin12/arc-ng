@@ -1,22 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import blocks from '../../content/blocks.json';
 import components from '../../content/components.json';
 import { DemoKanbanBoard } from './demos/demo-kanban-board';
+import { COLOR_GROUPS } from './generated/site/foundations';
 import { loadExamples } from './generated/site/loaders';
 import { CodeBlock } from './shared/code-block';
+import { Foundations } from './pages/foundations';
 import { DocsLayout } from './shell/docs-layout';
 import { SiteSidebar } from './shell/site-sidebar';
 
-describe('Component examples', () => {
+describe('Examples', () => {
   // jsdom has no layout, and the command list scrolls to the active item.
   beforeEach(() => {
     Element.prototype.scrollIntoView ??= () => {};
   });
 
-  it.each(Object.keys(components))('%s shows each case on its own, with its code', async (name) => {
+  it.each([...Object.keys(components), ...Object.keys(blocks)])('%s shows each case on its own, with its code', async (name) => {
     const examples = await loadExamples(name);
-    expect(examples.length).toBeGreaterThan(1);
+    expect(examples.length).toBeGreaterThan(2);
     expect(new Set(examples.map((example) => example.id)).size).toBe(examples.length);
     const fields = new Set<string>();
     for (const example of examples) {
@@ -25,12 +28,31 @@ describe('Component examples', () => {
       const el = fixture.nativeElement as HTMLElement;
       expect(el.childElementCount, example.id).toBeGreaterThan(0);
       expect(example.code).toContain('@Component');
+      expect(example.code).not.toMatch(/app-demo-|\bDemo[A-Z]|@arc-ng\/blocks/);
       // All examples share one page, so labels must not point at a field of another case.
       for (const field of el.querySelectorAll('[id]:not([id^=hlm]):not([id^=brn]):not([id^=cdk])')) {
         expect(fields.has(field.id), field.id).toBe(false);
         fields.add(field.id);
       }
     }
+  });
+});
+
+describe('Design system page', () => {
+  it('shows every token in both themes, and links to every section', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Foundations);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const rows = [...el.querySelectorAll('tbody tr')];
+    const tokens = COLOR_GROUPS.flatMap((group) => group.tokens);
+    expect(rows.length).toBe(tokens.length);
+    tokens.forEach((token, i) => {
+      for (const text of [`--${token.name}`, token.light, token.dark]) expect(rows[i].textContent).toContain(text);
+    });
+    const links = el.querySelectorAll<HTMLAnchorElement>('nav a');
+    expect(links.length).toBe(el.querySelectorAll('section').length);
+    for (const link of links) expect(el.querySelector(new URL(link.href).hash), link.href).not.toBeNull();
   });
 });
 

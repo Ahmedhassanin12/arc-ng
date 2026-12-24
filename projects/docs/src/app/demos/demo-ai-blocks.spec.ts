@@ -1,12 +1,12 @@
 import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DemoAgentSteps } from './demo-agent-steps';
+import { DemoReminderRun } from './demo-agent-steps';
 import { DemoMessageList, DemoPromptInput } from './demo-ai-free';
-import { DemoChatPanel } from './demo-chat-panel';
-import { DemoMessageActions } from './demo-message-actions';
-import { DemoSuggestedPrompts } from './demo-suggested-prompts';
-import { DemoUsageMeter } from './demo-usage-meter';
+import { DemoDataChat } from './demo-chat-panel';
+import { DemoReply } from './demo-message-actions';
+import { DemoAskScreen } from './demo-suggested-prompts';
+import { DemoChatContext } from './demo-usage-meter';
 
 function render<T>(component: Type<T>) {
   const fixture = TestBed.createComponent(component);
@@ -38,7 +38,7 @@ describe('AI demos', () => {
   afterEach(() => void vi.useRealTimers());
 
   it('chat panel writes the scripted reply, and stops on request', () => {
-    const { el, click, type, pass } = render(DemoChatPanel);
+    const { el, click, type, pass } = render(DemoDataChat);
     expect(el.textContent).toContain('scripted');
     click('New chat');
     type('Why?');
@@ -74,7 +74,7 @@ describe('AI demos', () => {
   });
 
   it('agent steps asks before sending', () => {
-    const { el, click } = render(DemoAgentSteps);
+    const { el, click } = render(DemoReminderRun);
     click('Do not allow');
     expect(el.textContent).toContain('Skipped: not allowed');
     click('Ask again');
@@ -83,7 +83,7 @@ describe('AI demos', () => {
   });
 
   it('message actions pages, adds a draft and rates', () => {
-    const { el, click } = render(DemoMessageActions);
+    const { el, click } = render(DemoReply);
     click('Earlier draft');
     expect(el.textContent).toContain('1 of 2');
     click('Write another draft');
@@ -93,16 +93,16 @@ describe('AI demos', () => {
   });
 
   it('usage meter warns when it is almost full', () => {
-    const { el, click } = render(DemoUsageMeter);
+    const { el, click } = render(DemoChatContext);
     expect(el.textContent).toContain('Enough room left');
     click('Add a file');
     expect(el.textContent).toContain('Almost full');
-    click('Summarise');
+    click('Summarise the chat');
     expect(el.textContent).toContain('Enough room left');
   });
 
   it('suggested prompts fills the field', async () => {
-    const { el, click } = render(DemoSuggestedPrompts);
+    const { el, click } = render(DemoAskScreen);
     click('Write a summary');
     expect(el.querySelector('textarea')!.value).toContain('Monday meeting');
   });

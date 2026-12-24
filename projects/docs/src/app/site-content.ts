@@ -11,6 +11,8 @@ export interface ItemExample {
   readonly title: string;
   /** When to use it, in a sentence. */
   readonly text: string;
+  /** What the case is about. Cases of one group follow each other. */
+  readonly group: 'Variants' | 'Sizes' | 'States' | 'In use';
   readonly component: Type<unknown>;
   readonly code: string;
 }
@@ -75,4 +77,20 @@ export interface SitePage {
   readonly title: string;
   readonly description: string;
   readonly sections: readonly PageSection[];
+}
+
+/** One colour of the design system, with the value it has in each theme. */
+export interface ColorToken {
+  readonly name: string;
+  readonly use: string;
+  readonly light: string;
+  readonly dark: string;
+  /** Lowest contrast on any surface it is used on. */
+  readonly contrast?: { readonly light: string; readonly dark: string };
+}
+
+export interface ColorGroup {
+  readonly id: string;
+  readonly title: string;
+  readonly tokens: readonly ColorToken[];
 }

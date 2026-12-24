@@ -79,7 +79,7 @@ const ANSWER = 'Of the 58 Growth customers, 34 pay yearly. That is 59%, up from 
   imports: [ArcMessageList, HlmButtonImports],
   host: { class: 'mx-auto block max-w-2xl min-w-0' },
   template: `
-    <div class="flex h-112 flex-col rounded-xl border bg-card">
+    <div class="flex h-112 flex-col rounded-xl border border-border bg-card">
       <arc-message-list class="flex-1" [messages]="talk()" [pending]="pending()" (retry)="onRetry()" />
     </div>
     <button hlmBtn variant="outline" size="sm" type="button" class="mt-3" data-demo-only (click)="onReset()">Start over</button>

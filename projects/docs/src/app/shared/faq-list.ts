@@ -15,7 +15,7 @@ export interface FaqEntry {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, RouterLink],
   providers: [provideIcons({ lucideChevronDown })],
-  host: { class: 'block divide-y border-y' },
+  host: { class: 'block divide-y divide-border border-y border-border' },
   template: `
     @for (entry of entries(); track entry.question) {
       <details class="group">
@@ -25,7 +25,7 @@ export interface FaqEntry {
           {{ entry.question }}
           <ng-icon
             name="lucideChevronDown"
-            class="size-5 shrink-0 text-muted-foreground transition-transform duration-(--duration-base) ease-out group-open:rotate-180"
+            class="icon-5 shrink-0 icon-muted-foreground transition-transform duration-(--duration-base) ease-standard group-open:rotate-180"
             aria-hidden="true"
           />
         </summary>
