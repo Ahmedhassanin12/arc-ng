@@ -1,6 +1,6 @@
 # Arc-NG
 
-Premium, motion-polished UI blocks for Angular apps, built on design tokens and `@spartan-ng/brain`.
+Free UI components and finished blocks for Angular apps. One command copies the source into your project, so you own it. Built with signals, Tailwind CSS 4 and [Spartan](https://www.spartan.ng).
 
 ## Requirements
 

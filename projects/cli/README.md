@@ -1,12 +1,12 @@
 # Arc-NG CLI (`arc-ng`)
 
-Command-line installer for **Arc-NG** — motion-polished Angular 22 app blocks built on signals, Tailwind CSS v4 design tokens, and `@spartan-ng/brain`.
+Adds free UI components and finished app blocks to your Angular 22 project. The source is copied into your app, so you can read it and change anything. Built with signals and Tailwind CSS 4, on top of [Spartan](https://www.spartan.ng).
 
 ## Requirements
 
 - **Angular 22+** (standalone, zoneless, signals)
 - **Tailwind CSS v4**
-- **Node.js 20+**
+- **Node.js 22.22.3 or later**, as Angular 22 needs
 
 ## Commands
 
@@ -26,9 +26,6 @@ npx arc-ng add dialog tooltip stats-overview
 
 # Update installed blocks and UI files to the latest version
 npx arc-ng@latest update
-
-# Save a Pro license key in your home folder (~/.arc-ng/credentials.json)
-npx arc-ng login <license-key>
 ```
 
 ### What `init` changes
@@ -62,13 +59,11 @@ Missing packages are installed at the versions Arc-NG supports. Packages you alr
 ## Free vs Pro Registry
 
 - **Free blocks & UI primitives (MIT):** Bundled with this package so `init`, `list`, and `add <free-block>` work offline out of the box.
-- **Pro blocks:** Never bundled in the public package. Pro installation requires a valid Lemon Squeezy license key and access to the private Pro registry (hosted License API arrives in Stage 5).
+- **Pro blocks:** Not on sale yet, and never part of this package. `arc-ng list` marks them, so you know what is planned.
 
-### License key and shared settings
+### Shared settings
 
-`arc-ng login` saves your key outside the project, so it can't be committed by accident. `--key` and `ARC_NG_LICENSE_KEY` take priority over it, which suits CI.
-
-`.arc-ng.json` holds only shared settings such as `uiDir`, so commit it. If an earlier version saved a key in it, that key still works; run `arc-ng login` again to move it out before you commit the file.
+`.arc-ng.json` holds settings such as `uiDir`. Commit it, so your whole team installs to the same place.
 
 ## License
 

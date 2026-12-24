@@ -62,6 +62,11 @@ function updateChangelog(nextVersion, dryRun) {
     console.log(`CHANGELOG.md already has an entry for ${nextVersion}.`);
     return;
   }
+  if (content.includes('## [Unreleased]')) {
+    console.log(`${dryRun ? '[dry-run] Would name' : 'Named'} the unreleased changes in CHANGELOG.md ${nextVersion}.`);
+    if (!dryRun) writeFileSync(changelogPath, content.replace('## [Unreleased]', `## [${nextVersion}] - ${today}`), 'utf8');
+    return;
+  }
   const marker = 'and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).';
   const entry = `\n\n## [${nextVersion}] - ${today}\n\n### Changed\n- Release ${nextVersion}.`;
   if (dryRun) {

@@ -6,10 +6,11 @@ import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import semver from 'semver';
-import { validateLicenseKey } from './license.js';
+import { LICENSE_PRODUCT_IDS, validateLicenseKey } from './license.js';
 import { addStyleImports, findAppStyles } from './stylesheet.js';
 
-export const CLI_VERSION = '0.0.1';
+/** Read from the package, so a release cannot forget it. */
+export const CLI_VERSION = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
 interface ArcConfig {
   uiDir: string;
@@ -498,7 +499,9 @@ function createBlockLoader(
         config.licenseKey;
       if (!key) {
         throw new Error(
-          `"${blockName}" is a Pro block. Activate a license with "arc-ng login <license-key>", pass --key <key>, or set ARC_NG_LICENSE_KEY.`,
+          LICENSE_PRODUCT_IDS.length === 0
+            ? `"${blockName}" is a Pro block, and Pro is not on sale yet. Run "arc-ng list" to see the free blocks.`
+            : `"${blockName}" is a Pro block. Activate a license with "arc-ng login <license-key>", pass --key <key>, or set ARC_NG_LICENSE_KEY.`,
         );
       }
       const check = await (license ??= validateLicenseKey(key));
@@ -508,7 +511,7 @@ function createBlockLoader(
       blockPath = join(registries.privateDir, `${blockName}.json`);
       if (!existsSync(blockPath)) {
         throw new Error(
-          `Pro block "${blockName}" is not available in private registry "${registries.privateDir}". Configure ARC_NG_PRIVATE_REGISTRY (remote License API arrives in Stage 5).`,
+          `Pro block "${blockName}" is not available in private registry "${registries.privateDir}". Set ARC_NG_PRIVATE_REGISTRY to the folder that has it.`,
         );
       }
     } else if (!existsSync(blockPath)) {

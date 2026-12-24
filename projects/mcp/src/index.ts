@@ -5,10 +5,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { validateLicenseKey, type LicenseCheck } from './license.js';
+import { LICENSE_PRODUCT_IDS, validateLicenseKey, type LicenseCheck } from './license.js';
 
 export const MCP_SERVER_NAME = 'arc-ng';
-export const MCP_SERVER_VERSION = '0.0.1';
+/** Read from the package, so a release cannot forget it. */
+export const MCP_SERVER_VERSION = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
 interface RegistryFile {
   readonly path: string;
@@ -191,7 +192,10 @@ async function validateProLicense(): Promise<LicenseCheck> {
   if (!key) {
     return {
       valid: false,
-      error: 'Pro block access requires a valid Lemon Squeezy license key in ARC_NG_LICENSE_KEY.',
+      error:
+        LICENSE_PRODUCT_IDS.length === 0
+          ? 'Pro is not on sale yet. Use list_blocks with tier "free" to find one that can be added now.'
+          : 'Pro block access requires a valid Lemon Squeezy license key in ARC_NG_LICENSE_KEY.',
     };
   }
   const cached = licenseCache.get(key);

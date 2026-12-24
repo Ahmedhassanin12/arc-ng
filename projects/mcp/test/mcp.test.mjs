@@ -39,5 +39,5 @@ test('returns source for a free block', async () => {
 test('refuses Pro block source without a license key', async () => {
   const result = await call('get_block', { name: 'data-table' });
   assert.equal(result.isError, true);
-  assert.match(result.content[0].text, /ARC_NG_LICENSE_KEY/);
+  assert.match(result.content[0].text, /not on sale yet/);
 });
