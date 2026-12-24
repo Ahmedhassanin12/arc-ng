@@ -1,9 +1,30 @@
 {
   "name": "arc-ng",
-  "version": "0.0.1",
+  "version": "0.2.0",
   "license": "MIT",
   "type": "module",
-  "description": "CLI for installing Arc-NG Angular 22 app blocks and design tokens.",
+  "description": "Adds free Angular 22 UI components and app blocks to your project as source code you own.",
+  "keywords": [
+    "angular",
+    "angular-components",
+    "ui",
+    "blocks",
+    "tailwindcss",
+    "signals",
+    "spartan",
+    "shadcn",
+    "rtl",
+    "cli"
+  ],
+  "homepage": "https://github.com/Ahmedhassanin12/arc-ng#readme",
+  "bugs": {
+    "url": "https://github.com/Ahmedhassanin12/arc-ng/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ahmedhassanin12/arc-ng.git",
+    "directory": "projects/cli"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -22,7 +43,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

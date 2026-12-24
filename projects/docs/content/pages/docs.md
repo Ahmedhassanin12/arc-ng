@@ -4,7 +4,7 @@
 ## What you need
 - Angular 22 or later
 - Tailwind CSS 4
-- Node.js 20 or later
+- Node.js 22.22.3 or later
 
 ## Set up your app
 Run this once in the folder with your `angular.json`. It adds the design tokens and installs the npm packages Arc-NG needs. The tokens only define names, so your existing pages keep their look.

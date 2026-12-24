@@ -8,10 +8,10 @@ Model Context Protocol server for Arc-NG. Lets AI coding agents discover, inspec
 |---|---|
 | `list_blocks({ category?, tier? })` | List all blocks with tier (`free` / `pro`), category, and one-line descriptions. |
 | `search_blocks({ query })` | Rank best-matching blocks for a natural-language UI description. |
-| `get_block({ name })` | Full block source, `@example`, inputs/models/outputs API, and transitive UI files. Pro blocks require `ARC_NG_LICENSE_KEY`. |
+| `get_block({ name })` | Full block source, `@example`, inputs/models/outputs API, and transitive UI files. |
 | `get_design_tokens()` | Token utility reference table, rules, and CSS custom properties. |
 | `get_conventions()` | Contents of `AGENTS.md`. |
-| `get_template({ name })` | Blocks and wiring for `saas-admin`, `analytics`, or `crm` (full source requires `ARC_NG_LICENSE_KEY`). |
+| `get_template({ name })` | Blocks and wiring for `saas-admin`, `analytics`, or `crm`. |
 
 ## Resources
 
@@ -23,11 +23,7 @@ Model Context Protocol server for Arc-NG. Lets AI coding agents discover, inspec
 ### Claude Code
 
 ```bash
-# Free blocks
 claude mcp add arc-ng -- npx -y arc-ng-mcp
-
-# With Pro license key
-claude mcp add arc-ng -e ARC_NG_LICENSE_KEY=YOUR_KEY -- npx -y arc-ng-mcp
 ```
 
 ### Cursor (`.cursor/mcp.json`)
@@ -37,10 +33,7 @@ claude mcp add arc-ng -e ARC_NG_LICENSE_KEY=YOUR_KEY -- npx -y arc-ng-mcp
   "mcpServers": {
     "arc-ng": {
       "command": "npx",
-      "args": ["-y", "arc-ng-mcp"],
-      "env": {
-        "ARC_NG_LICENSE_KEY": "YOUR_KEY_OPTIONAL"
-      }
+      "args": ["-y", "arc-ng-mcp"]
     }
   }
 }
@@ -54,14 +47,13 @@ claude mcp add arc-ng -e ARC_NG_LICENSE_KEY=YOUR_KEY -- npx -y arc-ng-mcp
     "arc-ng": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "arc-ng-mcp"],
-      "env": {
-        "ARC_NG_LICENSE_KEY": "YOUR_KEY_OPTIONAL"
-      }
+      "args": ["-y", "arc-ng-mcp"]
     }
   }
 }
 ```
+
+Pro blocks are listed, but they are not on sale yet.
 
 ## License
 
