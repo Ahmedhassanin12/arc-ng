@@ -14,6 +14,8 @@
     "stage:tools": "node scripts/stage-tool-assets.mjs",
     "check:pro-leaks": "node scripts/check-pro-leaks.mjs",
     "build": "npm run build:ui && npm run build:blocks && npm run build:pro-previews && npm run build:tools && npm run build:registry && npm run stage:tools && npm run build:docs-content && npm run build:docs && npm run check:pro-leaks",
+    "site:prepare": "npm run build && node scripts/prepare-site.mjs",
+    "site:upload": "npx wrangler@4 pages deploy dist/docs/browser --project-name arc-ng --branch master",
     "record:blocks": "node scripts/record-blocks.mjs",
     "release": "node scripts/release.mjs",
     "watch": "ng build docs --watch --configuration development",

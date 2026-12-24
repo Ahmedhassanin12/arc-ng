@@ -2,6 +2,8 @@
 
 Free UI components and finished blocks for Angular apps. One command copies the source into your project, so you own it. Built with signals, Tailwind CSS 4 and [Spartan](https://www.spartan.ng).
 
+See and try everything at **[arc-ng.pages.dev](https://arc-ng.pages.dev)**.
+
 ## Requirements
 
 - **Angular 22+** (zoneless, standalone components, signals)

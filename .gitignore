@@ -69,3 +69,6 @@ Thumbs.db
 
 # Generated Markdown pages and llms.txt
 /projects/docs/.generated-public
+
+# Cloudflare
+.wrangler/
