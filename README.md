@@ -2,6 +2,8 @@
 
 Free UI components and finished blocks for Angular apps. One command copies the source into your project, so you own it. Built with signals, Tailwind CSS 4 and [Spartan](https://www.spartan.ng).
 
+See and try everything at **[arc-ng.pages.dev](https://arc-ng.pages.dev)**.
+
 ## Requirements
 
 - **Angular 22+** (zoneless, standalone components, signals)
@@ -43,3 +45,9 @@ npm test
 # Install every free block into a new Angular app with the packed CLI (needs a build first)
 npm run test:install
 ```
+
+## License
+
+The components, free blocks, design tokens, CLI and MCP server are under the [MIT License](LICENSE). Use them in personal and commercial projects.
+
+The website in `projects/docs` is not included. Pro blocks and templates have a separate paid licence, and their source code is not in this repository.

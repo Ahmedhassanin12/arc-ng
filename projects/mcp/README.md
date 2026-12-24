@@ -2,6 +2,8 @@
 
 Model Context Protocol server for Arc-NG. Lets AI coding agents discover, inspect, and install Arc-NG app blocks following our design tokens and Angular 22 conventions.
 
+Set it up with the [guide for AI agents](https://arc-ng.pages.dev/docs/ai/).
+
 ## Tools
 
 | Tool | Description |

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 
 /** Top of a page about the product: its name, one sentence, and at most one action. The same height everywhere. */
 @Component({
@@ -23,4 +24,10 @@ export class PageHeader {
   readonly title = input.required<string>();
   /** What the page is for, in a sentence or two. */
   readonly text = input.required<string>();
+
+  constructor() {
+    const meta = inject(Meta);
+    // Search engines and link previews show the same sentence.
+    effect(() => meta.updateTag({ name: 'description', content: this.text() }));
+  }
 }

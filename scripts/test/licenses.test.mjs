@@ -14,6 +14,12 @@ test('every published package carries the MIT license', () => {
   }
 });
 
+test('the repository has the same MIT text, and leaves out the website and Pro', () => {
+  const license = read('LICENSE');
+  assert.ok(license.endsWith(read('projects/ui/LICENSE')));
+  assert.match(license, /except:[\s\S]*`projects\/docs`[\s\S]*Pro blocks and templates/);
+});
+
 test('packages that ship Spartan code carry its copyright notice', () => {
   const notice = read('projects/ui/THIRD_PARTY_NOTICES.md');
   assert.match(notice, /Copyright \(c\) 2024 ROBIN GOETZ/);

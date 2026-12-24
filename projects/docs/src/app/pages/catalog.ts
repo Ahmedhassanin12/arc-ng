@@ -3,11 +3,14 @@ import {
   Component,
   ElementRef,
   computed,
+  effect,
+  inject,
   input,
   linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { ArcEmptyState } from '@arc-ng/blocks';
 import { ArcSegmented, HlmInputGroupImports } from '@arc-ng/ui';
@@ -69,12 +72,7 @@ const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
         <header>
           <h1 class="text-display font-semibold">{{ isComponents() ? 'Components' : 'Blocks' }}</h1>
           <p class="mt-3 max-w-[60ch] text-base/7 text-muted-foreground">
-            @if (isComponents()) {
-              {{ counts.components }} small pieces for forms, menus and data. All are free, in personal and commercial projects.
-            } @else {
-              {{ counts.blocks }} finished parts for any app, {{ counts.freeBlocks }} free and {{ counts.proBlocks }} Pro. Pass in
-              your data and place them on a page.
-            }
+            {{ text() }}
           </p>
         </header>
 
@@ -182,14 +180,19 @@ export class Catalog {
   private readonly start = viewChild.required<ElementRef<HTMLElement>>('start');
   /** Tall pictures get less room around them, so they are not drawn too small. */
   protected readonly tall: ReadonlySet<string> = new Set(['calendar', 'date-picker']);
-  protected readonly counts = SITE_COUNTS;
   protected readonly path = itemPath;
   protected readonly tiers = [
     { value: 'all' as const, label: 'All' },
     { value: 'free' as const, label: 'Free' },
     { value: 'pro' as const, label: 'Pro' },
   ];
+  private readonly meta = inject(Meta);
   protected readonly isComponents = computed(() => this.kind() === 'component');
+  protected readonly text = computed(() =>
+    this.isComponents()
+      ? `${SITE_COUNTS.components} small pieces for forms, menus and data. All are free, in personal and commercial projects.`
+      : `${SITE_COUNTS.blocks} finished parts for any app, ${SITE_COUNTS.freeBlocks} free and ${SITE_COUNTS.proBlocks} Pro. Pass in your data and place them on a page.`,
+  );
   protected readonly all = computed(() => itemsOf(this.kind()));
   protected readonly query = linkedSignal({ source: this.kind, computation: () => '' });
   protected readonly category = linkedSignal({ source: this.kind, computation: () => 'All' });
@@ -197,6 +200,7 @@ export class Catalog {
   protected readonly filtering = computed(
     () => this.query().trim() !== '' || this.category() !== 'All' || (!this.isComponents() && this.tier() !== 'all'),
   );
+  private readonly description = effect(() => this.meta.updateTag({ name: 'description', content: this.text() }));
   protected readonly categories = computed(() => [
     { name: 'All', count: this.all().length },
     ...groupItems(this.all()).map((group) => ({ name: group.category, count: group.items.length })),
