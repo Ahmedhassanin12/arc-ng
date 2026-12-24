@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input } f
 import { Meta } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { CodeBlock } from '../shared/code-block';
+import { PageHeader } from '../shared/page-header';
 import type { SitePage } from '../site-content';
 import { NotFound } from './not-found';
 
@@ -9,17 +10,24 @@ import { NotFound } from './not-found';
 @Component({
   selector: 'app-content-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, NotFound, RouterLink],
+  imports: [CodeBlock, NotFound, PageHeader, RouterLink],
   template: `
     @if (page(); as page) {
+      @if (!guide()) {
+        <app-page-header [title]="page.title" [text]="page.description">
+          <a target="_blank" rel="noopener" [href]="markdownPath()" class="site-link text-sm">View as Markdown</a>
+        </app-page-header>
+      }
       <div class="flex gap-10" [class.site-container]="!guide()">
-        <article class="min-w-0 flex-1 py-10 lg:py-12" (click)="followLink($event)">
-          <header class="max-w-[68ch]">
-            <h1 class="text-display font-semibold">{{ page.title }}</h1>
-            <p class="mt-2 text-base/7 text-muted-foreground">{{ page.description }}</p>
-            <a target="_blank" rel="noopener" [href]="markdownPath()" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
-          </header>
-          <div class="mt-10 grid max-w-3xl gap-4">
+        <article class="min-w-0 flex-1 py-10" (click)="followLink($event)">
+          @if (guide()) {
+            <header class="mb-10 max-w-[68ch]">
+              <h1 class="text-display font-semibold">{{ page.title }}</h1>
+              <p class="mt-2 text-base/7 text-muted-foreground">{{ page.description }}</p>
+              <a target="_blank" rel="noopener" [href]="markdownPath()" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
+            </header>
+          }
+          <div class="grid max-w-3xl gap-4">
             @for (section of page.sections; track $index) {
               @switch (section.kind) {
                 @case ('h2') {

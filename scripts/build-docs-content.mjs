@@ -277,13 +277,14 @@ function inlineHtml(text) {
       part.startsWith('`') && part.length > 1
         ? `<code>${escapeHtml(part.slice(1, -1))}</code>`
         : escapeHtml(part)
-            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
             .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_match, label, href) =>
               // Other sites and plain files open beside the page.
               /^https?:|\.(?:md|txt)$/.test(href) ? `<a href="${href}" target="_blank" rel="noopener">${label}</a>` : `<a href="${href}">${label}</a>`,
             ),
     )
-    .join('');
+    .join('')
+    // Last, because bold text can hold code.
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 }
 
 const slugify = (text) => text.toLowerCase().replace(/[^\w\s.-]/g, '').trim().replace(/[\s.]+/g, '-');

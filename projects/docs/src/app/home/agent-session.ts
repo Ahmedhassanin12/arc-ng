@@ -49,9 +49,10 @@ const STEP_MS = 320;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BlockPreview, CodeBlock, HlmTabsImports, NgIcon],
   providers: [provideIcons({ lucideCheck })],
-  host: { class: 'grid overflow-hidden rounded-xl border border-border shadow-panel lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' },
+  host: { class: 'relative block' },
   template: `
-    <div class="flex min-w-0 flex-col border-b border-border bg-card lg:border-e lg:border-b-0">
+    <!-- The conversation lies over the edge of the app it works on. -->
+    <div class="relative z-10 flex min-w-0 flex-col rounded-xl border border-border bg-popover shadow-dialog max-lg:mb-4 lg:absolute lg:start-0 lg:top-1/2 lg:w-104 lg:-translate-y-1/2">
       <fieldset class="flex flex-wrap items-center gap-1 border-b border-border p-3">
         <legend class="sr-only">Request to your agent</legend>
         @for (request of requests; track request.block) {
@@ -81,14 +82,14 @@ const STEP_MS = 320;
       </div>
     </div>
 
-    <hlm-tabs tab="result" class="flex min-w-0 flex-col bg-background" aria-live="polite" [attr.aria-busy]="step() < ${STEPS}">
-      <div class="border-b border-border p-3">
+    <hlm-tabs tab="result" class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-panel lg:ms-72" aria-live="polite" [attr.aria-busy]="step() < ${STEPS}">
+      <div class="border-b border-border p-3 lg:ps-40">
         <hlm-tabs-list aria-label="What you get">
           <button hlmTabsTrigger="result" type="button">Result</button>
           <button hlmTabsTrigger="code" type="button">Code in your project</button>
         </hlm-tabs-list>
       </div>
-      <div class="h-160 overflow-auto p-4 transition-opacity duration-(--duration-base) ease-standard sm:p-6 lg:h-136" tabindex="0" role="region" aria-label="What the agent made" [class.opacity-0]="step() < ${STEPS}">
+      <div class="h-136 overflow-auto p-4 transition-opacity duration-(--duration-base) ease-standard sm:p-6 lg:h-116 lg:ps-40" tabindex="0" role="region" aria-label="What the agent made" [class.opacity-0]="step() < ${STEPS}">
         <div hlmTabsContent="result"><app-block-preview [slug]="shown().block" /></div>
         <div hlmTabsContent="code"><app-code-block [code]="code.value() ?? ''" language="ts" [label]="shown().block + '.example.ts'" /></div>
       </div>

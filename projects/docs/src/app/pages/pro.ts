@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@arc-ng/ui';
 import { SITE_TEMPLATES } from '../generated/site/catalog';
+import { PageHeader } from '../shared/page-header';
 import { PlanComparison } from '../shared/plan-comparison';
 import { ProHighlights } from '../shared/pro-highlights';
 import { TemplateThumb } from '../shared/template-thumb';
@@ -11,18 +12,15 @@ import { SITE_COUNTS, itemPath, itemsOf } from '../site-data';
 @Component({
   selector: 'app-pro-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, PlanComparison, ProHighlights, RouterLink, TemplateThumb],
+  imports: [HlmButtonImports, PageHeader, PlanComparison, ProHighlights, RouterLink, TemplateThumb],
   template: `
-    <div class="site-container grid gap-20 py-10 lg:gap-24 lg:py-14">
-      <header class="flex flex-wrap items-end justify-between gap-6">
-        <div class="max-w-[68ch]">
-          <h1 class="text-figure font-semibold">Arc-NG Pro</h1>
-          <p class="mt-2 text-base/7 text-muted-foreground">
-            {{ counts.proBlocks }} more blocks and {{ counts.templates }} complete dashboards. Pay once, keep the code.
-          </p>
-        </div>
-        <a hlmBtn routerLink="/pricing">See prices</a>
-      </header>
+    <app-page-header
+      title="Arc-NG Pro"
+      [text]="counts.proBlocks + ' more blocks and ' + counts.templates + ' complete dashboards. Pay once, keep the code.'"
+    >
+      <a hlmBtn routerLink="/pricing">See prices</a>
+    </app-page-header>
+    <div class="site-container site-topics">
 
       <section aria-labelledby="all">
         <h2 id="all" class="text-title font-semibold">What you get</h2>
@@ -57,7 +55,7 @@ import { SITE_COUNTS, itemPath, itemsOf } from '../site-data';
         </ul>
       </section>
 
-      <section aria-labelledby="compare" class="max-w-4xl">
+      <section aria-labelledby="compare">
         <h2 id="compare" class="mb-4 text-title font-semibold">Free and Pro</h2>
         <app-plan-comparison />
       </section>

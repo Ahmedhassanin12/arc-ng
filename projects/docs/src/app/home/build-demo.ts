@@ -1,12 +1,11 @@
 import { Dir } from '@angular/cdk/bidi';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, signal, viewChildren } from '@angular/core';
 import { ArcActivityFeed, ArcStatsOverview, type ActivityItem, type StatItem } from '@arc-ng/blocks';
 import { ArcSegmented, HlmBadgeImports, HlmButtonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideRotateCcw } from '@ng-icons/lucide';
 import { ArabicText } from '../shared/arabic/arabic-text';
 import { DemoAreaChartCard, type AreaChartSeries } from '../demos/demo-area-chart-card';
-import { DemoCustomersTable } from '../demos/demo-data-table';
 import { ThemeService } from '../theme.service';
 
 type Period = '30d' | '90d' | '12m';
@@ -16,7 +15,6 @@ export const BUILD_STEPS = [
   { block: 'stats-overview', components: 5, pro: false },
   { block: 'area-chart-card', components: 4, pro: true },
   { block: 'activity-feed', components: 6, pro: false },
-  { block: 'data-table', components: 6, pro: true },
 ] as const;
 
 const STATS: Readonly<Record<Period, StatItem[]>> = {
@@ -56,17 +54,16 @@ const ACTIVITY: readonly ActivityItem[] = [
   { id: '1', actor: 'Maya Patel', actorInitials: 'MP', action: 'upgraded', target: 'Cobalt Analytics', detail: 'Enterprise, 31 more seats', timestamp: '6m ago', category: 'billing', tone: 'success' },
   { id: '2', actor: 'Liam Chen', actorInitials: 'LC', action: 'resent', target: 'invoice 4082', detail: 'Paperplane Studio, 9 days late', timestamp: '38m ago', category: 'billing', tone: 'warning' },
   { id: '3', actor: 'Hannah Brooks', actorInitials: 'HB', action: 'started a trial for', target: 'Verdant Bio', detail: '8 seats until 4 January', timestamp: '2h ago', category: 'sales' },
-  { id: '4', actor: 'David Kim', actorInitials: 'DK', action: 'closed', target: 'Kitefin Pay', detail: 'Moved to a yearly contract elsewhere', timestamp: '5h ago', category: 'sales', tone: 'danger' },
 ];
 
 /**
- * A dashboard that four commands build in front of you. The commands and blocks arrive with a CSS
+ * A dashboard that three commands build in front of you. The commands and blocks arrive with a CSS
  * animation, so it runs before the page's code has loaded and needs none of it.
  */
 @Component({
   selector: 'app-build-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcActivityFeed, ArcSegmented, ArcStatsOverview, DemoAreaChartCard, DemoCustomersTable, Dir, HlmBadgeImports, HlmButtonImports, NgIcon],
+  imports: [ArcActivityFeed, ArcSegmented, ArcStatsOverview, DemoAreaChartCard, Dir, HlmBadgeImports, HlmButtonImports, NgIcon],
   providers: [provideIcons({ lucideCheck, lucideRotateCcw })],
   host: { class: 'block' },
   styles: `
@@ -78,6 +75,8 @@ const ACTIVITY: readonly ActivityItem[] = [
       --build: 180ms;
       animation-delay: calc(var(--step) * 380ms);
     }
+    /* Below the first screen it waits for the visitor. */
+    :host(.waiting) [data-build] { animation-play-state: paused; }
     @keyframes arrive {
       from { opacity: 0; translate: 0 10px; }
     }
@@ -99,13 +98,13 @@ const ACTIVITY: readonly ActivityItem[] = [
 
     <div
       class="site-scene grid overflow-clip rounded-xl border border-border bg-background text-foreground shadow-panel transition-colors duration-(--duration-slow) lg:grid-cols-[20rem_minmax(0,1fr)]"
-      [class]="theme()"
+      [class]="chosenTheme() ?? ''"
       [dir]="direction() ?? 'ltr'"
     >
       <div class="border-b border-border bg-card p-4 lg:border-e lg:border-b-0">
         <div class="lg:sticky lg:top-18">
           <p class="ms-6 rounded-xl rounded-ee-sm bg-muted px-4 py-3 text-sm/6">
-            Build a revenue page with key figures, a chart, recent activity and our customers.
+            Build a revenue page with key figures, a chart and recent activity.
           </p>
           <ol class="mt-4 grid gap-1" aria-label="Commands that build this page">
             @for (step of steps; track step.block; let i = $index) {
@@ -134,7 +133,7 @@ const ACTIVITY: readonly ActivityItem[] = [
             }
           </ol>
           <p class="mt-4 border-t border-border px-2.5 pt-4 text-sm/6 text-muted-foreground">
-            Choose a command to find its block. The chart and table are simplified demos of the Pro blocks.
+            Choose a command to find its block. The chart is a simplified demo of the Pro block.
           </p>
         </div>
       </div>
@@ -168,9 +167,6 @@ const ACTIVITY: readonly ActivityItem[] = [
               @case ('activity-feed') {
                 <arc-activity-feed title="Activity" description="Billing and sales" [items]="activity" [categories]="categories" [(category)]="category" />
               }
-              @case ('data-table') {
-                <app-demo-customers-table [compact]="true" />
-              }
             }
           </div>
         }
@@ -202,9 +198,9 @@ export class BuildDemo {
     { value: 'sales', label: 'Sales' },
   ];
 
-  /** Follows the site until the visitor chooses. */
+  /** Without a choice the demo has no theme of its own and looks like the page, also before this code has loaded. */
   protected readonly chosenTheme = signal<'dark' | 'light' | undefined>(undefined);
-  protected readonly theme = computed(() => this.chosenTheme() ?? (this.site.dark() ? 'dark' : 'light'));
+  protected readonly theme = computed(() => this.chosenTheme() ?? (this.site.known ? (this.site.dark() ? 'dark' : 'light') : undefined));
   protected readonly direction = signal<'ltr' | 'rtl' | undefined>('ltr');
   protected readonly picked = signal<number | null>(null);
 
@@ -215,10 +211,30 @@ export class BuildDemo {
   protected readonly category = signal('all');
 
   constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => this.waitUntilSeen(host, destroyRef));
     const arabic = inject(ArabicText);
     effect(() => {
       if (this.direction() === 'rtl') void arabic.start();
     });
+  }
+
+  /** Starts to build when a fifth of it is on screen, so nobody misses it. */
+  private waitUntilSeen(host: HTMLElement, destroyRef: DestroyRef): void {
+    if (typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (host.getBoundingClientRect().top < innerHeight * 0.7) return;
+    host.classList.add('waiting');
+    this.replay();
+    const start = () => {
+      observer.disconnect();
+      host.classList.remove('waiting');
+    };
+    const observer = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && start(), { threshold: 0.2 });
+    observer.observe(host);
+    // The Tab key can get here before scrolling does.
+    host.addEventListener('focusin', start, { once: true });
+    destroyRef.onDestroy(() => observer.disconnect());
   }
 
   protected pick(index: number): void {

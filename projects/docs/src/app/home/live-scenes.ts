@@ -1,58 +1,95 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideCalendarRange,
+  lucideChartLine,
+  lucideColumns3,
+  lucideListChecks,
+  lucideMessagesSquare,
+  lucideTable2,
+  lucideUpload,
+} from '@ng-icons/lucide';
 import { BlockPreview } from '../block-preview';
-import { ComponentPreview } from '../component-preview';
+import { DemoCustomersTable } from '../demos/demo-data-table';
 import { TierBadge } from '../shared/tier-badge';
 import { findItem, itemPath } from '../site-data';
 
 const SCENES = [
-  { name: 'kanban-board', hint: 'Drag a card to another column.', cell: 'md:col-span-2 xl:col-span-4', room: 'min-h-144' },
-  { name: 'agent-steps', hint: 'Allow the last step, or refuse it.', cell: 'xl:col-span-2', room: 'min-h-120' },
-  { name: 'message-list', hint: 'Choose Try again to get an answer.', cell: 'xl:col-span-3', room: 'min-h-120' },
-  { name: 'bar-chart-card', hint: 'Point at a month to read it.', cell: 'max-md:hidden xl:col-span-3', room: 'min-h-120' },
-  { name: 'command', hint: 'Type, then use the arrow keys.', cell: 'xl:col-span-2', room: 'min-h-96' },
-  { name: 'date-range-picker', hint: 'Pick two days.', cell: 'max-md:hidden xl:col-span-2', room: 'min-h-96' },
-  { name: 'file-upload', hint: 'Drop a file. It stays in your browser.', cell: 'max-md:hidden xl:col-span-2', room: 'min-h-96' },
+  { name: 'data-table', icon: 'lucideTable2', width: 'max-w-5xl', hint: 'Sort a column, or search for a customer.' },
+  { name: 'kanban-board', icon: 'lucideColumns3', width: 'max-w-5xl', hint: 'Drag a card to another column.' },
+  { name: 'agent-steps', icon: 'lucideListChecks', width: 'max-w-xl', hint: 'Allow the last step, or refuse it.' },
+  { name: 'message-list', icon: 'lucideMessagesSquare', width: 'max-w-3xl', hint: 'Choose Try again to get an answer.' },
+  { name: 'area-chart-card', icon: 'lucideChartLine', width: 'max-w-4xl', hint: 'Point at a day to read it.' },
+  { name: 'date-range-picker', icon: 'lucideCalendarRange', width: 'max-w-3xl', hint: 'Pick two days.' },
+  { name: 'file-upload', icon: 'lucideUpload', width: 'max-w-xl', hint: 'Drop a file. It stays in your browser.' },
 ].flatMap(({ name, ...scene }) => {
   const item = findItem(name);
   return item ? [{ item, ...scene }] : [];
 });
 
-/** Seven working pieces of a product in one panel, each with something to do. Phones show four. */
+/** The bigger blocks as tabs over one wide stage, where the chosen one works. */
 @Component({
   selector: 'app-live-scenes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BlockPreview, ComponentPreview, RouterLink, TierBadge],
-  host: { class: 'site-scene block overflow-clip rounded-xl border border-border shadow-panel' },
+  imports: [BlockPreview, DemoCustomersTable, NgIcon, RouterLink, TierBadge],
+  providers: [
+    provideIcons({ lucideCalendarRange, lucideChartLine, lucideColumns3, lucideListChecks, lucideMessagesSquare, lucideTable2, lucideUpload }),
+  ],
+  host: { class: 'block overflow-clip rounded-xl border border-border bg-background shadow-panel' },
   template: `
-    <!-- Each cell draws its own end and bottom line. The outer ones are cut off by the panel. -->
-    <ul class="-me-px -mb-px grid md:grid-cols-2 xl:grid-cols-6">
+    <ul class="site-tabs flex overflow-x-auto border-b border-border px-2" aria-label="Blocks to try">
       @for (scene of scenes; track scene.item.name) {
-        <li class="flex min-w-0 flex-col border-e border-b border-border p-4 sm:p-6" [class]="scene.cell">
-          <h3 class="flex items-center gap-2 text-base font-semibold">
-            <a [routerLink]="path(scene.item)" class="site-link">{{ scene.item.title }}</a>
-            @if (scene.item.tier === 'pro') {
-              <app-tier-badge tier="pro" />
-            }
-          </h3>
-          <p class="mt-1 mb-5 text-sm text-muted-foreground">{{ scene.hint }}</p>
-          @defer (on viewport; hydrate on viewport) {
-            <div class="min-w-0">
-              @if (scene.item.kind === 'block') {
-                <app-block-preview [slug]="scene.item.name" />
-              } @else {
-                <app-component-preview [name]="scene.item.name" />
-              }
-            </div>
-          } @placeholder {
-            <div [class]="scene.room"></div>
-          }
+        <li class="shrink-0 lg:flex-1">
+          <button
+            type="button"
+            class="relative flex w-full cursor-pointer items-center justify-center gap-2 px-4 py-4 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--duration-fast) after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:scale-x-0 after:bg-primary after:transition-transform after:duration-(--duration-slow) after:ease-standard hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:text-foreground aria-pressed:after:scale-x-100"
+            aria-controls="live-scene"
+            [attr.aria-pressed]="scene === chosen()"
+            (click)="choose(scene, $event)"
+          >
+            <ng-icon [name]="scene.icon" class="icon-4 shrink-0" aria-hidden="true" />
+            {{ scene.item.title }}
+          </button>
         </li>
       }
     </ul>
+    <!-- One height for all of them, so the page below never moves. -->
+    <div id="live-scene" class="site-scene h-148 overflow-auto bg-muted p-4 sm:p-6" tabindex="0" role="region" [attr.aria-label]="chosen().item.title">
+      @defer (on viewport; hydrate on viewport) {
+        <!-- A new element for each choice, so it fades in. -->
+        @for (scene of [chosen()]; track scene) {
+          <div class="site-appear mx-auto grid min-h-full items-center" [class]="scene.width">
+            @if (scene.item.name === 'data-table') {
+              <app-demo-customers-table [compact]="true" />
+            } @else {
+              <app-block-preview [slug]="scene.item.name" />
+            }
+          </div>
+        }
+      } @placeholder {
+        <div class="h-full"></div>
+      }
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-border px-4 py-3 text-sm sm:px-6">
+      <p class="text-muted-foreground" aria-live="polite">{{ chosen().hint }}</p>
+      <p class="flex items-center gap-3">
+        <app-tier-badge [tier]="chosen().item.tier" />
+        <a [routerLink]="path(chosen().item)" class="site-link">See every case and the code</a>
+      </p>
+    </div>
   `,
 })
 export class LiveScenes {
   protected readonly scenes = SCENES;
+  protected readonly chosen = signal(SCENES[0]);
   protected readonly path = itemPath;
+
+  protected choose(scene: (typeof SCENES)[number], event: Event): void {
+    this.chosen.set(scene);
+    // On phones the row scrolls sideways, and the chosen tab comes to the middle of it.
+    const tab = (event.currentTarget as HTMLElement).parentElement;
+    const row = tab?.parentElement;
+    if (tab && row?.scrollTo) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+  }
 }

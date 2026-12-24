@@ -22,6 +22,8 @@ export class ThemeService {
 
   /** The visitor's choice. */
   readonly mode = this.chosen.asReadonly();
+  /** False while the server prepares a page, when nobody knows the visitor's theme yet. */
+  readonly known = this.window !== null;
   /** Whether the page is dark right now. */
   readonly dark = computed(() => this.chosen() === 'dark' || (this.chosen() === 'system' && this.systemDark()));
 

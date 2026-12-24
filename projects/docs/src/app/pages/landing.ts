@@ -1,18 +1,28 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@arc-ng/ui';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideBlocks, lucideBot, lucideCodeXml, lucideLanguages, lucideScale } from '@ng-icons/lucide';
 import { AgentSession } from '../home/agent-session';
 import { BrandPlayground } from '../home/brand-playground';
 import { BuildDemo } from '../home/build-demo';
 import { FreeAndPro } from '../home/free-and-pro';
+import { HeroArcs } from '../home/hero-arcs';
+import { HomeSection } from '../home/home-section';
 import { LiveScenes } from '../home/live-scenes';
-import { Reveal } from '../home/reveal';
 import { FaqList, type FaqEntry } from '../shared/faq-list';
-import { InstallCommand } from '../shared/install-command';
 import { SetupPanel } from '../shared/setup-panel';
 import { SITE_COUNTS } from '../site-data';
 
 const { components, blocks, proBlocks, templates } = SITE_COUNTS;
+
+const FACTS = [
+  { icon: 'lucideBlocks', text: `${components} components, ${blocks} blocks` },
+  { icon: 'lucideCodeXml', text: 'The code lives in your project' },
+  { icon: 'lucideLanguages', text: 'Light, dark and right to left' },
+  { icon: 'lucideBot', text: 'Works with Claude Code, Cursor and VS Code' },
+  { icon: 'lucideScale', text: 'Free to start, MIT licence' },
+] as const;
 
 const FAQ: readonly FaqEntry[] = [
   {
@@ -62,90 +72,95 @@ const FAQ: readonly FaqEntry[] = [
     FaqList,
     FreeAndPro,
     HlmButtonImports,
-    InstallCommand,
+    HeroArcs,
+    HomeSection,
     LiveScenes,
-    Reveal,
+    NgIcon,
     RouterLink,
     SetupPanel,
   ],
+  providers: [provideIcons({ lucideBlocks, lucideBot, lucideCodeXml, lucideLanguages, lucideScale })],
   template: `
-    <div class="site-container grid grid-cols-[minmax(0,1fr)] gap-24 pt-12 pb-24 lg:gap-32 lg:pt-20 lg:pb-32">
-      <section aria-labelledby="hero">
-        <div class="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[1.7fr_1fr]">
-          <h1 id="hero" class="text-hero font-semibold text-balance">Angular dashboards, built block by block</h1>
-          <div>
-            <p class="max-w-[52ch] text-base/7 text-muted-foreground">
-              {{ counts.components }} free components and {{ counts.blocks }} dashboard blocks for Angular 22. Add them with one command, or
-              let your AI agent do it. The code is yours.
-            </p>
-            <div class="mt-6 flex flex-wrap gap-3">
-              <a hlmBtn size="lg" class="px-4" routerLink="/components">Browse components</a>
-              <a hlmBtn size="lg" variant="outline" class="px-4" routerLink="/pro">See Pro</a>
-            </div>
+    <section aria-labelledby="hero">
+      <!-- The first screen, less the header and the top edge of the demo, which shows that there is more. -->
+      <div class="relative isolate grid min-h-[clamp(32rem,100svh-9rem,64rem)] place-items-center py-16">
+        <app-hero-arcs />
+        <div class="site-arrive site-container grid max-w-4xl justify-items-center text-center">
+          <h1 id="hero" class="text-hero font-semibold text-balance">The hard parts of an Angular dashboard, finished</h1>
+          <p class="mt-6 max-w-[54ch] lg:mt-8 text-base/7 text-pretty text-muted-foreground">
+            Data tables, charts, boards and AI chat that already work. Add them to your app with one command, and keep the code.
+          </p>
+          <div class="mt-8 flex flex-wrap justify-center lg:mt-10 gap-3">
+            <a hlmBtn size="lg" class="px-4" routerLink="/blocks">Browse blocks</a>
+            <a hlmBtn size="lg" variant="outline" class="px-4" routerLink="/components">See {{ counts.components }} free components</a>
           </div>
         </div>
-        <app-build-demo class="mt-12" />
-        <div class="mt-8 flex flex-wrap items-baseline gap-x-8 gap-y-2 text-base">
-          <h2 class="text-muted-foreground">Works with</h2>
-          <ul class="flex flex-wrap gap-x-8 gap-y-2 font-medium">
-            @for (tool of tools; track tool) {
-              <li>{{ tool }}</li>
-            }
-          </ul>
-        </div>
-      </section>
+      </div>
+      <div class="site-container pb-12 lg:pb-16"><app-build-demo /></div>
+    </section>
 
-      <section aria-labelledby="scenes" appReveal>
-        <h2 id="scenes" class="max-w-[20ch] text-headline font-semibold text-balance">Use the parts that take weeks to build</h2>
-        <p class="mt-4 mb-10 max-w-[60ch] text-base/7 text-muted-foreground">
-          Everything here works. Drag, type and answer as your customers would. The Pro ones are simplified demos.
-        </p>
-        <app-live-scenes />
-      </section>
-
-      <section aria-labelledby="brand" appReveal>
-        <h2 id="brand" class="max-w-[20ch] text-headline font-semibold text-balance">A few lines make it look like your product</h2>
-        <p class="mt-4 mb-10 max-w-[60ch] text-base/7 text-muted-foreground">
-          Set your brand colour and corner size once. Every component follows, in light and dark, in both reading directions.
-        </p>
-        <app-brand-playground />
-      </section>
-
-      <section aria-labelledby="agent-work" appReveal>
-        <h2 id="agent-work" class="max-w-[20ch] text-headline font-semibold text-balance">Ask your agent, get a finished block</h2>
-        <p class="mt-4 mb-10 max-w-[60ch] text-base/7 text-muted-foreground">
-          Your agent searches the library, reads the rules and adds the real code. Choose a request to see what it does.
-        </p>
-        <app-agent-session />
-        <app-setup-panel class="mt-16" />
-      </section>
-
-      <section aria-labelledby="compare" appReveal>
-        <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
-          <h2 id="compare" class="max-w-[20ch] text-headline font-semibold text-balance">Start free, add the big pieces later</h2>
-          <a routerLink="/pricing" class="site-link text-base">Compare the plans</a>
-        </div>
-        <app-free-and-pro />
-      </section>
-
-      <section aria-labelledby="faq" class="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" appReveal>
-        <h2 id="faq" class="text-headline font-semibold">Questions</h2>
-        <app-faq-list [entries]="faq" />
-      </section>
-
-      <section aria-labelledby="start" class="border-t border-border pt-16" appReveal>
-        <h2 id="start" class="text-headline font-semibold">Start with one component</h2>
-        <p class="mt-4 max-w-[56ch] text-base/7 text-muted-foreground">Add a button to an app you already have. If it fits, keep going.</p>
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <app-install-command command="npx arc-ng add button" />
-          <a hlmBtn variant="outline" routerLink="/components">Browse components</a>
-        </div>
-      </section>
+    <div class="border-t border-border">
+      <ul aria-label="In short" class="site-rise site-container grid grid-cols-2 gap-x-6 gap-y-3 py-5 text-sm lg:flex lg:justify-between">
+        @for (fact of facts; track fact.text) {
+          <li class="flex items-center gap-2.5">
+            <ng-icon [name]="fact.icon" class="icon-4 shrink-0 icon-muted-foreground" aria-hidden="true" />
+            {{ fact.text }}
+          </li>
+        }
+      </ul>
     </div>
+
+    <app-home-section
+      name="scenes"
+      title="Try the parts that take weeks to build"
+      text="Choose one and use it as your customers would. The Pro ones are simplified demos."
+      [raised]="true"
+    >
+      <app-live-scenes />
+    </app-home-section>
+
+    <app-home-section
+      name="agent-work"
+      title="Ask your agent, get a finished block"
+      text="Your agent searches the library, reads the rules and adds the real code. Choose a request to see what it does."
+    >
+      <app-agent-session />
+    </app-home-section>
+
+    <app-home-section
+      name="brand"
+      title="A few lines make it look like your product"
+      text="Set your brand colour and corner size once. Every component follows, in light and dark, in both reading directions."
+      [raised]="true"
+    >
+      <app-brand-playground />
+    </app-home-section>
+
+    <app-home-section
+      name="compare"
+      title="Start free, add the big pieces later"
+      text="The free part is complete on its own. Pro adds the bigger blocks and whole dashboards, paid once."
+    >
+      <a sectionLink routerLink="/pricing" class="site-link text-foreground">Compare the plans</a>
+      <app-free-and-pro />
+    </app-home-section>
+
+    <app-home-section
+      name="start"
+      title="Set it up in two commands"
+      text="Add it to an app you already have. Your existing pages keep their look."
+      [raised]="true"
+    >
+      <app-setup-panel />
+    </app-home-section>
+
+    <app-home-section name="faq" title="Questions" text="What people ask before they start.">
+      <app-faq-list [entries]="faq" />
+    </app-home-section>
   `,
 })
 export class Landing {
   protected readonly counts = SITE_COUNTS;
-  protected readonly tools = ['Angular', 'Tailwind CSS', 'Claude Code', 'Cursor', 'VS Code'];
+  protected readonly facts = FACTS;
   protected readonly faq = FAQ;
 }

@@ -34,7 +34,7 @@ const [title, figure, display] = TYPE_SIZES;
         <header class="max-w-[68ch]">
           <h1 class="text-display font-semibold">Design system</h1>
           <p class="mt-2 text-base/7 text-pretty text-muted-foreground">{{ description }}</p>
-          <a href="/docs/foundations.md" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
+          <a target="_blank" rel="noopener" href="/docs/foundations.md" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
         </header>
 
         @for (group of colors; track group.id) {
@@ -245,8 +245,8 @@ export class Foundations {
     slow: 'dialogs and charts',
   };
   protected readonly type = [
-    { name: 'text-hero', class: 'text-hero font-semibold', sample: 'Built block by block', detail: '44 to 72px, this website only' },
-    { name: 'text-headline', class: 'text-headline font-semibold', sample: 'Everything on one page', detail: '32 to 48px, this website only' },
+    { name: 'text-hero', class: 'text-hero font-semibold', sample: 'Built block by block', detail: '36 to 56px, this website only' },
+    { name: 'text-headline', class: 'text-headline font-semibold', sample: 'Everything on one page', detail: '28 to 36px, this website only' },
     { name: 'text-display', class: 'text-display font-semibold', sample: 'Team settings', detail: `${display.px}px, page headings` },
     { name: 'text-figure', class: 'text-figure font-semibold', sample: '$48,290.50', detail: `${figure.px}px, key figures` },
     { name: 'text-title', class: 'text-title font-semibold', sample: 'Invoices due this week', detail: `${title.px}px, titles` },

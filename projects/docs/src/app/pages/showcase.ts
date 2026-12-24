@@ -12,6 +12,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { ArcSegmented } from '@arc-ng/ui';
 import { SITE_TEMPLATES } from '../generated/site/catalog';
+import { PageHeader } from '../shared/page-header';
 import { PreviewFrame } from '../shared/preview-frame';
 import { TEMPLATE_SCREENS } from '../shared/template-screens';
 import { TemplateThumb } from '../shared/template-thumb';
@@ -29,18 +30,14 @@ const GALLERY: Readonly<Record<string, readonly string[]>> = {
 @Component({
   selector: 'app-showcase',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcSegmented, PreviewFrame, RouterLink, TemplateThumb],
+  imports: [ArcSegmented, PageHeader, PreviewFrame, RouterLink, TemplateThumb],
   template: `
-    <div class="site-container py-12 lg:py-16">
-      <header class="grid items-end gap-x-16 gap-y-4 lg:grid-cols-2">
-        <h1 class="text-headline font-semibold text-balance">Whole apps, made of these blocks</h1>
-        <p class="max-w-[60ch] text-base/7 text-muted-foreground">
-          Three products we built with Arc-NG, running live. Open a customer, move a deal or ask a
-          question. Pro blocks are simplified here.
-        </p>
-      </header>
-
-      <section #stage class="mt-10 scroll-mt-20" aria-label="Live app">
+    <app-page-header
+      title="Showcase"
+      text="Three whole apps made of these blocks, running live. Open a customer, move a deal or ask a question. Pro blocks are simplified here."
+    />
+    <div class="site-container py-8">
+      <section #stage class="scroll-mt-20" aria-label="Live app">
         <app-preview-frame
           [name]="name()"
           [title]="template().title"
@@ -91,7 +88,7 @@ const GALLERY: Readonly<Record<string, readonly string[]>> = {
         </div>
       </section>
 
-      <section class="mt-24" aria-labelledby="screens">
+      <section class="mt-16 border-t border-border pt-12" aria-labelledby="screens">
         <h2 id="screens" class="text-figure font-semibold">More screens</h2>
         <p class="mt-2 text-base/7 text-muted-foreground">Choose one to use it above.</p>
         <ul class="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -113,7 +110,7 @@ const GALLERY: Readonly<Record<string, readonly string[]>> = {
         </ul>
       </section>
 
-      <section class="mt-24 border-t border-border pt-8" aria-labelledby="yours">
+      <section class="mt-16 border-t border-border pt-12" aria-labelledby="yours">
         <h2 id="yours" class="text-title font-semibold">Built something with Arc-NG?</h2>
         <p class="mt-2 max-w-[60ch] text-base/7 text-muted-foreground">
           Open an issue on <a target="_blank" rel="noopener" [href]="site.githubUrl" class="site-link">GitHub</a> with a link, and

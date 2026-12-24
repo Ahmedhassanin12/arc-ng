@@ -18,9 +18,9 @@ import { SITE_CONFIG } from '../site.config';
       <p class="mt-1 text-base/7 text-muted-foreground">
         All {{ counts.components }} components and {{ counts.freeBlocks }} blocks. MIT licence, for any project.
       </p>
-      <ul class="my-6 divide-y divide-border border-y border-border text-sm">
+      <ul class="my-6 border-t border-border text-sm max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-6">
         @for (block of free; track block.name) {
-          <li class="py-2.5"><a [routerLink]="path(block)" class="site-link">{{ block.title }}</a></li>
+          <li class="border-b border-border py-2.5"><a [routerLink]="path(block)" class="site-link">{{ block.title }}</a></li>
         }
       </ul>
       <a hlmBtn variant="outline" class="mt-auto self-start" routerLink="/docs">Install Arc-NG</a>
@@ -44,7 +44,7 @@ import { SITE_CONFIG } from '../site.config';
           </li>
         }
       </ul>
-      <ul class="mt-6 grid gap-x-8 border-t border-border text-sm sm:grid-cols-2 xl:grid-cols-3">
+      <ul class="mt-6 grid grid-cols-2 gap-x-6 border-t border-border text-sm sm:gap-x-8 xl:grid-cols-3">
         @for (block of pro; track block.name) {
           <li class="border-b border-border py-2.5"><a [routerLink]="path(block)" class="site-link">{{ block.title }}</a></li>
         }

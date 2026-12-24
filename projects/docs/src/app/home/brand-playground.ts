@@ -1,6 +1,7 @@
 import { Dir } from '@angular/cdk/bidi';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import {
+  ArcCopyButton,
   ArcCountUp,
   ArcMetricDelta,
   ArcSegmented,
@@ -19,7 +20,6 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMail, lucidePlus } from '@ng-icons/lucide';
 import { ArabicText } from '../shared/arabic/arabic-text';
-import { CodeBlock } from '../shared/code-block';
 import { ThemeService } from '../theme.service';
 
 type ThemeName = 'light' | 'dark';
@@ -63,11 +63,11 @@ const REPORTS = {
   selector: 'app-brand-playground',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ArcCopyButton,
     ArcCountUp,
     ArcMetricDelta,
     ArcSegmented,
     ArcSparkline,
-    CodeBlock,
     Dir,
     HlmAvatarImports,
     HlmBadgeImports,
@@ -82,18 +82,18 @@ const REPORTS = {
     NgIcon,
   ],
   providers: [provideIcons({ lucideMail, lucidePlus })],
-  host: { class: 'grid gap-8 lg:grid-cols-[27rem_minmax(0,1fr)] lg:gap-12' },
+  host: { class: 'block overflow-clip rounded-xl border border-border bg-background shadow-panel' },
   template: `
-    <div class="flex min-w-0 flex-col gap-6">
-      <fieldset>
-        <legend class="text-sm font-medium">Brand colour</legend>
-        <div class="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
+    <div class="flex flex-wrap items-end gap-x-8 gap-y-4 border-b border-border p-4 sm:px-6">
+      <fieldset class="max-sm:w-full lg:me-auto">
+        <legend class="mb-2 text-sm font-medium">Brand colour</legend>
+        <div class="flex flex-wrap gap-2">
           @for (option of brands; track option.id) {
             <label
-              class="flex cursor-pointer items-center gap-2.5 rounded-md border border-outline px-2.5 py-2 text-sm transition-colors duration-(--duration-fast) hover:bg-muted has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:min-h-11"
+              class="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-outline ps-1.5 pe-3.5 text-sm transition-colors duration-(--duration-fast) hover:bg-muted has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:min-h-11"
             >
               <input type="radio" name="brand" class="sr-only" [checked]="option === brand()" (change)="brand.set(option)" />
-              <span class="size-4 rounded-full" [style.background]="'oklch(' + option[theme()][0] + ')'" aria-hidden="true"></span>
+              <span class="size-6 rounded-full" [style.background]="shadeOf(option, 0)" aria-hidden="true"></span>
               {{ option.name }}
             </label>
           }
@@ -101,31 +101,28 @@ const REPORTS = {
       </fieldset>
       <div>
         <p class="mb-2 text-sm font-medium" aria-hidden="true">Corners</p>
-        <arc-segmented class="w-full" [options]="radii" [(value)]="radius" label="Corners" />
+        <arc-segmented [options]="radii" [(value)]="radius" label="Corners" />
       </div>
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <p class="mb-2 text-sm font-medium" aria-hidden="true">Theme</p>
-          <arc-segmented class="w-full" [options]="themes" [value]="theme()" (valueChange)="chosenTheme.set($event)" label="Theme of the sample" />
-        </div>
-        <div>
-          <p class="mb-2 text-sm font-medium" aria-hidden="true">Direction</p>
-          <arc-segmented class="w-full" [options]="directions" [(value)]="direction" label="Reading direction of the sample" />
-        </div>
+      <div>
+        <p class="mb-2 text-sm font-medium" aria-hidden="true">Theme</p>
+        <arc-segmented [options]="themes" [value]="theme()" (valueChange)="chosenTheme.set($event)" label="Theme of the sample" />
       </div>
-      <app-code-block [code]="css()" language="css" label="styles.css" />
+      <div>
+        <p class="mb-2 text-sm font-medium" aria-hidden="true">Direction</p>
+        <arc-segmented [options]="directions" [(value)]="direction" label="Reading direction of the sample" />
+      </div>
     </div>
 
     <div
-      class="site-scene grid min-w-0 content-center rounded-xl border border-border bg-background p-4 text-foreground transition-colors duration-(--duration-slow) sm:p-8"
-      [class]="theme()"
+      class="site-scene site-branded p-4 text-foreground transition-colors duration-(--duration-slow) sm:p-8 lg:py-12"
+      [class]="chosenTheme() ?? ''"
       [dir]="direction() ?? 'ltr'"
       [style.--primary]="shade()[0]"
       [style.--primary-hover]="shade()[1]"
       [style.--primary-foreground]="shade()[2]"
       [style.--radius]="radius()"
     >
-      <div class="grid gap-4 xl:grid-cols-2">
+      <div class="mx-auto grid max-w-6xl gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1.25fr]">
         <section hlmCard size="sm">
           <div hlmCardHeader>
             <h3 hlmCardTitle>Spending alert</h3>
@@ -167,7 +164,7 @@ const REPORTS = {
           </div>
         </section>
 
-        <section hlmCard size="sm" class="xl:col-span-2">
+        <section hlmCard size="sm" class="md:max-xl:col-span-2">
           <div hlmCardHeader>
             <h3 hlmCardTitle>People</h3>
             <p hlmCardDescription>Three of five seats are in use.</p>
@@ -194,6 +191,11 @@ const REPORTS = {
         </section>
       </div>
     </div>
+
+    <div class="flex items-center gap-4 border-t border-border py-3 ps-4 pe-3 sm:ps-6">
+      <pre tabindex="0" aria-label="The CSS for this look" class="site-tabs min-w-0 flex-1 overflow-x-auto rounded-sm text-sm/6 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"><code>{{ shortCss() }}</code></pre>
+      <arc-copy-button [value]="css()" variant="outline" size="sm" ariaLabel="Copy the CSS" />
+    </div>
   `,
 })
 export class BrandPlayground {
@@ -219,9 +221,12 @@ export class BrandPlayground {
   protected readonly brand = signal(BRANDS[1]);
   protected readonly radius = signal<string | undefined>('0.75rem');
   protected readonly chosenTheme = signal<ThemeName | undefined>(undefined);
-  protected readonly theme = computed<ThemeName>(() => this.chosenTheme() ?? (this.site.dark() ? 'dark' : 'light'));
+  /** Without a choice the sample has no theme of its own and looks like the page, also before this code has loaded. */
+  protected readonly theme = computed(() => this.chosenTheme() ?? (this.site.known ? (this.site.dark() ? 'dark' : 'light') : undefined));
   protected readonly direction = signal<'ltr' | 'rtl' | undefined>('ltr');
-  protected readonly shade = computed(() => this.brand()[this.theme()].map((value) => `oklch(${value})`));
+  protected readonly shade = computed(() => [0, 1, 2].map((part) => this.shadeOf(this.brand(), part)));
+  /** The same CSS on two lines. */
+  protected readonly shortCss = computed(() => this.css().replace(/\s*\n\s*(?!\.dark)/g, ' ').replace(/\s*(?=\.dark)/, '\n'));
   protected readonly css = computed(() => {
     const { light, dark } = this.brand();
     const lines = ([primary, hover, text]: Shade) =>
@@ -241,6 +246,11 @@ export class BrandPlayground {
     effect(() => {
       if (this.direction() === 'rtl') void arabic.start();
     });
+  }
+
+  /** Both themes in one value. The browser takes the one of the place where it is used. */
+  protected shadeOf(brand: Brand, part: number): string {
+    return `light-dark(oklch(${brand.light[part]}), oklch(${brand.dark[part]}))`;
   }
 
   protected setLimit(value: readonly number[]): void {

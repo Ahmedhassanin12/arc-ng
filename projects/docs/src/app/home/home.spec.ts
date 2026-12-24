@@ -1,9 +1,12 @@
+import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { REGISTRY_BLOCKS } from '../generated/registry-catalog';
 import { AgentSession } from './agent-session';
 import { BRANDS, BrandPlayground } from './brand-playground';
 import { BUILD_STEPS, BuildDemo } from './build-demo';
+import { LiveScenes } from './live-scenes';
 
 beforeAll(() => {
   Element.prototype.scrollIntoView ??= () => undefined;
@@ -76,6 +79,32 @@ describe('homepage', () => {
         }
       }
     }
+  });
+
+  it.each([BuildDemo, BrandPlayground])('has no theme of its own in a page the server prepares', async (component) => {
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const fixture = TestBed.createComponent<unknown>(component);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    // "light" here would flash in a dark page until the code has loaded.
+    expect(el.querySelector('.site-scene')?.className).not.toMatch(/\b(light|dark)\b/);
+    expect(el.querySelector('[role=radiogroup][aria-label^="Theme"] [aria-checked=true]')).toBeNull();
+  });
+
+  it('shows one working block at a time, with a link to its page', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(LiveScenes);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const choices = [...el.querySelectorAll<HTMLButtonElement>('ul[aria-label="Blocks to try"] button')];
+    expect(choices).toHaveLength(7);
+    const pressed = () => choices.filter((choice) => choice.getAttribute('aria-pressed') === 'true');
+    expect(pressed()).toEqual([choices[0]]);
+    choices[1].click();
+    fixture.detectChanges();
+    expect(pressed()).toEqual([choices[1]]);
+    expect([...el.querySelectorAll('a')].at(-1)?.getAttribute('href')).toBe('/blocks/kanban-board');
+    expect(el.querySelector('[role=region]')?.getAttribute('aria-label')).toBe('Kanban board');
   });
 
   it('shows the CSS for the chosen brand and corners', async () => {

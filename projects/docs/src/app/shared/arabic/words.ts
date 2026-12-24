@@ -1159,10 +1159,10 @@ Remove from team|إزالة من الفريق
 Projects|المشاريع
 Handbook|الدليل
 unread|غير مقروء
-Build a revenue page with key figures, a chart, recent activity and our customers.|أنشئ صفحة إيرادات فيها أهم الأرقام ورسم وآخر النشاطات وعملاؤنا.
+Build a revenue page with key figures, a chart and recent activity.|أنشئ صفحة إيرادات فيها أهم الأرقام ورسم وآخر النشاطات.
 Commands that build this page|الأوامر التي تبني هذه الصفحة
 # block, # components|كتلة واحدة، # مكوّنات
-Choose a command to find its block. The chart and table are simplified demos of the Pro blocks.|اختر أمرًا لتجد كتلته. الرسم والجدول نسختان مبسّطتان من كتل برو.
+Choose a command to find its block. The chart is a simplified demo of the Pro block.|اختر أمرًا لتجد كتلته. الرسم نسخة مبسّطة من كتلة برو.
 Northstar, all regions|نورثستار، كل المناطق
 Active customers|العملاء النشطون
 Reporting period|فترة التقرير
@@ -1177,8 +1177,6 @@ invoice #|الفاتورة #
 Paperplane Studio, # days late|استوديو بيبربلين، متأخرة # أيام
 started a trial for|بدأت تجربة لدى
 # seats until # ~|# مقاعد حتى # ~
-closed|أغلق حساب
-Moved to a yearly contract elsewhere|انتقلوا إلى عقد سنوي لدى شركة أخرى
 Spending alert|تنبيه الإنفاق
 Email the owners before the limit is reached.|راسل المالكين قبل بلوغ الحد.
 Send alerts|إرسال التنبيهات

@@ -35,6 +35,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`pricing-picker`**: the recommended plan is raised above the others with a solid badge. Yearly prices show the monthly one crossed out beside them. Plans sit side by side when the block itself has room, not the screen.
 - **`top-bar`** (Pro): the search field is wider.
 - **Website**: the Code tab of a component or block shows how to use it. The installed files moved to a Source tab.
+- **Website**: a shorter homepage. The introduction fills the first screen, then a page is built in front of you, each topic has its own band, seven working blocks share one stage, an agent works on an app beside its conversation, and a panel takes on your brand colour. Product pages have the same compact header. Fine arcs draw behind the headline once, and sections rise a little as you scroll.
 - **Website**: links to other sites and to Markdown files open in a new tab.
 - **Tokens**: `arc-tokens.css` no longer has rules for `*`, `body`, buttons or icons, and no `!important`, so adding Arc-NG does not change the rest of your app. The values are in a CSS layer, so yours win. If your app relied on the page background, text colour, fonts or default border colour, run `arc-ng init --base`. `dark:` classes now also need `arc-base.css`.
 - **Tokens**: deeper dark surfaces, larger radii (6, 8, 12 and 16px) and brighter chart colours in the dark. New `shadow-panel` for panels, and `icon-*` for the size and colour of an icon. `ease-out` and `text-xl` have Tailwind's own values again: use `ease-standard` and `text-title` for ours.
@@ -58,6 +59,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`activity-feed`**: now built on the `card`, `avatar` and `separator` primitives. "Load more activity" stays available when the selected category has no loaded events.
 
 ### Fixed
+- **Website**: dark pages no longer flash white while they load.
 - **`dropdown-menu`**: an open menu follows its button while any part of the page scrolls, and changes sides when there is no room left. It also lines up with the other edge of the button instead of leaving the screen.
 - **`popover`**: a centred popover near the edge of the screen is no longer cut off. **`top-bar`** (Pro): notifications and the account menu line up with their buttons.
 - **`select`**: several long values end in … inside the button instead of running out of it.
