@@ -2,11 +2,11 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { REGISTRY_BLOCKS } from '../generated/registry-catalog';
 import { AgentSession } from './agent-session';
 import { BRANDS, BrandPlayground } from './brand-playground';
-import { BUILD_STEPS, BuildDemo } from './build-demo';
 import { LiveScenes } from './live-scenes';
+import { PRO_GROUPS } from '../shared/pro-groups';
+import { itemsOf } from '../site-data';
 
 beforeAll(() => {
   Element.prototype.scrollIntoView ??= () => undefined;
@@ -37,21 +37,12 @@ function luminance(value: string): number {
 describe('homepage', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('tells the truth about what each command adds', () => {
-    for (const step of BUILD_STEPS) {
-      const block = REGISTRY_BLOCKS.find((entry) => entry.name === step.block);
-      expect(block?.tier, step.block).toBe(step.pro ? 'pro' : 'free');
-      expect(block?.dependencies.ui.filter((name) => name !== 'utils'), step.block).toHaveLength(step.components);
-    }
-  });
-
-  it('switches the theme and direction of the demo only, and finds a block', async () => {
-    const fixture = TestBed.createComponent(BuildDemo);
+  it('switches the theme and direction of the sample only', async () => {
+    const fixture = TestBed.createComponent(BrandPlayground);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const scene = el.querySelector('.site-scene') as HTMLElement;
     const page = document.documentElement.className;
-
     for (const [name, theme] of [['Dark', 'dark'], ['Light', 'light']]) {
       button(el, name).click();
       fixture.detectChanges();
@@ -62,12 +53,6 @@ describe('homepage', () => {
     expect(scene.getAttribute('dir')).toBe('rtl');
     expect(document.documentElement.className).toBe(page);
     expect(document.documentElement.dir).not.toBe('rtl');
-
-    const command = el.querySelector('ol button') as HTMLButtonElement;
-    command.click();
-    fixture.detectChanges();
-    expect(command.getAttribute('aria-pressed')).toBe('true');
-    expect(el.querySelector('[data-build="block"]')?.className).toContain('outline-primary');
   });
 
   it('keeps button text readable in every brand colour', () => {
@@ -81,14 +66,20 @@ describe('homepage', () => {
     }
   });
 
-  it.each([BuildDemo, BrandPlayground])('has no theme of its own in a page the server prepares', async (component) => {
+  it('has no theme of its own in a page the server prepares', async () => {
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
-    const fixture = TestBed.createComponent<unknown>(component);
+    const fixture = TestBed.createComponent(BrandPlayground);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     // "light" here would flash in a dark page until the code has loaded.
     expect(el.querySelector('.site-scene')?.className).not.toMatch(/\b(light|dark)\b/);
     expect(el.querySelector('[role=radiogroup][aria-label^="Theme"] [aria-checked=true]')).toBeNull();
+  });
+
+  it('names every Pro block once', () => {
+    const shown = PRO_GROUPS.flatMap((group) => group.blocks.map((block) => block.name)).sort();
+    const all = itemsOf('block').filter((block) => block.tier === 'pro').map((block) => block.name).sort();
+    expect(shown).toEqual(all);
   });
 
   it('shows one working block at a time, with a link to its page', async () => {
@@ -103,8 +94,8 @@ describe('homepage', () => {
     choices[1].click();
     fixture.detectChanges();
     expect(pressed()).toEqual([choices[1]]);
-    expect([...el.querySelectorAll('a')].at(-1)?.getAttribute('href')).toBe('/blocks/kanban-board');
-    expect(el.querySelector('[role=region]')?.getAttribute('aria-label')).toBe('Kanban board');
+    expect([...el.querySelectorAll('a')].at(-1)?.getAttribute('href')).toBe('/blocks/chat-panel');
+    expect(el.querySelector('[role=region]')?.getAttribute('aria-label')).toBe('Chat panel');
   });
 
   it('shows the CSS for the chosen brand and corners', async () => {

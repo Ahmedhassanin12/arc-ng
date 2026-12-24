@@ -1,37 +1,34 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@arc-ng/ui';
-import { SITE_TEMPLATES } from '../generated/site/catalog';
 import { PageHeader } from '../shared/page-header';
 import { PlanComparison } from '../shared/plan-comparison';
+import { ProApps } from '../shared/pro-apps';
+import { ProGroups } from '../shared/pro-groups';
 import { ProHighlights } from '../shared/pro-highlights';
-import { TemplateThumb } from '../shared/template-thumb';
-import { SITE_COUNTS, itemPath, itemsOf } from '../site-data';
+import { SITE_COUNTS } from '../site-data';
 
 /** Everything a Pro licence adds. */
 @Component({
   selector: 'app-pro-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, PageHeader, PlanComparison, ProHighlights, RouterLink, TemplateThumb],
+  imports: [HlmButtonImports, PageHeader, PlanComparison, ProApps, ProGroups, ProHighlights, RouterLink],
   template: `
     <app-page-header
       title="Arc-NG Pro"
-      [text]="counts.proBlocks + ' more blocks and ' + counts.templates + ' complete dashboards. Pay once, keep the code.'"
+      [text]="counts.proBlocks + ' more blocks and ' + counts.templates + ' complete apps. Pay once, keep the code.'"
     >
       <a hlmBtn routerLink="/pricing">See prices</a>
     </app-page-header>
     <div class="site-container site-topics">
+      <section aria-labelledby="templates">
+        <h2 id="templates" class="mb-6 text-title font-semibold">{{ counts.templates }} finished apps</h2>
+        <app-pro-apps />
+      </section>
 
       <section aria-labelledby="all">
-        <h2 id="all" class="text-title font-semibold">What you get</h2>
-        <ul class="mt-4 grid gap-x-10 border-t border-border sm:grid-cols-2">
-          @for (block of blocks; track block.name) {
-            <li class="border-b border-border py-4 text-sm/6">
-              <a [routerLink]="path(block)" class="site-link font-medium">{{ block.title }}</a>
-              <p class="mt-1 text-muted-foreground">{{ block.summary }}</p>
-            </li>
-          }
-        </ul>
+        <h2 id="all" class="mb-6 text-title font-semibold">{{ counts.proBlocks }} blocks to use anywhere</h2>
+        <app-pro-groups />
       </section>
 
       <section aria-labelledby="try">
@@ -40,19 +37,6 @@ import { SITE_COUNTS, itemPath, itemsOf } from '../site-data';
           These are simplified demos. The Pro blocks have more options, listed on each page.
         </p>
         <app-pro-highlights />
-      </section>
-
-      <section aria-labelledby="templates">
-        <h2 id="templates" class="text-title font-semibold">Templates</h2>
-        <ul class="mt-6 grid gap-8 md:grid-cols-3">
-          @for (template of templates; track template.name) {
-            <li>
-              <div class="overflow-hidden rounded-lg border border-border"><app-template-thumb [name]="template.name" /></div>
-              <h3 class="mt-3 text-sm font-medium"><a [routerLink]="['/templates', template.name]" class="site-link">{{ template.title }}</a></h3>
-              <p class="mt-1 text-sm/6 text-muted-foreground">{{ template.description }}</p>
-            </li>
-          }
-        </ul>
       </section>
 
       <section aria-labelledby="compare">
@@ -64,7 +48,4 @@ import { SITE_COUNTS, itemPath, itemsOf } from '../site-data';
 })
 export class ProPage {
   protected readonly counts = SITE_COUNTS;
-  protected readonly blocks = itemsOf('block').filter((block) => block.tier === 'pro');
-  protected readonly templates = SITE_TEMPLATES;
-  protected readonly path = itemPath;
 }

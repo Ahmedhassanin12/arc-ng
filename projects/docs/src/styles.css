@@ -55,6 +55,7 @@ html {
   .site-arrive > * { animation: site-arrive 600ms var(--ease-standard) backwards; }
   .site-arrive > :nth-child(2) { animation-delay: 90ms; }
   .site-arrive > :nth-child(3) { animation-delay: 180ms; }
+  .site-arrive + app-live-scenes { animation: site-arrive 700ms var(--ease-standard) 260ms backwards; }
   /* What someone just chose. */
   .site-appear { animation: site-appear var(--duration-slow) var(--ease-standard); }
   /* A section rises with the scroll itself, so scrolling fast never shows an empty page. */
@@ -184,8 +185,9 @@ html {
   font-family: var(--font-arabic);
 }
 :lang(ar):is(pre, code, kbd, .font-mono) { font-family: var(--default-mono-font-family, monospace); }
-/* Shorter in pictures, so it can be drawn larger. */
+/* Shorter in pictures, so it can be drawn larger, and on the stage of the homepage, so it fits. */
 .site-stage .site-demo-tall { height: 30rem; }
+#live-scene .site-demo-tall { height: 38rem; }
 /* Gallery pictures stand still, so one card is shown on its way to another column. */
 .site-stage [data-held] {
   position: relative;

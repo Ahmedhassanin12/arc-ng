@@ -3,11 +3,11 @@ import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCalendarRange,
-  lucideChartLine,
   lucideColumns3,
-  lucideListChecks,
+  lucideLockKeyhole,
   lucideMessagesSquare,
   lucideTable2,
+  lucideTag,
   lucideUpload,
 } from '@ng-icons/lucide';
 import { BlockPreview } from '../block-preview';
@@ -16,25 +16,25 @@ import { TierBadge } from '../shared/tier-badge';
 import { findItem, itemPath } from '../site-data';
 
 const SCENES = [
-  { name: 'data-table', icon: 'lucideTable2', width: 'max-w-5xl', hint: 'Sort a column, or search for a customer.' },
-  { name: 'kanban-board', icon: 'lucideColumns3', width: 'max-w-5xl', hint: 'Drag a card to another column.' },
-  { name: 'agent-steps', icon: 'lucideListChecks', width: 'max-w-xl', hint: 'Allow the last step, or refuse it.' },
-  { name: 'message-list', icon: 'lucideMessagesSquare', width: 'max-w-3xl', hint: 'Choose Try again to get an answer.' },
-  { name: 'area-chart-card', icon: 'lucideChartLine', width: 'max-w-4xl', hint: 'Point at a day to read it.' },
-  { name: 'date-range-picker', icon: 'lucideCalendarRange', width: 'max-w-3xl', hint: 'Pick two days.' },
-  { name: 'file-upload', icon: 'lucideUpload', width: 'max-w-xl', hint: 'Drop a file. It stays in your browser.' },
+  { name: 'kanban-board', label: 'Board', icon: 'lucideColumns3', width: 'max-w-5xl', hint: 'Drag a card to another column.' },
+  { name: 'chat-panel', label: 'AI chat', icon: 'lucideMessagesSquare', width: 'max-w-3xl', hint: 'Send a message to get a sample answer.' },
+  { name: 'data-table', label: 'Table', icon: 'lucideTable2', width: 'max-w-5xl', hint: 'Sort a column, or search for a customer.' },
+  { name: 'auth-screens', label: 'Sign in', icon: 'lucideLockKeyhole', width: 'max-w-md', hint: 'Switch between signing in, signing up and a reset.' },
+  { name: 'file-upload', label: 'Files', icon: 'lucideUpload', width: 'max-w-xl', hint: 'Drop a file. It stays in your browser.' },
+  { name: 'date-range-picker', label: 'Dates', icon: 'lucideCalendarRange', width: 'max-w-3xl', hint: 'Pick two days.' },
+  { name: 'pricing-picker', label: 'Pricing', icon: 'lucideTag', width: 'max-w-5xl', hint: 'Switch between monthly and yearly, or choose a plan.' },
 ].flatMap(({ name, ...scene }) => {
   const item = findItem(name);
   return item ? [{ item, ...scene }] : [];
 });
 
-/** The bigger blocks as tabs over one wide stage, where the chosen one works. */
+/** Blocks for all kinds of apps, as tabs over one wide stage. Whatever shows there can be used. */
 @Component({
   selector: 'app-live-scenes',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BlockPreview, DemoCustomersTable, NgIcon, RouterLink, TierBadge],
   providers: [
-    provideIcons({ lucideCalendarRange, lucideChartLine, lucideColumns3, lucideListChecks, lucideMessagesSquare, lucideTable2, lucideUpload }),
+    provideIcons({ lucideCalendarRange, lucideColumns3, lucideLockKeyhole, lucideMessagesSquare, lucideTable2, lucideTag, lucideUpload }),
   ],
   host: { class: 'block overflow-clip rounded-xl border border-border bg-background shadow-panel' },
   template: `
@@ -49,13 +49,13 @@ const SCENES = [
             (click)="choose(scene, $event)"
           >
             <ng-icon [name]="scene.icon" class="icon-4 shrink-0" aria-hidden="true" />
-            {{ scene.item.title }}
+            {{ scene.label }}
           </button>
         </li>
       }
     </ul>
     <!-- One height for all of them, so the page below never moves. -->
-    <div id="live-scene" class="site-scene h-148 overflow-auto bg-muted p-4 sm:p-6" tabindex="0" role="region" [attr.aria-label]="chosen().item.title">
+    <div id="live-scene" class="site-scene h-168 overflow-auto bg-muted p-4 sm:p-6" tabindex="0" role="region" [attr.aria-label]="chosen().item.title">
       @defer (on viewport; hydrate on viewport) {
         <!-- A new element for each choice, so it fades in. -->
         @for (scene of [chosen()]; track scene) {

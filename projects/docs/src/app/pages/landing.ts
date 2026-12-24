@@ -5,11 +5,9 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBlocks, lucideBot, lucideCodeXml, lucideLanguages, lucideScale } from '@ng-icons/lucide';
 import { AgentSession } from '../home/agent-session';
 import { BrandPlayground } from '../home/brand-playground';
-import { BuildDemo } from '../home/build-demo';
-import { FreeAndPro } from '../home/free-and-pro';
-import { HeroArcs } from '../home/hero-arcs';
 import { HomeSection } from '../home/home-section';
 import { LiveScenes } from '../home/live-scenes';
+import { ProPower } from '../home/pro-power';
 import { FaqList, type FaqEntry } from '../shared/faq-list';
 import { SetupPanel } from '../shared/setup-panel';
 import { SITE_COUNTS } from '../site-data';
@@ -50,7 +48,13 @@ const FAQ: readonly FaqEntry[] = [
   },
   {
     question: 'What is the difference between components and blocks?',
-    answer: `A component is one small piece, such as a button or a select. A block is a finished part of a dashboard made from components, such as a sidebar or a settings page. There are ${components} components and ${blocks} blocks.`,
+    answer: `A component is one small piece, such as a button or a select. A block is a finished part of an app made from components, such as a sign-in form, a chat or a settings page. There are ${components} components and ${blocks} blocks.`,
+  },
+  {
+    question: 'What can I build with it?',
+    answer:
+      'Any web app people sign in to: a customer portal, a booking or finance app, an AI assistant, a CRM, an internal tool or a dashboard. There are no blocks for marketing pages or online shops yet.',
+    link: { label: 'See all blocks', path: '/blocks' },
   },
   {
     question: 'Does it respect reduced motion?',
@@ -68,35 +72,31 @@ const FAQ: readonly FaqEntry[] = [
   imports: [
     AgentSession,
     BrandPlayground,
-    BuildDemo,
     FaqList,
-    FreeAndPro,
     HlmButtonImports,
-    HeroArcs,
     HomeSection,
     LiveScenes,
     NgIcon,
+    ProPower,
     RouterLink,
     SetupPanel,
   ],
   providers: [provideIcons({ lucideBlocks, lucideBot, lucideCodeXml, lucideLanguages, lucideScale })],
   template: `
     <section aria-labelledby="hero">
-      <!-- The first screen, less the header and the top edge of the demo, which shows that there is more. -->
-      <div class="relative isolate grid min-h-[clamp(32rem,100svh-9rem,64rem)] place-items-center py-16">
-        <app-hero-arcs />
-        <div class="site-arrive site-container grid max-w-4xl justify-items-center text-center">
-          <h1 id="hero" class="text-hero font-semibold text-balance">The hard parts of an Angular dashboard, finished</h1>
-          <p class="mt-6 max-w-[54ch] lg:mt-8 text-base/7 text-pretty text-muted-foreground">
-            Data tables, charts, boards and AI chat that already work. Add them to your app with one command, and keep the code.
+      <div class="site-container pt-14 pb-12 sm:pt-20 lg:pb-16">
+        <div class="site-arrive mx-auto grid max-w-3xl justify-items-center text-center">
+          <h1 id="hero" class="text-hero font-semibold text-balance">The hard parts of an Angular app, finished</h1>
+          <p class="mt-6 max-w-[54ch] text-base/7 text-pretty text-muted-foreground">
+            Boards, chat, tables, sign-in, files and pricing that already work. Add them to any web app with one command, and keep the code.
           </p>
-          <div class="mt-8 flex flex-wrap justify-center lg:mt-10 gap-3">
+          <div class="mt-8 flex flex-wrap justify-center gap-3">
             <a hlmBtn size="lg" class="px-4" routerLink="/blocks">Browse blocks</a>
             <a hlmBtn size="lg" variant="outline" class="px-4" routerLink="/components">See {{ counts.components }} free components</a>
           </div>
         </div>
+        <app-live-scenes class="mt-12 lg:mt-16" />
       </div>
-      <div class="site-container pb-12 lg:pb-16"><app-build-demo /></div>
     </section>
 
     <div class="border-t border-border">
@@ -111,16 +111,8 @@ const FAQ: readonly FaqEntry[] = [
     </div>
 
     <app-home-section
-      name="scenes"
-      title="Try the parts that take weeks to build"
-      text="Choose one and use it as your customers would. The Pro ones are simplified demos."
-      [raised]="true"
-    >
-      <app-live-scenes />
-    </app-home-section>
-
-    <app-home-section
       name="agent-work"
+      [raised]="true"
       title="Ask your agent, get a finished block"
       text="Your agent searches the library, reads the rules and adds the real code. Choose a request to see what it does."
     >
@@ -131,25 +123,23 @@ const FAQ: readonly FaqEntry[] = [
       name="brand"
       title="A few lines make it look like your product"
       text="Set your brand colour and corner size once. Every component follows, in light and dark, in both reading directions."
-      [raised]="true"
     >
       <app-brand-playground />
     </app-home-section>
 
     <app-home-section
-      name="compare"
-      title="Start free, add the big pieces later"
-      text="The free part is complete on its own. Pro adds the bigger blocks and whole dashboards, paid once."
+      name="pro"
+      title="Pro gives you whole apps, not only parts"
+      text="Open one, change the data and the colours, and you have a product to show. Every block inside it is yours to use anywhere."
+      [raised]="true"
     >
-      <a sectionLink routerLink="/pricing" class="site-link text-foreground">Compare the plans</a>
-      <app-free-and-pro />
+      <app-pro-power />
     </app-home-section>
 
     <app-home-section
       name="start"
       title="Set it up in two commands"
       text="Add it to an app you already have. Your existing pages keep their look."
-      [raised]="true"
     >
       <app-setup-panel />
     </app-home-section>

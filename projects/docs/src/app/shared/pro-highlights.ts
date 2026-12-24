@@ -26,7 +26,7 @@ const HIGHLIGHTS = [
     @for (highlight of highlights; track highlight.item.name) {
       <section class="flex min-w-0 flex-col" [class]="highlight.span" [attr.aria-label]="highlight.item.title">
         <h3 class="flex items-center gap-2 pb-3 text-sm font-medium">
-          <a [routerLink]="path(highlight.item)" class="site-link">{{ highlight.item.title }}</a>
+          <a [routerLink]="path(highlight.item)" class="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">{{ highlight.item.title }}</a>
           <app-tier-badge tier="pro" />
         </h3>
         @defer (on viewport; hydrate on viewport) {

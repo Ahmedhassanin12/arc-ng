@@ -630,7 +630,7 @@ writePublic(
   'llms.txt',
   `# Arc-NG
 
-> An Angular 22 UI library for dashboards that AI agents can build with: ${count('component')} free components, ${count('block')} blocks (${count('block', 'free')} free, ${count('block', 'pro')} Pro) and ${templates.length} Pro templates. Signals, Tailwind CSS 4, light and dark mode.
+> An Angular 22 UI library for web apps that AI agents can build with: ${count('component')} free components, ${count('block')} blocks (${count('block', 'free')} free, ${count('block', 'pro')} Pro) and ${templates.length} Pro templates. Signals, Tailwind CSS 4, light and dark mode.
 
 ## Start
 

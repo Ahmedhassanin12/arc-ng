@@ -14,7 +14,7 @@ import { TierBadge } from '../shared/tier-badge';
   template: `
     <app-page-header
       title="Templates"
-      [text]="templates.length + ' complete dashboards made only of Arc-NG blocks, already connected to each other. All are part of Pro.'"
+      [text]="templates.length + ' complete apps made only of Arc-NG blocks, already connected to each other. All are part of Pro.'"
     />
     <div class="site-container py-10">
       <ul class="grid gap-y-16">

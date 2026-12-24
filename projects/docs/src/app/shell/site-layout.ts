@@ -85,7 +85,7 @@ import { ThemeMenu } from './theme-menu';
           <div class="max-lg:col-span-full">
             <app-site-logo />
             <p class="mt-3 max-w-xs text-sm/6 text-muted-foreground">
-              A UI library for Angular dashboards. Its components build on
+              A UI library for Angular apps of every kind. Its components build on
               <a target="_blank" rel="noopener" href="https://www.spartan.ng" class="site-link">Spartan</a> and Tailwind CSS.
             </p>
           </div>

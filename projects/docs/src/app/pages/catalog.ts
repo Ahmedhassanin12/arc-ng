@@ -72,7 +72,7 @@ const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
             @if (isComponents()) {
               {{ counts.components }} small pieces for forms, menus and data. All are free, in personal and commercial projects.
             } @else {
-              {{ counts.blocks }} finished parts of a dashboard, {{ counts.freeBlocks }} free and {{ counts.proBlocks }} Pro. Pass in
+              {{ counts.blocks }} finished parts for any app, {{ counts.freeBlocks }} free and {{ counts.proBlocks }} Pro. Pass in
               your data and place them on a page.
             }
           </p>

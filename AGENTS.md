@@ -1,6 +1,6 @@
 # Arc-NG — rules for AI agents
 
-You are building blocks for Arc-NG, a premium Angular dashboard block library.
+You are building blocks for Arc-NG, a premium Angular block library for web apps of every kind.
 Read this file fully before writing code. `blocks/stats-overview` is the
 reference block: match its structure, naming and level of polish.
 
@@ -24,7 +24,8 @@ reference block: match its structure, naming and level of polish.
 Calm, neutral surfaces with quiet borders. **`primary` (near-black, off-white in dark
 mode) marks only what is current**: the next action, the selected item, the focused field. If `primary` does not answer "where am I?" or "what is now?", use a
 quieter neutral. Hues appear only in status and charts. Red always means danger, and never
-fills the area behind text. Links have no colour of their own, so always underline them.
+fills the area behind text. Links in text have no colour of their own, so always underline them. Links in menus, lists,
+buttons and cards are not underlined: their shape or place shows that they are links.
 
 ## Design tokens (projects/ui/src/styles/tokens.css) — never hard-code values
 `tokens.css` only defines names: no rules for `*`, `body`, `button` or any other element, and no
@@ -56,13 +57,14 @@ overrides (dark mode works by swapping tokens).
 - ALL-CAPS tracked labels, one coloured word in a heading, `01 / 02` markers for things that
   are not a sequence, `→` on buttons or links, details joined with ` · `.
 - Entrance animations in components and blocks, or cards that lift on hover. (The website has a little more, in
-  `styles.css`: the hero arcs draw once, and sections rise 12px with the scroll. Off for reduced motion.)
+  `styles.css`: the introduction arrives once, and sections rise 12px with the scroll. Off for reduced motion.)
 - Content that jumps. Selecting, filtering, sorting or paging must not move or resize anything
   the user did not act on: reserve the space, or swap content in place.
 - Rows of identical rounded cards. Group related items in one panel with dividers. (Only the
   website's galleries of components and blocks may frame each preview.)
 - Status by colour alone: always add an icon or words.
 - Emoji as icons, "Acme", lorem ipsum, invented testimonials, logos or user counts.
+- Pictures of controls that look usable. A block on a page works, or it is clearly a small picture that links to it.
 - Vague copy. Buttons say what happens ("Invite member"), errors say how to fix it, and
   empty states offer the next action.
 
