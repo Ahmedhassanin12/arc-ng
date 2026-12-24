@@ -45,3 +45,9 @@ npm test
 # Install every free block into a new Angular app with the packed CLI (needs a build first)
 npm run test:install
 ```
+
+## License
+
+The components, free blocks, design tokens, CLI and MCP server are under the [MIT License](LICENSE). Use them in personal and commercial projects.
+
+The website in `projects/docs` is not included. Pro blocks and templates have a separate paid licence, and their source code is not in this repository.
