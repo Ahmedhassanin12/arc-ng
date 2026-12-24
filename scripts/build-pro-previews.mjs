@@ -12,9 +12,6 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findFilesRecursive, resolveProDir } from './lib/pro-source.mjs';
 
-/** Blocks whose docs demo takes no inputs, so templates use the small shims below instead. */
-const SHIMMED_BLOCKS = new Set(['data-table', 'kanban-board', 'date-range-picker']);
-
 function toPosix(p) {
   return p.replaceAll('\\', '/');
 }
@@ -38,220 +35,10 @@ export async function loadProTemplate(_slug: string): Promise<Type<unknown>> {
   );
 }
 
-/**
- * Writes minimal, independently authored template-only preview shims into the
- * ephemeral staging directory so staged Pro templates compile and render cleanly
- * without reading or bundling ANY code from the real Pro implementations of
- * `data-table`, `kanban-board`, or `date-range-picker`.
- */
-function writeMigratedTemplateShims(stageSrc) {
-  const dtDir = join(stageSrc, 'blocks', 'data-table');
-  mkdirSync(dtDir, { recursive: true });
-  writeFileSync(
-    join(dtDir, 'data-table.ts'),
-    `import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-
-export interface DataTableColumn<T> {
-  readonly id: string;
-  readonly label: string;
-  readonly accessor: (row: T) => unknown;
-  readonly subtext?: (row: T) => string;
-  readonly kind?: string;
-  readonly badgeTone?: (row: T) => string;
-  readonly sortable?: boolean;
-  readonly hideable?: boolean;
-}
-export interface DataTableFilter<T> {
-  readonly id: string;
-  readonly label: string;
-  readonly accessor: (row: T) => string;
-  readonly options: readonly { readonly value: string; readonly label: string }[];
-}
-export interface DataTableBulkAction {
-  readonly id: string;
-  readonly label: string;
-  readonly variant?: string;
-}
-
-@Component({
-  selector: 'arc-data-table',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block min-w-0' },
-  template: \`
-    <section class="rounded-lg border bg-card p-5 text-card-foreground">
-      <header class="mb-4 flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-semibold">{{ title() }}</h2>
-          @if (description()) {
-            <p class="text-sm text-muted-foreground">{{ description() }}</p>
-          }
-        </div>
-        <span class="rounded-md bg-muted px-2 py-0.5 text-sm text-muted-foreground">Demo table</span>
-      </header>
-      <div class="overflow-x-auto rounded-lg border">
-        <table class="w-full border-collapse text-left text-sm">
-          <thead class="border-b bg-muted/50 text-sm text-muted-foreground">
-            <tr>
-              @for (col of columns(); track col.id) {
-                <th class="px-3 py-2 font-medium">{{ col.label }}</th>
-              }
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-border">
-            @for (row of displayedRows(); track trackKey(row, $index)) {
-              <tr>
-                @for (col of columns(); track col.id) {
-                  <td class="px-3 py-2 text-sm text-foreground">{{ formatCell(col, row) }}</td>
-                }
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
-  \`,
-})
-export class ArcDataTable<T = Record<string, unknown>> {
-  readonly title = input('Table');
-  readonly description = input<string | undefined>(undefined);
-  readonly rows = input<readonly T[]>([]);
-  readonly columns = input<readonly DataTableColumn<T>[]>([]);
-  readonly trackBy = input<(row: T) => string>((_row) => '');
-  readonly filters = input<readonly DataTableFilter<T>[]>([]);
-  readonly bulkActions = input<readonly DataTableBulkAction[]>([]);
-  readonly pageSize = input(10);
-
-  protected readonly displayedRows = computed(() => this.rows().slice(0, this.pageSize()));
-
-  protected trackKey(row: T, index: number): string {
-    return this.trackBy()(row) || String(index);
-  }
-
-  protected formatCell(col: DataTableColumn<T>, row: T): string {
-    const val = col.accessor(row);
-    if (val instanceof Date) return val.toISOString().slice(0, 10);
-    if (typeof val === 'number' && col.kind === 'currency') return '$' + val.toLocaleString('en-US');
-    if (typeof val === 'number' && col.kind === 'percent') return Math.round(val * 100) + '%';
-    return String(val ?? '');
-  }
-}
-`,
-    'utf8',
-  );
-
-  const kbDir = join(stageSrc, 'blocks', 'kanban-board');
-  mkdirSync(kbDir, { recursive: true });
-  writeFileSync(
-    join(kbDir, 'kanban-board.ts'),
-    `import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
-
-export interface KanbanCard {
-  readonly id: string;
-  readonly title: string;
-  readonly description?: string;
-  readonly priority?: string;
-  readonly tags?: readonly string[];
-  readonly due?: string;
-  readonly assigneeInitials?: string;
-}
-export interface KanbanColumn {
-  readonly id: string;
-  readonly title: string;
-  readonly cards: readonly KanbanCard[];
-}
-
-@Component({
-  selector: 'arc-kanban-board',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block min-w-0' },
-  template: \`
-    <section class="rounded-lg border bg-card p-5 text-card-foreground">
-      <header class="mb-4 flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-semibold">{{ title() }}</h2>
-          @if (description()) {
-            <p class="text-sm text-muted-foreground">{{ description() }}</p>
-          }
-        </div>
-        <span class="rounded-md bg-muted px-2 py-0.5 text-sm text-muted-foreground">Demo board</span>
-      </header>
-      <div class="grid gap-3 md:grid-cols-3">
-        @for (col of columns(); track col.id) {
-          <div class="flex flex-col gap-2 rounded-lg bg-muted p-3">
-            <h3 class="text-sm font-semibold">
-              {{ col.title }} ({{ col.cards.length }})
-            </h3>
-            @for (card of col.cards; track card.id) {
-              <div class="rounded-md border bg-card p-2.5 text-sm font-medium text-foreground">
-                {{ card.title }}
-              </div>
-            }
-          </div>
-        }
-      </div>
-    </section>
-  \`,
-})
-export class ArcKanbanBoard {
-  readonly title = input('Board');
-  readonly description = input<string | undefined>(undefined);
-  readonly columns = model<readonly KanbanColumn[]>([]);
-}
-`,
-    'utf8',
-  );
-
-  const drpDir = join(stageSrc, 'blocks', 'date-range-picker');
-  mkdirSync(drpDir, { recursive: true });
-  writeFileSync(
-    join(drpDir, 'date-range-picker.ts'),
-    `import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
-
-export interface DateRangeValue {
-  readonly start: Date | null;
-  readonly end: Date | null;
-}
-
-@Component({
-  selector: 'arc-date-range-picker',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block min-w-0' },
-  template: \`
-    <section class="rounded-lg border bg-card p-5 text-card-foreground">
-      <header class="mb-3">
-        <h2 class="text-sm font-semibold">{{ title() }}</h2>
-        @if (description()) {
-          <p class="text-sm text-muted-foreground">{{ description() }}</p>
-        }
-      </header>
-      <p class="rounded-md border px-3 py-2 text-sm font-medium text-foreground">
-        Selected window: {{ label() }}
-      </p>
-    </section>
-  \`,
-})
-export class ArcDateRangePicker {
-  readonly title = input('Date range');
-  readonly description = input<string | undefined>(undefined);
-  readonly range = model<DateRangeValue>({ start: null, end: null });
-
-  protected readonly label = computed(() => {
-    const r = this.range();
-    if (!r.start) return 'None';
-    const s = r.start.toISOString().slice(0, 10);
-    const e = r.end ? r.end.toISOString().slice(0, 10) : s;
-    return s + ' to ' + e;
-  });
-}
-`,
-    'utf8',
-  );
-}
-
 /** Copies each block's docs demo into the staging folder under the name templates import. */
 function stageDemoBlocks(proDir, demosDir, stageSrc) {
   const names = readdirSync(join(proDir, 'blocks'), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !SHIMMED_BLOCKS.has(entry.name))
+    .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
   for (const name of names) {
     const demo = join(demosDir, `demo-${name}.ts`);
@@ -260,8 +47,8 @@ function stageDemoBlocks(proDir, demosDir, stageSrc) {
     }
     const pascal = name.replace(/(^|-)(\w)/g, (_match, _dash, letter) => letter.toUpperCase());
     const source = readFileSync(demo, 'utf8')
-      .replace(`'app-demo-${name}'`, `'arc-${name}'`)
-      .replace(`export class Demo${pascal}`, `export class Arc${pascal}`);
+      .replaceAll(new RegExp(`app-demo-${name}\\b`, 'g'), `arc-${name}`)
+      .replaceAll(new RegExp(`\\bDemo${pascal}\\b`, 'g'), `Arc${pascal}`);
     mkdirSync(join(stageSrc, 'blocks', name), { recursive: true });
     writeFileSync(join(stageSrc, 'blocks', name, `${name}.ts`), source, 'utf8');
   }
@@ -330,7 +117,6 @@ function main() {
   mkdirSync(join(stageSrc, 'blocks'), { recursive: true });
 
   stageDemoBlocks(proDir, join(docsSrcDir, 'app', 'demos'), stageSrc);
-  writeMigratedTemplateShims(stageSrc);
 
   const templateExports = [];
   if (existsSync(srcTemplates)) {

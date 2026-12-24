@@ -88,7 +88,7 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
   host: { class: 'block min-w-0' },
   template: `
     <div
-      class="flex h-full flex-col items-center justify-center rounded-lg border border-dashed bg-card text-center text-card-foreground"
+      class="flex h-full flex-col items-center justify-center rounded-lg shadow-panel border border-border border-dashed bg-card text-center text-card-foreground"
       [class]="compact() ? 'px-4 py-8' : 'px-6 py-12'"
     >
       @if (loading()) {
@@ -103,7 +103,7 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
         </div>
       } @else {
         <span [class]="preset().toneClass" aria-hidden="true">
-          <ng-icon [name]="preset().icon" class="block size-5" />
+          <ng-icon [name]="preset().icon" class="block icon-5" />
         </span>
 
         <h3 class="mt-3 text-sm font-semibold text-foreground">{{ resolvedTitle() }}</h3>

@@ -103,24 +103,24 @@ import {
       }
       @case ('copy-button') {
         <div class="grid gap-3">
-          <div class="flex items-center justify-between gap-2 rounded-md border bg-card py-1.5 ps-3 pe-1.5">
+          <div class="flex items-center justify-between gap-2 rounded-md border border-border bg-card py-1.5 ps-3 pe-1.5">
             <code>npx arc-ng add button</code>
             <arc-copy-button value="" variant="ghost" />
           </div>
-          <div class="flex h-12 items-center justify-between gap-2 rounded-md border bg-card ps-3 pe-4">
+          <div class="flex h-12 items-center justify-between gap-2 rounded-md border border-border bg-card ps-3 pe-4">
             <code>INV-2041</code>
-            <span class="flex items-center gap-1.5 font-medium text-success"><ng-icon name="lucideCheck" class="size-4" /> Copied</span>
+            <span class="flex items-center gap-1.5 font-medium text-success"><ng-icon name="lucideCheck" class="icon-4" /> Copied</span>
           </div>
         </div>
       }
       @case ('command') {
-        <div class="overflow-hidden rounded-xl border bg-popover shadow-dialog">
-          <p class="flex items-center gap-2 border-b px-3 py-3"><ng-icon name="lucideSearch" class="size-4 text-muted-foreground" /> cust</p>
+        <div class="overflow-hidden rounded-xl border border-border bg-popover shadow-dialog">
+          <p class="flex items-center gap-2 border-b border-border px-3 py-3"><ng-icon name="lucideSearch" class="icon-4 icon-muted-foreground" /> cust</p>
           <div class="grid p-1">
             <p class="px-2 py-1.5 text-xs text-muted-foreground">Go to</p>
-            <p class="flex items-center gap-2 rounded-md bg-accent px-2 py-2"><ng-icon name="lucideUsers" class="size-4" /> Customers</p>
-            <p class="flex items-center gap-2 px-2 py-2"><ng-icon name="lucideFileText" class="size-4" /> Customer invoices</p>
-            <p class="flex items-center gap-2 px-2 py-2"><ng-icon name="lucideSettings" class="size-4" /> Customer fields</p>
+            <p class="flex items-center gap-2 rounded-md bg-accent px-2 py-2"><ng-icon name="lucideUsers" class="icon-4" /> Customers</p>
+            <p class="flex items-center gap-2 px-2 py-2"><ng-icon name="lucideFileText" class="icon-4" /> Customer invoices</p>
+            <p class="flex items-center gap-2 px-2 py-2"><ng-icon name="lucideSettings" class="icon-4" /> Customer fields</p>
           </div>
         </div>
       }
@@ -131,7 +131,7 @@ import {
             <p class="flex justify-between rounded-sm px-2 py-1.5">Download PDF <span class="text-xs text-muted-foreground">⌘D</span></p>
             <p class="rounded-sm bg-accent px-2 py-1.5">Send reminder</p>
             <p class="px-2 py-1.5">Mark as paid</p>
-            <p class="-mx-1 mt-1 border-t px-3 pt-2.5 pb-1.5 text-danger">Void invoice</p>
+            <p class="-mx-1 mt-1 border-t border-border px-3 pt-2.5 pb-1.5 text-danger">Void invoice</p>
           </div>
         </div>
       }
@@ -162,7 +162,7 @@ import {
           <hlm-input-group class="bg-card">
             <input hlmInputGroupInput type="text" value="northstar" />
             <hlm-input-group-addon><ng-icon name="lucideLink" /></hlm-input-group-addon>
-            <hlm-input-group-addon align="inline-end"><ng-icon name="lucideCheck" class="text-success" /></hlm-input-group-addon>
+            <hlm-input-group-addon align="inline-end"><ng-icon name="lucideCheck" class="icon-success" /></hlm-input-group-addon>
           </hlm-input-group>
         </div>
       }
@@ -183,7 +183,7 @@ Reports load twice as fast.</textarea>
         </div>
       }
       @case ('checkbox') {
-        <div class="grid gap-3 rounded-lg border bg-card p-4">
+        <div class="grid gap-3 rounded-lg shadow-panel border border-border bg-card p-4">
           <p class="flex items-center gap-2.5 font-medium"><hlm-checkbox [indeterminate]="true" /> Email notifications</p>
           <p class="flex items-center gap-2.5 ps-6"><hlm-checkbox [checked]="true" /> New invoices</p>
           <p class="flex items-center gap-2.5 ps-6"><hlm-checkbox [checked]="true" /> Failed payments</p>
@@ -191,7 +191,7 @@ Reports load twice as fast.</textarea>
         </div>
       }
       @case ('switch') {
-        <div class="divide-y rounded-lg border bg-card px-4">
+        <div class="divide-y divide-border rounded-lg shadow-panel border border-border bg-card px-4">
           @for (row of switches; track row.title) {
             <div class="flex items-center justify-between gap-4 py-3">
               <div>
@@ -206,10 +206,10 @@ Reports load twice as fast.</textarea>
       @case ('select') {
         <div class="mx-auto grid w-60 gap-1">
           <p class="flex h-9 items-center justify-between rounded-md border border-ring bg-card ps-2.5 pe-2 ring-1 ring-ring">
-            Frankfurt <ng-icon name="lucideChevronDown" class="size-4 text-muted-foreground" />
+            Frankfurt <ng-icon name="lucideChevronDown" class="icon-4 icon-muted-foreground" />
           </p>
           <div class="rounded-lg bg-popover p-1 shadow-popover ring-1 ring-foreground/10">
-            <p class="flex items-center justify-between rounded-sm px-2 py-1.5">Frankfurt <ng-icon name="lucideCheck" class="size-4" /></p>
+            <p class="flex items-center justify-between rounded-sm px-2 py-1.5">Frankfurt <ng-icon name="lucideCheck" class="icon-4" /></p>
             <p class="rounded-sm bg-accent px-2 py-1.5">Virginia</p>
             <p class="px-2 py-1.5">Singapore</p>
             <p class="px-2 py-1.5">São Paulo</p>
@@ -217,7 +217,7 @@ Reports load twice as fast.</textarea>
         </div>
       }
       @case ('slider') {
-        <div class="grid gap-6 rounded-lg border bg-card p-4">
+        <div class="grid gap-6 rounded-lg shadow-panel border border-border bg-card p-4">
           <div class="grid gap-3">
             <p class="flex justify-between"><span class="font-medium">Seats</span> <span class="tabular-nums">25 of 50</span></p>
             <span class="relative my-1 block h-1.5 rounded-full bg-accent">
@@ -236,7 +236,7 @@ Reports load twice as fast.</textarea>
         </div>
       }
       @case ('segmented') {
-        <div class="grid gap-4 rounded-lg border bg-card p-4">
+        <div class="grid gap-4 rounded-lg shadow-panel border border-border bg-card p-4">
           <div class="flex items-center justify-between"><p class="font-medium">Signups</p><arc-segmented [options]="periods" value="week" label="Period" /></div>
           <div class="flex h-24 items-end gap-2">
             @for (bar of bars; track $index) {
@@ -246,18 +246,18 @@ Reports load twice as fast.</textarea>
         </div>
       }
       @case ('calendar') {
-        <hlm-calendar class="mx-auto w-fit rounded-lg border bg-card" [date]="day" />
+        <hlm-calendar class="mx-auto w-fit rounded-lg shadow-panel border border-border bg-card" [date]="day" />
       }
       @case ('date-picker') {
         <div class="mx-auto grid w-fit gap-1">
           <p class="flex h-9 items-center gap-2 rounded-md border border-ring bg-card px-3 ring-1 ring-ring">
-            <ng-icon name="lucideCalendar" class="size-4 text-muted-foreground" /> 11 to 15 January 2027
+            <ng-icon name="lucideCalendar" class="icon-4 icon-muted-foreground" /> 11 to 15 January 2027
           </p>
           <hlm-calendar-range class="rounded-lg bg-popover shadow-popover ring-1 ring-foreground/10" [startDate]="from" [endDate]="day" />
         </div>
       }
       @case ('dialog') {
-        <div class="grid gap-5 rounded-xl border bg-popover p-5 shadow-dialog">
+        <div class="grid gap-5 rounded-xl border border-border bg-popover p-5 shadow-dialog">
           <div class="grid gap-2">
             <p class="font-medium">Rename project</p>
             <p class="text-muted-foreground">Links to the project keep working.</p>
@@ -291,7 +291,7 @@ Reports load twice as fast.</textarea>
             Last synced 4 minutes ago
             <span class="absolute -bottom-1 start-1/2 size-2.5 -translate-x-1/2 rotate-45 rounded-xs bg-foreground"></span>
           </p>
-          <div class="flex gap-1 rounded-lg border bg-card p-1">
+          <div class="flex gap-1 rounded-lg shadow-panel border border-border bg-card p-1">
             <button hlmBtn variant="ghost" size="icon" type="button"><ng-icon name="lucideDownload" /></button>
             <button hlmBtn variant="ghost" size="icon" class="bg-accent" type="button"><ng-icon name="lucideRotateCw" /></button>
             <button hlmBtn variant="ghost" size="icon" type="button"><ng-icon name="lucideSettings" /></button>
@@ -300,9 +300,9 @@ Reports load twice as fast.</textarea>
       }
       @case ('sonner') {
         <div class="relative pt-3">
-          <span class="absolute inset-x-4 top-0 h-14 rounded-lg border bg-popover"></span>
-          <div class="relative flex items-center gap-3 rounded-lg border bg-popover p-4 shadow-popover">
-            <ng-icon name="lucideCircleCheck" class="size-5 shrink-0 text-success" />
+          <span class="absolute inset-x-4 top-0 h-14 rounded-lg border border-border bg-popover"></span>
+          <div class="relative flex items-center gap-3 rounded-lg border border-border bg-popover p-4 shadow-popover">
+            <ng-icon name="lucideCircleCheck" class="icon-5 shrink-0 icon-success" />
             <div class="flex-1">
               <p class="font-medium">Project archived</p>
               <p class="text-muted-foreground">You can restore it for 30 days.</p>
@@ -312,7 +312,7 @@ Reports load twice as fast.</textarea>
         </div>
       }
       @case ('tabs') {
-        <div class="rounded-lg border bg-card p-4">
+        <div class="rounded-lg shadow-panel border border-border bg-card p-4">
           <hlm-tabs tab="usage" class="w-full">
             <hlm-tabs-list aria-label="Plan">
               <button hlmTabsTrigger="usage" type="button">Usage</button>
@@ -330,12 +330,12 @@ Reports load twice as fast.</textarea>
             <p hlmCardTitle>Backups</p>
             <p hlmCardDescription>Every night at 02:00, kept for 30 days.</p>
           </div>
-          <p hlmCardContent class="flex items-center gap-2"><ng-icon name="lucideCircleCheck" class="size-4 text-success" /> Finished today at 02:04</p>
+          <p hlmCardContent class="flex items-center gap-2"><ng-icon name="lucideCircleCheck" class="icon-4 icon-success" /> Finished today at 02:04</p>
           <div hlmCardFooter><button hlmBtn variant="outline" size="sm" type="button">Back up now</button></div>
         </div>
       }
       @case ('badge') {
-        <div class="divide-y rounded-lg border bg-card px-4">
+        <div class="divide-y divide-border rounded-lg shadow-panel border border-border bg-card px-4">
           <p class="flex items-center justify-between py-3">Growth plan <span hlmBadge>Current plan</span></p>
           <p class="flex items-center justify-between py-3">Release notes <span hlmBadge variant="secondary">Draft</span></p>
           <p class="flex items-center justify-between py-3">Design team <span hlmBadge variant="outline">3 seats</span></p>
@@ -360,7 +360,7 @@ Reports load twice as fast.</textarea>
         </div>
       }
       @case ('metric-delta') {
-        <div class="divide-y rounded-lg border bg-card px-4">
+        <div class="divide-y divide-border rounded-lg shadow-panel border border-border bg-card px-4">
           @for (metric of metrics; track metric.label) {
             <p class="flex items-center gap-4 py-3">
               <span class="flex-1">{{ metric.label }}</span>
@@ -371,14 +371,14 @@ Reports load twice as fast.</textarea>
         </div>
       }
       @case ('sparkline') {
-        <div class="rounded-lg border bg-card p-4">
+        <div class="rounded-lg shadow-panel border border-border bg-card p-4">
           <p class="text-muted-foreground">Active users</p>
           <p class="mt-1 text-figure font-semibold tabular-nums">12,930</p>
           <arc-sparkline class="mt-4 h-16 pe-1" [points]="users" />
         </div>
       }
       @case ('separator') {
-        <div class="grid gap-4 rounded-lg border bg-card p-4">
+        <div class="grid gap-4 rounded-lg shadow-panel border border-border bg-card p-4">
           <div>
             <p class="font-medium">Northstar Labs</p>
             <p class="text-muted-foreground">Customer since March 2024</p>
@@ -394,7 +394,7 @@ Reports load twice as fast.</textarea>
         </div>
       }
       @case ('skeleton') {
-        <div class="grid gap-4 rounded-lg border bg-card p-4">
+        <div class="grid gap-4 rounded-lg shadow-panel border border-border bg-card p-4">
           <div class="flex items-center gap-3">
             <hlm-skeleton class="size-10 shrink-0 rounded-full" />
             <div class="grid flex-1 gap-2"><hlm-skeleton class="h-4 w-2/3" /><hlm-skeleton class="h-4 w-1/3" /></div>

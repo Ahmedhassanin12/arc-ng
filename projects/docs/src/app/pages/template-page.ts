@@ -32,8 +32,8 @@ import { NotFound } from './not-found';
 
         <div class="mt-12 grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
           <section aria-labelledby="blocks">
-            <h2 id="blocks" class="mb-2 text-xl font-semibold">Blocks it uses</h2>
-            <ul class="divide-y">
+            <h2 id="blocks" class="mb-2 text-title font-semibold">Blocks it uses</h2>
+            <ul class="divide-y divide-border">
               @for (block of blocks(); track block.name) {
                 <li class="grid gap-x-6 py-3 text-sm/6 sm:grid-cols-[10rem_1fr]">
                   <span><a [routerLink]="path(block)" class="site-link font-medium">{{ block.title }}</a></span>
@@ -43,7 +43,7 @@ import { NotFound } from './not-found';
             </ul>
           </section>
           <section aria-labelledby="wiring">
-            <h2 id="wiring" class="text-xl font-semibold">How it fits together</h2>
+            <h2 id="wiring" class="text-title font-semibold">How it fits together</h2>
             <p class="mt-3 max-w-[68ch] text-base/7">{{ template.wiring }}</p>
             <a [href]="'/templates/' + template.name + '.md'" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
           </section>

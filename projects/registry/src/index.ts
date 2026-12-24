@@ -90,6 +90,8 @@ export interface TokensRegistry {
   readonly spartanPresetImport: string;
   readonly tokensCss: string;
   readonly fullTokensCss: string;
+  /** Optional page styles for an app that has none yet. */
+  readonly baseCss: string;
 }
 
 export interface TemplateRegistryEntry extends PrivateTemplateMeta {
@@ -614,6 +616,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
     spartanPresetImport: SPARTAN_PRESET_IMPORT,
     tokensCss,
     fullTokensCss,
+    baseCss: readFileSync(join(dirname(tokensPath), 'base.css'), 'utf8'),
   };
   writeFileSync(join(publicDir, 'tokens.json'), JSON.stringify(tokens, null, 2) + '\n', 'utf8');
 

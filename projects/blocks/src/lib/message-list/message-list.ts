@@ -93,7 +93,7 @@ const FOLLOW_DISTANCE = 32;
         </div>
       } @else if (messages().length === 0 && !pending()) {
         <div class="grid min-h-full place-content-center justify-items-center p-6 text-center">
-          <ng-icon name="lucideMessageSquare" class="size-5 text-muted-foreground" aria-hidden="true" />
+          <ng-icon name="lucideMessageSquare" class="icon-5 icon-muted-foreground" aria-hidden="true" />
           <p class="mt-3 text-sm font-semibold">{{ emptyTitle() }}</p>
           <p class="mt-1 max-w-xs text-sm text-muted-foreground">{{ emptyDescription() }}</p>
         </div>
@@ -111,17 +111,17 @@ const FOLLOW_DISTANCE = 32;
                       {{ reasoning.seconds === undefined ? 'Thinking' : 'Thought for ' + reasoning.seconds + (reasoning.seconds === 1 ? ' second' : ' seconds') }}
                       <ng-icon
                         name="lucideChevronRight"
-                        class="size-4 transition-transform duration-(--duration-fast) ease-out group-open:rotate-90"
+                        class="icon-4 transition-transform duration-(--duration-fast) ease-standard group-open:rotate-90"
                         aria-hidden="true"
                       />
                     </summary>
-                    <p class="mt-2 border-s-2 ps-4 leading-6 whitespace-pre-wrap text-muted-foreground">{{ reasoning.text }}</p>
+                    <p class="mt-2 border-s-2 border-border ps-4 leading-6 whitespace-pre-wrap text-muted-foreground">{{ reasoning.text }}</p>
                   </details>
                 }
                 @if (body(); as template) {
                   <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: message }" />
                 } @else {
-                  <p class="text-base/7 wrap-break-word whitespace-pre-wrap">{{ message.text }}@if (message.status === 'streaming') {<span class="ms-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-primary" aria-hidden="true"></span>}</p>
+                  <p class="text-base/7 wrap-break-word whitespace-pre-wrap">{{ message.text }}@if (message.status === 'streaming') {<span class="ms-0.5 inline-block h-4 w-0.5 translate-y-0.5 motion-safe:animate-pulse bg-primary" aria-hidden="true"></span>}</p>
                 }
               </div>
               @if (message.sources?.length) {
@@ -135,12 +135,12 @@ const FOLLOW_DISTANCE = 32;
                           rel="noopener noreferrer"
                           [href]="source.url"
                         >
-                          <ng-icon name="lucideFileText" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                          <ng-icon name="lucideFileText" class="icon-4 shrink-0 icon-muted-foreground" aria-hidden="true" />
                           <span class="truncate">{{ source.title }}</span>
                         </a>
                       } @else {
-                        <span class="flex min-h-8 items-center gap-2 rounded-full border px-3">
-                          <ng-icon name="lucideFileText" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        <span class="flex min-h-8 items-center gap-2 rounded-full border border-border px-3">
+                          <ng-icon name="lucideFileText" class="icon-4 shrink-0 icon-muted-foreground" aria-hidden="true" />
                           <span class="truncate">{{ source.title }}</span>
                         </span>
                       }
@@ -151,7 +151,7 @@ const FOLLOW_DISTANCE = 32;
               @if (message.status === 'error') {
                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                   <span class="flex items-start gap-1.5 text-danger">
-                    <ng-icon name="lucideCircleAlert" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <ng-icon name="lucideCircleAlert" class="mt-0.5 icon-4 shrink-0" aria-hidden="true" />
                     {{ message.error || 'The reply did not arrive. Check your connection and try again.' }}
                   </span>
                   <button hlmBtn variant="outline" size="sm" type="button" (click)="retry.emit(message)">Try again</button>
@@ -168,7 +168,7 @@ const FOLLOW_DISTANCE = 32;
             <li class="flex h-7 items-center gap-3 text-sm text-muted-foreground">
               <span class="flex gap-1" aria-hidden="true">
                 @for (dot of [0, 200, 400]; track dot) {
-                  <span class="size-1.5 animate-pulse rounded-full bg-primary" [style.animation-delay.ms]="dot"></span>
+                  <span class="size-1.5 motion-safe:animate-pulse rounded-full bg-primary" [style.animation-delay.ms]="dot"></span>
                 }
               </span>
               {{ pendingLabel() }}

@@ -70,6 +70,7 @@ interface TokensRegistry {
   readonly spartanPresetImport: string;
   readonly tokensCss: string;
   readonly fullTokensCss: string;
+  readonly baseCss: string;
 }
 
 interface TemplateRegistryEntry {
@@ -138,12 +139,16 @@ const DESIGN_TOKEN_TABLE = `# Arc-NG Design Tokens & Usage Rules
 | Current item or next action | \`bg-primary\`, \`hover:bg-primary-hover\`, \`text-primary\` |
 | Status | \`text-success\`, \`bg-success-soft\`, \`text-warning\`, \`bg-warning-soft\`, \`text-danger\`, \`bg-danger-soft\` |
 | Charts | \`--chart-1\` .. \`--chart-6\` in order (use via \`var(--chart-N)\`), \`--chart-past\` for the previous period |
-| Lines | \`border\` separates, \`border-outline\` for buttons, \`border-input\` for fields, \`ring-ring\` for focus |
-| Shape | \`rounded-md\` controls, \`rounded-lg\` cards and menus, \`rounded-xl\` dialogs |
-| Elevation | \`shadow-popover\` menus and tooltips, \`shadow-dialog\` dialogs; cards have a border and no shadow |
-| Motion | \`duration-(--duration-fast|base|slow)\`, \`ease-out\`; only where something changed |
+| Lines | \`border border-border\` separates, \`border-outline\` for buttons, \`border-input\` for fields, \`ring-ring\` for focus |
+| Shape | \`rounded-sm\` 6px, \`rounded-md\` 8px controls, \`rounded-lg\` 12px cards and menus, \`rounded-xl\` 16px dialogs |
+| Type | \`text-sm\` interface, \`text-base\` reading, \`text-title\` 20px, \`text-figure\` 28px key figures, \`text-display\` 40px |
+| Icons | \`icon-4\` or \`icon-5\` for size and \`icon-muted-foreground\`, \`icon-success\` for colour, on \`<ng-icon>\` |
+| Elevation | \`shadow-popover\` menus and tooltips, \`shadow-dialog\` dialogs; cards use \`border border-border shadow-panel\`, a light top line seen only in dark mode |
+| Motion | \`duration-(--duration-fast|base|slow)\`, \`ease-standard\`; only where something changed |
 
 Rules:
+- Always name the border colour (\`border border-border\`, \`divide-y divide-border\`). The tokens file sets no global styles, so a plain \`border\` takes the text colour.
+- Add \`cursor-pointer\` to your own buttons.
 - Never use raw hex, rgb, or oklch colors inside components.
 - Never use \`dark:\` color overrides — dark mode swaps tokens via \`.dark\` on \`document.documentElement\`.
 - Always toggle \`.dark\` on \`document.documentElement\` so CDK overlay portals inherit dark-mode tokens.
@@ -486,7 +491,7 @@ export function createMcpServer(): McpServer {
         content: [
           {
             type: 'text',
-            text: `${DESIGN_TOKEN_TABLE}\n## tokens.css (standalone)\n\`\`\`css\n${tokens.tokensCss}\n\`\`\``,
+            text: `${DESIGN_TOKEN_TABLE}\n## tokens.css (standalone)\n\`\`\`css\n${tokens.tokensCss}\n\`\`\`\n\n## base.css (optional page styles for a new app)\n\`\`\`css\n${tokens.baseCss}\n\`\`\``,
           },
         ],
       };

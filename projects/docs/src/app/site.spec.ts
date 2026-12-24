@@ -23,6 +23,12 @@ beforeAll(() => {
     unobserve() {}
     disconnect() {}
   } as unknown as typeof IntersectionObserver;
+  // The template preview measures its frame.
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
 });
 
 describe('site content', () => {
@@ -91,6 +97,24 @@ describe('site content', () => {
       expect(TestBed.inject(Router).url).toBe(path);
       expect(harness.routeNativeElement?.textContent, path).not.toContain('This page does not exist');
     }
+  });
+
+  it('shows the footer on pages about the product only', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding())] });
+    const harness = await RouterTestingHarness.create();
+    const hasFooter = async (path: string) => {
+      await harness.navigateByUrl(path);
+      harness.detectChanges();
+      return Boolean((harness.fixture.nativeElement as HTMLElement).querySelector('footer'));
+    };
+    // In turn, so that it also has to leave and come back.
+    for (const path of ['/pricing', '/pro', '/changelog', '/roadmap', '/terms', '/privacy', '/refunds', '/licence', '/licensing']) {
+      expect(await hasFooter(path), path).toBe(true);
+    }
+    for (const path of ['/docs', '/docs/foundations', '/components', '/components/button', '/blocks', '/templates', '/showcase', '/preview/crm']) {
+      expect(await hasFooter(path), path).toBe(false);
+    }
+    expect(await hasFooter('/')).toBe(true);
   });
 
   it('knows only templates built from existing blocks', () => {

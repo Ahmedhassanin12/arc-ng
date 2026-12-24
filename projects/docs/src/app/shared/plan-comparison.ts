@@ -26,7 +26,7 @@ const ROWS: readonly { readonly label: string; readonly free: string | boolean; 
   template: `
     <table class="w-full table-fixed text-sm/6 sm:text-base/7">
       <thead>
-        <tr class="border-b">
+        <tr class="border-b border-border">
           <td class="w-2/5"></td>
           <th scope="col" class="py-3 pe-4 text-start font-semibold">Free</th>
           <th scope="col" class="py-3 text-start font-semibold">Pro</th>
@@ -34,14 +34,14 @@ const ROWS: readonly { readonly label: string; readonly free: string | boolean; 
       </thead>
       <tbody>
         @for (row of rows; track row.label) {
-          <tr class="border-b align-top">
+          <tr class="border-b border-border align-top">
             <th scope="row" class="py-3 pe-4 text-start font-normal text-muted-foreground">{{ row.label }}</th>
             @for (value of [row.free, row.pro]; track $index) {
               <td class="py-3 pe-4">
                 @if (value === true) {
-                  <ng-icon name="lucideCheck" class="size-5 align-middle" aria-hidden="true" /><span class="sr-only">Included</span>
+                  <ng-icon name="lucideCheck" class="icon-5 align-middle" aria-hidden="true" /><span class="sr-only">Included</span>
                 } @else if (value === false) {
-                  <ng-icon name="lucideMinus" class="size-5 align-middle text-muted-foreground" aria-hidden="true" /><span class="sr-only"
+                  <ng-icon name="lucideMinus" class="icon-5 align-middle icon-muted-foreground" aria-hidden="true" /><span class="sr-only"
                     >Not included</span
                   >
                 } @else {

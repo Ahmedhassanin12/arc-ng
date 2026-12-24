@@ -39,7 +39,7 @@ const SECTIONS: readonly SidebarSection[] = [
   providers: [provideIcons({ lucideSearch })],
   host: { class: 'flex-col' },
   template: `
-    <div class="border-b p-3">
+    <div class="border-b border-border p-3">
       <hlm-input-group>
         <input
           hlmInputGroupInput
@@ -62,7 +62,7 @@ const SECTIONS: readonly SidebarSection[] = [
       class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 text-sm [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
     >
       @for (section of sections(); track section.title) {
-        <div class="grid gap-3 not-first:mt-4 not-first:border-t not-first:pt-4">
+        <div class="grid gap-3 not-first:mt-4 not-first:border-t border-border not-first:pt-4">
           <h2 class="font-semibold">
             @if (section.path) {
               <a

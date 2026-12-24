@@ -8,7 +8,7 @@ import { HlmCalendarImports } from '@arc-ng/ui';
   host: { class: 'flex w-full justify-center' },
   template: `
     <hlm-calendar-multi
-      class="rounded-lg border bg-card"
+      class="rounded-lg shadow-panel border border-border bg-card"
       [defaultFocusedDate]="january"
       [date]="dates()"
       (dateChange)="dates.set($event)"

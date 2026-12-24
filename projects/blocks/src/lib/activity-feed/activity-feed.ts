@@ -128,7 +128,7 @@ export interface ActivityItem {
                         class="absolute -end-1 -bottom-1 grid size-4 place-items-center rounded-full bg-card"
                         [attr.data-tone]="item.tone"
                       >
-                        <ng-icon [name]="icon.name" class="size-3.5" [class]="icon.color" />
+                        <ng-icon [name]="icon.name" class="icon-3.5" [class]="icon.color" />
                       </span>
                     }
                   </span>
@@ -143,7 +143,7 @@ export interface ActivityItem {
                 <button
                   type="button"
                   (click)="itemSelect.emit(item)"
-                  class="mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-left outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-start sm:justify-between"
+                  class="cursor-pointer mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-start outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-start sm:justify-between"
                 >
                   <span class="min-w-0">
                     <span class="block text-sm text-foreground">
@@ -168,10 +168,10 @@ export interface ActivityItem {
           </ol>
         } @else {
           <div
-            class="flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-12 text-center"
+            class="flex flex-col items-center justify-center rounded-lg border border-border border-dashed px-4 py-12 text-center"
           >
             <span class="text-muted-foreground" aria-hidden="true">
-              <ng-icon name="lucideActivity" class="size-5" />
+              <ng-icon name="lucideActivity" class="icon-5" />
             </span>
             @if (items().length === 0) {
               <p class="mt-3 text-sm font-semibold text-foreground">{{ emptyTitle() }}</p>
@@ -185,7 +185,7 @@ export interface ActivityItem {
       </div>
 
       @if (hasMore() && !loading() && items().length > 0) {
-        <footer hlmCardFooter class="justify-center border-t px-4 pt-4 sm:px-5 sm:pt-5">
+        <footer hlmCardFooter class="justify-center border-t border-border px-4 pt-4 sm:px-5 sm:pt-5">
           <button hlmBtn variant="outline" size="sm" type="button" (click)="loadMore.emit()">
             Load more activity
           </button>
@@ -247,11 +247,11 @@ export class ArcActivityFeed {
   protected toneIcon(tone?: ActivityTone): { name: string; color: string } | null {
     switch (tone) {
       case 'success':
-        return { name: 'lucideCircleCheck', color: 'text-success' };
+        return { name: 'lucideCircleCheck', color: 'icon-success' };
       case 'warning':
-        return { name: 'lucideTriangleAlert', color: 'text-warning' };
+        return { name: 'lucideTriangleAlert', color: 'icon-warning' };
       case 'danger':
-        return { name: 'lucideCircleAlert', color: 'text-danger' };
+        return { name: 'lucideCircleAlert', color: 'icon-danger' };
       default:
         return null;
     }

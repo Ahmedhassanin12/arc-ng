@@ -7,10 +7,16 @@
 - Node.js 20 or later
 
 ## Set up your app
-Run this once in the folder with your `angular.json`. It adds the design tokens and installs the npm packages Arc-NG needs.
+Run this once in the folder with your `angular.json`. It adds the design tokens and installs the npm packages Arc-NG needs. The tokens only define names, so your existing pages keep their look.
 
 ```bash
 npx arc-ng init
+```
+
+A new app with an empty stylesheet also gets page styles in `arc-base.css`: the background, text colour and fonts. To add them to an app that already has styles, run this.
+
+```bash
+npx arc-ng init --base
 ```
 
 ## Add a component or block
@@ -60,6 +66,8 @@ Colours, radius, shadows and motion are CSS variables in your tokens file. To us
 
 Set the same three inside `.dark`. Check that text on `--primary` has a contrast of at least 4.5:1 in both.
 
+Your values win wherever you put them, because the tokens are in a CSS layer. The [design system](/docs/foundations) page shows every token.
+
 ## Dark mode
 Add the `dark` class to the `<html>` element. Menus and dialogs open outside your app's own element, so the class must be there and not further in.
 
@@ -68,4 +76,4 @@ document.documentElement.classList.toggle('dark', isDark);
 ```
 
 ## Reduced motion
-When someone's system asks for reduced motion, animations and transitions finish at once. The rule is in the tokens file, so there is nothing to set up.
+When someone's system asks for reduced motion, Arc-NG components change at once. The three durations in the tokens file drop to almost zero, so there is nothing to set up. Your own animations are not changed.

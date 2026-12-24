@@ -1,11 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { HlmButtonImports, HlmCardImports, HlmCheckboxImports, HlmInputImports, HlmSelectImports } from '@arc-ng/ui';
+import { ChangeDetectionStrategy, Component, computed, input, model, output, signal } from '@angular/core';
+import { HlmButtonImports, HlmCardImports, HlmCheckboxImports, HlmInputImports, HlmSelectImports, HlmSkeletonImports } from '@arc-ng/ui';
 
-interface DemoFormField {
+type FormValues = Readonly<Record<string, string | boolean>>;
+export interface FormFieldConfig {
   readonly id: string;
   readonly label: string;
   readonly type: 'text' | 'email' | 'password' | 'number' | 'select' | 'checkbox';
   readonly placeholder?: string;
+  readonly hint?: string;
+  readonly minLength?: number;
+  readonly validator?: (value: string | boolean, allValues: FormValues) => string | null;
   readonly required?: boolean;
   readonly options?: readonly { readonly value: string; readonly label: string }[];
 }
@@ -13,7 +17,7 @@ export interface MultiStepConfig {
   readonly id: string;
   readonly title: string;
   readonly description?: string;
-  readonly fields: readonly DemoFormField[];
+  readonly fields: readonly FormFieldConfig[];
 }
 
 const DEMO_STEPS: readonly MultiStepConfig[] = [
@@ -65,18 +69,31 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
 @Component({
   selector: 'app-demo-multi-step-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, HlmCardImports, HlmCheckboxImports, HlmInputImports, HlmSelectImports],
+  imports: [HlmButtonImports, HlmCardImports, HlmCheckboxImports, HlmInputImports, HlmSelectImports, HlmSkeletonImports],
   host: { class: 'block min-w-0' },
   template: `
     <section hlmCard>
       <div hlmCardHeader>
-        <h2 hlmCardTitle>{{ title() }}</h2>
-        <p hlmCardDescription>{{ description() }}</p>
+        <h2 hlmCardTitle class="text-sm font-semibold">{{ title() }}</h2>
+        @if (description()) {
+          <p hlmCardDescription>{{ description() }}</p>
+        }
       </div>
       <div hlmCardContent>
-        @if (finished()) {
+        @if (loading()) {
+          <div class="grid gap-5" aria-busy="true" aria-label="Loading the form">
+            <hlm-skeleton class="h-8 w-full" />
+            <hlm-skeleton class="h-14 w-full" />
+            <hlm-skeleton class="h-14 w-full" />
+          </div>
+        } @else if (!steps().length) {
+          <div class="grid min-h-48 place-content-center text-center">
+            <p class="font-medium">{{ emptyTitle() }}</p>
+            <p class="mt-1 text-muted-foreground">{{ emptyDescription() }}</p>
+          </div>
+        } @else if (finished()) {
           <div class="grid justify-items-center gap-3 py-8 text-center" role="status">
-            <p class="font-medium">All done. Nothing was sent, this is a demo.</p>
+            <p class="font-medium">All done. This demo sent nothing.</p>
             <button hlmBtn type="button" variant="outline" size="sm" (click)="restart()">
               Start over
             </button>
@@ -85,11 +102,11 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
           <ol class="mb-5 flex gap-2">
             @for (entry of steps(); track entry.id) {
               <li
-                class="flex-1 border-t-2 pt-2 text-sm"
+                class="flex-1 border-t-2 border-border pt-2 text-sm"
                 [class]="
-                  $index === position() ? 'border-primary text-foreground' : 'text-muted-foreground'
+                  $index === activeStep() ? 'border-primary text-foreground' : $index < activeStep() ? 'border-input text-foreground' : 'text-muted-foreground'
                 "
-                [attr.aria-current]="$index === position() ? 'step' : null"
+                [attr.aria-current]="$index === activeStep() ? 'step' : null"
               >
                 {{ $index + 1 }}. {{ entry.title }}
               </li>
@@ -106,23 +123,23 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
                 @if (field.type === 'checkbox') {
                   <label class="flex items-center gap-2 text-sm">
                     <hlm-checkbox
-                      [checked]="answers()[field.id] === 'yes'"
-                      (checkedChange)="answer(field.id, $event ? 'yes' : '')"
+                      [checked]="values()[field.id] === true"
+                      (checkedChange)="answer(field.id, $event)"
                     />
                     {{ field.label }}
                   </label>
                 } @else {
                   <div class="grid gap-1.5 text-sm">
-                    <label class="font-medium" [attr.for]="'demo-ms-' + field.id">{{
+                    <label class="font-medium" [attr.for]="uid + field.id">{{
                       field.label
                     }}</label>
                     @if (field.type === 'select') {
-                      <hlm-select [value]="answers()[field.id] || null" [itemToString]="optionLabel(field)" (valueChange)="answer(field.id, $event ?? '')">
+                      <hlm-select [value]="words(field.id) || null" [itemToString]="optionLabel(field)" (valueChange)="answer(field.id, $event ?? '')">
                         <hlm-select-trigger
                           class="w-full"
-                          [buttonId]="'demo-ms-' + field.id"
-                          [attr.aria-invalid]="!!problem"
-                          [attr.aria-describedby]="problem ? 'demo-ms-problem-' + field.id : null"
+                          [buttonId]="uid + field.id"
+                          [forceInvalid]="!!problem"
+                          [aria-describedby]="problem ? uid + 'problem-' + field.id : null"
                         >
                           <hlm-select-value placeholder="Choose one" />
                         </hlm-select-trigger>
@@ -137,19 +154,21 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
                     } @else {
                       <input
                         hlmInput
-                        [id]="'demo-ms-' + field.id"
+                        [id]="uid + field.id"
                         [type]="field.type"
                         [placeholder]="field.placeholder ?? ''"
-                        [value]="answers()[field.id] ?? ''"
+                        [value]="words(field.id)"
                         [attr.aria-invalid]="!!problem"
-                        [attr.aria-describedby]="problem ? 'demo-ms-problem-' + field.id : null"
+                        [attr.aria-describedby]="problem ? uid + 'problem-' + field.id : field.hint ? uid + 'hint-' + field.id : null"
                         (input)="onInput(field.id, $event)"
                       />
                     }
                     @if (problem) {
-                      <p class="text-sm text-danger" [id]="'demo-ms-problem-' + field.id">
+                      <p class="text-sm text-danger" [id]="uid + 'problem-' + field.id">
                         {{ problem }}
                       </p>
+                    } @else if (field.hint) {
+                      <p class="text-sm text-muted-foreground" [id]="uid + 'hint-' + field.id">{{ field.hint }}</p>
                     }
                   </div>
                 }
@@ -160,13 +179,13 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
                   type="button"
                   variant="outline"
                   size="sm"
-                  [disabled]="position() === 0"
+                  [disabled]="activeStep() === 0 || submitting()"
                   (click)="goBack()"
                 >
                   Back
                 </button>
-                <button hlmBtn type="submit" size="sm">
-                  {{ isFinal() ? submitLabel() : 'Continue' }}
+                <button hlmBtn type="submit" size="sm" [disabled]="submitting()">
+                  {{ submitting() ? 'Saving' : isFinal() ? submitLabel() : 'Continue' }}
                 </button>
               </div>
             </form>
@@ -177,33 +196,54 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
   `,
 })
 export class DemoMultiStepForm {
+  private static count = 0;
+  protected readonly uid = `demo-form-${++DemoMultiStepForm.count}-`;
+
   /** Card heading. */
   readonly title = input('Create a project');
   /** Supporting text under the heading. */
-  readonly description = input('Two short steps.');
+  readonly description = input<string>();
   /** Steps and their fields. */
   readonly steps = input<readonly MultiStepConfig[]>(DEMO_STEPS);
   /** Text of the final button. */
   readonly submitLabel = input('Finish');
 
-  protected readonly position = signal(0);
+  /** Locks the form while it is being sent. */
+  readonly submitting = input(false);
+  /** Placeholder instead of the form. */
+  readonly loading = input(false);
+  /** Heading when there are no steps. */
+  readonly emptyTitle = input('No steps configured');
+  /** What to do when there are no steps. */
+  readonly emptyDescription = input('Add at least one step to show this form.');
+  /** Open step, starting at 0. */
+  readonly activeStep = model(0);
+  /** Answers so far, by field. */
+  readonly values = model<FormValues>({});
+
+  /** Emits all answers after the last step. */
+  readonly completed = output<FormValues>();
+
   protected readonly finished = signal(false);
-  protected readonly answers = signal<Readonly<Record<string, string>>>({});
   protected readonly problems = signal<Readonly<Record<string, string>>>({});
-  protected readonly step = computed(() => this.steps()[this.position()]);
-  protected readonly isFinal = computed(() => this.position() >= this.steps().length - 1);
+  protected readonly step = computed(() => this.steps()[this.activeStep()]);
+  protected readonly isFinal = computed(() => this.activeStep() >= this.steps().length - 1);
 
   /** Shows the label of the chosen option instead of its value. */
-  protected optionLabel(field: DemoFormField): (value: string) => string {
+  protected optionLabel(field: FormFieldConfig): (value: string) => string {
     return (value) => field.options?.find((option) => option.value === value)?.label ?? value;
+  }
+
+  protected words(id: string): string {
+    return String(this.values()[id] ?? '');
   }
 
   protected onInput(id: string, event: Event): void {
     this.answer(id, (event.target as HTMLInputElement).value);
   }
 
-  protected answer(id: string, value: string): void {
-    this.answers.update((all) => ({ ...all, [id]: value }));
+  protected answer(id: string, value: string | boolean): void {
+    this.values.update((all) => ({ ...all, [id]: value }));
     this.problems.update((all) => ({ ...all, [id]: '' }));
   }
 
@@ -211,26 +251,29 @@ export class DemoMultiStepForm {
     event.preventDefault();
     const found: Record<string, string> = {};
     for (const field of this.step().fields) {
-      const value = (this.answers()[field.id] ?? '').trim();
+      const value = this.words(field.id).trim();
+      const own = field.validator?.(this.values()[field.id] ?? '', this.values());
       if (field.required && !value) found[field.id] = `${field.label} is required`;
       else if (field.type === 'email' && value && !/^\S+@\S+\.\S+$/.test(value)) {
         found[field.id] = 'Enter a valid email address';
-      }
+      } else if (field.minLength && value.length < field.minLength) found[field.id] = `Use at least ${field.minLength} characters`;
+      else if (own) found[field.id] = own;
     }
     this.problems.set(found);
     if (Object.keys(found).length > 0) return;
-    if (this.isFinal()) this.finished.set(true);
-    else this.position.update((n) => n + 1);
+    if (!this.isFinal()) return this.activeStep.update((n) => n + 1);
+    this.finished.set(true);
+    this.completed.emit(this.values());
   }
 
   protected goBack(): void {
     this.problems.set({});
-    this.position.update((n) => Math.max(0, n - 1));
+    this.activeStep.update((n) => Math.max(0, n - 1));
   }
 
   protected restart(): void {
-    this.answers.set({});
-    this.position.set(0);
+    this.values.set({});
+    this.activeStep.set(0);
     this.finished.set(false);
   }
 }

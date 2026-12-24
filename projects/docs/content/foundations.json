@@ -1,0 +1,62 @@
+{
+  "colors": [
+    {
+      "id": "surfaces",
+      "tokens": [
+        { "name": "background", "use": "The page" },
+        { "name": "card", "use": "Cards and panels" },
+        { "name": "muted", "use": "A filled area on any surface" },
+        { "name": "popover", "use": "Menus, popovers and dialogs" },
+        { "name": "accent", "use": "Hovered and selected items" }
+      ]
+    },
+    {
+      "id": "text",
+      "tokens": [
+        { "name": "foreground", "use": "Headings and text", "on": ["background", "card", "muted", "popover", "accent"] },
+        { "name": "muted-foreground", "use": "Labels, hints and timestamps", "on": ["background", "card", "muted", "popover", "accent"] }
+      ]
+    },
+    {
+      "id": "lines",
+      "tokens": [
+        { "name": "border", "use": "Separates areas" },
+        { "name": "outline", "use": "The edge of a button" },
+        { "name": "input", "use": "The edge of a field or checkbox", "on": ["background", "card", "muted", "popover"] },
+        { "name": "ring", "use": "Keyboard focus", "on": ["background", "card", "muted", "popover"] }
+      ]
+    },
+    {
+      "id": "current",
+      "tokens": [
+        { "name": "primary", "use": "The next action or the selected item", "on": ["background", "card", "muted", "popover"] },
+        { "name": "primary-hover", "use": "The same, under the pointer" },
+        { "name": "primary-foreground", "use": "Text on it", "on": ["primary", "primary-hover"] }
+      ]
+    },
+    {
+      "id": "status",
+      "tokens": [
+        { "name": "success", "use": "Done, paid, healthy", "on": ["card", "popover", "success-soft"] },
+        { "name": "success-soft", "use": "Fill behind it" },
+        { "name": "warning", "use": "Needs attention soon", "on": ["card", "popover", "warning-soft"] },
+        { "name": "warning-soft", "use": "Fill behind it" },
+        { "name": "danger", "use": "Failed, or cannot be undone", "on": ["card", "popover", "danger-soft"] },
+        { "name": "danger-soft", "use": "Fill behind it" }
+      ]
+    },
+    {
+      "id": "charts",
+      "tokens": [
+        { "name": "chart-1", "use": "First series", "on": ["card"] },
+        { "name": "chart-2", "use": "Second series", "on": ["card"] },
+        { "name": "chart-3", "use": "Third series", "on": ["card"] },
+        { "name": "chart-4", "use": "Fourth series", "on": ["card"] },
+        { "name": "chart-5", "use": "Fifth series", "on": ["card"] },
+        { "name": "chart-6", "use": "Sixth series", "on": ["card"] },
+        { "name": "chart-past", "use": "An earlier period", "on": ["card"] }
+      ]
+    }
+  ],
+  "aliases": ["secondary", "card-foreground", "popover-foreground", "secondary-foreground", "accent-foreground", "destructive", "destructive-foreground"]
+}

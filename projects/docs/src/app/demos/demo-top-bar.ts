@@ -14,6 +14,7 @@ import {
   HlmDropdownMenuImports,
   HlmInputImports,
   HlmPopoverImports,
+  HlmSkeletonImports,
 } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideChevronRight, lucideMenu, lucideSearch } from '@ng-icons/lucide';
@@ -93,12 +94,14 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
     HlmDropdownMenuImports,
     HlmInputImports,
     HlmPopoverImports,
+    HlmSkeletonImports,
     NgIcon,
   ],
   providers: [provideIcons({ lucideBell, lucideChevronRight, lucideMenu, lucideSearch })],
   host: { class: 'block min-w-0' },
   template: `
-    <div class="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-card-foreground">
+    <div class="flex min-h-14 items-center gap-2 border-border bg-card px-3 py-2 text-card-foreground" [class]="flush() ? 'border-b' : 'rounded-lg border shadow-panel'">
+      @if (showMenuButton()) {
       <button
         hlmBtn
         type="button"
@@ -109,6 +112,13 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
       >
         <ng-icon name="lucideMenu" aria-hidden="true" />
       </button>
+      }
+      @if (loading()) {
+        <div class="flex h-9 flex-1 items-center justify-between gap-3" aria-busy="true" aria-label="Loading the top bar">
+          <hlm-skeleton class="h-4 w-40" />
+          <span class="flex items-center gap-3"><hlm-skeleton class="h-8 w-24" /><hlm-skeleton class="size-8 rounded-full" /></span>
+        </div>
+      } @else {
 
       <nav aria-label="Breadcrumb" class="min-w-0 flex-1">
         <ol class="flex items-center gap-1 text-sm">
@@ -120,9 +130,9 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
               "
               [attr.aria-current]="last ? 'page' : null"
             >
-              {{ crumb.label }}
+              <span>{{ crumb.label }}</span>
               @if (!last) {
-                <ng-icon name="lucideChevronRight" class="size-3.5" aria-hidden="true" />
+                <ng-icon name="lucideChevronRight" class="icon-3.5 rtl:rotate-180" aria-hidden="true" />
               }
             </li>
           }
@@ -143,7 +153,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
             hlmInput
             type="search"
             aria-label="Search commands"
-            placeholder="Type to search"
+            [placeholder]="searchPlaceholder()"
             [value]="term()"
             (input)="onTerm($event)"
           />
@@ -185,7 +195,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
           <ng-icon name="lucideBell" aria-hidden="true" />
           @if (unread() > 0) {
             <span
-              class="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary"
+              class="absolute end-1.5 top-1.5 size-2 rounded-full bg-primary"
               aria-hidden="true"
             ></span>
           }
@@ -226,7 +236,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
 
       <button
         type="button"
-        class="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
         [attr.aria-label]="'Account menu for ' + user().name"
         [hlmDropdownMenuTrigger]="accountMenu"
       >
@@ -245,13 +255,14 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
               hlmDropdownMenuItem
               type="button"
               [variant]="entry.variant ?? 'default'"
-              (triggered)="status.set(entry.label + ' selected')"
+              (triggered)="choose(entry)"
             >
               {{ entry.label }}
             </button>
           }
         </hlm-dropdown-menu>
       </ng-template>
+      }
     </div>
     <p class="sr-only" aria-live="polite">{{ status() }}</p>
   `,
@@ -272,10 +283,21 @@ export class DemoTopBar {
   /** Entries of the account menu. */
   readonly userMenuItems = input<readonly TopBarMenuItem[]>(DEMO_MENU);
 
+  /** Shows the button that opens the sidebar. */
+  readonly showMenuButton = input(true);
+  /** Placeholder of the search field. */
+  readonly searchPlaceholder = input('Type to search');
+  /** Joins the edge of the app: one dividing line instead of a card. */
+  readonly flush = input(false);
+  /** Placeholder instead of the bar. */
+  readonly loading = input(false);
+
   /** Emits when the menu button is pressed. */
   readonly menuToggle = output<void>();
   /** Emits the chosen search entry. */
   readonly commandSelect = output<TopBarCommand>();
+  /** Emits the chosen account menu entry. */
+  readonly userMenuSelect = output<TopBarMenuItem>();
   /** Emits when all alerts are marked read. */
   readonly markAllRead = output<void>();
 
@@ -291,6 +313,11 @@ export class DemoTopBar {
 
   protected onTerm(event: Event): void {
     this.term.set((event.target as HTMLInputElement).value);
+  }
+
+  protected choose(entry: TopBarMenuItem): void {
+    this.status.set(`${entry.label} selected`);
+    this.userMenuSelect.emit(entry);
   }
 
   protected run(command: TopBarCommand): void {

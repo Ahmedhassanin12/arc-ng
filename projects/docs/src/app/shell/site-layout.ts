@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { HlmButtonImports } from '@arc-ng/ui/button';
 import { HlmDropdownMenuImports } from '@arc-ng/ui/dropdown-menu';
@@ -9,7 +9,7 @@ import { FOOTER_GROUPS, MAIN_LINKS } from './nav-links';
 import { SiteSearch } from './site-search';
 import { ThemeMenu } from './theme-menu';
 
-/** Header, page and footer of every page except the isolated previews. */
+/** Header and page of everything except the isolated previews. Routes with `footer` in their data also get the footer. */
 @Component({
   selector: 'app-site-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,7 +33,7 @@ import { ThemeMenu } from './theme-menu';
       >Skip to content</a
     >
 
-    <header class="sticky top-0 z-40 border-b bg-background">
+    <header class="sticky top-0 z-40 border-b border-border bg-background">
       <div class="flex h-14 items-center gap-2 px-4 sm:px-6 lg:px-5">
         <a routerLink="/" class="me-4 flex shrink-0 items-center gap-2 rounded-md font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
@@ -80,27 +80,28 @@ import { ThemeMenu } from './theme-menu';
     </header>
 
     <main #main id="main" tabindex="-1" class="min-w-0 flex-1 outline-none">
-      <router-outlet />
+      <router-outlet #outlet="outlet" (activate)="hasFooter.set(outlet.activatedRouteData['footer'] === true)" />
     </main>
 
-    <footer class="border-t">
-      <div class="site-container grid gap-10 py-12 sm:grid-cols-[1fr_auto_auto_auto] sm:gap-16">
-        <p class="max-w-xs text-sm text-muted-foreground">
-          {{ site.brandName }} is a UI library for Angular dashboards. Its components build on
-          <a href="https://www.spartan.ng" class="site-link">Spartan</a> and Tailwind CSS.
-        </p>
-        @for (group of footer; track group.title) {
-          <nav [attr.aria-label]="group.title">
-            <h2 class="text-sm font-medium">{{ group.title }}</h2>
-            <ul class="mt-3 grid gap-2 text-sm">
-              @for (link of group.links; track link.path) {
-                @let target = split(link.path);
-                <li>
-                  @if (target.path.endsWith('.txt')) {
-                    <a [href]="target.path" class="site-nav-link">{{ link.label }}</a>
-                  } @else {
-                    <a [routerLink]="target.path" [fragment]="target.fragment" class="site-nav-link">{{ link.label }}</a>
-                  }
+    @if (hasFooter()) {
+      <footer class="border-t border-border">
+        <div class="site-container grid gap-10 py-12 sm:grid-cols-[1fr_auto_auto_auto] sm:gap-16">
+          <p class="max-w-xs text-sm text-muted-foreground">
+            {{ site.brandName }} is a UI library for Angular dashboards. Its components build on
+            <a href="https://www.spartan.ng" class="site-link">Spartan</a> and Tailwind CSS.
+          </p>
+          @for (group of footer; track group.title) {
+            <nav [attr.aria-label]="group.title">
+              <h2 class="text-sm font-medium">{{ group.title }}</h2>
+              <ul class="mt-3 grid gap-2 text-sm">
+                @for (link of group.links; track link.path) {
+                  @let target = split(link.path);
+                  <li>
+                    @if (target.path.endsWith('.txt')) {
+                      <a [href]="target.path" class="site-nav-link">{{ link.label }}</a>
+                    } @else {
+                      <a [routerLink]="target.path" [fragment]="target.fragment" class="site-nav-link">{{ link.label }}</a>
+                    }
                 </li>
               }
             </ul>
@@ -108,13 +109,15 @@ import { ThemeMenu } from './theme-menu';
         }
       </div>
     </footer>
+    }
   `,
 })
 export class SiteLayout {
   protected readonly site = SITE_CONFIG;
   protected readonly links = MAIN_LINKS;
-  protected readonly menuLinks = [...MAIN_LINKS, { label: 'Installation', path: '/docs' }, { label: 'AI docs', path: '/docs/ai' }];
+  protected readonly menuLinks = [...MAIN_LINKS, { label: 'Installation', path: '/docs' }, { label: 'Design system', path: '/docs/foundations' }, { label: 'AI docs', path: '/docs/ai' }];
   protected readonly footer = FOOTER_GROUPS;
+  protected readonly hasFooter = signal(false);
 
   /** The page has a base address, so a plain `#main` link would leave the page. */
   protected skip(event: Event, main: HTMLElement): void {

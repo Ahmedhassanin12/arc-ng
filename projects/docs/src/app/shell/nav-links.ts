@@ -14,6 +14,7 @@ export const MAIN_LINKS: readonly NavLink[] = [
 
 export const GUIDE_LINKS: readonly NavLink[] = [
   { label: 'Installation', path: '/docs' },
+  { label: 'Design system', path: '/docs/foundations' },
   { label: 'AI docs', path: '/docs/ai' },
 ];
 
@@ -26,6 +27,7 @@ export const FOOTER_GROUPS: readonly { readonly title: string; readonly links: r
       { label: 'Templates', path: '/templates' },
       { label: 'Showcase', path: '/showcase' },
       { label: 'Installation', path: '/docs' },
+      { label: 'Design system', path: '/docs/foundations' },
       { label: 'Changelog', path: '/changelog' },
       { label: 'Roadmap', path: '/roadmap' },
       { label: 'Pricing', path: '/pricing' },

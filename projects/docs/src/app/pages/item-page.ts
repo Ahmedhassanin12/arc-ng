@@ -44,7 +44,7 @@ import { NotFound } from './not-found';
               <nav aria-label="Breadcrumb">
                 <ol class="flex items-center gap-2 text-muted-foreground">
                   <li><a [routerLink]="'/' + kind() + 's'" class="site-nav-link">{{ kind() === 'block' ? 'Blocks' : 'Components' }}</a></li>
-                  <li class="flex items-center gap-2"><ng-icon name="lucideChevronRight" class="size-4" aria-hidden="true" />{{ item.category }}</li>
+                  <li class="flex items-center gap-2"><ng-icon name="lucideChevronRight" class="icon-4" aria-hidden="true" />{{ item.category }}</li>
                 </ol>
               </nav>
               <!-- A missing neighbour keeps its place, so the other button never moves. -->
@@ -109,8 +109,8 @@ import { NotFound } from './not-found';
                   }
                 </app-code-block>
               } @else {
-                <div class="grid min-h-104 place-content-center justify-items-start gap-4 rounded-lg border bg-card p-6 sm:justify-items-center sm:text-center">
-                  <h2 class="text-xl font-semibold">The code comes with Pro</h2>
+                <div class="grid min-h-104 place-content-center justify-items-start gap-4 rounded-lg shadow-panel border border-border bg-card p-6 sm:justify-items-center sm:text-center">
+                  <h2 class="text-title font-semibold">The code comes with Pro</h2>
                   <p class="max-w-md text-sm/6 text-muted-foreground">
                     With a licence, the command above copies the full source into your app. You can read and change all of it.
                   </p>
@@ -123,19 +123,33 @@ import { NotFound } from './not-found';
           @if (examples().length) {
             <section class="grid min-w-0 gap-10" aria-labelledby="examples">
               <div>
-                <h2 id="examples" class="scroll-mt-32 lg:scroll-mt-20 text-xl font-semibold">Examples</h2>
+                <h2 id="examples" class="scroll-mt-32 lg:scroll-mt-20 text-title font-semibold">Examples</h2>
                 <p class="mt-2 max-w-[68ch] text-sm/6 text-muted-foreground">
-                  Every case works here. In your app, import from <code class="text-foreground">src/app/ui</code> instead of
+                  Every case works here, in light, dark and right to left.
+                  @if (kind() === 'block') {
+                    The code is for a file in <code class="text-foreground">src/app</code>, next to the
+                    <code class="text-foreground">blocks</code> folder.
+                  }
+                  Import from <code class="text-foreground">src/app/ui</code> instead of
                   <code class="text-foreground">&#64;arc-ng/ui</code>.
+                  @if (item.tier === 'pro') {
+                    The previews are simplified demos. The code is for the real block.
+                  }
                 </p>
               </div>
-              @for (example of examples(); track example.id) {
-                <app-component-example [example]="example" />
+              @for (group of groups(); track group.title) {
+                <section class="grid min-w-0 gap-8" [attr.aria-labelledby]="group.id">
+                  <h3 [id]="group.id" class="scroll-mt-32 lg:scroll-mt-20 border-b border-border pb-2 text-base font-semibold">{{ group.title }}</h3>
+                  @for (example of group.examples; track example.id) {
+                    <app-component-example [example]="example" [wide]="kind() === 'block'" />
+                  }
+                </section>
               }
             </section>
-          } @else if (detail.usage) {
+          }
+          @if (detail.usage && (kind() === 'block' || !examples().length)) {
             <section class="min-w-0" aria-labelledby="usage">
-              <h2 id="usage" class="text-xl font-semibold">Usage</h2>
+              <h2 id="usage" class="text-title font-semibold">Usage</h2>
               <p class="mt-2 mb-4 max-w-[68ch] text-sm/6 text-muted-foreground">
                 The block gets all its data from you and tells you what people do.
               </p>
@@ -144,23 +158,23 @@ import { NotFound } from './not-found';
           }
 
           <section class="min-w-0" aria-labelledby="api">
-            <h2 id="api" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-xl font-semibold">Inputs and outputs</h2>
+            <h2 id="api" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-title font-semibold">Inputs and outputs</h2>
             <app-api-table [parts]="detail.api" />
           </section>
 
           @if (detail.keyboard.length) {
             <section aria-labelledby="keyboard">
-              <h2 id="keyboard" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-xl font-semibold">Keyboard</h2>
+              <h2 id="keyboard" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-title font-semibold">Keyboard</h2>
               <table class="w-full max-w-3xl text-sm">
                 <thead class="text-muted-foreground">
-                  <tr class="border-b">
+                  <tr class="border-b border-border">
                     <th scope="col" class="py-2 pe-4 text-start font-medium">Key</th>
                     <th scope="col" class="py-2 text-start font-medium">What it does</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (row of detail.keyboard; track row[0]) {
-                    <tr class="border-b align-top">
+                    <tr class="border-b border-border align-top">
                       <th scope="row" class="w-2/5 py-3 pe-4 text-start font-medium">{{ row[0] }}</th>
                       <td class="py-3">{{ row[1] }}</td>
                     </tr>
@@ -171,7 +185,7 @@ import { NotFound } from './not-found';
           }
 
           <section aria-labelledby="accessibility">
-            <h2 id="accessibility" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-xl font-semibold">Accessibility</h2>
+            <h2 id="accessibility" class="scroll-mt-32 lg:scroll-mt-20 mb-4 text-title font-semibold">Accessibility</h2>
             <ul class="max-w-[68ch] list-disc space-y-2 ps-5 text-base/7">
               @for (note of detail.accessibility; track note) {
                 <li>{{ note }}</li>
@@ -181,7 +195,7 @@ import { NotFound } from './not-found';
 
           @if (detail.dependencies.ui.length || detail.dependencies.npm.length) {
             <section aria-labelledby="installs">
-              <h2 id="installs" class="mb-4 text-xl font-semibold">Also installs</h2>
+              <h2 id="installs" class="mb-4 text-title font-semibold">Also installs</h2>
               <dl class="grid max-w-3xl gap-3 text-sm/6 sm:grid-cols-[10rem_1fr]">
                 @if (dependencies().length) {
                   <dt class="text-muted-foreground">Components</dt>
@@ -204,8 +218,8 @@ import { NotFound } from './not-found';
           }
 
           <section aria-labelledby="related">
-            <h2 id="related" class="mb-2 text-xl font-semibold">Related</h2>
-            <ul class="max-w-3xl divide-y">
+            <h2 id="related" class="mb-2 text-title font-semibold">Related</h2>
+            <ul class="max-w-3xl divide-y divide-border">
               @for (other of related(); track other.name) {
                 <li class="grid gap-x-6 py-3 text-sm/6 sm:grid-cols-[10rem_1fr]">
                   <span><a [routerLink]="path(other)" class="site-link font-medium">{{ other.title }}</a></span>
@@ -220,7 +234,7 @@ import { NotFound } from './not-found';
             <h2 class="font-medium">On this page</h2>
             <ul class="mt-3 grid gap-2">
               @for (entry of contents(); track entry.id) {
-                <li [class.ps-3]="entry.nested"><a [routerLink]="[]" [fragment]="entry.id" class="site-nav-link">{{ entry.title }}</a></li>
+                <li [class.ps-3]="entry.level === 1" [class.ps-6]="entry.level === 2"><a [routerLink]="[]" [fragment]="entry.id" class="site-nav-link">{{ entry.title }}</a></li>
               }
             </ul>
           </nav>
@@ -238,7 +252,7 @@ export class ItemPage {
   readonly kind = input.required<ItemKind>();
   /** Reference content, loaded by the route. */
   readonly detail = input<ItemDetail | null>(null);
-  /** Every case of a component, loaded by the route. Empty for blocks. */
+  /** Every case, loaded by the route. */
   readonly examples = input<readonly ItemExample[]>([]);
 
   protected readonly item = computed(() => findItem(this.slug()));
@@ -256,12 +270,22 @@ export class ItemPage {
     const index = items.findIndex((item) => item.name === this.slug());
     return { previous: items[index - 1], next: items[index + 1] };
   });
+  protected readonly groups = computed(() =>
+    [...new Set(this.examples().map((example) => example.group))].map((title) => ({
+      id: `examples-${title.toLowerCase().replace(' ', '-')}`,
+      title,
+      examples: this.examples().filter((example) => example.group === title),
+    })),
+  );
   protected readonly contents = computed(() => [
-    { id: 'examples', title: 'Examples', nested: false },
-    ...this.examples().map(({ id, title }) => ({ id, title, nested: true })),
-    { id: 'api', title: 'Inputs and outputs', nested: false },
-    ...(this.detail()?.keyboard.length ? [{ id: 'keyboard', title: 'Keyboard', nested: false }] : []),
-    { id: 'accessibility', title: 'Accessibility', nested: false },
+    { id: 'examples', title: 'Examples', level: 0 },
+    ...this.groups().flatMap((group) => [
+      { id: group.id, title: group.title, level: 1 },
+      ...group.examples.map(({ id, title }) => ({ id, title, level: 2 })),
+    ]),
+    { id: 'api', title: 'Inputs and outputs', level: 0 },
+    ...(this.detail()?.keyboard.length ? [{ id: 'keyboard', title: 'Keyboard', level: 0 }] : []),
+    { id: 'accessibility', title: 'Accessibility', level: 0 },
   ]);
   protected readonly path = itemPath;
 

@@ -46,9 +46,9 @@ export type CopyButtonSize = 'xs' | 'sm' | 'default' | 'icon';
     >
       <ng-icon
         [name]="iconName()"
-        class="size-3.5 shrink-0"
-        [class.text-success]="status() === 'copied'"
-        [class.text-danger]="status() === 'error'"
+        class="icon-3.5 shrink-0"
+        [class.icon-success]="status() === 'copied'"
+        [class.icon-danger]="status() === 'error'"
         aria-hidden="true"
       />
       @if (displayLabel()) {

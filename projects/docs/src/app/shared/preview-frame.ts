@@ -16,8 +16,9 @@ import {
 import { DomSanitizer } from '@angular/platform-browser';
 import { HlmButtonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMaximize2, lucideMonitor, lucideMoon, lucideSmartphone, lucideSun, lucideTablet } from '@ng-icons/lucide';
+import { lucideMaximize2, lucideMonitor, lucideMoon, lucidePilcrowLeft, lucidePilcrowRight, lucideSmartphone, lucideSun, lucideTablet } from '@ng-icons/lucide';
 import { ThemeService } from '../theme.service';
+import { openScreen } from './template-screens';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
 
@@ -32,11 +33,12 @@ const WIDTHS: Readonly<Record<Viewport, number | null>> = { desktop: null, table
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmButtonImports, NgIcon],
   providers: [
-    provideIcons({ lucideMaximize2, lucideMonitor, lucideMoon, lucideSmartphone, lucideSun, lucideTablet }),
+    provideIcons({ lucideMaximize2, lucideMonitor, lucideMoon, lucidePilcrowLeft, lucidePilcrowRight, lucideSmartphone, lucideSun, lucideTablet }),
   ],
   host: { class: 'block min-w-0' },
   template: `
-    <div class="flex h-9 items-center justify-end gap-1 pointer-coarse:h-11">
+    <div class="flex min-h-9 flex-wrap items-center justify-end gap-1 pointer-coarse:min-h-11">
+      <div class="me-auto min-w-0 empty:hidden max-sm:basis-full"><ng-content select="[frameTools]" /></div>
       <div class="hidden gap-1 sm:flex" role="group" aria-label="Preview width">
         @for (option of viewports; track option.value) {
           <button
@@ -54,7 +56,7 @@ const WIDTHS: Readonly<Record<Viewport, number | null>> = { desktop: null, table
           </button>
         }
       </div>
-      <span class="mx-1 hidden h-5 border-s sm:block"></span>
+      <span class="mx-1 hidden h-5 border-s border-border sm:block"></span>
       <button
         hlmBtn
         variant="ghost"
@@ -66,6 +68,18 @@ const WIDTHS: Readonly<Record<Viewport, number | null>> = { desktop: null, table
         (click)="theme.set(theme() === 'dark' ? 'light' : 'dark')"
       >
         <ng-icon [name]="theme() === 'dark' ? 'lucideSun' : 'lucideMoon'" aria-hidden="true" />
+      </button>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon"
+        type="button"
+        class="text-muted-foreground"
+        [attr.aria-label]="'Show the preview from ' + (direction() === 'rtl' ? 'left to right' : 'right to left')"
+        [title]="direction() === 'rtl' ? 'Left to right' : 'Right to left'"
+        (click)="direction.set(direction() === 'rtl' ? 'ltr' : 'rtl')"
+      >
+        <ng-icon [name]="direction() === 'rtl' ? 'lucidePilcrowRight' : 'lucidePilcrowLeft'" aria-hidden="true" />
       </button>
       <a
         hlmBtn
@@ -80,7 +94,7 @@ const WIDTHS: Readonly<Record<Viewport, number | null>> = { desktop: null, table
         <ng-icon name="lucideMaximize2" aria-hidden="true" />
       </a>
     </div>
-    <div class="mt-3 overflow-x-auto rounded-lg border bg-muted">
+    <div class="mt-3 overflow-x-auto rounded-lg border border-border bg-muted">
       <iframe
         #frame
         [src]="src()"
@@ -108,6 +122,8 @@ export class PreviewFrame {
   readonly name = input.required<string>();
   /** Title announced for the frame. */
   readonly title = input.required<string>();
+  /** Screen of a template to open. */
+  readonly screen = input<string>();
   /** Height reserved before the preview has loaded, in pixels. */
   readonly minHeight = input(416);
   /** Keeps the reserved height and scrolls inside, for full pages. */
@@ -120,6 +136,7 @@ export class PreviewFrame {
   ];
   protected readonly viewport = signal<Viewport>('desktop');
   protected readonly theme = linkedSignal<'light' | 'dark'>(() => (this.site.dark() ? 'dark' : 'light'));
+  protected readonly direction = signal<'ltr' | 'rtl'>('ltr');
   protected readonly width = computed(() => WIDTHS[this.viewport()]);
   protected readonly height = computed(() =>
     this.fixedHeight() ? this.minHeight() : Math.max(this.minHeight(), this.contentHeight()),
@@ -137,6 +154,16 @@ export class PreviewFrame {
       // The root element does not exist for a moment while the frame loads.
       this.document()?.documentElement?.classList.toggle('dark', dark);
     });
+    effect(() => {
+      this.loaded();
+      const page = this.document()?.documentElement;
+      page?.classList.add('site-preview');
+      page?.setAttribute('dir', this.direction());
+    });
+    effect(() => {
+      const screen = this.screen();
+      if (this.loaded() && screen) openScreen(this.frame().nativeElement, screen);
+    });
     // A prerendered frame can finish loading before the app starts.
     effect(() => {
       this.frame();
@@ -151,7 +178,9 @@ export class PreviewFrame {
     // The site keeps room for a scrollbar. A preview that grows with its content has none.
     if (!this.fixedHeight()) body.ownerDocument.documentElement.style.scrollbarGutter = 'auto';
     this.observer?.disconnect();
-    this.observer = new ResizeObserver(() =>
+    // The frame has its own observer: one from this page would warn when both change at once.
+    const FrameObserver = (body.ownerDocument.defaultView as (Window & typeof globalThis) | null)?.ResizeObserver ?? ResizeObserver;
+    this.observer = new FrameObserver(() =>
       // In the next frame, because resizing the frame can resize its content again.
       requestAnimationFrame(() => this.contentHeight.set(body.offsetHeight)),
     );

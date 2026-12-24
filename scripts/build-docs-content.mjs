@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { contrast, describeColor, readTokens, resolveToken } from './design-tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const docs = join(root, 'projects', 'docs');
@@ -168,12 +169,50 @@ const sentence = (text) => {
   return /[.!?)]$/.test(first) ? first : `${first}.`;
 };
 
-/** Every case of a component, in the order of `components.json`. */
-function componentExamples(name, examples) {
-  return examples.map((example) => {
-    const code = read(docs, 'src', 'app', 'demos', 'ui', name, `${example.id}.ts`).trim();
-    return { ...example, code, className: code.match(/export class (\w+)/)[1] };
+const EXAMPLE_GROUPS = ['Variants', 'Sizes', 'States', 'In use'];
+const pascal = (name) => name.replace(/(?:^|-)(\w)/g, (_match, letter) => letter.toUpperCase());
+
+/** Every case of an item, group by group, in the order of the content file. */
+function itemExamples(folder, name, examples, tidy = (code) => code) {
+  const wrong = examples.find((example) => !EXAMPLE_GROUPS.includes(example.group));
+  if (wrong) throw new Error(`Example "${name}/${wrong.id}" needs one of these groups: ${EXAMPLE_GROUPS.join(', ')}.`);
+  const files = readdirSync(join(docs, 'src', 'app', 'demos', folder, name)).filter((file) => !examples.some(({ id }) => file === `${id}.ts`));
+  if (files.length) throw new Error(`Not listed in the content of "${name}": ${files.join(', ')}.`);
+  return EXAMPLE_GROUPS.flatMap((group) => examples.filter((example) => example.group === group)).map((example) => {
+    const code = read(docs, 'src', 'app', 'demos', folder, name, `${example.id}.ts`).trim();
+    return { ...example, folder, code: tidy(code), className: code.match(/export class (\w+)/)[1] };
   });
+}
+
+/** Which free block exports a name, so examples can import it from the installed file. */
+const blockExports = new Map(
+  readdirSync(join(root, 'projects', 'blocks', 'src', 'lib'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap(({ name }) =>
+      [...read(root, 'projects', 'blocks', 'src', 'lib', name, `${name}.ts`).matchAll(/^export (?:class|interface|type|const) (\w+)/gm)].map((m) => [m[1], name]),
+    ),
+);
+
+/** Block examples as they look in an app: real blocks, imported from where the CLI puts them. */
+function appCode(code, proNames) {
+  for (const name of proNames) {
+    code = code
+      .replaceAll(`'../../demo-${name}'`, `'./blocks/${name}/${name}'`)
+      .replace(new RegExp(`app-demo-${name}\\b(?!-)`, 'g'), `arc-${name}`)
+      .replace(new RegExp(`\\bDemo${pascal(name)}\\b`, 'g'), `Arc${pascal(name)}`);
+  }
+  code = code.replace(/import \{([^}]+)\} from '@arc-ng\/blocks';/g, (_match, list) => {
+    const byBlock = new Map();
+    for (const entry of list.split(',').map((part) => part.trim()).filter(Boolean)) {
+      const block = blockExports.get(entry.replace('type ', ''));
+      if (!block) throw new Error(`No free block exports "${entry}".`);
+      byBlock.set(block, [...(byBlock.get(block) ?? []), entry]);
+    }
+    return [...byBlock].map(([block, names]) => `import { ${names.join(', ')} } from './blocks/${block}/${block}';`).join('\n');
+  });
+  const left = code.match(/app-demo-[\w-]+|\bDemo[A-Z]\w+/);
+  if (left) throw new Error(`Example code mentions the docs-only "${left[0]}".`);
+  return code;
 }
 
 /** One entry per directive or component in the source, with its own and forwarded members. */
@@ -313,6 +352,7 @@ function itemMarkdown(item, detail, items, cases = []) {
   parts.push('## Install', `\`\`\`bash\nnpx arc-ng add ${item.name}\n\`\`\``);
   if (detail.usage) parts.push('## Usage', `\`\`\`${detail.usageLanguage}\n${detail.usage}\n\`\`\``);
   if (cases.length) parts.push('## Examples');
+  if (cases.length && item.kind === 'block') parts.push('The code is for a file in `src/app`, next to the `blocks` folder. Import from `src/app/ui` instead of `@arc-ng/ui`.');
   for (const { title, text, code } of cases) parts.push(`### ${title}`, text, `\`\`\`ts\n${code}\n\`\`\``);
   parts.push('## Inputs and outputs');
   for (const part of detail.api.filter((p) => p.members.length)) {
@@ -346,7 +386,7 @@ const examples = new Map();
 for (const [name, text] of Object.entries(componentText)) {
   const entry = readJson(registry, 'ui', `${name}.json`);
   items.push({ kind: 'component', name, title: text.title, category: text.category, summary: text.description, tier: 'free' });
-  examples.set(name, componentExamples(name, text.examples));
+  examples.set(name, itemExamples('ui', name, text.examples));
   details.set(name, {
     description: text.description,
     usage: read(docs, 'src', 'app', 'demos', 'ui', `${name}.ts`).trim(),
@@ -360,11 +400,13 @@ for (const [name, text] of Object.entries(componentText)) {
   });
 }
 
+const proNames = index.blocks.filter((block) => block.tier === 'pro').map((block) => block.name);
 for (const [name, text] of Object.entries(blockText)) {
   const meta = index.blocks.find((block) => block.name === name);
   if (!meta) throw new Error(`content/blocks.json describes "${name}", which is not in the registry.`);
   const source = meta.tier === 'free' ? readJson(registry, `${name}.json`) : proMeta.blocks.find((block) => block.name === name);
   items.push({ kind: 'block', name, title: text.title, category: text.category, summary: text.summary, tier: meta.tier });
+  examples.set(name, itemExamples('blocks', name, text.examples, (code) => appCode(code, proNames)));
   details.set(name, {
     description: meta.description,
     usage: source.example,
@@ -404,6 +446,113 @@ pageSources.set(
     .replace(/^## \[([^\]]+)\] - (\S+)/gm, '## $1 ($2)'),
 );
 
+/* ---------- Design system ---------- */
+
+const foundations = readJson(docs, 'content', 'foundations.json');
+const designTokens = readTokens(read(root, 'projects', 'ui', 'src', 'styles', 'tokens.css'));
+const THEMES = ['light', 'dark'];
+const COLOR_SECTIONS = {
+  surfaces: 'Surfaces',
+  text: 'Text',
+  lines: 'Lines',
+  current: 'What is current',
+  status: 'Status',
+  charts: 'Charts',
+};
+const documented = new Set([...foundations.aliases, ...foundations.colors.flatMap((group) => group.tokens.map((token) => token.name))]);
+const undocumented = Object.keys(designTokens.theme)
+  .filter((name) => name.startsWith('color-'))
+  .map((name) => name.slice(6))
+  .filter((name) => !documented.has(name));
+if (undocumented.length) throw new Error(`Add these colours to projects/docs/content/foundations.json: ${undocumented.join(', ')}.`);
+
+const colorGroups = foundations.colors.map(({ id, tokens }) => ({
+  id,
+  title: COLOR_SECTIONS[id],
+  tokens: tokens.map(({ name, use, on }) => {
+    const value = (theme) => resolveToken(designTokens[theme], name);
+    const lowest = (theme) => {
+      const ratio = Math.min(...on.map((surface) => contrast(value(theme), resolveToken(designTokens[theme], surface))));
+      // Rounded down, so the page never promises more than there is.
+      return (Math.floor(ratio * 10) / 10).toFixed(1);
+    };
+    return {
+      name,
+      use,
+      ...Object.fromEntries(THEMES.map((theme) => [theme, describeColor(value(theme))])),
+      ...(on && { contrast: Object.fromEntries(THEMES.map((theme) => [theme, lowest(theme)])) }),
+    };
+  }),
+}));
+
+const tokenPixels = (value) => {
+  const { radius } = designTokens.light;
+  const px = (length) => parseFloat(length) * (length.endsWith('rem') ? 16 : 1);
+  const offset = /^calc\(var\(--radius\) ([+-]) (\d+)px\)$/.exec(value);
+  if (offset) return px(radius) + Number(offset[1] + offset[2]);
+  return px(value === 'var(--radius)' ? radius : value);
+};
+const radii = ['sm', 'md', 'lg', 'xl'].map((name) => ({ name, px: tokenPixels(designTokens.theme[`radius-${name}`]) }));
+const durations = ['fast', 'base', 'slow'].map((name) => ({ name, ms: parseFloat(designTokens.light[`duration-${name}`]) }));
+const typeSizes = ['title', 'figure', 'display'].map((name) => ({
+  name,
+  px: tokenPixels(designTokens.theme[`text-${name}`]),
+  tracking: designTokens.theme[`text-${name}--letter-spacing`],
+}));
+
+const FOUNDATIONS_MARKDOWN = `# Design system
+> The colours, type, spacing and motion that every component and block is made of.
+
+Every value is a CSS variable in your tokens file. Set a variable to change it everywhere. The file has no rules for elements, so it does not change the rest of your app.
+
+${colorGroups
+  .map(
+    ({ title, tokens }) => `## ${title}
+
+| Token | Use | Light | Dark | Lowest contrast |
+|---|---|---|---|---|
+${tokens
+  .map((t) => `| \`--${t.name}\` | ${t.use} | ${t.light} | ${t.dark} | ${t.contrast ? `${t.contrast.light}:1 light, ${t.contrast.dark}:1 dark` : ''} |`)
+  .join('\n')}`,
+  )
+  .join('\n\n')}
+
+## Type
+
+| Class | Size | Use |
+|---|---|---|
+| \`text-xs\` | 12px | Axis labels and timestamps |
+| \`text-sm\` | 14px | Interface |
+| \`text-base\` | 16px | Reading |
+| \`text-title\` | ${typeSizes[0].px}px | Titles |
+| \`text-figure\` | ${typeSizes[1].px}px | Key figures |
+| \`text-display\` | ${typeSizes[2].px}px | Page headings |
+
+Weights are \`font-normal\`, \`font-medium\` and \`font-semibold\`. Commands, versions and code use \`font-mono\`.
+
+## Spacing
+
+4, 8, 12, 16, 20, 24, 32, 48 and 64px. Controls are 32 or 36px high, and at least 44px on touch screens.
+
+## Radius
+
+${listMarkdown(radii.map(({ name, px }) => `\`rounded-${name}\`: ${px}px`))}
+
+Change \`--radius\` to change all four.
+
+## Edges and depth
+
+- Every surface has a 1px \`border-border\` line.
+- \`shadow-panel\` adds a light line along the top of a panel in dark mode.
+- Only things that float have a shadow: \`shadow-popover\` for menus and \`shadow-dialog\` for dialogs.
+
+## Motion
+
+${listMarkdown(durations.map(({ name, ms }) => `\`duration-(--duration-${name})\`: ${ms}ms`))}
+
+Use them with \`ease-standard\`, only where something changed. When someone asks for reduced motion, all three drop to almost zero.
+`;
+
 /* ---------- Write ---------- */
 
 for (const dir of [outDir, publicDir]) {
@@ -440,11 +589,17 @@ writeModule(
 for (const [name, cases] of examples) {
   writeModule(
     `examples/${name}.ts`,
-    `import type { ItemExample } from '../../../site-content';\n${cases.map((c) => `import { ${c.className} } from '../../../demos/ui/${name}/${c.id}';\n`).join('')}\nconst examples: readonly ItemExample[] = [\n${cases
-      .map((c) => `  { id: '${c.id}', title: ${JSON.stringify(c.title)}, text: ${JSON.stringify(c.text)}, component: ${c.className}, code: ${JSON.stringify(c.code)} },\n`)
+    `import type { ItemExample } from '../../../site-content';\n${cases.map((c) => `import { ${c.className} } from '../../../demos/${c.folder}/${name}/${c.id}';\n`).join('')}\nconst examples: readonly ItemExample[] = [\n${cases
+      .map((c) => `  { id: '${c.id}', title: ${JSON.stringify(c.title)}, text: ${JSON.stringify(c.text)}, group: '${c.group}', component: ${c.className}, code: ${JSON.stringify(c.code)} },\n`)
       .join('')}];\nexport default examples;\n`,
   );
 }
+
+writeModule(
+  'foundations.ts',
+  `import type { ColorGroup } from '../../site-content';\n\nexport const COLOR_GROUPS: readonly ColorGroup[] = ${JSON.stringify(colorGroups, null, 2)};\nexport const RADII = ${JSON.stringify(radii)} as const;\nexport const DURATIONS = ${JSON.stringify(durations)} as const;\nexport const TYPE_SIZES = ${JSON.stringify(typeSizes)} as const;\n`,
+);
+writePublic('docs/foundations.md', FOUNDATIONS_MARKDOWN);
 
 for (const item of items) {
   writePublic(`${item.kind}s/${item.name}.md`, itemMarkdown(item, details.get(item.name), itemsByName, examples.get(item.name)));
@@ -476,6 +631,7 @@ writePublic(
 ## Start
 
 - [Installation](/docs.md): set up an app, add pieces, update them, change the look
+- [Design system](/docs/foundations.md): colours, type, spacing, radius, depth and motion
 - [AI docs](/docs/ai.md): connect the MCP server in Claude Code, Cursor and VS Code
 - [Licensing](/licensing.md): what is free and what needs a licence
 

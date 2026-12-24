@@ -11,8 +11,9 @@ import { createCn } from 'cn/config';
 export const hlm = createCn({
   extend: {
     classGroups: {
-      shadow: [{ shadow: ['popover', 'dialog'] }],
-      'font-size': [{ text: ['figure', 'display'] }],
+      shadow: [{ shadow: ['panel', 'popover', 'dialog'] }],
+      'font-size': [{ text: ['title', 'figure', 'display'] }],
+      ease: [{ ease: ['standard'] }],
     },
   },
 });

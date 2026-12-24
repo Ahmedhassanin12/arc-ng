@@ -29,7 +29,8 @@ import { ClassValue } from 'cn';
     provideBrnDatePickerTrigger(HlmDatePickerTrigger),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'data-slot': 'date-picker-trigger' },
+  // The button inside carries the name and description.
+  host: { 'data-slot': 'date-picker-trigger', '[attr.aria-label]': 'null', '[attr.aria-describedby]': 'null' },
   template: `
     <button
       [id]="buttonId()"
@@ -46,6 +47,8 @@ import { ClassValue } from 'cn';
       hlmPopoverTrigger
       [hlmPopoverTriggerFor]="_popover()"
       brnFieldControlDescribedBy
+      [aria-describedby]="ariaDescribedby()"
+      [attr.aria-label]="ariaLabel()"
       [attr.data-placeholder]="_isPlaceholder() ? '' : null"
     >
       <span class="truncate">
@@ -87,6 +90,12 @@ export class HlmDatePickerTrigger implements BrnDatePickerTriggerBase {
 
   /** @internal The id of the button that opens the date picker, used for labeling. */
   public readonly triggerId = this.buttonId;
+
+  /** Name of the button, when there is no visible label. */
+  public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+
+  /** Ids of the elements that describe the button, such as an error. */
+  public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 
   /** Forces the invalid state visually, regardless of form control state. */
   public readonly forceInvalid = input<boolean, BooleanInput>(false, {

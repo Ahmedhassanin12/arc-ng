@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, model, signal } from '@angular/core';
-import { HlmButtonImports, HlmCardImports } from '@arc-ng/ui';
+import { ChangeDetectionStrategy, Component, computed, input, model, output, signal } from '@angular/core';
+import { HlmButtonImports, HlmCardImports, HlmSkeletonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFile, lucideUpload, lucideX } from '@ng-icons/lucide';
 
@@ -12,7 +12,6 @@ export interface UploadFileItem {
   readonly error?: string;
 }
 
-const DEMO_LIMIT_MB = 10;
 const DEMO_FILES: readonly UploadFileItem[] = [
   {
     id: 'd1',
@@ -39,45 +38,55 @@ const DEMO_FILES: readonly UploadFileItem[] = [
 @Component({
   selector: 'app-demo-file-upload',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, HlmCardImports, NgIcon],
+  imports: [HlmButtonImports, HlmCardImports, HlmSkeletonImports, NgIcon],
   providers: [provideIcons({ lucideFile, lucideUpload, lucideX })],
   host: { class: 'block min-w-0' },
   template: `
     <section hlmCard>
       <div hlmCardHeader>
-        <h2 hlmCardTitle>{{ title() }}</h2>
-        <p hlmCardDescription>{{ description() }}</p>
+        <h2 hlmCardTitle class="text-sm font-semibold">{{ title() }}</h2>
+        @if (description()) {
+          <p hlmCardDescription>{{ description() }}</p>
+        }
       </div>
       <div hlmCardContent class="grid gap-4">
+        @if (loading()) {
+          <div class="grid gap-4" aria-busy="true" aria-label="Loading files">
+            <hlm-skeleton class="h-44 w-full" />
+            <hlm-skeleton class="h-12 w-full" />
+            <hlm-skeleton class="h-12 w-full" />
+          </div>
+        } @else {
         <div
-          class="grid justify-items-center gap-2 rounded-md border border-dashed border-input p-6 text-center transition-colors"
+          class="grid justify-items-center gap-2 rounded-md border border-dashed border-input p-6 text-center transition-colors duration-(--duration-fast)"
           [class.bg-accent]="hovering()"
           (dragover)="$event.preventDefault(); hovering.set(true)"
           (dragleave)="hovering.set(false)"
           (drop)="onDrop($event)"
         >
-          <ng-icon name="lucideUpload" class="text-muted-foreground" aria-hidden="true" />
-          <p class="text-sm">Drop files here, up to {{ limit }} MB each</p>
-          <button hlmBtn type="button" variant="outline" size="sm" (click)="picker.click()">
+          <ng-icon name="lucideUpload" class="icon-muted-foreground" aria-hidden="true" />
+          <p class="text-sm font-medium">{{ full() ? 'The list is full' : multiple() ? 'Drop files here' : 'Drop a file here' }}</p>
+          <p class="text-sm text-muted-foreground">{{ full() ? 'Remove a file to add another.' : rules() }}</p>
+          <button hlmBtn type="button" variant="outline" size="sm" [disabled]="full()" (click)="picker.click()">
             Browse files
           </button>
           <input
             #picker
             type="file"
-            multiple
+            [multiple]="multiple()"
+            [accept]="accept()"
             class="hidden"
             aria-label="Choose files"
             (change)="onPick(picker)"
           />
-          <p class="text-sm text-muted-foreground">Demo only: files stay in your browser.</p>
         </div>
 
-        <ul class="divide-y">
+        <ul class="divide-y divide-border">
           @for (file of files(); track file.id) {
             <li class="flex items-center min-h-16 gap-3 py-3 text-sm">
               <ng-icon
                 name="lucideFile"
-                class="shrink-0 text-muted-foreground"
+                class="shrink-0 icon-muted-foreground"
                 aria-hidden="true"
               />
               <div class="min-w-0 flex-1">
@@ -104,13 +113,13 @@ const DEMO_FILES: readonly UploadFileItem[] = [
                     {{
                       file.status === 'error'
                         ? file.error
-                        : megabytes(file.sizeBytes) + ', ' + file.status
+                        : megabytes(file.sizeBytes) + ', ' + (file.status === 'complete' ? 'uploaded' : 'waiting')
                     }}
                   </p>
                 }
               </div>
-              @if (file.status === 'error' && file.sizeBytes <= limit * 1_000_000) {
-                <button hlmBtn type="button" variant="outline" size="xs" (click)="finish(file.id)">
+              @if (file.status === 'error' && file.sizeBytes <= maxSizeMb() * 1_000_000) {
+                <button hlmBtn type="button" variant="outline" size="xs" (click)="again(file)">
                   Retry
                 </button>
               }
@@ -120,17 +129,18 @@ const DEMO_FILES: readonly UploadFileItem[] = [
                 variant="ghost"
                 size="icon"
                 [attr.aria-label]="'Remove ' + file.name"
-                (click)="drop(file.id)"
+                (click)="drop(file)"
               >
                 <ng-icon name="lucideX" aria-hidden="true" />
               </button>
             </li>
           } @empty {
             <li class="py-4 text-center text-sm text-muted-foreground">
-              Files you add will appear here.
+              {{ emptyHint() }}
             </li>
           }
         </ul>
+        }
       </div>
     </section>
   `,
@@ -139,11 +149,34 @@ export class DemoFileUpload {
   /** Card heading. */
   readonly title = input('Upload files');
   /** Supporting text under the heading. */
-  readonly description = input('Attach documents to this workspace.');
+  readonly description = input<string>();
+  /** Accepted file endings. */
+  readonly accept = input('.pdf,.png,.jpg,.csv');
+  /** Allows several files at once. */
+  readonly multiple = input(true);
+  /** Largest file in megabytes. */
+  readonly maxSizeMb = input(10);
+  /** Most files in the list. */
+  readonly maxFiles = input(5);
+  /** Placeholder instead of the list. */
+  readonly loading = input(false);
+  /** Text of the empty list. */
+  readonly emptyHint = input('Files you add will appear here.');
   /** Listed files. */
   readonly files = model<readonly UploadFileItem[]>(DEMO_FILES);
 
-  protected readonly limit = DEMO_LIMIT_MB;
+  /** Emits accepted files, ready to upload. */
+  readonly filesAdded = output<readonly File[]>();
+  /** Emits the removed file. */
+  readonly fileRemove = output<UploadFileItem>();
+  /** Emits the file to upload again. */
+  readonly fileRetry = output<UploadFileItem>();
+
+  protected readonly full = computed(() => this.files().length >= this.maxFiles());
+  protected readonly rules = computed(() => {
+    const kinds = this.accept().split(',').map((kind) => kind.trim().replace('.', '').toUpperCase());
+    return `${kinds.join(', ')} up to ${this.maxSizeMb()} MB`;
+  });
   protected readonly hovering = signal(false);
   private added = 0;
 
@@ -158,16 +191,18 @@ export class DemoFileUpload {
     this.append(event.dataTransfer?.files ?? null);
   }
 
-  protected finish(id: string): void {
+  protected again(file: UploadFileItem): void {
+    this.fileRetry.emit(file);
     this.files.update((list) =>
       list.map((f) =>
-        f.id === id ? { ...f, status: 'complete', progress: 100, error: undefined } : f,
+        f.id === file.id ? { ...f, status: 'complete', progress: 100, error: undefined } : f,
       ),
     );
   }
 
-  protected drop(id: string): void {
-    this.files.update((list) => list.filter((f) => f.id !== id));
+  protected drop(file: UploadFileItem): void {
+    this.files.update((list) => list.filter((f) => f.id !== file.id));
+    this.fileRemove.emit(file);
   }
 
   protected megabytes(bytes: number): string {
@@ -175,17 +210,21 @@ export class DemoFileUpload {
   }
 
   private append(chosen: FileList | null): void {
-    const items = Array.from(chosen ?? []).map((file): UploadFileItem => {
-      const tooBig = file.size > DEMO_LIMIT_MB * 1_000_000;
+    const room = this.multiple() ? this.maxFiles() - this.files().length : 1;
+    const picked = Array.from(chosen ?? []).slice(0, Math.max(0, room));
+    const items = picked.map((file): UploadFileItem => {
+      const tooBig = file.size > this.maxSizeMb() * 1_000_000;
       return {
         id: `added-${++this.added}`,
         name: file.name,
         sizeBytes: file.size,
         progress: tooBig ? 0 : 100,
         status: tooBig ? 'error' : 'complete',
-        error: tooBig ? `Larger than ${DEMO_LIMIT_MB} MB` : undefined,
+        error: tooBig ? `Larger than ${this.maxSizeMb()} MB` : undefined,
       };
     });
+    if (!items.length) return;
     this.files.update((list) => [...items, ...list]);
+    this.filesAdded.emit(picked.filter((file) => file.size <= this.maxSizeMb() * 1_000_000));
   }
 }

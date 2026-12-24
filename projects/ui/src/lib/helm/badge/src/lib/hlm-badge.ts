@@ -3,12 +3,12 @@ import { classes } from '@arc-ng/ui/utils';
 import { type VariantProps, cva } from 'class-variance-authority';
 
 const badgeVariants = cva(
-  'h-5 gap-1 rounded-full border border-transparent px-2 py-0.5 text-xs font-medium transition-colors has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge focus-visible:ring-ring aria-invalid:border-destructive inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-2 [&>ng-icon]:pointer-events-none',
+  'h-5 gap-1 rounded-full border border-transparent px-2 py-0.5 text-xs font-medium transition-colors has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge focus-visible:ring-ring aria-invalid:border-destructive inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-2 [&>ng-icon]:pointer-events-none duration-(--duration-fast)',
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground [a]:hover:bg-primary-hover',
-        secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-accent',
+        secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-muted',
         destructive:
           'border-outline text-danger [a]:hover:bg-muted',
         outline: 'border-outline text-foreground [a]:hover:bg-muted',

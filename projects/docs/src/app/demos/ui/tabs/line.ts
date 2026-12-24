@@ -8,7 +8,7 @@ import { HlmTabsImports } from '@arc-ng/ui';
   host: { class: 'flex w-full justify-center' },
   template: `
     <hlm-tabs tab="overview" class="w-full max-w-sm">
-      <hlm-tabs-list variant="line" aria-label="Customer" class="w-full justify-start border-b">
+      <hlm-tabs-list variant="line" aria-label="Customer" class="w-full justify-start border-b border-border">
         <button hlmTabsTrigger="overview" type="button" class="flex-none">Overview</button>
         <button hlmTabsTrigger="invoices" type="button" class="flex-none">Invoices</button>
         <button hlmTabsTrigger="notes" type="button" class="flex-none">Notes</button>

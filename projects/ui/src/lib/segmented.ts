@@ -33,7 +33,7 @@ export interface SegmentOption<T extends string = string> {
     <span
       aria-hidden="true"
       [class.invisible]="!hasSelection()"
-      class="absolute inset-y-0.5 start-0.5 translate-x-(--arc-segment) rounded-sm bg-accent transition-transform duration-(--duration-base) ease-out rtl:-translate-x-(--arc-segment)"
+      class="absolute inset-y-0.5 start-0.5 translate-x-(--arc-segment) rounded-sm bg-accent transition-transform duration-(--duration-base) ease-standard rtl:-translate-x-(--arc-segment)"
       [style.width]="'calc((100% - 0.25rem) / ' + options().length + ')'"
       [style.--arc-segment]="selectedIndex() * 100 + '%'"
     ></span>
@@ -45,7 +45,7 @@ export interface SegmentOption<T extends string = string> {
         [attr.aria-checked]="opt.value === value()"
         [tabIndex]="i === selectedIndex() ? 0 : -1"
         (click)="value.set(opt.value)"
-        class="relative z-10 rounded-sm px-3 py-1 font-medium pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="cursor-pointer relative z-10 rounded-sm px-3 py-1 font-medium pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
         [class.text-foreground]="opt.value === value()"
         [class.text-muted-foreground]="opt.value !== value()"
       >

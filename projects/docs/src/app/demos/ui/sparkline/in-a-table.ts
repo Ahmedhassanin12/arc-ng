@@ -10,7 +10,7 @@ import { ArcSparkline } from '@arc-ng/ui';
     <table class="w-full max-w-sm text-sm">
       <tbody>
         @for (row of rows; track row.name) {
-          <tr class="border-b last:border-0">
+          <tr class="border-b border-border last:border-0">
             <th scope="row" class="py-3 text-start font-medium">{{ row.name }}</th>
             <td class="w-28 py-3"><arc-sparkline class="h-6 w-24" [points]="row.points" /></td>
             <td class="py-3 text-end tabular-nums">{{ row.value }}</td>

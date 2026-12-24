@@ -1,25 +1,1417 @@
 {
-  "chat-panel": { "title": "Chat panel", "category": "AI", "summary": "A conversation that shows Markdown, tables and code while the reply is still arriving.", "keyboard": [["Tab", "Moves through the conversation, its actions and the composer"], ["Arrow up / Arrow down", "Scrolls the conversation when it is focused"], ["Enter", "Sends from the composer"]], "accessibility": ["Screen readers hear when a reply starts, not every piece of text as it arrives.", "Replies are never treated as HTML, and images in them become links.", "Scrolling up stops the view from following the reply until you ask for it again."], "related": ["prompt-input", "message-actions", "agent-steps", "suggested-prompts"] },
-  "prompt-input": { "title": "Prompt input", "category": "AI", "summary": "A growing text field with files, tools, a model picker, and one button that sends or stops.", "keyboard": [["Enter", "Sends the prompt"], ["Shift + Enter", "Adds a line"], ["Tab", "Moves to attach, tools, model and send"], ["Space", "Turns the focused tool on or off"], ["Ctrl + V", "Attaches copied files"]], "accessibility": ["The send button keeps its place and focus when it becomes the stop button.", "Enter does not send while a word is being confirmed in Japanese, Chinese or Korean input.", "A refused file is explained in words and announced."], "related": ["message-list", "chat-panel", "suggested-prompts"] },
-  "message-list": { "title": "Message list", "category": "AI", "summary": "Prompts and replies in order, with the thinking behind a reply and its sources.", "keyboard": [["Tab", "Moves to the conversation, its links and buttons"], ["Enter or Space", "Opens the thinking behind a reply"], ["Arrow up / Arrow down", "Scrolls the conversation when it is focused"]], "accessibility": ["Each message is read with the name of who wrote it.", "The conversation is marked busy while a reply is arriving.", "A failed reply says what went wrong and offers to try again."], "related": ["prompt-input", "chat-panel"] },
-  "agent-steps": { "title": "Agent steps", "category": "AI", "summary": "What an agent did and is doing, with tool details and approval before sensitive steps.", "keyboard": [["Tab", "Moves through the summary, details and approval buttons"], ["Enter or Space", "Opens or closes the focused part, or presses the button"]], "accessibility": ["Every status has an icon and words.", "The list opens by itself when approval is needed, and the summary announces it.", "Approval buttons name the step they belong to."], "related": ["chat-panel", "message-actions"] },
-  "message-actions": { "title": "Message actions", "category": "AI", "summary": "Copy, retry, rate and page through versions of a reply.", "keyboard": [["Tab", "Moves between actions"], ["Enter or Space", "Presses the focused action"], ["Arrow up / Arrow down", "Moves within the menu"], ["Escape", "Closes the menu"]], "accessibility": ["Every icon button has a name, and ratings say whether they are pressed.", "Copying, rating and changing the version are announced."], "related": ["chat-panel", "agent-steps"] },
-  "usage-meter": { "title": "Usage meter", "category": "AI", "summary": "How much of a token limit is used and by what, with a warning before it is full.", "keyboard": [["Tab", "Moves to the button"], ["Enter or Space", "Presses the button"]], "accessibility": ["The meter has a value and a description in words.", "Each part is listed with its name and number, so colour is never needed to read it."], "related": ["chat-panel", "stats-overview"] },
-  "suggested-prompts": { "title": "Suggested prompts", "category": "AI", "summary": "Example questions for an empty chat, grouped by topic.", "keyboard": [["Tab", "Moves between the topics and prompts"], ["Arrow keys", "Changes the topic"], ["Enter or Space", "Chooses the prompt"]], "accessibility": ["In the grid, each button contains the exact text that will be sent.", "Changing the topic keeps the height, so nothing below moves."], "related": ["prompt-input", "chat-panel", "empty-states"] },
-  "stats-overview": { "title": "Stats overview", "category": "Metrics and charts", "summary": "Key figures with their change and trend, for a period you can switch.", "keyboard": [["Tab", "Moves to the selected period"], ["Arrow keys", "Changes the period"]], "accessibility": ["Each change has an arrow and a spoken direction, not just a colour.", "The panel is marked busy while figures load."], "related": ["area-chart-card", "bar-chart-card"] },
-  "area-chart-card": { "title": "Area and line chart", "category": "Metrics and charts", "summary": "One or more trends over time. Lines are named where they end and can be hidden.", "keyboard": [["Arrow left / Arrow right", "Moves between points and shows their values"], ["Home / End", "Moves to the first or last point"], ["Escape", "Hides the values"], ["Enter or Space", "Shows or hides a line from its name"]], "accessibility": ["Values are announced as you move through the chart.", "Lines are named directly, so telling them apart never depends on colour."], "related": ["bar-chart-card", "stats-overview"] },
-  "bar-chart-card": { "title": "Bar chart", "category": "Metrics and charts", "summary": "Compares each month, team or channel with the previous period.", "keyboard": [["Tab", "Moves between bars and shows their values"], ["Enter or Space", "Selects the bar"]], "accessibility": ["Every bar is a button whose name includes its values.", "The previous period can be turned off with a labelled button."], "related": ["area-chart-card", "stats-overview"] },
-  "data-table": { "title": "Data table", "category": "Data", "summary": "Search, filter, sort, select and page through records, with actions for one row or many.", "keyboard": [["Tab", "Moves through the search, filters, headers, rows and pages"], ["Enter or Space", "Sorts by the focused header, or selects the row"], ["Arrow up / Arrow down", "Moves within a filter or action menu"], ["Escape", "Closes the menu"]], "accessibility": ["A real table: sorted columns are announced, and every checkbox and menu names its row.", "The number of results and selected rows is announced when it changes."], "related": ["activity-feed", "team-members"] },
-  "kanban-board": { "title": "Kanban board", "category": "Data", "summary": "Cards you drag between columns, or move with a menu.", "keyboard": [["Tab", "Moves to a card's menu"], ["Enter or Space", "Opens the menu"], ["Arrow up / Arrow down", "Moves between the menu's actions, including the other columns"]], "accessibility": ["Everything dragging can do is also in each card's menu.", "Each menu button names its card."], "related": ["data-table", "activity-feed"] },
-  "activity-feed": { "title": "Activity feed", "category": "Data", "summary": "Recent events in order, with a filter by type.", "keyboard": [["Tab", "Moves to the filter, then to Load more"], ["Arrow keys", "Changes the filter"]], "accessibility": ["Events read as full sentences.", "Loading is announced, and decorative icons are hidden."], "related": ["data-table", "team-members"] },
-  "date-range-picker": { "title": "Date range picker", "category": "Forms", "summary": "Picks a period from presets or two dates on a calendar.", "keyboard": [["Tab", "Moves through the presets, months and days"], ["Enter or Space", "Picks the focused preset or day"]], "accessibility": ["Every day is a button with its full date as its name.", "The chosen range is shown as text and announced."], "related": ["multi-step-form", "area-chart-card"] },
-  "file-upload": { "title": "File upload", "category": "Forms", "summary": "Drop or choose files, follow each upload and retry the ones that fail.", "keyboard": [["Enter or Space", "Opens the file chooser"], ["Tab", "Moves to Retry and Remove for each file"]], "accessibility": ["Files that cannot be accepted are announced with the reason.", "Each upload has a named progress bar, and its state is written out."], "related": ["multi-step-form", "settings-sections"] },
-  "multi-step-form": { "title": "Multi-step form", "category": "Forms", "summary": "A long form in short steps, each checked before the next.", "keyboard": [["Tab", "Moves through the steps and fields"], ["Enter", "Checks the step and continues"]], "accessibility": ["The current step is announced, and progress is given as a number.", "Errors are connected to their field and say how to fix it. Space is kept for them, so nothing moves."], "related": ["settings-sections", "auth-screens"] },
-  "auth-screens": { "title": "Sign in and sign up", "category": "Account", "summary": "Sign in, create an account or ask for a sign-in link.", "keyboard": [["Tab", "Moves through the fields and links"], ["Enter", "Submits the form"]], "accessibility": ["Fields use the browser's autocomplete, so password managers work.", "Errors are announced next to their field, and password strength is written out."], "related": ["multi-step-form", "settings-sections"] },
-  "settings-sections": { "title": "Settings", "category": "Account", "summary": "Profile, team, billing and deletion settings in tabs.", "keyboard": [["Arrow keys", "Moves between tabs"], ["Tab", "Moves into the open tab"], ["Escape", "Closes the delete dialog"]], "accessibility": ["Deleting asks for the workspace name in a dialog that keeps focus inside.", "Seats used is announced as a number, not only drawn as a bar."], "related": ["team-members", "pricing-picker"] },
-  "team-members": { "title": "Team members", "category": "Account", "summary": "Invite people, change their role and remove them.", "keyboard": [["Tab", "Moves through the search, filter, roles and menus"], ["Enter or Space", "Opens a role list or menu"], ["Escape", "Closes the menu or invite dialog"]], "accessibility": ["Every role list and menu names its member.", "Invite errors are announced and say how to fix them."], "related": ["settings-sections", "data-table"] },
-  "pricing-picker": { "title": "Pricing plans", "category": "Account", "summary": "Plans side by side, billed monthly or yearly.", "keyboard": [["Tab", "Moves to the billing period, then to each plan"], ["Arrow keys", "Changes the billing period"], ["Enter or Space", "Chooses the plan"]], "accessibility": ["Each plan is a heading with a list of features.", "The chosen plan is announced as pressed."], "related": ["settings-sections", "stats-overview"] },
-  "sidebar-nav": { "title": "Sidebar", "category": "Navigation", "summary": "App navigation that collapses to icons, and becomes a drawer on phones.", "keyboard": [["Tab", "Moves through the links"], ["Enter or Space", "Opens the page, or shows its sub-pages"], ["Escape", "Closes the drawer on phones"]], "accessibility": ["The current page is announced, and groups say whether they are open.", "Collapsed links keep their names and show a tooltip."], "related": ["top-bar", "stats-overview"] },
-  "top-bar": { "title": "Top bar", "category": "Navigation", "summary": "Breadcrumbs, a command palette, notifications and the account menu.", "keyboard": [["Ctrl + K or ⌘ K", "Opens the command palette"], ["Arrow up / Arrow down", "Moves between commands"], ["Enter", "Runs the command"], ["Escape", "Closes the palette or menu"]], "accessibility": ["The number of unread notifications is part of the button's name.", "Unread messages are marked with words as well as a dot."], "related": ["sidebar-nav", "activity-feed"] },
-  "empty-states": { "title": "Empty states", "category": "Feedback", "summary": "What to show when there is nothing yet, nothing found or something failed.", "keyboard": [["Tab", "Moves to the action"], ["Enter or Space", "Runs the action"]], "accessibility": ["The icon is hidden, because the heading and text say the same.", "Each state offers a next step."], "related": ["data-table", "activity-feed"] }
+  "chat-panel": {
+    "title": "Chat panel",
+    "category": "AI",
+    "summary": "A conversation that shows Markdown, tables and code while the reply is still arriving.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through the conversation, its actions and the composer"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Scrolls the conversation when it is focused"
+      ],
+      [
+        "Enter",
+        "Sends from the composer"
+      ]
+    ],
+    "accessibility": [
+      "Screen readers hear when a reply starts, not every piece of text as it arrives.",
+      "Replies are never treated as HTML, and images in them become links.",
+      "Scrolling up stops the view from following the reply until you ask for it again."
+    ],
+    "related": [
+      "prompt-input",
+      "message-actions",
+      "agent-steps",
+      "suggested-prompts"
+    ],
+    "examples": [
+      {
+        "id": "conversation",
+        "title": "A conversation",
+        "text": "Code gets its own box with a copy button. Put your question field in the last slot.",
+        "group": "Variants"
+      },
+      {
+        "id": "with-actions",
+        "title": "Steps and actions in a reply",
+        "text": "The templates get the message, so each reply shows its own steps and buttons.",
+        "group": "In use"
+      },
+      {
+        "id": "first-screen",
+        "title": "Before the first question",
+        "text": "Greet people and offer a few questions.",
+        "group": "States"
+      },
+      {
+        "id": "error",
+        "title": "Failed reply",
+        "text": "Try again sends you the message, so you can ask once more.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "While an earlier conversation opens.",
+        "group": "States"
+      }
+    ]
+  },
+  "prompt-input": {
+    "title": "Prompt input",
+    "category": "AI",
+    "summary": "A growing text field with files, tools, a model picker, and one button that sends or stops.",
+    "keyboard": [
+      [
+        "Enter",
+        "Sends the prompt"
+      ],
+      [
+        "Shift + Enter",
+        "Adds a line"
+      ],
+      [
+        "Tab",
+        "Moves to attach, tools, model and send"
+      ],
+      [
+        "Space",
+        "Turns the focused tool on or off"
+      ],
+      [
+        "Ctrl + V",
+        "Attaches copied files"
+      ]
+    ],
+    "accessibility": [
+      "The send button keeps its place and focus when it becomes the stop button.",
+      "Enter does not send while a word is being confirmed in Japanese, Chinese or Korean input.",
+      "A refused file is explained in words and announced."
+    ],
+    "related": [
+      "message-list",
+      "chat-panel",
+      "suggested-prompts"
+    ],
+    "examples": [
+      {
+        "id": "simple",
+        "title": "Just text",
+        "text": "Enter sends, Shift and Enter starts a new line.",
+        "group": "Variants"
+      },
+      {
+        "id": "models-and-tools",
+        "title": "Models and tools",
+        "text": "Offer a model only when the choice matters. Tools stay on until they are turned off.",
+        "group": "Variants"
+      },
+      {
+        "id": "attachments",
+        "title": "Attachments",
+        "text": "Files can be chosen, dropped or pasted, and removed before sending.",
+        "group": "Variants"
+      },
+      {
+        "id": "replying",
+        "title": "Writing a reply",
+        "text": "The send button becomes a stop button. People can already write the next question.",
+        "group": "States"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Say why in the hint.",
+        "group": "States"
+      }
+    ]
+  },
+  "message-list": {
+    "title": "Message list",
+    "category": "AI",
+    "summary": "Prompts and replies in order, with the thinking behind a reply and its sources.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the conversation, its links and buttons"
+      ],
+      [
+        "Enter or Space",
+        "Opens the thinking behind a reply"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Scrolls the conversation when it is focused"
+      ]
+    ],
+    "accessibility": [
+      "Each message is read with the name of who wrote it.",
+      "The conversation is marked busy while a reply is arriving.",
+      "A failed reply says what went wrong and offers to try again."
+    ],
+    "related": [
+      "prompt-input",
+      "chat-panel"
+    ],
+    "examples": [
+      {
+        "id": "sources",
+        "title": "Reasoning and sources",
+        "text": "Both stay closed until someone wants to check the answer.",
+        "group": "Variants"
+      },
+      {
+        "id": "pending",
+        "title": "Waiting for the first word",
+        "text": "Shows that a reply is on its way.",
+        "group": "States"
+      },
+      {
+        "id": "error",
+        "title": "Failed reply",
+        "text": "The message says what happened. Trying again is up to you.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "While an earlier conversation opens.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "Empty",
+        "text": "Say what people can ask.",
+        "group": "States"
+      }
+    ]
+  },
+  "agent-steps": {
+    "title": "Agent steps",
+    "category": "AI",
+    "summary": "What an agent did and is doing, with tool details and approval before sensitive steps.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through the summary, details and approval buttons"
+      ],
+      [
+        "Enter or Space",
+        "Opens or closes the focused part, or presses the button"
+      ]
+    ],
+    "accessibility": [
+      "Every status has an icon and words.",
+      "The list opens by itself when approval is needed, and the summary announces it.",
+      "Approval buttons name the step they belong to."
+    ],
+    "related": [
+      "chat-panel",
+      "message-actions"
+    ],
+    "examples": [
+      {
+        "id": "running",
+        "title": "Working",
+        "text": "The heading says what happens now. The list can stay closed.",
+        "group": "States"
+      },
+      {
+        "id": "approval",
+        "title": "Ask before acting",
+        "text": "Nothing is sent until someone allows it. The list stays open meanwhile.",
+        "group": "In use"
+      },
+      {
+        "id": "failed",
+        "title": "Failed",
+        "text": "Says what went wrong, and offers to run the step again.",
+        "group": "States"
+      },
+      {
+        "id": "details",
+        "title": "Tools and results",
+        "text": "Open a step to see what was sent and what came back.",
+        "group": "Variants"
+      },
+      {
+        "id": "closed",
+        "title": "Finished and closed",
+        "text": "One line is enough once the work is done.",
+        "group": "Variants"
+      }
+    ]
+  },
+  "message-actions": {
+    "title": "Message actions",
+    "category": "AI",
+    "summary": "Copy, retry, rate and page through versions of a reply.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves between actions"
+      ],
+      [
+        "Enter or Space",
+        "Presses the focused action"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Moves within the menu"
+      ],
+      [
+        "Escape",
+        "Closes the menu"
+      ]
+    ],
+    "accessibility": [
+      "Every icon button has a name, and ratings say whether they are pressed.",
+      "Copying, rating and changing the version are announced."
+    ],
+    "related": [
+      "chat-panel",
+      "agent-steps"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Copy, write again, rate",
+        "text": "Pressing a rating again takes it back.",
+        "group": "Variants"
+      },
+      {
+        "id": "versions",
+        "title": "Several versions",
+        "text": "Earlier replies stay reachable.",
+        "group": "Variants"
+      },
+      {
+        "id": "menu",
+        "title": "Your own actions",
+        "text": "Extra actions move into a menu.",
+        "group": "Variants"
+      },
+      {
+        "id": "copy-only",
+        "title": "Only copy",
+        "text": "Leave out what your app does not support.",
+        "group": "Sizes"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "While another reply is being written.",
+        "group": "States"
+      }
+    ]
+  },
+  "usage-meter": {
+    "title": "Usage meter",
+    "category": "AI",
+    "summary": "How much of a token limit is used and by what, with a warning before it is full.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the button"
+      ],
+      [
+        "Enter or Space",
+        "Presses the button"
+      ]
+    ],
+    "accessibility": [
+      "The meter has a value and a description in words.",
+      "Each part is listed with its name and number, so colour is never needed to read it."
+    ],
+    "related": [
+      "chat-panel",
+      "stats-overview"
+    ],
+    "examples": [
+      {
+        "id": "parts",
+        "title": "Parts of the limit",
+        "text": "Each part keeps its colour, whatever its size.",
+        "group": "Variants"
+      },
+      {
+        "id": "details",
+        "title": "With further totals",
+        "text": "Add costs or a reset date below the parts.",
+        "group": "Variants"
+      },
+      {
+        "id": "compact",
+        "title": "Compact",
+        "text": "A ring that opens the rest, for example in the header of a chat.",
+        "group": "Sizes"
+      },
+      {
+        "id": "almost-full",
+        "title": "Almost full",
+        "text": "Warns in words and with an icon, and the button becomes the next step.",
+        "group": "States"
+      },
+      {
+        "id": "over",
+        "title": "Over the limit",
+        "text": "The bar stays full and the text says so.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "Nothing used",
+        "text": "Before the first question.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Keeps the room of the figures.",
+        "group": "States"
+      }
+    ]
+  },
+  "suggested-prompts": {
+    "title": "Suggested prompts",
+    "category": "AI",
+    "summary": "Example questions for an empty chat, grouped by topic.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves between the topics and prompts"
+      ],
+      [
+        "Arrow keys",
+        "Changes the topic"
+      ],
+      [
+        "Enter or Space",
+        "Chooses the prompt"
+      ]
+    ],
+    "accessibility": [
+      "In the grid, each button contains the exact text that will be sent.",
+      "Changing the topic keeps the height, so nothing below moves."
+    ],
+    "related": [
+      "prompt-input",
+      "chat-panel",
+      "empty-states"
+    ],
+    "examples": [
+      {
+        "id": "cards",
+        "title": "Cards",
+        "text": "Show the whole question, for the first screen of an assistant.",
+        "group": "Variants"
+      },
+      {
+        "id": "chips",
+        "title": "Chips",
+        "text": "Less room, for example under the question field.",
+        "group": "Sizes"
+      },
+      {
+        "id": "topics",
+        "title": "Topics",
+        "text": "Every topic keeps the room of the longest one.",
+        "group": "Variants"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "While a reply is being written.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "When you fetch prompts that fit the person.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "Empty",
+        "text": "People can still write their own question.",
+        "group": "States"
+      }
+    ]
+  },
+  "stats-overview": {
+    "title": "Stats overview",
+    "category": "Metrics and charts",
+    "summary": "Key figures with their change and trend, for a period you can switch.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the selected period"
+      ],
+      [
+        "Arrow keys",
+        "Changes the period"
+      ]
+    ],
+    "accessibility": [
+      "Each change has an arrow and a spoken direction, not just a colour.",
+      "The panel is marked busy while figures load."
+    ],
+    "related": [
+      "area-chart-card",
+      "bar-chart-card"
+    ],
+    "examples": [
+      {
+        "id": "periods",
+        "title": "With periods",
+        "text": "The switch changes the figures in place. Cards keep their size.",
+        "group": "Variants"
+      },
+      {
+        "id": "formats",
+        "title": "Formats and direction",
+        "text": "Currency, plain numbers and percentages. Where lower is better, a fall counts as good.",
+        "group": "Variants"
+      },
+      {
+        "id": "two-figures",
+        "title": "Two figures",
+        "text": "The cards share the width, whatever their number.",
+        "group": "Sizes"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Set the number of placeholders to the number of figures you expect.",
+        "group": "States"
+      }
+    ]
+  },
+  "area-chart-card": {
+    "title": "Area and line chart",
+    "category": "Metrics and charts",
+    "summary": "One or more trends over time. Lines are named where they end and can be hidden.",
+    "keyboard": [
+      [
+        "Arrow left / Arrow right",
+        "Moves between points and shows their values"
+      ],
+      [
+        "Home / End",
+        "Moves to the first or last point"
+      ],
+      [
+        "Escape",
+        "Hides the values"
+      ],
+      [
+        "Enter or Space",
+        "Shows or hides a line from its name"
+      ]
+    ],
+    "accessibility": [
+      "Values are announced as you move through the chart.",
+      "Lines are named directly, so telling them apart never depends on colour."
+    ],
+    "related": [
+      "bar-chart-card",
+      "stats-overview"
+    ],
+    "examples": [
+      {
+        "id": "two-lines",
+        "title": "Two lines",
+        "text": "Each line is named where it ends, so there is no legend to look up.",
+        "group": "Variants"
+      },
+      {
+        "id": "filled",
+        "title": "One filled line",
+        "text": "The light fill suits a single series.",
+        "group": "Variants"
+      },
+      {
+        "id": "past",
+        "title": "Against last year",
+        "text": "The earlier year is grey and the current one carries the colour.",
+        "group": "Variants"
+      },
+      {
+        "id": "ranges",
+        "title": "With ranges",
+        "text": "Load the series for the chosen range. The plot keeps its height.",
+        "group": "In use"
+      },
+      {
+        "id": "short",
+        "title": "Short",
+        "text": "Set the height of the plot, for example in a row of cards.",
+        "group": "Sizes"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "As high as the chart that follows.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "Empty",
+        "text": "Say when the first point will show.",
+        "group": "States"
+      }
+    ]
+  },
+  "bar-chart-card": {
+    "title": "Bar chart",
+    "category": "Metrics and charts",
+    "summary": "Compares each month, team or channel with the previous period.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves between bars and shows their values"
+      ],
+      [
+        "Enter or Space",
+        "Selects the bar"
+      ]
+    ],
+    "accessibility": [
+      "Every bar is a button whose name includes its values.",
+      "The previous period can be turned off with a labelled button."
+    ],
+    "related": [
+      "area-chart-card",
+      "stats-overview"
+    ],
+    "examples": [
+      {
+        "id": "comparison",
+        "title": "Against last year",
+        "text": "The button hides the earlier year. The scale stays the same.",
+        "group": "Variants"
+      },
+      {
+        "id": "single",
+        "title": "One period",
+        "text": "Leave out the earlier values, and the legend and button go too.",
+        "group": "Variants"
+      },
+      {
+        "id": "open-a-month",
+        "title": "Open a month",
+        "text": "Pressing a bar tells you which one, so you can show its details.",
+        "group": "In use"
+      },
+      {
+        "id": "short",
+        "title": "Short",
+        "text": "Set the height of the plot.",
+        "group": "Sizes"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "As high as the chart that follows.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "Empty",
+        "text": "Say when the first bar will show.",
+        "group": "States"
+      }
+    ]
+  },
+  "data-table": {
+    "title": "Data table",
+    "category": "Data",
+    "summary": "Search, filter, sort, select and page through records, with actions for one row or many.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through the search, filters, headers, rows and pages"
+      ],
+      [
+        "Enter or Space",
+        "Sorts by the focused header, or selects the row"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Moves within a filter or action menu"
+      ],
+      [
+        "Escape",
+        "Closes the menu"
+      ]
+    ],
+    "accessibility": [
+      "A real table: sorted columns are announced, and every checkbox and menu names its row.",
+      "The number of results and selected rows is announced when it changes."
+    ],
+    "related": [
+      "activity-feed",
+      "team-members"
+    ],
+    "examples": [
+      {
+        "id": "sorting",
+        "title": "Search and sort",
+        "text": "Set a kind per column, and numbers, money and dates format and align themselves.",
+        "group": "Variants"
+      },
+      {
+        "id": "filters",
+        "title": "Filters",
+        "text": "The table keeps its height while rows come and go.",
+        "group": "Variants"
+      },
+      {
+        "id": "row-actions",
+        "title": "Actions for one row",
+        "text": "Kept in a menu that names its row. Actions can be unavailable for some rows.",
+        "group": "Variants"
+      },
+      {
+        "id": "bulk-actions",
+        "title": "Actions for many rows",
+        "text": "They take the place of the summary while rows are selected.",
+        "group": "In use"
+      },
+      {
+        "id": "pages",
+        "title": "Short pages",
+        "text": "Choose how many rows fit. The last page is as high as the others.",
+        "group": "Sizes"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Placeholders in the place of the rows.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "Empty",
+        "text": "Say how the first row gets here.",
+        "group": "States"
+      }
+    ]
+  },
+  "kanban-board": {
+    "title": "Kanban board",
+    "category": "Data",
+    "summary": "Cards you drag between columns, or move with a menu.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to a card's menu"
+      ],
+      [
+        "Enter or Space",
+        "Opens the menu"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Moves between the menu's actions, including the other columns"
+      ]
+    ],
+    "accessibility": [
+      "Everything dragging can do is also in each card's menu.",
+      "Each menu button names its card."
+    ],
+    "related": [
+      "data-table",
+      "activity-feed"
+    ],
+    "examples": [
+      {
+        "id": "sprint",
+        "title": "A sprint",
+        "text": "Drag cards, or use the menu of a card with the keyboard.",
+        "group": "Variants"
+      },
+      {
+        "id": "without-adding",
+        "title": "Without adding",
+        "text": "For boards that another system fills.",
+        "group": "Variants"
+      },
+      {
+        "id": "save-moves",
+        "title": "Save each move",
+        "text": "The event says which card moved, and from where to where.",
+        "group": "In use"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Columns of placeholders.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "Empty",
+        "text": "Say how a board gets its columns.",
+        "group": "States"
+      }
+    ]
+  },
+  "activity-feed": {
+    "title": "Activity feed",
+    "category": "Data",
+    "summary": "Recent events in order, with a filter by type.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the filter, then to Load more"
+      ],
+      [
+        "Arrow keys",
+        "Changes the filter"
+      ]
+    ],
+    "accessibility": [
+      "Events read as full sentences.",
+      "Loading is announced, and decorative icons are hidden."
+    ],
+    "related": [
+      "data-table",
+      "team-members"
+    ],
+    "examples": [
+      {
+        "id": "categories",
+        "title": "With categories",
+        "text": "Filters the list in place. The panel keeps its height.",
+        "group": "Variants"
+      },
+      {
+        "id": "tones",
+        "title": "Without filters",
+        "text": "Each tone has its own icon, so the meaning does not rest on colour.",
+        "group": "Variants"
+      },
+      {
+        "id": "load-more",
+        "title": "Earlier activity",
+        "text": "Add the next page to the list yourself, and hide the button when there is nothing left.",
+        "group": "In use"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Choose how many placeholders to show.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "Empty",
+        "text": "Say what will show up here.",
+        "group": "States"
+      }
+    ]
+  },
+  "date-range-picker": {
+    "title": "Date range picker",
+    "category": "Forms",
+    "summary": "Picks a period from presets or two dates on a calendar.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through the presets, months and days"
+      ],
+      [
+        "Enter or Space",
+        "Picks the focused preset or day"
+      ]
+    ],
+    "accessibility": [
+      "Every day is a button with its full date as its name.",
+      "The chosen range is shown as text and announced."
+    ],
+    "related": [
+      "multi-step-form",
+      "area-chart-card"
+    ],
+    "examples": [
+      {
+        "id": "presets",
+        "title": "Quick choices",
+        "text": "The usual ranges are one press away.",
+        "group": "Variants"
+      },
+      {
+        "id": "own-presets",
+        "title": "Your own choices",
+        "text": "A preset gets today and returns two days, such as your fiscal year.",
+        "group": "Variants"
+      },
+      {
+        "id": "limits",
+        "title": "Limits",
+        "text": "Days before the first and after the last cannot be chosen.",
+        "group": "States"
+      },
+      {
+        "id": "apply",
+        "title": "Load on Apply",
+        "text": "Listen to the button rather than to every press in the calendar.",
+        "group": "In use"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "While you find out which days have data.",
+        "group": "States"
+      }
+    ]
+  },
+  "file-upload": {
+    "title": "File upload",
+    "category": "Forms",
+    "summary": "Drop or choose files, follow each upload and retry the ones that fail.",
+    "keyboard": [
+      [
+        "Enter or Space",
+        "Opens the file chooser"
+      ],
+      [
+        "Tab",
+        "Moves to Retry and Remove for each file"
+      ]
+    ],
+    "accessibility": [
+      "Files that cannot be accepted are announced with the reason.",
+      "Each upload has a named progress bar, and its state is written out."
+    ],
+    "related": [
+      "multi-step-form",
+      "settings-sections"
+    ],
+    "examples": [
+      {
+        "id": "progress",
+        "title": "Every state of a file",
+        "text": "Uploading, waiting, uploaded and failed. You update the list as your upload goes on.",
+        "group": "States"
+      },
+      {
+        "id": "single",
+        "title": "One picture",
+        "text": "Limits the kind, the size and the number. The rules show before people choose.",
+        "group": "Variants"
+      },
+      {
+        "id": "full",
+        "title": "Full",
+        "text": "No more files can be added until one is removed.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "While you fetch the files that are already there.",
+        "group": "States"
+      }
+    ]
+  },
+  "multi-step-form": {
+    "title": "Multi-step form",
+    "category": "Forms",
+    "summary": "A long form in short steps, each checked before the next.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through the steps and fields"
+      ],
+      [
+        "Enter",
+        "Checks the step and continues"
+      ]
+    ],
+    "accessibility": [
+      "The current step is announced, and progress is given as a number.",
+      "Errors are connected to their field and say how to fix it. Space is kept for them, so nothing moves."
+    ],
+    "related": [
+      "settings-sections",
+      "auth-screens"
+    ],
+    "examples": [
+      {
+        "id": "two-steps",
+        "title": "Two steps",
+        "text": "Each step is checked before the next one opens.",
+        "group": "Variants"
+      },
+      {
+        "id": "own-rules",
+        "title": "Your own rules",
+        "text": "A validator returns the text to show, or null when all is well.",
+        "group": "Variants"
+      },
+      {
+        "id": "continue-later",
+        "title": "Continue where people left off",
+        "text": "Bind the step and the values, and save them as they change.",
+        "group": "In use"
+      },
+      {
+        "id": "submitting",
+        "title": "Sending",
+        "text": "Locks the buttons while the server works.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "While you fetch the questions.",
+        "group": "States"
+      }
+    ]
+  },
+  "auth-screens": {
+    "title": "Sign in and sign up",
+    "category": "Account",
+    "summary": "Sign in, create an account or ask for a sign-in link.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through the fields and links"
+      ],
+      [
+        "Enter",
+        "Submits the form"
+      ]
+    ],
+    "accessibility": [
+      "Fields use the browser's autocomplete, so password managers work.",
+      "Errors are announced next to their field, and password strength is written out."
+    ],
+    "related": [
+      "multi-step-form",
+      "settings-sections"
+    ],
+    "examples": [
+      {
+        "id": "sign-in",
+        "title": "Sign in",
+        "text": "The first screen. The links below it change the mode.",
+        "group": "Variants"
+      },
+      {
+        "id": "sign-up",
+        "title": "Create an account",
+        "text": "Asks for a name too.",
+        "group": "Variants"
+      },
+      {
+        "id": "reset",
+        "title": "Reset the password",
+        "text": "Only the email address.",
+        "group": "Variants"
+      },
+      {
+        "id": "providers",
+        "title": "Your own providers",
+        "text": "Offer the accounts your customers have. An empty list hides the buttons.",
+        "group": "Variants"
+      },
+      {
+        "id": "error",
+        "title": "Error",
+        "text": "Say what went wrong and what to do. What was typed stays.",
+        "group": "States"
+      },
+      {
+        "id": "submitting",
+        "title": "Signing in",
+        "text": "Locks the form while you wait for the server.",
+        "group": "States"
+      },
+      {
+        "id": "success",
+        "title": "Confirmation",
+        "text": "For example after a reset email was sent.",
+        "group": "States"
+      }
+    ]
+  },
+  "settings-sections": {
+    "title": "Settings",
+    "category": "Account",
+    "summary": "Profile, team, billing and deletion settings in tabs.",
+    "keyboard": [
+      [
+        "Arrow keys",
+        "Moves between tabs"
+      ],
+      [
+        "Tab",
+        "Moves into the open tab"
+      ],
+      [
+        "Escape",
+        "Closes the delete dialog"
+      ]
+    ],
+    "accessibility": [
+      "Deleting asks for the workspace name in a dialog that keeps focus inside.",
+      "Seats used is announced as a number, not only drawn as a bar."
+    ],
+    "related": [
+      "team-members",
+      "pricing-picker"
+    ],
+    "examples": [
+      {
+        "id": "profile",
+        "title": "Profile",
+        "text": "The event carries the whole edited profile.",
+        "group": "Variants"
+      },
+      {
+        "id": "billing",
+        "title": "Plan and payment",
+        "text": "Open any section first, for example from a link in an email.",
+        "group": "Variants"
+      },
+      {
+        "id": "delete",
+        "title": "Delete a workspace",
+        "text": "Asks for the name first, so nobody does it by accident.",
+        "group": "Variants"
+      },
+      {
+        "id": "saving",
+        "title": "Saving",
+        "text": "Locks the button until the profile is stored.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Placeholders for the form.",
+        "group": "States"
+      }
+    ]
+  },
+  "team-members": {
+    "title": "Team members",
+    "category": "Account",
+    "summary": "Invite people, change their role and remove them.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through the search, filter, roles and menus"
+      ],
+      [
+        "Enter or Space",
+        "Opens a role list or menu"
+      ],
+      [
+        "Escape",
+        "Closes the menu or invite dialog"
+      ]
+    ],
+    "accessibility": [
+      "Every role list and menu names its member.",
+      "Invite errors are announced and say how to fix them."
+    ],
+    "related": [
+      "settings-sections",
+      "data-table"
+    ],
+    "examples": [
+      {
+        "id": "roles",
+        "title": "Roles and status",
+        "text": "The owner cannot be changed. Everyone else has a role and a menu.",
+        "group": "Variants"
+      },
+      {
+        "id": "seats",
+        "title": "With a seat limit",
+        "text": "Shows how many seats are left. No invites go out once they are used up.",
+        "group": "Variants"
+      },
+      {
+        "id": "keep-in-sync",
+        "title": "Store the changes",
+        "text": "You own the list. Update it when your server agrees.",
+        "group": "In use"
+      },
+      {
+        "id": "invite-error",
+        "title": "Invite failed",
+        "text": "Say why. The address stays, so it can be corrected.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Rows of placeholders.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "Empty",
+        "text": "Before the first invite.",
+        "group": "States"
+      }
+    ]
+  },
+  "pricing-picker": {
+    "title": "Pricing plans",
+    "category": "Account",
+    "summary": "Plans side by side, billed monthly or yearly.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the billing period, then to each plan"
+      ],
+      [
+        "Arrow keys",
+        "Changes the billing period"
+      ],
+      [
+        "Enter or Space",
+        "Chooses the plan"
+      ]
+    ],
+    "accessibility": [
+      "Each plan is a heading with a list of features.",
+      "The chosen plan is announced as pressed."
+    ],
+    "related": [
+      "settings-sections",
+      "stats-overview"
+    ],
+    "examples": [
+      {
+        "id": "three-plans",
+        "title": "Three plans",
+        "text": "The prices change in place when people switch to yearly.",
+        "group": "Variants"
+      },
+      {
+        "id": "two-plans",
+        "title": "Two plans, one price",
+        "text": "Without the switch, when you only bill monthly.",
+        "group": "Variants"
+      },
+      {
+        "id": "currency",
+        "title": "Another currency",
+        "text": "Pass a currency and a locale. Prices follow the rules of that language.",
+        "group": "Variants"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Keeps the room of three plans.",
+        "group": "States"
+      },
+      {
+        "id": "empty",
+        "title": "No plans",
+        "text": "For a region where you do not sell yet.",
+        "group": "States"
+      }
+    ]
+  },
+  "sidebar-nav": {
+    "title": "Sidebar",
+    "category": "Navigation",
+    "summary": "App navigation that collapses to icons, and becomes a drawer on phones.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through the links"
+      ],
+      [
+        "Enter or Space",
+        "Opens the page, or shows its sub-pages"
+      ],
+      [
+        "Escape",
+        "Closes the drawer on phones"
+      ]
+    ],
+    "accessibility": [
+      "The current page is announced, and groups say whether they are open.",
+      "Collapsed links keep their names and show a tooltip."
+    ],
+    "related": [
+      "top-bar",
+      "stats-overview"
+    ],
+    "examples": [
+      {
+        "id": "groups",
+        "title": "Groups, counts and sub-pages",
+        "text": "Groups have a heading. A page with sub-pages opens in place.",
+        "group": "Variants"
+      },
+      {
+        "id": "flush",
+        "title": "Joined to the edge",
+        "text": "One dividing line instead of a card, for an app that fills the window.",
+        "group": "Variants"
+      },
+      {
+        "id": "collapsed",
+        "title": "Collapsed",
+        "text": "Only icons, with the name in a tooltip. Bind the state to remember it.",
+        "group": "Sizes"
+      },
+      {
+        "id": "plain",
+        "title": "One list",
+        "text": "Without headings, footer or collapse button, for a small app.",
+        "group": "Variants"
+      },
+      {
+        "id": "unavailable",
+        "title": "Unavailable page",
+        "text": "Keeps its place in the list, and cannot be opened.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "While you find out what this person may open.",
+        "group": "States"
+      }
+    ]
+  },
+  "top-bar": {
+    "title": "Top bar",
+    "category": "Navigation",
+    "summary": "Breadcrumbs, a command palette, notifications and the account menu.",
+    "keyboard": [
+      [
+        "Ctrl + K or ⌘ K",
+        "Opens the command palette"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Moves between commands"
+      ],
+      [
+        "Enter",
+        "Runs the command"
+      ],
+      [
+        "Escape",
+        "Closes the palette or menu"
+      ]
+    ],
+    "accessibility": [
+      "The number of unread notifications is part of the button's name.",
+      "Unread messages are marked with words as well as a dot."
+    ],
+    "related": [
+      "sidebar-nav",
+      "activity-feed"
+    ],
+    "examples": [
+      {
+        "id": "complete",
+        "title": "Everything",
+        "text": "Path, search, notifications and account.",
+        "group": "Variants"
+      },
+      {
+        "id": "without-menu-button",
+        "title": "Without the menu button",
+        "text": "For apps without a sidebar.",
+        "group": "Variants"
+      },
+      {
+        "id": "flush",
+        "title": "Joined to the edge",
+        "text": "One dividing line instead of a card, for an app that fills the window.",
+        "group": "Variants"
+      },
+      {
+        "id": "no-notifications",
+        "title": "No notifications",
+        "text": "The list says so, and the dot is gone.",
+        "group": "States"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Before you know who is signed in.",
+        "group": "States"
+      }
+    ]
+  },
+  "empty-states": {
+    "title": "Empty states",
+    "category": "Feedback",
+    "summary": "What to show when there is nothing yet, nothing found or something failed.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the action"
+      ],
+      [
+        "Enter or Space",
+        "Runs the action"
+      ]
+    ],
+    "accessibility": [
+      "The icon is hidden, because the heading and text say the same.",
+      "Each state offers a next step."
+    ],
+    "related": [
+      "data-table",
+      "activity-feed"
+    ],
+    "examples": [
+      {
+        "id": "no-data",
+        "title": "Nothing here yet",
+        "text": "Offer the first step.",
+        "group": "Variants"
+      },
+      {
+        "id": "no-results",
+        "title": "No results",
+        "text": "Offer a way back to the full list.",
+        "group": "Variants"
+      },
+      {
+        "id": "no-access",
+        "title": "No access",
+        "text": "Say who can help.",
+        "group": "Variants"
+      },
+      {
+        "id": "error",
+        "title": "Something failed",
+        "text": "Say what failed, and let people try again.",
+        "group": "States"
+      },
+      {
+        "id": "offline",
+        "title": "Offline",
+        "text": "Changes on its own once the connection is back.",
+        "group": "States"
+      },
+      {
+        "id": "compact",
+        "title": "Compact",
+        "text": "For cards, menus and side panels.",
+        "group": "Sizes"
+      }
+    ]
+  }
 }

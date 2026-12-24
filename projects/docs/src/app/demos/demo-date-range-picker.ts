@@ -1,197 +1,200 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { HlmBadgeImports, HlmButtonImports, HlmCardImports, HlmSkeletonImports } from '@arc-ng/ui';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, model, output, signal } from '@angular/core';
+import { HlmButtonImports, HlmCardImports, HlmSkeletonImports } from '@arc-ng/ui';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 
-interface DemoQuickRange {
+export interface DateRangeValue {
+  readonly start: Date | null;
+  readonly end: Date | null;
+}
+export interface DateRangePreset {
   readonly id: string;
   readonly label: string;
-  readonly startDay: number;
-  readonly endDay: number;
+  readonly resolve: (today: Date) => DateRangeValue;
 }
 
-const DEMO_QUICK_RANGES: readonly DemoQuickRange[] = [
-  { id: '7d', label: 'Last 7 days', startDay: 15, endDay: 21 },
-  { id: '14d', label: 'Last 14 days', startDay: 8, endDay: 21 },
-  { id: 'month', label: 'Full month', startDay: 1, endDay: 31 },
+/** The demo always pretends it is this day, so the server and the browser draw the same month. */
+const DEMO_TODAY = new Date(2026, 11, 21);
+const shift = (from: Date, days: number) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+const DEMO_PRESETS: readonly DateRangePreset[] = [
+  { id: '7', label: 'Last 7 days', resolve: (today) => ({ start: shift(today, -6), end: today }) },
+  { id: '14', label: 'Last 14 days', resolve: (today) => ({ start: shift(today, -13), end: today }) },
+  {
+    id: 'month',
+    label: 'Full month',
+    resolve: (today) => ({ start: new Date(today.getFullYear(), today.getMonth(), 1), end: new Date(today.getFullYear(), today.getMonth() + 1, 0) }),
+  },
 ];
-
-// December 2026 starts on Tuesday (offset = 2 leading blanks for Sun..Sat grid)
-const LEADING_BLANKS = [0, 1] as const;
-const MONTH_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
-const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
+const short = (date: Date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 /**
- * Independently authored demo-only interactive preview for the `date-range-picker` docs page.
+ * Independently authored demo-only preview for the `date-range-picker` docs page and templates.
  * Isolated from the private Pro `ArcDateRangePicker` implementation.
  */
 @Component({
   selector: 'app-demo-date-range-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmBadgeImports, HlmButtonImports, HlmCardImports, HlmSkeletonImports],
+  imports: [HlmButtonImports, HlmCardImports, HlmSkeletonImports, NgIcon],
+  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
   host: { class: 'block min-w-0' },
   template: `
-    <section hlmCard class="max-w-xl">
-      <div hlmCardHeader class="gap-2 sm:flex sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 hlmCardTitle>Reporting window</h2>
-          <p hlmCardDescription>
-            Choose a quick window or select start and end dates in December 2026.
-          </p>
-        </div>
+    <section hlmCard>
+      <div hlmCardHeader>
+        <h2 hlmCardTitle class="text-sm font-semibold">{{ title() }}</h2>
+        @if (description()) {
+          <p hlmCardDescription>{{ description() }}</p>
+        }
       </div>
-
       <div hlmCardContent class="flex flex-col gap-4">
         @if (loading()) {
-          <div class="grid gap-3" aria-busy="true" aria-label="Loading calendar preview">
-            <div class="flex gap-2">
-              <hlm-skeleton class="h-7 w-24 rounded-md" />
-              <hlm-skeleton class="h-7 w-24 rounded-md" />
-              <hlm-skeleton class="h-7 w-24 rounded-md" />
+          <div class="grid gap-4" aria-busy="true" aria-label="Loading the calendar">
+            <div class="flex gap-1.5">
+              <hlm-skeleton class="h-7 w-24" />
+              <hlm-skeleton class="h-7 w-24" />
+              <hlm-skeleton class="h-7 w-24" />
             </div>
-            <hlm-skeleton class="h-52 w-full" />
+            <hlm-skeleton class="h-80 w-full" />
           </div>
         } @else {
-          <!-- Presets -->
-          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Quick date windows">
-            @for (preset of quickRanges; track preset.id) {
-              <button
-                hlmBtn
-                type="button"
-                size="xs"
-                [variant]="isPresetActive(preset) ? 'secondary' : 'outline'"
-                (click)="selectQuickRange(preset)"
-              >
-                {{ preset.label }}
-              </button>
-            }
-          </div>
-
-          <!-- Month Grid -->
-          <div class="rounded-md border p-3">
-            <div class="mb-3 flex items-center justify-between">
-              <span class="text-sm font-semibold text-foreground">December 2026</span>
-              <span class="text-sm text-muted-foreground">{{ summaryLabel() }}</span>
-            </div>
-
-            <div class="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
-              @for (wd of weekdays; track wd) {
-                <span class="py-1 font-medium">{{ wd }}</span>
-              }
-              @for (blank of leadingBlanks; track blank) {
-                <span aria-hidden="true"></span>
-              }
-              @for (day of days; track day) {
-                <button
-                  type="button"
-                  (click)="pickDay(day)"
-                  [attr.aria-pressed]="isBoundary(day)"
-                  [attr.aria-label]="'December ' + day + ', 2026'"
-                  class="grid h-8 place-items-center rounded-md text-sm tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  [class.bg-primary]="isBoundary(day)"
-                  [class.text-primary-foreground]="isBoundary(day)"
-                  [class.bg-accent]="!isBoundary(day) && isBetween(day)"
-                  [class.text-accent-foreground]="!isBoundary(day) && isBetween(day)"
-                  [class.hover:bg-muted]="!isBoundary(day) && !isBetween(day)"
-                >
-                  {{ day }}
+          @if (presets().length) {
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Quick choices">
+              @for (preset of presets(); track preset.id) {
+                <button hlmBtn type="button" size="xs" [variant]="matches(preset) ? 'secondary' : 'outline'" [attr.aria-pressed]="matches(preset)" (click)="choose(preset)">
+                  {{ preset.label }}
                 </button>
               }
             </div>
+          }
+          <div class="rounded-lg border border-border p-3">
+            <div class="mb-3 flex items-center justify-between">
+              <button hlmBtn type="button" variant="ghost" size="icon-sm" aria-label="Previous month" (click)="turn(-1)">
+                <ng-icon name="lucideChevronLeft" class="rtl:rotate-180" aria-hidden="true" />
+              </button>
+              <h3 class="text-sm font-semibold" aria-live="polite">{{ heading() }}</h3>
+              <button hlmBtn type="button" variant="ghost" size="icon-sm" aria-label="Next month" (click)="turn(1)">
+                <ng-icon name="lucideChevronRight" class="rtl:rotate-180" aria-hidden="true" />
+              </button>
+            </div>
+            <!-- Always six weeks, so the card keeps its height from month to month. -->
+            <div class="grid h-66 auto-rows-9 grid-cols-7 gap-y-0.5 text-center text-sm">
+              @for (day of ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']; track day) {
+                <span class="py-2 text-xs text-muted-foreground">{{ day }}</span>
+              }
+              @for (cell of cells(); track cell.key) {
+                @if (cell.date) {
+                  <button
+                    type="button"
+                    class="cursor-pointer tabular-nums transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:text-muted-foreground disabled:opacity-50"
+                    [class]="look(cell.date)"
+                    [disabled]="outside(cell.date)"
+                    [attr.aria-label]="cell.name"
+                    [attr.aria-pressed]="isEdge(cell.date)"
+                    (click)="press(cell.date)"
+                  >
+                    {{ cell.date.getDate() }}
+                  </button>
+                } @else {
+                  <span aria-hidden="true"></span>
+                }
+              }
+            </div>
           </div>
-
-          <!-- Footer -->
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-sm text-muted-foreground" aria-live="polite">
-              {{ appliedBanner() || 'Click any two days to adjust the window.' }}
-            </p>
-            <div class="flex items-center gap-2">
-              <button hlmBtn type="button" variant="ghost" size="xs" (click)="clearSelection()">
-                Clear
-              </button>
-              <button
-                hlmBtn
-                type="button"
-                size="xs"
-                [disabled]="startDay() === null"
-                (click)="confirmSelection()"
-              >
-                Apply dates
-              </button>
+            <p class="text-sm text-muted-foreground" aria-live="polite">{{ applied() ? 'Applied: ' : '' }}{{ summary() }}</p>
+            <div class="flex gap-2">
+              <button hlmBtn type="button" variant="ghost" size="sm" (click)="set({ start: null, end: null })">Clear</button>
+              <button hlmBtn type="button" size="sm" [disabled]="!range().start" (click)="confirm()">Apply dates</button>
             </div>
           </div>
         }
       </div>
     </section>
-    <!-- Only for this demo, so outside the card. -->
-    <div class="mt-3 flex flex-wrap gap-2" data-demo-only>
-      <button hlmBtn type="button" variant="outline" size="sm" (click)="loading.set(!loading())">
-        {{ loading() ? 'Show calendar' : 'Show loading state' }}
-      </button>
-    </div>
   `,
 })
 export class DemoDateRangePicker {
-  protected readonly quickRanges = DEMO_QUICK_RANGES;
-  protected readonly weekdays = WEEKDAYS;
-  protected readonly leadingBlanks = LEADING_BLANKS;
-  protected readonly days = MONTH_DAYS;
+  /** Card heading. */
+  readonly title = input('Reporting window');
+  /** Supporting text under the heading. */
+  readonly description = input<string>();
+  /** Quick choices above the calendar. */
+  readonly presets = input(DEMO_PRESETS);
+  /** First day that can be chosen. */
+  readonly minDate = input<Date>();
+  /** Last day that can be chosen. */
+  readonly maxDate = input<Date>();
+  /** Placeholder instead of the calendar. */
+  readonly loading = input(false);
+  /** Chosen days. */
+  readonly range = model<DateRangeValue>({ start: new Date(2026, 11, 15), end: DEMO_TODAY });
 
-  protected readonly startDay = signal<number | null>(15);
-  protected readonly endDay = signal<number | null>(21);
-  protected readonly loading = signal(false);
-  protected readonly appliedBanner = signal('');
+  /** Emits when Apply is pressed. */
+  readonly rangeApply = output<DateRangeValue>();
 
-  protected readonly summaryLabel = computed(() => {
-    const s = this.startDay();
-    const e = this.endDay();
-    if (s === null) return 'No dates selected';
-    if (e === null || e === s) return `Dec ${s} (1 day)`;
-    return `Dec ${s} – Dec ${e} (${e - s + 1} days)`;
+  protected readonly applied = signal(false);
+  private readonly month = linkedSignal(() => {
+    const day = this.range().end ?? this.range().start ?? DEMO_TODAY;
+    return new Date(day.getFullYear(), day.getMonth(), 1);
   });
 
-  protected selectQuickRange(preset: DemoQuickRange): void {
-    this.startDay.set(preset.startDay);
-    this.endDay.set(preset.endDay);
-    this.appliedBanner.set('');
+  protected readonly heading = computed(() => this.month().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
+  protected readonly cells = computed(() => {
+    const first = this.month();
+    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return Array.from({ length: first.getDay() + last }, (_, i) => {
+      const date = i < first.getDay() ? null : shift(first, i - first.getDay());
+      return { key: i, date, name: date?.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) };
+    });
+  });
+  protected readonly summary = computed(() => {
+    const { start, end } = this.range();
+    if (!start) return 'No dates selected';
+    if (!end || +end === +start) return `${short(start)} (1 day)`;
+    return `${short(start)} – ${short(end)} (${Math.round((+end - +start) / 86_400_000) + 1} days)`;
+  });
+
+  protected set(range: DateRangeValue): void {
+    this.applied.set(false);
+    this.range.set(range);
   }
 
-  protected isPresetActive(preset: DemoQuickRange): boolean {
-    return this.startDay() === preset.startDay && this.endDay() === preset.endDay;
+  protected choose(preset: DateRangePreset): void {
+    this.set(preset.resolve(DEMO_TODAY));
   }
 
-  protected pickDay(day: number): void {
-    const s = this.startDay();
-    const e = this.endDay();
-    this.appliedBanner.set('');
-    if (s === null || (s !== null && e !== null)) {
-      this.startDay.set(day);
-      this.endDay.set(null);
-      return;
-    }
-    if (day < s) {
-      this.startDay.set(day);
-      this.endDay.set(s);
-    } else {
-      this.endDay.set(day);
-    }
+  protected matches(preset: DateRangePreset): boolean {
+    const wanted = preset.resolve(DEMO_TODAY);
+    return Number(wanted.start) === Number(this.range().start) && Number(wanted.end) === Number(this.range().end);
   }
 
-  protected isBoundary(day: number): boolean {
-    return this.startDay() === day || this.endDay() === day;
+  protected turn(by: number): void {
+    this.month.update((month) => new Date(month.getFullYear(), month.getMonth() + by, 1));
   }
 
-  protected isBetween(day: number): boolean {
-    const s = this.startDay();
-    const e = this.endDay();
-    return s !== null && e !== null && day > s && day < e;
+  protected press(day: Date): void {
+    const { start, end } = this.range();
+    const month = this.month();
+    if (!start || end) this.set({ start: day, end: null });
+    else this.set(day < start ? { start: day, end: start } : { start, end: day });
+    this.month.set(month);
   }
 
-  protected clearSelection(): void {
-    this.startDay.set(null);
-    this.endDay.set(null);
-    this.appliedBanner.set('Selection cleared.');
+  protected outside(day: Date): boolean {
+    return (!!this.minDate() && day < this.minDate()!) || (!!this.maxDate() && day > this.maxDate()!);
   }
 
-  protected confirmSelection(): void {
-    this.appliedBanner.set(`Applied: ${this.summaryLabel()}`);
+  protected isEdge(day: Date): boolean {
+    return +day === Number(this.range().start) || +day === Number(this.range().end);
+  }
+
+  protected look(day: Date): string {
+    const { start, end } = this.range();
+    if (this.isEdge(day)) return 'rounded-md bg-primary text-primary-foreground';
+    if (start && end && day > start && day < end) return 'bg-accent';
+    return 'rounded-md enabled:hover:bg-muted';
+  }
+
+  protected confirm(): void {
+    this.applied.set(true);
+    this.rangeApply.emit(this.range());
   }
 }

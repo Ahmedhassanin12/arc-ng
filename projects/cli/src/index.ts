@@ -50,6 +50,8 @@ interface TokensRegistry {
   readonly spartanPresetImport: string;
   readonly tokensCss: string;
   readonly fullTokensCss: string;
+  /** Optional page styles. Missing in registries made before tokens and page styles were split. */
+  readonly baseCss?: string;
 }
 
 interface RegistryIndex {
@@ -81,7 +83,7 @@ const defaultConfig = (sourceRoot = 'src'): ArcConfig => ({
 });
 
 /** Flags that never take a value, so `add --overwrite <block>` parses correctly. */
-const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['overwrite', 'skip-install', 'dry-run', 'help', 'version']);
+const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['overwrite', 'base', 'skip-install', 'dry-run', 'help', 'version']);
 const VALUE_FLAGS: ReadonlySet<string> = new Set(['cwd', 'registry', 'private-registry', 'key', 'project']);
 
 function toPosix(p: string): string {
@@ -339,6 +341,10 @@ function withSpartanPreset(css: string, tokens: TokensRegistry): string {
   return css.includes(tokens.spartanPresetImport) ? css : `${tokens.spartanPresetImport}\n\n${css}`;
 }
 
+/** Optional page styles, kept beside the tokens file. */
+const baseStylesPath = (cwd: string, config: ArcConfig): string =>
+  join(cwd, dirname(config.tokensFile), 'arc-base.css');
+
 async function cmdInit(
   cwd: string,
   registryDir: string,
@@ -369,10 +375,16 @@ async function cmdInit(
     console.log('Created .postcssrc.json');
   }
 
+  // Page styles change every element, so an app that already has styles only gets them on request.
+  const targetBase = baseStylesPath(cwd, config);
+  const wantsBase = flags['base'] === true || styles.unstyled || existsSync(targetBase);
+
   // Tokens file
   const targetTokens = join(cwd, config.tokensFile);
   const installer = new FileInstaller(cwd, flags['overwrite'] ? OVERWRITE_ALL : KEEP_EXISTING);
   const tokensResult = installer.write(targetTokens, tokensContent(targetTokens, tokens));
+  const baseCss = wantsBase ? tokens.baseCss : undefined;
+  if (baseCss) installer.write(targetBase, baseCss);
   installer.saveLock();
   console.log(
     tokensResult === 'created' || tokensResult === 'updated' || tokensResult === 'unchanged'
@@ -382,8 +394,14 @@ async function cmdInit(
 
   // Wire the stylesheet the app loads
   const stylesPath = join(cwd, styles.stylesheet);
-  addStyleImports(stylesPath, rewriteRelativeImport(stylesPath, targetTokens));
+  addStyleImports(stylesPath, [
+    rewriteRelativeImport(stylesPath, targetTokens),
+    ...(baseCss ? [rewriteRelativeImport(stylesPath, targetBase)] : []),
+  ]);
   console.log(`Added Tailwind v4 and the Arc-NG tokens to ${styles.stylesheet}.`);
+  if (tokens.baseCss && !wantsBase) {
+    console.log('Your page styles were left as they are. For the Arc-NG background, text colour and fonts, run "arc-ng init --base".');
+  }
   const registered = styles.register?.();
   if (registered === 'registered') console.log(`Added ${styles.stylesheet} to the styles in angular.json.`);
 
@@ -744,12 +762,17 @@ async function cmdUpdate(
   const installer = new FileInstaller(cwd, replaceable, dryRun);
   installFiles(installer, cwd, config, blocks, uiEntries);
 
+  let movedPageStyles = false;
   const tokensPath = join(cwd, config.tokensFile);
   if (existsSync(tokensPath)) {
     const tokens = JSON.parse(
       readFileSync(join(registries.publicDir, 'tokens.json'), 'utf8'),
     ) as TokensRegistry;
-    installer.write(tokensPath, tokensContent(tokensPath, tokens, npmDeps.has('@spartan-ng/brain')));
+    const hadPageStyles = /@layer base\s*\{/.test(readFileSync(tokensPath, 'utf8'));
+    const status = installer.write(tokensPath, tokensContent(tokensPath, tokens, npmDeps.has('@spartan-ng/brain')));
+    const basePath = baseStylesPath(cwd, config);
+    if (tokens.baseCss && existsSync(basePath)) installer.write(basePath, tokens.baseCss);
+    else if (tokens.baseCss && hadPageStyles && status === 'updated') movedPageStyles = true;
   }
 
   if (installer.results.length === 0 && skipped.length === 0) {
@@ -774,6 +797,9 @@ async function cmdUpdate(
   if (conflicts.length > 0) {
     console.log('\nTo take the new version of one file, delete it and run "arc-ng update" again.');
     console.log('To replace all files listed above, pass --overwrite. Your edits in them will be lost.');
+  }
+  if (movedPageStyles) {
+    console.log('\nThe tokens file no longer styles your page background, text and fonts. To keep them, run "arc-ng init --base".');
   }
   printFiles('Skipped blocks:', '!', skipped);
   printUnsupported(npmPlan);
@@ -825,6 +851,7 @@ async function dispatch(argv: readonly string[]): Promise<number> {
     console.log('');
     console.log('Options:');
     console.log('  --project <name>             Application to set up, if the workspace has several (init)');
+    console.log('  --base                       Add page styles too: background, text colour and fonts (init)');
     console.log('  --overwrite                  Replace existing files that differ (init, add, update)');
     console.log('  --dry-run                    Show what would change without writing (add, update)');
     console.log('  --skip-install               Do not run npm install (init, add, update)');

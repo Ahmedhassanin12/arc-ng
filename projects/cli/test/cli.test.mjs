@@ -1,6 +1,7 @@
 // Runs against build output: `npm run build` first.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   appendFileSync,
   chmodSync,
@@ -120,6 +121,8 @@ test('add installs a single component with what it needs, and list shows it', (t
 });
 
 const IMPORTS = '@import "tailwindcss";\n@import "./arc-tokens.css";\n';
+const BASE_IMPORT = '@import "./arc-base.css";\n';
+const BASE = 'src/arc-base.css';
 
 test('init sets up the stylesheet the app loads, once', (t) => {
   const app = createApp(t);
@@ -127,6 +130,36 @@ test('init sets up the stylesheet the app loads, once', (t) => {
   app.run('init');
   app.run('init');
   assert.equal(app.read('src/styles.css'), IMPORTS + 'body { margin: 0; }\n');
+});
+
+test('init adds page styles only to an app that has none, or on request', (t) => {
+  const fresh = createApp(t);
+  fresh.write('src/styles.css', '/* You can add global styles to this file */\n');
+  fresh.run('init');
+  fresh.run('init');
+  assert.equal(fresh.read('src/styles.css').split(BASE_IMPORT).length, 2);
+  assert.match(fresh.read(BASE), /body \{/);
+
+  const styled = createApp(t);
+  styled.write('src/styles.css', 'body { margin: 0; }\n');
+  assert.match(styled.run('init'), /init --base/);
+  assert.ok(!styled.has(BASE));
+  styled.run('init', '--base');
+  assert.equal(styled.read('src/styles.css'), IMPORTS + BASE_IMPORT + 'body { margin: 0; }\n');
+});
+
+test('update says when page styles have left the tokens file', (t) => {
+  const app = createApp(t);
+  app.write('src/styles.css', 'body { margin: 0; }\n');
+  app.run('init');
+  const old = '@layer base { body { color: red; } }\n';
+  app.write(TOKENS, old);
+  const lock = JSON.parse(app.read(LOCK));
+  lock.files[TOKENS] = createHash('sha256').update(old).digest('hex');
+  app.write(LOCK, JSON.stringify(lock));
+  assert.match(app.run('update'), /init --base/);
+  app.run('init', '--base');
+  assert.doesNotMatch(app.run('update'), /init --base/);
 });
 
 test('init keeps an existing Tailwind import and puts the tokens after it', (t) => {
@@ -177,7 +210,7 @@ test('init asks which application to set up, and installs into it', (t) => {
 
   app.run('init', '--project=admin');
   app.run('add', 'badge');
-  assert.equal(app.read('apps/admin/src/styles.css'), IMPORTS);
+  assert.equal(app.read('apps/admin/src/styles.css'), IMPORTS + BASE_IMPORT);
   assert.ok(app.has('apps/admin/src/app/ui/helm/badge/src/index.ts'));
 });
 

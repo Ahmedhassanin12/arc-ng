@@ -97,7 +97,7 @@ let nextId = 0;
   host: { class: '@container block min-w-0' },
   template: `
     <form
-      class="rounded-xl border bg-card text-card-foreground transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring"
+      class="rounded-xl border border-border bg-card text-card-foreground transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring"
       [class.border-input]="!dragging()"
       [class.border-primary]="dragging()"
       [class.bg-muted]="dragging()"
@@ -109,9 +109,9 @@ let nextId = 0;
       @if (attachments().length > 0) {
         <ul class="flex flex-wrap gap-2 px-3 pt-3" aria-label="Attached files">
           @for (file of attachments(); track file.id) {
-            <li class="flex max-w-full min-w-0 items-center gap-3 rounded-lg border p-2 text-sm/5">
+            <li class="flex max-w-full min-w-0 items-center gap-3 rounded-lg border border-border p-2 text-sm/5">
               <span class="grid size-9 shrink-0 place-items-center rounded-md bg-muted" aria-hidden="true">
-                <ng-icon name="lucideFile" class="size-4 text-muted-foreground" />
+                <ng-icon name="lucideFile" class="icon-4 icon-muted-foreground" />
               </span>
               <span class="grid min-w-0">
                 <span class="truncate font-medium">{{ file.name }}</span>
@@ -170,7 +170,7 @@ let nextId = 0;
             [disabled]="disabled()"
             (click)="picker.click()"
           >
-            <ng-icon name="lucidePlus" class="text-xl" aria-hidden="true" />
+            <ng-icon name="lucidePlus" class="icon-5" aria-hidden="true" />
           </button>
         }
         @for (tool of tools(); track tool.id) {
@@ -181,7 +181,7 @@ let nextId = 0;
             variant="ghost"
             size="sm"
             type="button"
-            class="rounded-full border font-normal pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+            class="rounded-full border border-border font-normal pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             [class]="on ? 'border-input bg-accent text-foreground' : 'border-transparent text-muted-foreground'"
             [disabled]="disabled()"
             [attr.aria-pressed]="on"
@@ -245,12 +245,12 @@ let nextId = 0;
           <span class="relative grid size-4 place-items-center" aria-hidden="true">
             <ng-icon
               name="lucideArrowUp"
-              class="absolute transition-[opacity,scale] duration-(--duration-base) ease-out"
+              class="absolute transition-[opacity,scale] duration-(--duration-base) ease-standard"
               [class]="streaming() ? 'scale-50 opacity-0' : ''"
             />
             <ng-icon
               name="lucideSquare"
-              class="absolute transition-[opacity,scale] duration-(--duration-base) ease-out [&_svg]:fill-current"
+              class="absolute transition-[opacity,scale] duration-(--duration-base) ease-standard [&_svg]:fill-current"
               [class]="streaming() ? '' : 'scale-50 opacity-0'"
             />
           </span>
@@ -266,7 +266,7 @@ let nextId = 0;
       aria-live="polite"
     >
       @if (problem(); as message) {
-        <ng-icon name="lucideCircleAlert" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <ng-icon name="lucideCircleAlert" class="mt-0.5 icon-4 shrink-0" aria-hidden="true" />
         {{ message }}
       } @else {
         {{ hint() }}

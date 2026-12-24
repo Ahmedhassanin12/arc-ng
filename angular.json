@@ -21,7 +21,7 @@
             "outputPath": "dist/ui",
             "assets": [
               {
-                "glob": "tokens.css",
+                "glob": "{tokens,base}.css",
                 "input": "projects/ui/src/styles",
                 "output": ""
               },

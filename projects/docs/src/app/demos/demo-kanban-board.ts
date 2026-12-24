@@ -1,5 +1,5 @@
 import { CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model, output, signal } from '@angular/core';
 import {
   HlmAvatarImports,
   HlmBadgeImports,
@@ -10,53 +10,59 @@ import {
   HlmSkeletonImports,
 } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCalendar, lucideEllipsis, lucideGripVertical, lucidePlus } from '@ng-icons/lucide';
+import { lucideCalendar, lucideChevronUp, lucideEllipsis, lucideGripVertical, lucidePlus, lucideTriangleAlert } from '@ng-icons/lucide';
 
-interface DemoBoardTask {
+export interface KanbanCard {
   readonly id: string;
   readonly title: string;
-  readonly tag: string;
+  readonly description?: string;
+  readonly priority: 'low' | 'medium' | 'high' | 'urgent';
+  readonly tags?: readonly string[];
   readonly due?: string;
-  readonly late?: boolean;
-  readonly initials: string;
+  readonly assigneeInitials?: string;
+}
+export interface KanbanColumn {
+  readonly id: string;
+  readonly title: string;
+  readonly cards: readonly KanbanCard[];
+}
+export interface KanbanMoveEvent {
+  readonly card: KanbanCard;
+  readonly fromColumnId: string;
+  readonly toColumnId: string;
+  readonly toIndex: number;
 }
 
-interface DemoBoardLane {
-  readonly id: 'backlog' | 'progress' | 'done';
-  readonly label: string;
-  readonly tasks: readonly DemoBoardTask[];
-}
-
-const INITIAL_LANES: readonly DemoBoardLane[] = [
+const DEMO_LANES: readonly KanbanColumn[] = [
   {
     id: 'backlog',
-    label: 'Backlog',
-    tasks: [
-      { id: 't-1', title: 'Add webhook retries', tag: 'API', due: '12 Jan', initials: 'LC' },
-      { id: 't-2', title: 'Shorten the welcome checklist', tag: 'Onboarding', initials: 'HB' },
-      { id: 't-3', title: 'Let admins export the audit log', tag: 'Security', due: '20 Jan', initials: 'DK' },
+    title: 'Backlog',
+    cards: [
+      { id: 't-1', title: 'Add webhook retries', priority: 'medium', tags: ['API'], due: '12 Jan', assigneeInitials: 'LC' },
+      { id: 't-2', title: 'Shorten the welcome checklist', priority: 'low', tags: ['Onboarding'], assigneeInitials: 'HB' },
+      { id: 't-3', title: 'Let admins export the audit log', priority: 'medium', tags: ['Security'], due: '20 Jan', assigneeInitials: 'DK' },
     ],
   },
   {
     id: 'progress',
-    label: 'In progress',
-    tasks: [
-      { id: 't-4', title: 'Stream large CSV exports', tag: 'Billing', due: 'Overdue', late: true, initials: 'MP' },
-      { id: 't-5', title: 'Invite people by link', tag: 'Teams', due: '8 Jan', initials: 'LC' },
+    title: 'In progress',
+    cards: [
+      { id: 't-4', title: 'Stream large CSV exports', priority: 'urgent', tags: ['Billing'], assigneeInitials: 'MP' },
+      { id: 't-5', title: 'Invite people by link', priority: 'medium', tags: ['Teams'], due: '8 Jan', assigneeInitials: 'LC' },
     ],
   },
   {
     id: 'done',
-    label: 'Done',
-    tasks: [
-      { id: 't-6', title: 'Dark mode for email reports', tag: 'Reports', initials: 'HB' },
-      { id: 't-7', title: 'Faster customer search', tag: 'Search', initials: 'DK' },
+    title: 'Done',
+    cards: [
+      { id: 't-6', title: 'Dark mode for email reports', priority: 'low', tags: ['Reports'], assigneeInitials: 'HB' },
+      { id: 't-7', title: 'Faster customer search', priority: 'low', tags: ['Search'], assigneeInitials: 'DK' },
     ],
   },
 ];
 
 /**
- * Independently authored demo-only interactive preview for the `kanban-board` docs page.
+ * Independently authored demo-only interactive preview for the `kanban-board` docs page and templates.
  * Isolated from the private Pro `ArcKanbanBoard` implementation.
  */
 @Component({
@@ -76,7 +82,7 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
     HlmSkeletonImports,
     NgIcon,
   ],
-  providers: [provideIcons({ lucideCalendar, lucideEllipsis, lucideGripVertical, lucidePlus })],
+  providers: [provideIcons({ lucideCalendar, lucideChevronUp, lucideEllipsis, lucideGripVertical, lucidePlus, lucideTriangleAlert })],
   host: { class: 'block min-w-0' },
   styles: `
     /* The CDK resets these on the element that follows the pointer. */
@@ -91,7 +97,7 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
     }
     .cdk-drag-animating,
     .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
-      transition: transform var(--duration-base) ease-out;
+      transition: transform var(--duration-base) var(--ease-standard);
     }
     .cdk-drop-list-dragging [data-actions] {
       pointer-events: none;
@@ -105,30 +111,33 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
   template: `
     <section hlmCard>
       <div hlmCardHeader>
-        <h2 hlmCardTitle>Product roadmap</h2>
-        <p hlmCardDescription>Drag a card to another column, or change the order inside one.</p>
+        <h2 hlmCardTitle class="text-sm font-semibold">{{ title() }}</h2>
+        @if (description()) {
+          <p hlmCardDescription>{{ description() }}</p>
+        }
       </div>
 
       <div hlmCardContent class="flex flex-col gap-4">
+        @if (allowAdd() && !loading() && columns().length) {
         <form class="flex gap-2" (submit)="addTask($event)">
-          <label for="demo-kb-input" class="sr-only">New backlog task</label>
           <input
-            id="demo-kb-input"
             hlmInput
             type="text"
-            placeholder="Add a task to Backlog"
+            [attr.aria-label]="'New card in ' + columns()[0].title"
+            [placeholder]="'Add a card to ' + columns()[0].title"
             class="flex-1"
             [value]="draftTitle()"
             (input)="onDraftChange($event)"
           />
           <button hlmBtn variant="outline" type="submit" [disabled]="!draftTitle().trim()">
             <ng-icon name="lucidePlus" aria-hidden="true" />
-            Add task
+            Add card
           </button>
         </form>
+        }
 
         @if (loading()) {
-          <div class="grid gap-4 md:grid-cols-3" aria-busy="true" aria-label="Loading roadmap preview">
+          <div class="grid gap-4 md:grid-cols-3" aria-busy="true" aria-label="Loading the board">
             @for (col of [1, 2, 3]; track col) {
               <div class="grid gap-3 rounded-lg bg-muted p-3">
                 <hlm-skeleton class="h-4 w-24" />
@@ -137,9 +146,14 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
               </div>
             }
           </div>
+        } @else if (!columns().length) {
+          <div class="grid min-h-64 place-content-center justify-items-center rounded-lg border border-dashed border-border px-4 text-center text-sm">
+            <p class="font-medium">{{ emptyTitle() }}</p>
+            <p class="mt-1 max-w-[48ch] text-muted-foreground">{{ emptyDescription() }}</p>
+          </div>
         } @else {
-          <div class="grid gap-4 md:grid-cols-3" cdkDropListGroup>
-            @for (lane of lanes(); track lane.id; let laneIdx = $index) {
+          <div class="grid gap-4 md:auto-cols-[minmax(12rem,1fr)] md:grid-flow-col md:overflow-x-auto" cdkDropListGroup>
+            @for (lane of columns(); track lane.id; let laneIdx = $index) {
               <div
                 class="flex min-h-40 min-w-0 flex-col gap-3 rounded-lg bg-muted p-3"
                 data-lane
@@ -148,12 +162,12 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
                 (cdkDropListDropped)="dropTask($event)"
               >
                 <h3 class="flex items-center gap-2 text-sm font-semibold">
-                  {{ lane.label }}
-                  <span class="font-normal text-muted-foreground">{{ lane.tasks.length }}</span>
+                  {{ lane.title }}
+                  <span class="font-normal text-muted-foreground tabular-nums">{{ lane.cards.length }}</span>
                 </h3>
-                @for (task of lane.tasks; track task.id) {
+                @for (task of lane.cards; track task.id) {
                   <article
-                    class="cursor-grab rounded-md border bg-card p-3 text-sm select-none hover:border-outline"
+                    class="cursor-grab rounded-md border border-border bg-card p-3 text-sm select-none hover:border-outline"
                     [attr.data-held]="task.id === 't-2' ? '' : null"
                     cdkDrag
                     [cdkDragData]="task.id"
@@ -166,7 +180,7 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
                       Drop here
                     </div>
                     <div class="flex items-start gap-2">
-                      <ng-icon name="lucideGripVertical" class="-ms-1 mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <ng-icon name="lucideGripVertical" class="-ms-1 mt-0.5 icon-4 shrink-0 icon-muted-foreground" aria-hidden="true" />
                       <p class="min-w-0 flex-1 font-medium">{{ task.title }}</p>
                       <button
                         hlmBtn
@@ -182,36 +196,49 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
                       </button>
                       <ng-template #taskMenu>
                         <hlm-dropdown-menu class="w-48">
-                          @for (target of lanes(); track target.id; let targetIdx = $index) {
+                          @for (target of columns(); track target.id; let targetIdx = $index) {
                             @if (targetIdx !== laneIdx) {
                               <button hlmDropdownMenuItem type="button" (triggered)="shiftTask(laneIdx, targetIdx, task.id)">
-                                Move to {{ target.label }}
+                                Move to {{ target.title }}
                               </button>
                             }
                           }
                           <hlm-dropdown-menu-separator />
                           <button hlmDropdownMenuItem variant="destructive" type="button" (triggered)="removeTask(lane.id, task.id)">
-                            Delete task
+                            Delete card
                           </button>
                         </hlm-dropdown-menu>
                       </ng-template>
                     </div>
-                    <div class="mt-3 flex items-center gap-2">
-                      <span hlmBadge variant="secondary">{{ task.tag }}</span>
+                    @if (task.description) {
+                      <p class="mt-1 text-muted-foreground">{{ task.description }}</p>
+                    }
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                      @for (tag of task.tags; track tag) {
+                        <span hlmBadge variant="secondary">{{ tag }}</span>
+                      }
+                      @if (task.priority === 'urgent' || task.priority === 'high') {
+                        <span class="flex items-center gap-1" [class]="task.priority === 'urgent' ? 'text-danger' : 'text-warning'">
+                          <ng-icon [name]="task.priority === 'urgent' ? 'lucideTriangleAlert' : 'lucideChevronUp'" class="icon-4" aria-hidden="true" />
+                          {{ task.priority === 'urgent' ? 'Urgent' : 'High' }}
+                        </span>
+                      }
                       @if (task.due) {
-                        <span class="flex items-center gap-1 whitespace-nowrap" [class]="task.late ? 'text-danger' : 'text-muted-foreground'">
-                          <ng-icon name="lucideCalendar" class="size-4" aria-hidden="true" />
+                        <span class="flex items-center gap-1 whitespace-nowrap text-muted-foreground">
+                          <ng-icon name="lucideCalendar" class="icon-4" aria-hidden="true" />
                           {{ task.due }}
                         </span>
                       }
-                      <hlm-avatar size="sm" class="ms-auto">
-                        <span hlmAvatarFallback>{{ task.initials }}</span>
-                      </hlm-avatar>
+                      @if (task.assigneeInitials) {
+                        <hlm-avatar size="sm" class="ms-auto">
+                          <span hlmAvatarFallback>{{ task.assigneeInitials }}</span>
+                        </hlm-avatar>
+                      }
                     </div>
                   </article>
                 } @empty {
                   <p class="rounded-md border border-dashed border-input py-6 text-center text-sm text-muted-foreground">
-                    No tasks in {{ lane.label }}
+                    Nothing in {{ lane.title }}
                   </p>
                 }
               </div>
@@ -221,22 +248,30 @@ const INITIAL_LANES: readonly DemoBoardLane[] = [
       </div>
     </section>
     <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
-    <!-- Only for this demo, so outside the card. -->
-    <div class="mt-3 flex flex-wrap gap-2" data-demo-only>
-      <button hlmBtn type="button" variant="outline" size="sm" (click)="loading.set(!loading())">
-        {{ loading() ? 'Show board' : 'Show loading state' }}
-      </button>
-      <button hlmBtn type="button" variant="ghost" size="sm" (click)="resetBoard()">Start over</button>
-    </div>
   `,
 })
 export class DemoKanbanBoard {
-  private nextId = 10;
+  private added = 0;
 
-  protected readonly lanes = signal<readonly DemoBoardLane[]>(INITIAL_LANES);
+  /** Card heading. */
+  readonly title = input('Product roadmap');
+  /** Supporting text under the heading. */
+  readonly description = input<string>();
+  /** Columns with their cards. */
+  readonly columns = model(DEMO_LANES);
+  /** Shows the field that adds a card. */
+  readonly allowAdd = input(true);
+  /** Placeholder columns instead of the board. */
+  readonly loading = input(false);
+  /** Heading when there are no columns. */
+  readonly emptyTitle = input('No columns yet');
+  /** What to do when there are no columns. */
+  readonly emptyDescription = input('Add a column to start organizing work.');
+
+  /** Emits after a card moved. */
+  readonly cardMove = output<KanbanMoveEvent>();
+
   protected readonly draftTitle = signal('');
-  protected readonly loading = signal(false);
-
   protected readonly announcement = signal('');
 
   protected dropTask(event: CdkDragDrop<number, number, string>): void {
@@ -244,47 +279,41 @@ export class DemoKanbanBoard {
   }
 
   protected onDraftChange(event: Event): void {
-    this.draftTitle.set((event.target as HTMLInputElement | null)?.value ?? '');
+    this.draftTitle.set((event.target as HTMLInputElement).value);
   }
 
-  protected addTask(event: SubmitEvent): void {
+  protected addTask(event: Event): void {
     event.preventDefault();
     const title = this.draftTitle().trim();
     if (!title) return;
-    const task: DemoBoardTask = { id: `t-${++this.nextId}`, title, tag: 'New', initials: 'MP' };
-    this.lanes.update((lanes) =>
-      lanes.map((lane) => (lane.id === 'backlog' ? { ...lane, tasks: [task, ...lane.tasks] } : lane)),
-    );
+    const task: KanbanCard = { id: `added-${++this.added}`, title, priority: 'medium', tags: ['New'], assigneeInitials: 'MP' };
+    this.columns.update(([first, ...rest]) => [{ ...first, cards: [task, ...first.cards] }, ...rest]);
     this.draftTitle.set('');
   }
 
   protected shiftTask(fromIdx: number, toIdx: number, taskId: string): void {
-    this.placeTask(fromIdx, toIdx, taskId, this.lanes()[toIdx].tasks.length);
+    this.placeTask(fromIdx, toIdx, taskId, this.columns()[toIdx].cards.length);
+  }
+
+  protected removeTask(laneId: string, taskId: string): void {
+    this.columns.update((lanes) =>
+      lanes.map((lane) => (lane.id === laneId ? { ...lane, cards: lane.cards.filter((card) => card.id !== taskId) } : lane)),
+    );
   }
 
   private placeTask(fromIdx: number, toIdx: number, taskId: string, position: number): void {
-    const task = this.lanes()[fromIdx]?.tasks.find((item) => item.id === taskId);
-    if (!task) return;
-    this.lanes.update((lanes) =>
+    const card = this.columns()[fromIdx]?.cards.find((item) => item.id === taskId);
+    if (!card) return;
+    this.columns.update((lanes) =>
       lanes.map((lane, i) => {
         if (i !== fromIdx && i !== toIdx) return lane;
-        const tasks = lane.tasks.filter((item) => item.id !== taskId);
-        if (i === toIdx) tasks.splice(position, 0, task);
-        return { ...lane, tasks };
+        const cards = lane.cards.filter((item) => item.id !== taskId);
+        if (i === toIdx) cards.splice(position, 0, card);
+        return { ...lane, cards };
       }),
     );
-    this.announcement.set(`${task.title}: ${this.lanes()[toIdx].label}, position ${position + 1}`);
-  }
-
-  protected removeTask(laneId: DemoBoardLane['id'], taskId: string): void {
-    this.lanes.update((lanes) =>
-      lanes.map((lane) =>
-        lane.id === laneId ? { ...lane, tasks: lane.tasks.filter((item) => item.id !== taskId) } : lane,
-      ),
-    );
-  }
-
-  protected resetBoard(): void {
-    this.lanes.set(INITIAL_LANES);
+    const [from, to] = [this.columns()[fromIdx], this.columns()[toIdx]];
+    this.announcement.set(`${card.title}: ${to.title}, position ${position + 1}`);
+    if (from !== to) this.cardMove.emit({ card, fromColumnId: from.id, toColumnId: to.id, toIndex: position });
   }
 }

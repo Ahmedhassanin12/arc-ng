@@ -40,7 +40,7 @@ const PLANS = [
   providers: [provideIcons({ lucideCheck })],
   host: { class: 'block' },
   template: `
-    <div class="grid divide-y rounded-lg border bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
+    <div class="grid divide-y divide-border rounded-lg shadow-panel border border-border bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
       @for (plan of plans; track plan.id) {
         <section class="flex flex-col p-6" [attr.aria-label]="plan.name">
           <h2 class="text-base font-semibold">{{ plan.name }}</h2>
@@ -49,7 +49,7 @@ const PLANS = [
           <ul class="mt-6 mb-8 grid gap-2 text-sm/6">
             @for (feature of plan.features; track feature) {
               <li class="flex gap-2">
-                <ng-icon name="lucideCheck" class="mt-1 size-4 shrink-0" aria-hidden="true" />
+                <ng-icon name="lucideCheck" class="mt-1 icon-4 shrink-0" aria-hidden="true" />
                 {{ feature }}
               </li>
             }

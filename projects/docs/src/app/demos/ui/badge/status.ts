@@ -12,15 +12,15 @@ import { lucideCircleAlert, lucideCircleCheck, lucideClock } from '@ng-icons/luc
   template: `
     <div class="flex flex-wrap justify-center gap-3">
       <span hlmBadge variant="outline">
-        <ng-icon name="lucideCircleCheck" class="text-success" aria-hidden="true" />
+        <ng-icon name="lucideCircleCheck" class="icon-success" aria-hidden="true" />
         Paid
       </span>
       <span hlmBadge variant="outline">
-        <ng-icon name="lucideClock" class="text-warning" aria-hidden="true" />
+        <ng-icon name="lucideClock" class="icon-warning" aria-hidden="true" />
         Due in 3 days
       </span>
       <span hlmBadge variant="outline">
-        <ng-icon name="lucideCircleAlert" class="text-danger" aria-hidden="true" />
+        <ng-icon name="lucideCircleAlert" class="icon-danger" aria-hidden="true" />
         Payment failed
       </span>
     </div>

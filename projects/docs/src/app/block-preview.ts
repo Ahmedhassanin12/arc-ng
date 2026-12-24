@@ -13,22 +13,22 @@ import {
   type SidebarNavGroup,
   type StatItem,
 } from '@arc-ng/blocks';
-import { DemoAgentSteps } from './demos/demo-agent-steps';
+import { DemoReminderRun } from './demos/demo-agent-steps';
 import { DemoMessageList, DemoPromptInput } from './demos/demo-ai-free';
-import { DemoAreaChartCard } from './demos/demo-area-chart-card';
+import { DEMO_RANGES, DemoAreaChartCard } from './demos/demo-area-chart-card';
 import { DemoBarChartCard } from './demos/demo-bar-chart-card';
-import { DemoChatPanel } from './demos/demo-chat-panel';
-import { DemoDataTable } from './demos/demo-data-table';
+import { DemoDataChat } from './demos/demo-chat-panel';
+import { DemoCustomersTable } from './demos/demo-data-table';
 import { DemoDateRangePicker } from './demos/demo-date-range-picker';
 import { DemoFileUpload } from './demos/demo-file-upload';
 import { DemoKanbanBoard } from './demos/demo-kanban-board';
-import { DemoMessageActions } from './demos/demo-message-actions';
+import { DemoReply } from './demos/demo-message-actions';
 import { DemoMultiStepForm } from './demos/demo-multi-step-form';
 import { DemoSettingsSections } from './demos/demo-settings-sections';
-import { DemoSuggestedPrompts } from './demos/demo-suggested-prompts';
+import { DemoAskScreen } from './demos/demo-suggested-prompts';
 import { DemoTeamMembers } from './demos/demo-team-members';
 import { DemoTopBar } from './demos/demo-top-bar';
-import { DemoUsageMeter } from './demos/demo-usage-meter';
+import { DemoChatContext } from './demos/demo-usage-meter';
 
 type Period = '7d' | '30d' | '90d';
 
@@ -100,7 +100,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     ArcPricingPicker,
     ArcEmptyState,
     ArcAuthScreens,
-    DemoDataTable,
+    DemoCustomersTable,
     DemoKanbanBoard,
     DemoDateRangePicker,
     DemoTopBar,
@@ -112,11 +112,11 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     DemoTeamMembers,
     DemoPromptInput,
     DemoMessageList,
-    DemoChatPanel,
-    DemoAgentSteps,
-    DemoMessageActions,
-    DemoUsageMeter,
-    DemoSuggestedPrompts,
+    DemoDataChat,
+    DemoReminderRun,
+    DemoReply,
+    DemoChatContext,
+    DemoAskScreen,
   ],
   host: { class: 'block min-w-0' },
   template: `
@@ -134,7 +134,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('sidebar-nav') {
         @defer (on immediate; hydrate on immediate) {
-          <div class="flex min-h-96 flex-col overflow-hidden rounded-lg border bg-background md:flex-row">
+          <div class="flex min-h-96 flex-col overflow-hidden rounded-lg border border-border bg-background md:flex-row">
             <arc-sidebar-nav
               brandName="Northstar"
               brandSubtitle="Analytics"
@@ -146,8 +146,8 @@ const PRICING_PLANS: readonly PricingPlan[] = [
             />
             <div class="grid flex-1 content-start gap-4 p-6" aria-hidden="true">
               <span class="h-5 w-40 rounded-md bg-accent"></span>
-              <span class="grid grid-cols-2 gap-4"><span class="h-20 rounded-lg border bg-card"></span><span class="h-20 rounded-lg border bg-card"></span></span>
-              <span class="h-40 rounded-lg border bg-card"></span>
+              <span class="grid grid-cols-2 gap-4"><span class="h-20 rounded-lg shadow-panel border border-border bg-card"></span><span class="h-20 rounded-lg shadow-panel border border-border bg-card"></span></span>
+              <span class="h-40 rounded-lg shadow-panel border border-border bg-card"></span>
             </div>
           </div>
         }
@@ -190,52 +190,52 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('data-table') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-data-table />
+          <app-demo-customers-table />
         }
       }
       @case ('kanban-board') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-kanban-board />
+          <app-demo-kanban-board description="Drag a card to another column, or change the order inside one." />
         }
       }
       @case ('date-range-picker') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-date-range-picker />
+          <app-demo-date-range-picker description="Choose a quick range, or two days." />
         }
       }
       @case ('top-bar') {
         @defer (on immediate; hydrate on immediate) {
-          <div class="overflow-hidden rounded-lg border bg-background p-3">
+          <div class="overflow-hidden rounded-lg border border-border bg-background p-3">
             <app-demo-top-bar />
             <div class="grid gap-4 p-3 pt-6" aria-hidden="true">
               <span class="h-5 w-40 rounded-md bg-accent"></span>
               <span class="grid grid-cols-3 gap-4">
-                <span class="h-20 rounded-lg border bg-card"></span><span class="h-20 rounded-lg border bg-card"></span
-                ><span class="h-20 rounded-lg border bg-card"></span>
+                <span class="h-20 rounded-lg shadow-panel border border-border bg-card"></span><span class="h-20 rounded-lg shadow-panel border border-border bg-card"></span
+                ><span class="h-20 rounded-lg shadow-panel border border-border bg-card"></span>
               </span>
-              <span class="h-32 rounded-lg border bg-card"></span>
+              <span class="h-32 rounded-lg shadow-panel border border-border bg-card"></span>
             </div>
           </div>
         }
       }
       @case ('area-chart-card') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-area-chart-card />
+          <app-demo-area-chart-card description="Web and mobile purchases." [ranges]="chartRanges" />
         }
       }
       @case ('bar-chart-card') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-bar-chart-card />
+          <app-demo-bar-chart-card description="This year against last year." />
         }
       }
       @case ('file-upload') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-file-upload />
+          <app-demo-file-upload description="Attach documents to this workspace." />
         }
       }
       @case ('multi-step-form') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-multi-step-form />
+          <app-demo-multi-step-form description="Two short steps." />
         }
       }
       @case ('settings-sections') {
@@ -245,7 +245,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('team-members') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-team-members />
+          <app-demo-team-members description="Invite people and set their access." [seatLimit]="5" />
         }
       }
       @case ('prompt-input') {
@@ -260,31 +260,31 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('agent-steps') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-agent-steps />
+          <app-demo-reminder-run />
         }
       }
       @case ('chat-panel') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-chat-panel />
+          <app-demo-data-chat />
         }
       }
       @case ('message-actions') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-message-actions />
+          <app-demo-reply />
         }
       }
       @case ('suggested-prompts') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-suggested-prompts />
+          <app-demo-ask-screen />
         }
       }
       @case ('usage-meter') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-usage-meter />
+          <app-demo-chat-context />
         }
       }
       @default {
-        <p class="rounded-lg border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
+        <p class="rounded-lg shadow-panel border border-border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
           No live preview for {{ slug() }} yet.
         </p>
       }
@@ -292,6 +292,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
   `,
 })
 export class BlockPreview {
+  protected readonly chartRanges = DEMO_RANGES;
   /** Block registry slug to render. */
   readonly slug = input.required<string>();
 

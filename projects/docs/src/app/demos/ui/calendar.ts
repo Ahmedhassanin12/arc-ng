@@ -7,7 +7,7 @@ import { HlmCalendarImports } from '@arc-ng/ui';
   imports: [HlmCalendarImports],
   template: `
     <hlm-calendar
-      class="rounded-lg border bg-card"
+      class="rounded-lg shadow-panel border border-border bg-card"
       [date]="date()"
       (dateChange)="date.set($event)"
     />

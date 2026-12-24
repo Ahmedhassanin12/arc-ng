@@ -43,7 +43,7 @@ export interface StatItem {
   template: `
     <header class="mb-4 flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h2 class="text-xl font-semibold">{{ title() }}</h2>
+        <h2 class="text-title font-semibold">{{ title() }}</h2>
         @if (description()) {
           <p class="mt-1 text-sm text-muted-foreground">{{ description() }}</p>
         }
@@ -54,13 +54,13 @@ export interface StatItem {
     </header>
 
     @if (!loading() && stats().length === 0) {
-      <p class="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+      <p class="rounded-lg border border-border border-dashed p-8 text-center text-sm text-muted-foreground">
         No metrics yet.
       </p>
     } @else {
       <!-- One panel: the 1px gaps let the border colour through as dividers. -->
       <div
-        class="flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border bg-clip-padding"
+        class="flex flex-wrap gap-px overflow-hidden rounded-lg border border-border bg-border bg-clip-padding"
         [attr.aria-busy]="loading() || null"
         [attr.aria-label]="loading() ? 'Loading metrics' : null"
       >

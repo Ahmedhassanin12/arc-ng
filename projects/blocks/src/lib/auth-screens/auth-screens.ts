@@ -46,6 +46,8 @@ export interface AuthSubmitPayload {
   readonly rememberMe?: boolean;
 }
 
+let nextId = 0;
+
 /**
  * Block: Auth Screens (free)
  * Sign in, sign up, and password reset card with SSO providers, password visibility
@@ -79,7 +81,7 @@ export interface AuthSubmitPayload {
         <arc-segmented [options]="modeOptions" [(value)]="mode" label="Authentication mode" />
       </div>
 
-      <article class="rounded-lg border bg-card p-5 text-card-foreground sm:p-6">
+      <article class="rounded-lg shadow-panel border border-border bg-card p-5 text-card-foreground sm:p-6">
         @if (loading()) {
           <div class="grid gap-4" aria-busy="true" aria-label="Loading authentication form">
             <hlm-skeleton class="mx-auto size-9 rounded-md" />
@@ -96,7 +98,7 @@ export interface AuthSubmitPayload {
             >
               {{ brandInitial() }}
             </span>
-            <h2 class="mt-3 text-xl font-semibold">{{ heading() }}</h2>
+            <h2 class="mt-3 text-title font-semibold">{{ heading() }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">{{ subheading() }}</p>
           </header>
 
@@ -107,7 +109,7 @@ export interface AuthSubmitPayload {
             >
               <ng-icon
                 name="lucideAlertCircle"
-                class="size-4 shrink-0 text-danger"
+                class="icon-4 shrink-0 icon-danger"
                 aria-hidden="true"
               />
               <span>{{ errorMessage() }}</span>
@@ -117,11 +119,11 @@ export interface AuthSubmitPayload {
           @if (successMessage()) {
             <p
               role="status"
-              class="mb-4 flex items-center gap-2 rounded-md border px-3 py-2 text-sm text-foreground"
+              class="mb-4 flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm text-foreground"
             >
               <ng-icon
                 name="lucideCheckCircle2"
-                class="size-4 shrink-0 text-success"
+                class="icon-4 shrink-0 icon-success"
                 aria-hidden="true"
               />
               <span>{{ successMessage() }}</span>
@@ -151,12 +153,12 @@ export interface AuthSubmitPayload {
           <form class="grid gap-1" novalidate (submit)="onSubmit($event)">
             @if (mode() === 'sign-up') {
               <div class="grid gap-1.5">
-                <label for="arc-auth-name" class="text-sm font-medium text-foreground"
+                <label [for]="uid + '-name'" class="text-sm font-medium text-foreground"
                   >Full name</label
                 >
                 <input
                   hlmInput
-                  id="arc-auth-name"
+                  [id]="uid + '-name'"
                   type="text"
                   autocomplete="name"
                   placeholder="Maya Patel"
@@ -169,12 +171,12 @@ export interface AuthSubmitPayload {
             }
 
             <div class="grid gap-1.5">
-              <label for="arc-auth-email" class="text-sm font-medium text-foreground"
+              <label [for]="uid + '-email'" class="text-sm font-medium text-foreground"
                 >Email address</label
               >
               <input
                 hlmInput
-                id="arc-auth-email"
+                [id]="uid + '-email'"
                 type="email"
                 autocomplete="email"
                 placeholder="you@company.com"
@@ -188,14 +190,14 @@ export interface AuthSubmitPayload {
             @if (mode() !== 'reset') {
               <div class="grid gap-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="arc-auth-password" class="text-sm font-medium text-foreground"
+                  <label [for]="uid + '-password'" class="text-sm font-medium text-foreground"
                     >Password</label
                   >
                   @if (mode() === 'sign-in') {
                     <button
                       type="button"
                       (click)="switchMode('reset')"
-                      class="rounded-sm text-sm font-medium text-primary outline-none underline decoration-input underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
+                      class="cursor-pointer rounded-sm text-sm font-medium text-primary outline-none underline decoration-input underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       Forgot password?
                     </button>
@@ -204,7 +206,7 @@ export interface AuthSubmitPayload {
                 <div class="relative">
                   <input
                     hlmInput
-                    id="arc-auth-password"
+                    [id]="uid + '-password'"
                     class="pe-9"
                     [type]="showPassword() ? 'text' : 'password'"
                     [attr.autocomplete]="mode() === 'sign-up' ? 'new-password' : 'current-password'"
@@ -217,11 +219,11 @@ export interface AuthSubmitPayload {
                     type="button"
                     (click)="showPassword.set(!showPassword())"
                     [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-                    class="absolute end-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    class="cursor-pointer absolute end-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <ng-icon
                       [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'"
-                      class="size-4"
+                      class="icon-4"
                       aria-hidden="true"
                     />
                   </button>
@@ -231,7 +233,7 @@ export interface AuthSubmitPayload {
                     <div class="grid flex-1 grid-cols-4 gap-1">
                       @for (bar of [1, 2, 3, 4]; track bar) {
                         <span
-                          class="h-1 rounded-full transition-colors"
+                          class="h-1 rounded-full transition-colors duration-(--duration-fast)"
                           [class]="
                             password() && bar <= passwordStrength()
                               ? strengthBarColor()
@@ -270,7 +272,7 @@ export interface AuthSubmitPayload {
               <button
                 type="button"
                 (click)="switchMode('sign-up')"
-                class="font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
+                class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
               >
                 Create one
               </button>
@@ -279,7 +281,7 @@ export interface AuthSubmitPayload {
               <button
                 type="button"
                 (click)="switchMode('sign-in')"
-                class="font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
+                class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
               >
                 Sign in
               </button>
@@ -288,7 +290,7 @@ export interface AuthSubmitPayload {
               <button
                 type="button"
                 (click)="switchMode('sign-in')"
-                class="font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
+                class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
               >
                 Back to sign in
               </button>
@@ -300,6 +302,9 @@ export interface AuthSubmitPayload {
   `,
 })
 export class ArcAuthScreens {
+  /** Start of the field ids, so several can be on one page. */
+  protected readonly uid = `arc-auth-${nextId++}`;
+
   /** Brand name shown in the card header. */
   readonly brandName = input('Arc-NG');
   /** Optional SSO/social provider buttons shown on sign-in and sign-up. */

@@ -1,83 +1,180 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, TemplateRef, computed, contentChild, inject, input, output, signal } from '@angular/core';
 import { ArcMessageList, ArcPromptInput, type ListMessage } from '@arc-ng/blocks';
 import { ArcCopyButton, HlmButtonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGlobe, lucideLightbulb, lucideSquarePen } from '@ng-icons/lucide';
+import { lucideFile, lucideGlobe, lucideLightbulb, lucideSquarePen } from '@ng-icons/lucide';
 
-const REPLY =
-  'Revenue is up 12.6% this month. Most of it comes from 14 workspaces that moved to the Growth plan after the new reports shipped.\n\nThis query lists them:';
-const SQL = `select workspace, upgraded_at, mrr_change
-from plan_changes
-where new_plan = 'growth'
-  and upgraded_at >= '2026-12-01'
-order by mrr_change desc;`;
-const CLOSING = 'Do you want the same list for November?';
-
-const START: readonly ListMessage[] = [
-  { id: 'q0', role: 'user', text: 'Why did revenue go up this month?' },
-  {
-    id: 'a0',
-    role: 'assistant',
-    text: `${REPLY}\u0000${SQL}\u0000${CLOSING}`,
-    reasoning: { seconds: 6, text: 'Compared revenue by plan for November and December, then looked for the workspaces behind the difference.' },
-    sources: [{ title: 'Revenue by plan' }, { title: 'Plan changes' }],
-  },
-];
+export interface ChatMessage {
+  readonly id: string;
+  readonly role: 'user' | 'assistant';
+  readonly content: string;
+  readonly status?: 'complete' | 'streaming' | 'error';
+  readonly error?: string;
+  readonly attachments?: readonly string[];
+  readonly timestamp?: string;
+}
 
 /**
  * Independently authored demo-only preview for the `chat-panel` docs page, made from the
- * free message list and prompt input. Replies are scripted. No Pro source is used.
+ * free message list. No Pro source is used.
  */
 @Component({
   selector: 'app-demo-chat-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcCopyButton, ArcMessageList, ArcPromptInput, HlmButtonImports, NgIcon],
-  providers: [provideIcons({ lucideSquarePen })],
-  host: { class: 'block min-w-0' },
+  imports: [ArcCopyButton, ArcMessageList, NgIcon, NgTemplateOutlet],
+  providers: [provideIcons({ lucideFile })],
+  host: { class: 'flex h-full min-h-0 min-w-0 flex-col rounded-lg border border-border bg-card shadow-panel' },
   template: `
-    <section class="site-demo-tall flex h-176 flex-col rounded-xl border bg-card" aria-label="Demo chat">
-      <header class="flex items-center justify-between gap-4 border-b py-2.5 ps-5 pe-3">
-        <div>
-          <h2 class="text-sm font-semibold">Ask your data</h2>
-          <p class="text-sm text-muted-foreground">Demo with one scripted reply</p>
-        </div>
-        <button hlmBtn variant="ghost" size="sm" type="button" (click)="reset()">
-          <ng-icon name="lucideSquarePen" aria-hidden="true" />
-          New chat
-        </button>
-      </header>
-      <arc-message-list class="flex-1" [messages]="talk()" [pending]="thinking()">
-        <ng-template let-message>
-          @let parts = split(message.text);
-          <p class="text-base/7 whitespace-pre-wrap">{{ parts[0] }}</p>
-          @if (parts[1]) {
-            <div class="mt-3 rounded-lg border bg-background">
-              <div class="flex items-center justify-between border-b py-1 ps-4 pe-1.5 text-sm text-muted-foreground">
-                sql <arc-copy-button [value]="parts[1]" variant="ghost" ariaLabel="Copy the query" />
-              </div>
-              <pre class="overflow-x-auto p-4 text-sm/6" tabindex="0"><code>{{ parts[1] }}</code></pre>
-            </div>
-          }
-          @if (parts[2]) {
-            <p class="mt-3 text-base/7">{{ parts[2] }}</p>
+    <header class="flex min-h-14 items-center justify-between gap-4 border-b border-border py-2.5 ps-5 pe-3">
+      <div class="min-w-0">
+        <h2 class="truncate text-sm font-semibold">{{ title() }}</h2>
+        @if (description()) {
+          <p class="truncate text-sm text-muted-foreground">{{ description() }}</p>
+        }
+      </div>
+      <ng-content select="[chatActions]" />
+    </header>
+    @if (!loading() && !messages().length) {
+      <div class="grid min-h-0 flex-1 place-content-center overflow-y-auto p-6">
+        <ng-content select="[chatEmpty]">
+          <p class="text-center text-title font-semibold">{{ emptyTitle() }}</p>
+          <p class="mt-1 text-center text-sm text-muted-foreground">{{ emptyDescription() }}</p>
+        </ng-content>
+      </div>
+    } @else {
+      <arc-message-list class="flex-1" [label]="title()" [messages]="listed()" [assistantName]="assistantName()" [loading]="loading()" [pending]="waits()" (retry)="again($event.id)">
+        <ng-template let-item>
+          @let message = find(item.id);
+          @if (message) {
+            @for (part of message.content.split(fence); track $index; let code = $odd) {
+              @if (code) {
+                <div class="my-3 rounded-md border border-border bg-background" dir="ltr">
+                  <div class="flex items-center justify-between border-b border-border py-1 ps-4 pe-1.5 text-sm text-muted-foreground">
+                    {{ part.split(breakLine)[0] }}
+                    <arc-copy-button [value]="body(part)" variant="ghost" ariaLabel="Copy the code" />
+                  </div>
+                  <pre class="overflow-x-auto p-4 text-sm/6" tabindex="0"><code>{{ body(part) }}</code></pre>
+                </div>
+              } @else {
+                <p class="text-base/7 whitespace-pre-wrap">{{ part.trim() }}</p>
+              }
+            }
+            @for (file of message.attachments; track file) {
+              <p class="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground"><ng-icon name="lucideFile" class="icon-4" aria-hidden="true" />{{ file }}</p>
+            }
+            @if (message.role === 'assistant') {
+              @if (messageSteps(); as steps) {
+                <div class="mt-3"><ng-container [ngTemplateOutlet]="steps" [ngTemplateOutletContext]="{ $implicit: message }" /></div>
+              }
+              @if (messageFooter(); as footer) {
+                <div class="mt-2 min-h-8">
+                  @if (message.status !== 'streaming') {
+                    <ng-container [ngTemplateOutlet]="footer" [ngTemplateOutletContext]="{ $implicit: message }" />
+                  }
+                </div>
+              }
+            }
           }
         </ng-template>
       </arc-message-list>
-      <div class="mx-auto w-full max-w-3xl px-4 pb-3 sm:px-6">
-        <arc-prompt-input
-          placeholder="Ask about revenue"
-          [models]="models"
-          [tools]="tools"
-          [(activeTools)]="activeTools"
-          [status]="answering() ? 'streaming' : 'ready'"
-          (send)="ask($event.text)"
-          (stop)="finish()"
-        />
-      </div>
-    </section>
+    }
+    <div class="mx-auto w-full max-w-3xl px-4 pb-3 empty:hidden sm:px-6"><ng-content select="[chatComposer]" /></div>
   `,
 })
 export class DemoChatPanel {
+  /** Panel title. */
+  readonly title = input('Assistant');
+  /** Line under the title, such as the data the assistant can see. */
+  readonly description = input<string>();
+  /** Conversation, oldest message first. */
+  readonly messages = input.required<readonly ChatMessage[]>();
+  /** Name read out before each reply. */
+  readonly assistantName = input('Assistant');
+  /** Placeholders while an earlier conversation loads. */
+  readonly loading = input(false);
+  /** Heading shown before the first message. */
+  readonly emptyTitle = input('How can I help?');
+  /** Text shown before the first message. */
+  readonly emptyDescription = input('Ask a question about your workspace.');
+
+  /** Emits the failed reply to ask for again. */
+  readonly retry = output<ChatMessage>();
+
+  protected readonly messageSteps = contentChild<TemplateRef<unknown>>('messageSteps');
+  protected readonly messageFooter = contentChild<TemplateRef<unknown>>('messageFooter');
+
+  protected readonly fence = '```';
+  protected readonly breakLine = '\n';
+  /** A reply without any text yet shows as "writing". */
+  protected readonly waits = computed(() => {
+    const last = this.messages().at(-1);
+    return last?.status === 'streaming' && !last.content;
+  });
+  protected readonly listed = computed(() =>
+    (this.waits() ? this.messages().slice(0, -1) : this.messages()).map(
+      ({ id, role, content, status, error, timestamp }): ListMessage => ({ id, role, text: content, status, error, timestamp }),
+    ),
+  );
+
+  protected find(id: string): ChatMessage | undefined {
+    return this.messages().find((message) => message.id === id);
+  }
+
+  /** Code without the name of its language. */
+  protected body(part: string): string {
+    return part.slice(part.indexOf('\n') + 1).trimEnd();
+  }
+
+  protected again(id: string): void {
+    const message = this.find(id);
+    if (message) this.retry.emit(message);
+  }
+}
+
+const REPLY = `Revenue is up 12.6% this month. Most of it comes from 14 workspaces that moved to the Growth plan after the new reports shipped.
+
+This query lists them:
+\`\`\`sql
+select workspace, upgraded_at, mrr_change
+from plan_changes
+where new_plan = 'growth'
+  and upgraded_at >= '2026-12-01'
+order by mrr_change desc;
+\`\`\`
+Do you want the same list for November?`;
+const START: readonly ChatMessage[] = [
+  { id: 'q0', role: 'user', content: 'Why did revenue go up this month?' },
+  { id: 'a0', role: 'assistant', content: REPLY },
+];
+
+/** A working chat with one scripted reply. */
+@Component({
+  selector: 'app-demo-data-chat',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ArcPromptInput, DemoChatPanel, HlmButtonImports, NgIcon],
+  providers: [provideIcons({ lucideSquarePen })],
+  host: { class: 'site-demo-tall block h-176 min-w-0' },
+  template: `
+    <app-demo-chat-panel title="Ask your data" description="Demo with one scripted reply" [messages]="talk()">
+      <button chatActions hlmBtn variant="ghost" size="sm" type="button" (click)="reset()">
+        <ng-icon name="lucideSquarePen" aria-hidden="true" />
+        New chat
+      </button>
+      <arc-prompt-input
+        chatComposer
+        placeholder="Ask about revenue"
+        [models]="models"
+        [tools]="tools"
+        [(activeTools)]="activeTools"
+        [status]="answering() ? 'streaming' : 'ready'"
+        (send)="ask($event.text)"
+        (stop)="finish()"
+      />
+    </app-demo-chat-panel>
+  `,
+})
+export class DemoDataChat {
   private timer: ReturnType<typeof setInterval> | undefined;
   private count = 0;
   protected readonly models = [
@@ -90,51 +187,33 @@ export class DemoChatPanel {
   ];
   protected readonly activeTools = signal<readonly string[]>([]);
   protected readonly talk = signal(START);
-  protected readonly thinking = signal(false);
-  protected readonly answering = computed(() => this.thinking() || this.talk().at(-1)?.status === 'streaming');
+  protected readonly answering = computed(() => this.talk().at(-1)?.status === 'streaming');
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearInterval(this.timer));
   }
 
-  /** Text, query and closing question of the scripted reply. */
-  protected split(text: string): readonly string[] {
-    return text.split('\u0000');
-  }
-
   protected ask(text: string): void {
-    const id = `${++this.count}`;
-    const words = START[1].text.split(/(?<=[\s\u0000])/);
+    this.finish();
+    const id = `a${++this.count}`;
+    const words = REPLY.split(/(?<=\s)/);
     let shown = -8;
-    this.talk.update((talk) => [...talk, { id: `q${id}`, role: 'user', text }]);
-    this.thinking.set(true);
-    clearInterval(this.timer);
+    this.talk.update((talk) => [...talk, { id: `q${id}`, role: 'user', content: text }, { id, role: 'assistant', content: '', status: 'streaming' }]);
     this.timer = setInterval(() => {
-      shown += 1;
-      if (shown < 1) return;
-      this.thinking.set(false);
+      if (++shown < 1) return;
       const done = shown >= words.length;
-      const reply: ListMessage = {
-        id: `a${id}`,
-        role: 'assistant',
-        text: words.slice(0, shown).join(''),
-        status: done ? 'complete' : 'streaming',
-        reasoning: START[1].reasoning,
-        sources: done ? START[1].sources : undefined,
-      };
-      this.talk.update((talk) => [...talk.filter((message) => message.id !== reply.id), reply]);
+      this.talk.update((talk) => [...talk.slice(0, -1), { id, role: 'assistant', content: words.slice(0, shown).join(''), status: done ? 'complete' : 'streaming' }]);
       if (done) clearInterval(this.timer);
     }, 50);
   }
 
   protected finish(): void {
     clearInterval(this.timer);
-    this.thinking.set(false);
-    this.talk.update((talk) => talk.map((message) => ({ ...message, status: 'complete' as const })));
+    this.talk.update((talk) => talk.filter((message) => message.content).map((message) => ({ ...message, status: 'complete' as const })));
   }
 
   protected reset(): void {
-    this.finish();
+    clearInterval(this.timer);
     this.talk.set([]);
   }
 }

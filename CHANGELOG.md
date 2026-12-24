@@ -16,13 +16,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`prompt-input`**: `tools` and `activeTools` for options such as web search. `PromptSubmission` has a new `toolIds` field.
 - **`message-list`**: `reasoning` and `sources` on a message.
 - **`usage-meter`** (Pro): `compact` shows a small ring that opens the details. **`suggested-prompts`** (Pro): a `chips` layout, and icons for prompts. **`message-actions`** (Pro): tooltips, and icons in the menu.
-- **Website**: every component page shows each case on its own, 118 in all, with a preview and its code.
+- **Website**: every component page shows each case on its own, with a preview and its code. Block pages now do too: 126 cases for 23 blocks and 134 for components, such as variants, sizes, loading, empty and error. Each one can be switched to dark and to right to left.
 - **`arc-count-up`**: `fractionDigits` input for a fixed number of decimal places.
 
 - **CLI**: `add` takes several names, `update` also takes component names, and `add --dry-run` shows what would change. `init --project <name>` chooses the application in a workspace with several.
+- **Design system**: a new page at `/docs/foundations` shows every colour with its contrast, and the type, spacing, radius, depth and motion scales.
+- **Website**: a new homepage. A working dashboard that you can build again, switch to dark or light, and turn right to left; seven working scenes; a panel that applies your brand colour and corner size; and what an AI agent does with a request, from search to finished block.
+- **CLI**: `init --base` adds page styles (`arc-base.css`). A new app with an empty stylesheet gets them without the flag.
 - **`team-members`** and **`settings-sections`** (Pro): `inviting` and `inviteErrorMessage`, and `deleting` and `deleteErrorMessage` in settings, show progress and failures.
+- **`sidebar-nav`** and **`top-bar`** (Pro): `flush` joins the block to the edge of the app with one dividing line instead of a card.
+- **`area-chart-card`** (Pro): the tone `chart-past` draws an earlier period in grey.
 
 ### Changed
+- **Tokens**: `arc-tokens.css` no longer has rules for `*`, `body`, buttons or icons, and no `!important`, so adding Arc-NG does not change the rest of your app. The values are in a CSS layer, so yours win. If your app relied on the page background, text colour, fonts or default border colour, run `arc-ng init --base`. `dark:` classes now also need `arc-base.css`.
+- **Tokens**: deeper dark surfaces, larger radii (6, 8, 12 and 16px) and brighter chart colours in the dark. New `shadow-panel` for panels, and `icon-*` for the size and colour of an icon. `ease-out` and `text-xl` have Tailwind's own values again: use `ease-standard` and `text-title` for ours.
+- **Website**: the footer appears only on the home, Pro, pricing, changelog, roadmap and legal pages.
+- **Templates** (Pro): SaaS Admin, Analytics and CRM fill the window like an app, with more data and denser screens. Analytics has an assistant, and SaaS Admin shows what the plan has used.
+- **Website**: the showcase is one large live app with screens to choose from. The table, board and date picker in the template previews now work.
 - **AI blocks**: new look with larger message bubbles, a rounded composer and a clearer list of agent steps.
 - **Website**: the library list is attached to the left edge and has a search field. On phones and tablets, "Browse library" opens the same list in a drawer. Code is shown in an editor window with line numbers and syntax colours.
 - **Website**: the component and block pages are now galleries that show each item whole and in use, with category filters and the library list beside them. Item pages have previous and next buttons and one row of preview controls.
@@ -40,6 +50,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`activity-feed`**: now built on the `card`, `avatar` and `separator` primitives. "Load more activity" stays available when the selected category has no loaded events.
 
 ### Fixed
+- **`select`** and **`date-picker`**: `aria-label` and `aria-describedby` on the trigger now reach its button, so screen readers announce labels, hints and errors. Pass them as `[aria-label]` instead of `[attr.aria-label]`.
+- **`auth-screens`**, and **`settings-sections`** and **`team-members`** (Pro): field ids are unique, so labels keep working with several on one page.
+- **`area-chart-card`** (Pro): the headline uses `valueFormat` unless you set `headlineFormat`, so a count no longer gets a dollar sign. Dates under the chart no longer touch on phones, and the labels stay at their lines in right-to-left layouts.
+- **`data-table`** (Pro): a wide table no longer makes the whole page scroll sideways on phones.
+- **`card`**: panels have the light top line in dark mode, like the blocks.
+- **`sidebar-nav`**, **`activity-feed`** and six Pro blocks: text starts on the right side in right-to-left layouts, and the phone menu slides in from there.
+- **`command`**: a command list that is part of a page no longer scrolls the page to itself when it loads.
 - **CLI**: `init` sets up the stylesheet named in `angular.json`. Sass and Less apps get their own `arc-ng.css`; before, their styles were never loaded. An existing Tailwind import is kept in any quote style, and the tokens come after it.
 - **CLI**: unknown options stop the command instead of being ignored.
 - **CLI and MCP server**: a license key only counts if it was sold for Arc-NG Pro. Until the product is set up, no key is accepted.

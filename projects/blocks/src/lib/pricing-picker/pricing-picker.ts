@@ -64,7 +64,7 @@ export interface PricingPlan {
     <section>
       <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 class="text-xl font-semibold">{{ title() }}</h2>
+          <h2 class="text-title font-semibold">{{ title() }}</h2>
           @if (description()) {
             <p class="mt-1 text-sm text-muted-foreground">{{ description() }}</p>
           }
@@ -80,7 +80,7 @@ export interface PricingPlan {
       </header>
 
       <div
-        class="grid divide-y rounded-lg border bg-card text-card-foreground lg:grid-cols-[repeat(var(--plans),minmax(0,1fr))] lg:divide-x lg:divide-y-0"
+        class="grid divide-y divide-border rounded-lg shadow-panel border border-border bg-card text-card-foreground lg:grid-cols-[repeat(var(--plans),minmax(0,1fr))] lg:divide-x lg:divide-y-0"
         [style.--plans]="loading() ? 3 : plans().length || 1"
       >
         @if (loading()) {
@@ -154,7 +154,7 @@ export interface PricingPlan {
                   <li class="flex items-start gap-2">
                     <ng-icon
                       name="lucideCheck"
-                      class="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                      class="mt-0.5 icon-4 shrink-0 icon-muted-foreground"
                       aria-hidden="true"
                     />
                     <span>{{ feature }}</span>

@@ -13,13 +13,13 @@ import type { ApiPart } from '../site-content';
           <h3 class="pb-2 font-mono text-sm font-semibold wrap-anywhere">{{ part.selector }}</h3>
         }
         <div
-          class="relative overflow-x-auto rounded-lg border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="relative overflow-x-auto rounded-lg shadow-panel border border-border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
           tabindex="0"
           role="region"
           [attr.aria-label]="(part.selector || 'Block') + ' inputs and outputs'"
         >
           <table class="w-full min-w-160 text-start text-sm">
-            <thead class="border-b text-muted-foreground">
+            <thead class="border-b border-border text-muted-foreground">
               <tr>
                 <th scope="col" class="px-4 py-2 text-start font-medium">Name</th>
                 <th scope="col" class="px-4 py-2 text-start font-medium">Type</th>
@@ -27,7 +27,7 @@ import type { ApiPart } from '../site-content';
                 <th scope="col" class="px-4 py-2 text-start font-medium">Description</th>
               </tr>
             </thead>
-            <tbody class="divide-y">
+            <tbody class="divide-y divide-border">
               @for (member of part.members; track member.name) {
                 <tr class="align-top">
                   <th scope="row" class="px-4 py-3 text-start font-normal">

@@ -22,57 +22,68 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "The next step on the page. Use one per view."
+        "text": "The next step on the page. Use one per view.",
+        "group": "Variants"
       },
       {
         "id": "outline",
         "title": "Outline",
-        "text": "Other actions that sit beside the main one."
+        "text": "Other actions that sit beside the main one.",
+        "group": "Variants"
       },
       {
         "id": "secondary",
         "title": "Secondary",
-        "text": "A quieter filled button for repeated actions."
+        "text": "A quieter filled button for repeated actions.",
+        "group": "Variants"
       },
       {
         "id": "ghost",
         "title": "Ghost",
-        "text": "For toolbars and rows, where a border would be too much."
+        "text": "For toolbars and rows, where a border would be too much.",
+        "group": "Variants"
       },
       {
         "id": "destructive",
         "title": "Destructive",
-        "text": "For actions that delete something."
+        "text": "For actions that delete something.",
+        "group": "Variants"
       },
       {
         "id": "link",
         "title": "Link",
-        "text": "Looks like a link in text. Use a real link when it opens a page."
+        "text": "Looks like a link in text. Use a real link when it opens a page.",
+        "group": "Variants"
       },
       {
         "id": "with-icon",
         "title": "With icon",
-        "text": "An icon before the label names the action. One after it shows what opens."
+        "text": "An icon before the label names the action. One after it shows what opens.",
+        "group": "Variants"
       },
       {
         "id": "icon-only",
         "title": "Icon only",
-        "text": "Needs an accessible name. Four sizes: icon-xs, icon-sm, icon and icon-lg."
+        "text": "Needs an accessible name. Four sizes: icon-xs, icon-sm, icon and icon-lg.",
+        "group": "Variants"
       },
       {
         "id": "sizes",
         "title": "Sizes",
-        "text": "Four heights: 24, 32, 36 and 40 pixels. On touch screens every button is at least 44."
+        "text": "Four heights: 24, 32, 36 and 40 pixels. On touch screens every button is at least 44.",
+        "group": "Sizes"
       },
       {
         "id": "loading",
         "title": "Loading",
-        "text": "Keeps its width while it works, so nothing around it moves."
+        "text": "Keeps its width while it works, so nothing around it moves.",
+        "group": "States"
       },
       {
         "id": "disabled",
         "title": "Disabled",
-        "text": "Say near the button what is missing."
+        "text": "Say near the button what is missing.",
+        "group": "States"
       }
     ]
   },
@@ -98,17 +109,26 @@
       {
         "id": "default",
         "title": "With label",
-        "text": "Says that it worked, or that it did not."
+        "text": "Says that it worked, or that it did not.",
+        "group": "Variants"
       },
       {
         "id": "command",
         "title": "Beside a command",
-        "text": "A ghost button inside a field that shows what is copied."
+        "text": "A ghost button inside a field that shows what is copied.",
+        "group": "In use"
       },
       {
         "id": "icon-only",
         "title": "Icon only",
-        "text": "For tight rows. Give it an accessible name."
+        "text": "For tight rows. Give it an accessible name.",
+        "group": "Variants"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "While there is nothing to copy yet.",
+        "group": "States"
       }
     ]
   },
@@ -151,17 +171,20 @@
       {
         "id": "default",
         "title": "Inline",
-        "text": "Search and choose without opening anything. Arrow keys move, Enter chooses."
+        "text": "Search and choose without opening anything. Arrow keys move, Enter chooses.",
+        "group": "Variants"
       },
       {
         "id": "dialog",
         "title": "In a dialog",
-        "text": "The usual command palette. Open it with a button and a key, such as Ctrl+K."
+        "text": "The usual command palette. Open it with a button and a key, such as Ctrl+K.",
+        "group": "In use"
       },
       {
         "id": "shortcuts",
         "title": "Shortcuts and groups",
-        "text": "Show the key beside actions that have one."
+        "text": "Show the key beside actions that have one.",
+        "group": "Variants"
       }
     ]
   },
@@ -212,32 +235,38 @@
       {
         "id": "basic",
         "title": "Basic",
-        "text": "Groups of actions with a heading."
+        "text": "Groups of actions with a heading.",
+        "group": "Variants"
       },
       {
         "id": "icons",
         "title": "Icons and shortcuts",
-        "text": "Give every item in a group an icon, or none, so the labels line up."
+        "text": "Give every item in a group an icon, or none, so the labels line up.",
+        "group": "Variants"
       },
       {
         "id": "submenu",
         "title": "Submenu",
-        "text": "Opens to the side on hover, click or the right arrow key."
+        "text": "Opens to the side on hover, click or the right arrow key.",
+        "group": "Variants"
       },
       {
         "id": "checkboxes",
         "title": "Checkboxes",
-        "text": "Turn several options on or off. The menu stays open."
+        "text": "Turn several options on or off. The menu stays open.",
+        "group": "Variants"
       },
       {
         "id": "radio-group",
         "title": "Radio group",
-        "text": "Choose one of a few options."
+        "text": "Choose one of a few options.",
+        "group": "Variants"
       },
       {
         "id": "account",
         "title": "Account menu",
-        "text": "An avatar opens the menu, with the signed-in person at the top."
+        "text": "An avatar opens the menu, with the signed-in person at the top.",
+        "group": "In use"
       }
     ]
   },
@@ -264,32 +293,56 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "Always give the field a label. A placeholder is only an example."
+        "text": "Always give the field a label. A placeholder is only an example.",
+        "group": "Variants"
       },
       {
         "id": "with-help",
         "title": "With help text",
-        "text": "Connect the help with aria-describedby, so it is read out too."
+        "text": "Connect the help with aria-describedby, so it is read out too.",
+        "group": "Variants"
       },
       {
         "id": "invalid",
         "title": "Invalid",
-        "text": "Say how to fix the problem, not only that there is one."
+        "text": "Say how to fix the problem, not only that there is one.",
+        "group": "States"
       },
       {
         "id": "disabled",
         "title": "Disabled",
-        "text": "For values that cannot change now. Say why."
+        "text": "For values that cannot change now. Say why.",
+        "group": "States"
       },
       {
         "id": "file",
         "title": "File",
-        "text": "The file field of the browser, in the same style."
+        "text": "The file field of the browser, in the same style.",
+        "group": "Variants"
       },
       {
         "id": "with-button",
         "title": "With a button",
-        "text": "One field and its action in a row."
+        "text": "One field and its action in a row.",
+        "group": "In use"
+      },
+      {
+        "id": "sizes",
+        "title": "Sizes",
+        "text": "36 pixels in forms, 32 in toolbars and table headers. Both grow to 44 on touch screens.",
+        "group": "Sizes"
+      },
+      {
+        "id": "loading",
+        "title": "Checking",
+        "text": "Keeps the text editable while the server checks it. The icon sits in the field, so nothing moves.",
+        "group": "States"
+      },
+      {
+        "id": "read-only",
+        "title": "Read only",
+        "text": "Can be selected and copied, unlike a disabled field.",
+        "group": "States"
       }
     ]
   },
@@ -316,22 +369,26 @@
       {
         "id": "icon",
         "title": "Icon",
-        "text": "A leading icon shows what the field is for."
+        "text": "A leading icon shows what the field is for.",
+        "group": "Variants"
       },
       {
         "id": "text",
         "title": "Prefix and suffix",
-        "text": "Fixed text on either side, such as a currency or unit."
+        "text": "Fixed text on either side, such as a currency or unit.",
+        "group": "Variants"
       },
       {
         "id": "button",
         "title": "With a button",
-        "text": "A small action that belongs to the field."
+        "text": "A small action that belongs to the field.",
+        "group": "Variants"
       },
       {
         "id": "textarea",
         "title": "Text area with a footer",
-        "text": "Actions under the text, inside the same frame."
+        "text": "Actions under the text, inside the same frame.",
+        "group": "Variants"
       }
     ]
   },
@@ -352,17 +409,20 @@
       {
         "id": "field",
         "title": "For a field",
-        "text": "A click on the label moves the cursor into the field."
+        "text": "A click on the label moves the cursor into the field.",
+        "group": "Variants"
       },
       {
         "id": "optional",
         "title": "Optional field",
-        "text": "Mark the optional fields when most are required."
+        "text": "Mark the optional fields when most are required.",
+        "group": "Variants"
       },
       {
         "id": "around-control",
         "title": "Around a control",
-        "text": "Wrap a checkbox, so the text is part of the target."
+        "text": "Wrap a checkbox, so the text is part of the target.",
+        "group": "In use"
       }
     ]
   },
@@ -392,22 +452,26 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "Grows with the text."
+        "text": "Grows with the text.",
+        "group": "Variants"
       },
       {
         "id": "counter",
         "title": "Character count",
-        "text": "Show the limit before people reach it."
+        "text": "Show the limit before people reach it.",
+        "group": "States"
       },
       {
         "id": "invalid",
         "title": "Invalid",
-        "text": "The edge turns red, and the text says what to do."
+        "text": "The edge turns red, and the text says what to do.",
+        "group": "States"
       },
       {
         "id": "disabled",
         "title": "Disabled",
-        "text": "Text that cannot be edited right now."
+        "text": "Text that cannot be edited right now.",
+        "group": "States"
       }
     ]
   },
@@ -433,22 +497,32 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "One choice that can be on or off."
+        "text": "One choice that can be on or off.",
+        "group": "Variants"
       },
       {
         "id": "with-description",
         "title": "With description",
-        "text": "Explain what the choice does, under its name."
+        "text": "Explain what the choice does, under its name.",
+        "group": "Variants"
       },
       {
         "id": "group",
         "title": "Select all",
-        "text": "The first box is partly checked while only some are chosen."
+        "text": "The first box is partly checked while only some are chosen.",
+        "group": "In use"
       },
       {
         "id": "disabled",
         "title": "Disabled",
-        "text": "For choices that are fixed or not available yet."
+        "text": "For choices that are fixed or not available yet.",
+        "group": "States"
+      },
+      {
+        "id": "invalid",
+        "title": "Error",
+        "text": "Mark the box and say what is missing.",
+        "group": "States"
       }
     ]
   },
@@ -474,22 +548,26 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "Takes effect at once, without a save button."
+        "text": "Takes effect at once, without a save button.",
+        "group": "Variants"
       },
       {
         "id": "settings-row",
         "title": "Settings row",
-        "text": "The name and what it does on one side, the switch on the other."
+        "text": "The name and what it does on one side, the switch on the other.",
+        "group": "In use"
       },
       {
         "id": "small",
         "title": "Small",
-        "text": "For dense tables and toolbars."
+        "text": "For dense tables and toolbars.",
+        "group": "Sizes"
       },
       {
         "id": "disabled",
         "title": "Disabled",
-        "text": "Keeps its position, so people still see the current value."
+        "text": "Keeps its position, so people still see the current value.",
+        "group": "States"
       }
     ]
   },
@@ -536,32 +614,50 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "Shows a placeholder until something is chosen."
+        "text": "Shows a placeholder until something is chosen.",
+        "group": "Variants"
       },
       {
         "id": "groups",
         "title": "Groups",
-        "text": "Headings and lines make a long list easier to scan."
+        "text": "Headings and lines make a long list easier to scan.",
+        "group": "Variants"
       },
       {
         "id": "disabled-items",
         "title": "Unavailable options",
-        "text": "Keep them in the list, and say why they cannot be chosen."
+        "text": "Keep them in the list, and say why they cannot be chosen.",
+        "group": "States"
       },
       {
         "id": "multiple",
         "title": "Several values",
-        "text": "Stays open while people choose more than one."
+        "text": "Stays open while people choose more than one.",
+        "group": "Variants"
       },
       {
         "id": "small",
         "title": "Small",
-        "text": "32 pixels high, for toolbars and table footers."
+        "text": "32 pixels high, for toolbars and table footers.",
+        "group": "Sizes"
       },
       {
         "id": "disabled",
         "title": "Disabled",
-        "text": "The value stays readable."
+        "text": "The value stays readable.",
+        "group": "States"
+      },
+      {
+        "id": "sizes",
+        "title": "Sizes",
+        "text": "36 pixels lines up with inputs and buttons in a form, 32 with small ones in a toolbar.",
+        "group": "Sizes"
+      },
+      {
+        "id": "invalid",
+        "title": "Error",
+        "text": "Say what to do, and link the text to the trigger. The message keeps its place once a region is chosen.",
+        "group": "States"
       }
     ]
   },
@@ -595,22 +691,26 @@
       {
         "id": "default",
         "title": "One value",
-        "text": "Show the number, because the handle alone is not exact."
+        "text": "Show the number, because the handle alone is not exact.",
+        "group": "Variants"
       },
       {
         "id": "range",
         "title": "Range",
-        "text": "Two handles for a lowest and a highest value."
+        "text": "Two handles for a lowest and a highest value.",
+        "group": "Variants"
       },
       {
         "id": "steps",
         "title": "Steps with marks",
-        "text": "For a few fixed amounts."
+        "text": "For a few fixed amounts.",
+        "group": "Variants"
       },
       {
         "id": "disabled",
         "title": "Disabled",
-        "text": "Shows the value without letting it change."
+        "text": "Shows the value without letting it change.",
+        "group": "States"
       }
     ]
   },
@@ -643,12 +743,38 @@
       {
         "id": "default",
         "title": "Two to five options",
-        "text": "All options are visible, and the choice applies at once."
+        "text": "All options are visible, and the choice applies at once.",
+        "group": "Variants"
       },
       {
         "id": "with-content",
         "title": "Switching content",
-        "text": "Keep the height the same for every option, so the page does not move."
+        "text": "Keep the height the same for every option, so the page does not move.",
+        "group": "In use"
+      },
+      {
+        "id": "two-options",
+        "title": "Two choices",
+        "text": "For two equal views. For on and off, use a switch.",
+        "group": "Variants"
+      },
+      {
+        "id": "full-width",
+        "title": "Full width",
+        "text": "Shares the width equally, for narrow panels and phones.",
+        "group": "Sizes"
+      },
+      {
+        "id": "no-selection",
+        "title": "Nothing chosen yet",
+        "text": "Starts without a mark when no answer is a fair default. The first option still takes focus.",
+        "group": "States"
+      },
+      {
+        "id": "toolbar",
+        "title": "Range of a chart",
+        "text": "Beside a title it changes what is below, which keeps its size.",
+        "group": "In use"
       }
     ]
   },
@@ -686,27 +812,32 @@
       {
         "id": "single",
         "title": "One date",
-        "text": "Click a day to choose it."
+        "text": "Click a day to choose it.",
+        "group": "Variants"
       },
       {
         "id": "range",
         "title": "Date range",
-        "text": "The first click starts the range, the second ends it."
+        "text": "The first click starts the range, the second ends it.",
+        "group": "Variants"
       },
       {
         "id": "multiple",
         "title": "Several dates",
-        "text": "Click a chosen day again to remove it."
+        "text": "Click a chosen day again to remove it.",
+        "group": "Variants"
       },
       {
         "id": "month-and-year",
         "title": "Month and year menus",
-        "text": "Faster for dates that are far away, such as birthdays."
+        "text": "Faster for dates that are far away, such as birthdays.",
+        "group": "Variants"
       },
       {
         "id": "disabled-days",
         "title": "Unavailable days",
-        "text": "Weekends cannot be chosen here, and the week starts on Monday."
+        "text": "Weekends cannot be chosen here, and the week starts on Monday.",
+        "group": "States"
       }
     ]
   },
@@ -745,27 +876,38 @@
       {
         "id": "single",
         "title": "One date",
-        "text": "Opens a calendar and closes after a choice."
+        "text": "Opens a calendar and closes after a choice.",
+        "group": "Variants"
       },
       {
         "id": "range",
         "title": "Date range",
-        "text": "Two months side by side make long ranges easier."
+        "text": "Two months side by side make long ranges easier.",
+        "group": "Variants"
       },
       {
         "id": "month",
         "title": "Month",
-        "text": "For reports that cover a whole month."
+        "text": "For reports that cover a whole month.",
+        "group": "Variants"
       },
       {
         "id": "limits",
         "title": "Limited dates",
-        "text": "Only days between two dates can be chosen."
+        "text": "Only days between two dates can be chosen.",
+        "group": "States"
       },
       {
         "id": "disabled",
         "title": "Disabled",
-        "text": "The button cannot be opened."
+        "text": "The button cannot be opened.",
+        "group": "States"
+      },
+      {
+        "id": "invalid",
+        "title": "Error",
+        "text": "The border and the text change together, and the text says how to fix it.",
+        "group": "States"
       }
     ]
   },
@@ -796,17 +938,26 @@
       {
         "id": "form",
         "title": "With a form",
-        "text": "A short task that needs the page to wait."
+        "text": "A short task that needs the page to wait.",
+        "group": "Variants"
       },
       {
         "id": "confirm",
         "title": "Confirm a deletion",
-        "text": "Name what is deleted, and say whether it can be undone."
+        "text": "Name what is deleted, and say whether it can be undone.",
+        "group": "Variants"
       },
       {
         "id": "scrolling",
         "title": "Long content",
-        "text": "The middle scrolls. The title and buttons stay in view."
+        "text": "The middle scrolls. The title and buttons stay in view.",
+        "group": "Variants"
+      },
+      {
+        "id": "saving",
+        "title": "Saving",
+        "text": "The buttons lock and the dialog stays open until the work is done.",
+        "group": "States"
       }
     ]
   },
@@ -841,17 +992,20 @@
       {
         "id": "form",
         "title": "Small form",
-        "text": "A setting beside the button it belongs to."
+        "text": "A setting beside the button it belongs to.",
+        "group": "Variants"
       },
       {
         "id": "explanation",
         "title": "Explanation",
-        "text": "More than a tooltip can hold. It works on touch screens too."
+        "text": "More than a tooltip can hold. It works on touch screens too.",
+        "group": "Variants"
       },
       {
         "id": "alignment",
         "title": "Alignment",
-        "text": "Line the panel up with the start, the middle or the end of its button."
+        "text": "Line the panel up with the start, the middle or the end of its button.",
+        "group": "Variants"
       }
     ]
   },
@@ -881,17 +1035,20 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "Names an icon button on hover and keyboard focus."
+        "text": "Names an icon button on hover and keyboard focus.",
+        "group": "Variants"
       },
       {
         "id": "sides",
         "title": "Sides",
-        "text": "Opens above unless you choose another side."
+        "text": "Opens above unless you choose another side.",
+        "group": "Variants"
       },
       {
         "id": "shortcut",
         "title": "With a shortcut",
-        "text": "Teach the key where people use the button."
+        "text": "Teach the key where people use the button.",
+        "group": "Variants"
       }
     ]
   },
@@ -917,22 +1074,26 @@
       {
         "id": "types",
         "title": "Types",
-        "text": "An icon and words show what happened, not only a colour."
+        "text": "An icon and words show what happened, not only a colour.",
+        "group": "Variants"
       },
       {
         "id": "description",
         "title": "With details",
-        "text": "A second line for what people should know next."
+        "text": "A second line for what people should know next.",
+        "group": "Variants"
       },
       {
         "id": "action",
         "title": "With undo",
-        "text": "Better than asking first, when the action can be reversed."
+        "text": "Better than asking first, when the action can be reversed.",
+        "group": "Variants"
       },
       {
         "id": "promise",
         "title": "While something runs",
-        "text": "One message that changes when the work ends."
+        "text": "One message that changes when the work ends.",
+        "group": "States"
       }
     ]
   },
@@ -970,27 +1131,32 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "Views of the same thing, one at a time."
+        "text": "Views of the same thing, one at a time.",
+        "group": "Variants"
       },
       {
         "id": "line",
         "title": "Line",
-        "text": "For the top of a page, where the tabs lead a whole section."
+        "text": "For the top of a page, where the tabs lead a whole section.",
+        "group": "Variants"
       },
       {
         "id": "icons",
         "title": "With icons",
-        "text": "Use an icon on every tab or on none."
+        "text": "Use an icon on every tab or on none.",
+        "group": "Variants"
       },
       {
         "id": "vertical",
         "title": "Vertical",
-        "text": "A list of sections beside their content."
+        "text": "A list of sections beside their content.",
+        "group": "Variants"
       },
       {
         "id": "disabled",
         "title": "Disabled tab",
-        "text": "Stays visible, so people know the section exists."
+        "text": "Stays visible, so people know the section exists.",
+        "group": "States"
       }
     ]
   },
@@ -1010,22 +1176,32 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "A title, a short description and content."
+        "text": "A title, a short description and content.",
+        "group": "Variants"
       },
       {
         "id": "action",
         "title": "With an action",
-        "text": "A menu or button in the top corner."
+        "text": "A menu or button in the top corner.",
+        "group": "Variants"
       },
       {
         "id": "form",
         "title": "Form with a footer",
-        "text": "The buttons sit at the end of the form."
+        "text": "The buttons sit at the end of the form.",
+        "group": "In use"
       },
       {
         "id": "small",
         "title": "Small",
-        "text": "Less space inside, for dense pages."
+        "text": "Less space inside, for dense pages.",
+        "group": "Sizes"
+      },
+      {
+        "id": "loading",
+        "title": "Loading",
+        "text": "Placeholders as large as the content, so the page does not jump.",
+        "group": "States"
       }
     ]
   },
@@ -1045,27 +1221,44 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "The one label that matters most, such as the current plan."
+        "text": "The one label that matters most, such as the current plan.",
+        "group": "Variants"
       },
       {
         "id": "secondary",
         "title": "Secondary",
-        "text": "A quiet label for a category or draft."
+        "text": "A quiet label for a category or draft.",
+        "group": "Variants"
       },
       {
         "id": "outline",
         "title": "Outline",
-        "text": "For facts beside a title, such as a count."
+        "text": "For facts beside a title, such as a count.",
+        "group": "Variants"
       },
       {
         "id": "status",
         "title": "Status",
-        "text": "A coloured icon with neutral text, so it never depends on colour alone."
+        "text": "A coloured icon with neutral text, so it never depends on colour alone.",
+        "group": "Variants"
       },
       {
         "id": "count",
         "title": "Count",
-        "text": "A number beside a menu item."
+        "text": "A number beside a menu item.",
+        "group": "Variants"
+      },
+      {
+        "id": "tones",
+        "title": "Status tones",
+        "text": "Pick the tone for the meaning. The word and icon carry it too, so colour is never the only sign.",
+        "group": "Variants"
+      },
+      {
+        "id": "link",
+        "title": "As a link",
+        "text": "On an anchor it reacts to the pointer and shows focus.",
+        "group": "Variants"
       }
     ]
   },
@@ -1085,27 +1278,32 @@
       {
         "id": "initials",
         "title": "Initials",
-        "text": "Used when there is no picture."
+        "text": "Used when there is no picture.",
+        "group": "Variants"
       },
       {
         "id": "sizes",
         "title": "Sizes",
-        "text": "24, 32 and 40 pixels."
+        "text": "24, 32 and 40 pixels.",
+        "group": "Sizes"
       },
       {
         "id": "badge",
         "title": "With a badge",
-        "text": "A small mark in the corner. Say what it means in the label."
+        "text": "A small mark in the corner. Say what it means in the label.",
+        "group": "Variants"
       },
       {
         "id": "group",
         "title": "Group",
-        "text": "People who share something, with a count for the rest."
+        "text": "People who share something, with a count for the rest.",
+        "group": "Variants"
       },
       {
         "id": "with-name",
         "title": "With a name",
-        "text": "The name says who it is, so the picture stays silent."
+        "text": "The name says who it is, so the picture stays silent.",
+        "group": "In use"
       }
     ]
   },
@@ -1126,17 +1324,20 @@
       {
         "id": "currency",
         "title": "Currency",
-        "text": "Counts to the new amount when the value changes."
+        "text": "Counts to the new amount when the value changes.",
+        "group": "Variants"
       },
       {
         "id": "percent",
         "title": "Percentage",
-        "text": "The value is a fraction: 0.045 is 4.5%."
+        "text": "The value is a fraction: 0.045 is 4.5%.",
+        "group": "Variants"
       },
       {
         "id": "locale",
         "title": "Other currencies",
-        "text": "Follows the number style of the language you set."
+        "text": "Follows the number style of the language you set.",
+        "group": "Variants"
       }
     ]
   },
@@ -1156,22 +1357,26 @@
       {
         "id": "higher-is-better",
         "title": "Higher is better",
-        "text": "A rise is good, as with revenue."
+        "text": "A rise is good, as with revenue.",
+        "group": "Variants"
       },
       {
         "id": "lower-is-better",
         "title": "Lower is better",
-        "text": "A fall is good, as with churn. The arrow still shows the direction."
+        "text": "A fall is good, as with churn. The arrow still shows the direction.",
+        "group": "Variants"
       },
       {
         "id": "no-change",
         "title": "No change",
-        "text": "Neutral, because nothing got better or worse."
+        "text": "Neutral, because nothing got better or worse.",
+        "group": "States"
       },
       {
         "id": "beside-figure",
         "title": "Beside a figure",
-        "text": "Say what the change is compared with."
+        "text": "Say what the change is compared with.",
+        "group": "In use"
       }
     ]
   },
@@ -1191,17 +1396,20 @@
       {
         "id": "default",
         "title": "Default",
-        "text": "Neutral, with the latest point marked."
+        "text": "Neutral, with the latest point marked.",
+        "group": "Variants"
       },
       {
         "id": "tones",
         "title": "Good or bad news",
-        "text": "Colour the last point when the direction matters. Say it in words too."
+        "text": "Colour the last point when the direction matters. Say it in words too.",
+        "group": "Variants"
       },
       {
         "id": "in-a-table",
         "title": "In a table row",
-        "text": "The trend next to its number."
+        "text": "The trend next to its number.",
+        "group": "In use"
       }
     ]
   },
@@ -1220,17 +1428,20 @@
       {
         "id": "horizontal",
         "title": "Horizontal",
-        "text": "Between groups in a panel."
+        "text": "Between groups in a panel.",
+        "group": "Variants"
       },
       {
         "id": "vertical",
         "title": "Vertical",
-        "text": "Between short facts in a row. The row needs a height."
+        "text": "Between short facts in a row. The row needs a height.",
+        "group": "Variants"
       },
       {
         "id": "with-text",
         "title": "With text",
-        "text": "Between two ways to do the same thing."
+        "text": "Between two ways to do the same thing.",
+        "group": "Variants"
       }
     ]
   },
@@ -1250,17 +1461,20 @@
       {
         "id": "person",
         "title": "Person",
-        "text": "The same shape as the content that follows."
+        "text": "The same shape as the content that follows.",
+        "group": "In use"
       },
       {
         "id": "card",
         "title": "Card",
-        "text": "A title, a figure and a chart."
+        "text": "A title, a figure and a chart.",
+        "group": "In use"
       },
       {
         "id": "table",
         "title": "Table",
-        "text": "As many rows as you expect, so the page does not jump."
+        "text": "As many rows as you expect, so the page does not jump.",
+        "group": "In use"
       }
     ]
   }

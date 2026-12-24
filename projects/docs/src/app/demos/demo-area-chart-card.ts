@@ -4,6 +4,7 @@ import {
   ArcMetricDelta,
   ArcSegmented,
   HlmCardImports,
+  HlmSkeletonImports,
   type NumberFormat,
   type SegmentOption,
 } from '@arc-ng/ui';
@@ -12,7 +13,7 @@ export interface AreaChartSeries {
   readonly id: string;
   readonly label: string;
   readonly points: readonly { readonly label: string; readonly value: number }[];
-  readonly tone?: 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5' | 'chart-6';
+  readonly tone?: 'chart-past' | 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5' | 'chart-6';
 }
 
 function demoSeries(
@@ -41,7 +42,7 @@ const DEMO_SERIES: Readonly<Record<string, readonly AreaChartSeries[]>> = {
   ),
   '90d': demoSeries(['Oct', 'Nov', 'Dec'], [28400, 33900, 41200], [9800, 12600, 17100]),
 };
-const DEMO_RANGES = [
+export const DEMO_RANGES = [
   { value: '7d', label: '7 days' },
   { value: '30d', label: '30 days' },
   { value: '90d', label: '90 days' },
@@ -54,30 +55,47 @@ const DEMO_RANGES = [
 @Component({
   selector: 'app-demo-area-chart-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcCountUp, ArcMetricDelta, ArcSegmented, HlmCardImports],
+  imports: [ArcCountUp, ArcMetricDelta, ArcSegmented, HlmCardImports, HlmSkeletonImports],
   host: { class: 'block min-w-0' },
   template: `
-    <section hlmCard>
-      <div class="flex flex-wrap items-start justify-between gap-3 px-6">
+    <section hlmCard class="h-full" [size]="compact() ? 'sm' : 'default'">
+      <div class="flex flex-wrap items-start justify-between gap-3 px-(--card-spacing)">
         <div>
-          <h2 hlmCardTitle>{{ title() }}</h2>
-          <p hlmCardDescription>{{ description() }}</p>
+          <h2 hlmCardTitle class="text-sm font-semibold">{{ title() }}</h2>
+          @if (description()) {
+            <p hlmCardDescription>{{ description() }}</p>
+          }
+          @if (!loading() && slots().length) {
           <p class="mt-2 flex items-center gap-2">
             <arc-count-up
               class="text-figure font-semibold"
               [value]="headline()"
-              [format]="valueFormat()"
+              [format]="headlineFormat() ?? valueFormat()"
             />
             @if (headlineDelta() !== undefined) {
               <arc-metric-delta [value]="headlineDelta()!" />
             }
           </p>
+          }
         </div>
-        <arc-segmented [options]="ranges()" [(value)]="range" label="Chart range" />
+        @if (ranges().length) {
+          <arc-segmented [options]="ranges()" [(value)]="range" label="Chart range" />
+        }
       </div>
 
-      <div hlmCardContent>
-        <div class="relative me-10 h-52" (mouseleave)="active.set(null)">
+      @if (loading()) {
+        <div hlmCardContent aria-busy="true" aria-label="Loading the chart"><hlm-skeleton class="h-72 w-full" /></div>
+      } @else if (!slots().length) {
+        <div hlmCardContent>
+          <div class="grid h-72 place-content-center rounded-md border border-dashed border-border px-4 text-center text-sm">
+            <p class="font-medium">{{ emptyTitle() }}</p>
+            <p class="mt-1 text-muted-foreground">{{ emptyDescription() }}</p>
+          </div>
+        </div>
+      } @else {
+      <!-- Time runs from left to right in every language. -->
+      <div hlmCardContent dir="ltr" class="flex flex-1 flex-col">
+        <div class="relative me-10" [class.flex-1]="compact()" [style.min-height.px]="compact() ? 232 : height()" (mouseleave)="active.set(null)">
           <svg
             class="absolute inset-0 size-full"
             viewBox="0 0 100 100"
@@ -142,12 +160,12 @@ const DEMO_RANGES = [
 
           @if (current(); as slot) {
             <div
-              class="pointer-events-none absolute inset-y-0 border-l"
+              class="pointer-events-none absolute inset-y-0 border-l border-border"
               [style.left.%]="slot.x"
               aria-hidden="true"
             >
               <div
-                class="absolute top-0 w-max rounded-md border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-popover"
+                class="absolute top-0 w-max rounded-md border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-popover"
                 [class]="slot.x > 50 ? 'right-2' : 'left-2'"
               >
                 <p class="mb-1 font-medium">{{ slot.label }}</p>
@@ -169,6 +187,7 @@ const DEMO_RANGES = [
           }
         </div>
       </div>
+      }
     </section>
   `,
 })
@@ -176,7 +195,7 @@ export class DemoAreaChartCard<R extends string = string> {
   /** Card heading. */
   readonly title = input('Revenue by device');
   /** Supporting text under the heading. */
-  readonly description = input('Web and mobile purchases.');
+  readonly description = input<string>();
   /** Big number; defaults to the total of all points. */
   readonly headlineValue = input<number>();
   /** Fractional change shown beside the big number. */
@@ -184,13 +203,26 @@ export class DemoAreaChartCard<R extends string = string> {
   /** Lines to draw; sample data is used when omitted. */
   readonly series = input<readonly AreaChartSeries[]>();
   /** Options of the range switcher. */
-  readonly ranges = input<SegmentOption<R>[]>(DEMO_RANGES as SegmentOption<R>[]);
+  readonly ranges = input<SegmentOption<R>[]>([]);
   /** Selected range. */
   readonly range = model<R>('30d' as R);
   /** Number format for values. */
   readonly valueFormat = input<NumberFormat>('currency');
   /** Filled areas or plain lines. */
   readonly mode = input<'area' | 'line'>('line');
+
+  /** Number format for the big number. */
+  readonly headlineFormat = input<NumberFormat>();
+  /** Height of the plot in pixels. */
+  readonly height = input(208);
+  /** Placeholder instead of the chart. */
+  readonly loading = input(false);
+  /** Heading when there is no data. */
+  readonly emptyTitle = input('No chart data');
+  /** What to do when there is no data. */
+  readonly emptyDescription = input('Data will appear here once it is recorded.');
+  /** Less space around the chart. */
+  readonly compact = input(false);
 
   protected readonly active = signal<number | null>(null);
 
@@ -204,7 +236,7 @@ export class DemoAreaChartCard<R extends string = string> {
 
   protected readonly lines = computed(() => {
     const all = this.shown();
-    const top = Math.max(1, ...all.flatMap((s) => s.points.map((p) => p.value))) * 1.1;
+    const top = (Math.max(0, ...all.flatMap((s) => s.points.map((p) => p.value))) || 1) * 1.1;
     return all.map((s, index) => {
       const at = (i: number) => ((i + 0.5) / s.points.length) * 100;
       const path = s.points.map((p, i) => `${at(i)},${100 - (p.value / top) * 100}`).join(' ');
@@ -229,6 +261,7 @@ export class DemoAreaChartCard<R extends string = string> {
         currency: 'USD',
         maximumFractionDigits: 0,
       }),
+      ...(this.valueFormat() === 'percent' && { style: 'percent', maximumFractionDigits: 1 }),
     });
     return (all[0]?.points ?? []).map((point, i, points) => {
       const entries = all.map((s, index) => ({

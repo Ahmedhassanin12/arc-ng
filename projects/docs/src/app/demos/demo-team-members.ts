@@ -16,6 +16,7 @@ import {
   HlmInputGroupImports,
   HlmInputImports,
   HlmSelectImports,
+  HlmSkeletonImports,
 } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsis, lucideMail, lucideSearch, lucideUserMinus } from '@ng-icons/lucide';
@@ -81,6 +82,7 @@ const DEMO_TEAM: readonly TeamMember[] = [
     HlmInputGroupImports,
     HlmInputImports,
     HlmSelectImports,
+    HlmSkeletonImports,
     NgIcon,
   ],
   providers: [provideIcons({ lucideEllipsis, lucideMail, lucideSearch, lucideUserMinus })],
@@ -88,9 +90,12 @@ const DEMO_TEAM: readonly TeamMember[] = [
   template: `
     <section hlmCard>
       <div hlmCardHeader>
-        <h2 hlmCardTitle>{{ title() }}</h2>
+        <h2 hlmCardTitle class="text-sm font-semibold">{{ title() }}</h2>
         <p hlmCardDescription>
-          {{ description() }} {{ people().length }} of {{ seatLimit() }} seats used.
+          {{ description() }}
+          @if (seatLimit(); as seats) {
+            {{ people().length }} of {{ seats }} seats used.
+          }
         </p>
       </div>
       <div hlmCardContent class="grid gap-4">
@@ -104,8 +109,11 @@ const DEMO_TEAM: readonly TeamMember[] = [
             [value]="address()"
             (input)="onAddress($event)"
           />
-          <button hlmBtn type="submit" [disabled]="!canInvite()">Send invite</button>
+          <button hlmBtn type="submit" [disabled]="!canInvite() || inviting()">{{ inviting() ? 'Sending' : 'Send invite' }}</button>
         </form>
+        @if (inviteErrorMessage(); as problem) {
+          <p class="-mt-2 text-sm text-danger" role="alert">{{ problem }}</p>
+        }
         <hlm-input-group>
           <input
             hlmInputGroupInput
@@ -118,6 +126,17 @@ const DEMO_TEAM: readonly TeamMember[] = [
           <hlm-input-group-addon><ng-icon name="lucideSearch" aria-hidden="true" /></hlm-input-group-addon>
         </hlm-input-group>
 
+        @if (loading()) {
+          <div class="divide-y divide-border" aria-busy="true" aria-label="Loading the team">
+            @for (line of [1, 2, 3, 4]; track line) {
+              <div class="flex h-16 items-center gap-3">
+                <hlm-skeleton class="size-8 rounded-full" />
+                <hlm-skeleton class="h-4 w-40" />
+                <hlm-skeleton class="ms-auto h-8 w-28" />
+              </div>
+            }
+          </div>
+        } @else {
         <!-- Keeps the height of the full list while filtering. -->
         <ul class="divide-y divide-border" [style.min-height.rem]="people().length * 4">
           @for (person of visible(); track person.id) {
@@ -137,7 +156,7 @@ const DEMO_TEAM: readonly TeamMember[] = [
                 <span class="size-8" aria-hidden="true"></span>
               } @else {
                 <hlm-select [value]="person.role" (valueChange)="onRole(person, $event)">
-                  <hlm-select-trigger size="sm" class="w-28" [attr.aria-label]="'Role for ' + person.name">
+                  <hlm-select-trigger size="sm" class="w-28" [aria-label]="'Role for ' + person.name">
                     <hlm-select-value />
                   </hlm-select-trigger>
                   <hlm-select-content *hlmSelectPortal>
@@ -176,10 +195,16 @@ const DEMO_TEAM: readonly TeamMember[] = [
             </li>
           } @empty {
             <li class="py-6 text-center text-sm text-muted-foreground">
-              No teammates match. Try another name or email.
+              @if (people().length) {
+                No teammates match. Try another name or email.
+              } @else {
+                <span class="block font-medium text-foreground">{{ emptyTitle() }}</span>
+                {{ emptyDescription() }}
+              }
             </li>
           }
         </ul>
+        }
       </div>
     </section>
   `,
@@ -188,11 +213,21 @@ export class DemoTeamMembers {
   /** Card heading. */
   readonly title = input('Team');
   /** Supporting text under the heading. */
-  readonly description = input('Invite people and set their access.');
+  readonly description = input<string>();
   /** Current members and pending invites. */
   readonly members = input<readonly TeamMember[]>(DEMO_TEAM);
   /** Seats included in the plan. */
-  readonly seatLimit = input(5);
+  readonly seatLimit = input<number>();
+  /** Placeholder rows instead of the team. */
+  readonly loading = input(false);
+  /** Heading when there is nobody yet. */
+  readonly emptyTitle = input('No team members');
+  /** What to do when there is nobody yet. */
+  readonly emptyDescription = input('Invite teammates to collaborate in this workspace.');
+  /** Whether an invite is being sent. */
+  readonly inviting = input(false);
+  /** Why the last invite failed. */
+  readonly inviteErrorMessage = input<string | null>();
 
   /** Emits a new invitation. */
   readonly memberInvite = output<TeamInvitePayload>();
@@ -213,7 +248,7 @@ export class DemoTeamMembers {
     return this.people().filter((p) => `${p.name} ${p.email}`.toLowerCase().includes(needle));
   });
   protected readonly canInvite = computed(
-    () => /^\S+@\S+\.\S+$/.test(this.address()) && this.people().length < this.seatLimit(),
+    () => /^\S+@\S+\.\S+$/.test(this.address()) && this.people().length < (this.seatLimit() ?? Infinity),
   );
 
   protected onAddress(event: Event): void {

@@ -9,7 +9,7 @@ import { lucideCreditCard, lucideFileText, lucideSettings, lucideUsers } from '@
   imports: [HlmCommandImports, NgIcon],
   providers: [provideIcons({ lucideCreditCard, lucideFileText, lucideSettings, lucideUsers })],
   template: `
-    <hlm-command class="h-auto w-full max-w-sm border">
+    <hlm-command class="h-auto w-full max-w-sm border border-border">
       <hlm-command-input placeholder="Search pages and actions" />
       <hlm-command-list class="h-60">
         <hlm-command-group>
@@ -36,7 +36,7 @@ import { lucideCreditCard, lucideFileText, lucideSettings, lucideUsers } from '@
         </hlm-command-group>
         <div *hlmCommandEmptyState hlmCommandEmpty>Nothing found. Try "billing".</div>
       </hlm-command-list>
-      <p class="border-t px-3 py-2 text-sm text-muted-foreground" aria-live="polite">
+      <p class="border-t border-border px-3 py-2 text-sm text-muted-foreground" aria-live="polite">
         {{ last() ? 'Opened ' + last() : 'Choose a page to open it.' }}
       </p>
     </hlm-command>

@@ -2,7 +2,18 @@
 @import "@fontsource-variable/hanken-grotesk";
 @import "@fontsource-variable/jetbrains-mono";
 @import "../../ui/src/styles/tokens.css";
+@import "../../ui/src/styles/base.css";
 @import "./generated-pro-sources.css";
+
+/* Headlines of the website only. An app has no use for these sizes. */
+@theme {
+  --text-hero: clamp(2.75rem, 1.55rem + 5vw, 4.5rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.04em;
+  --text-headline: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --text-headline--line-height: 1.08;
+  --text-headline--letter-spacing: -0.035em;
+}
 
 /* The page keeps its width when a longer or shorter view opens. */
 html {
@@ -118,7 +129,13 @@ html {
 }
 /* Controls that only change the demo, such as showing its loading state. */
 .site-stage [data-demo-only],
-.site-highlights [data-demo-only] { display: none; }
+.site-highlights [data-demo-only],
+.site-scene [data-demo-only] { display: none; }
+.site-scene * { scrollbar-width: thin; }
+/* The sample text is English, so it keeps its word order while the layout runs from right to left. */
+.site-scene[dir="rtl"], .site-preview[dir="rtl"],
+:is(.site-scene, .site-preview)[dir="rtl"] .text-start { text-align: right; }
+:is(.site-scene, .site-preview)[dir="rtl"] :is(p, h2, h3, button, label, span) { unicode-bidi: plaintext; }
 /* Shorter in pictures, so it can be drawn larger. */
 .site-stage .site-demo-tall { height: 30rem; }
 /* Gallery pictures stand still, so one card is shown on its way to another column. */
@@ -132,3 +149,14 @@ html {
 }
 /* Code shows the characters you type, not joined signs. */
 pre, code { font-variant-ligatures: none; }
+/* Code reads left to right in every language. */
+:where(pre, code) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* A template fills the window and scrolls inside. */
+.site-app { scrollbar-gutter: auto; }
+
+/* A template shown as a picture has nothing to scroll. */
+.site-picture * { scrollbar-width: none; }

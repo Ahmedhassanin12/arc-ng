@@ -24,6 +24,8 @@ export interface AppStyles {
   readonly sourceRoot: string;
   /** Global stylesheet that gets the Tailwind and token imports, relative to the workspace. */
   readonly stylesheet: string;
+  /** The app has no styles of its own yet, only imports and comments. */
+  readonly unstyled: boolean;
   /** Adds `stylesheet` to `angular.json`. Missing when it is already there. */
   readonly register?: () => 'registered' | 'manual';
   /** Sass or Less files that load Tailwind themselves, which `stylesheet` now does. */
@@ -38,6 +40,15 @@ function findImport(css: string, target: string): { readonly end: number } | nul
   const pattern = new RegExp(String.raw`@(?:import|use)\s+(?:url\(\s*)?["']${target}["'][^;\n]*;?`, 'g');
   const match = [...withoutComments.matchAll(pattern)].at(-1);
   return match ? { end: match.index + match[0].length } : null;
+}
+
+/** Whether a stylesheet has only comments and the imports this CLI adds. Any other import may be the app's own styles. */
+function isBlank(css: string): boolean {
+  return css
+    .replace(/^\uFEFF/, '')
+    .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/[^\n]*/gm, '')
+    .replace(/@(?:import|use)\s+["'](?:tailwindcss|[^"']*arc-(?:tokens|base)\.css)["']\s*;?/g, '')
+    .trim() === '';
 }
 
 /** Reads `angular.json`, which may contain comments and trailing commas. */
@@ -84,7 +95,8 @@ export function findAppStyles(cwd: string, projectName: string | undefined): App
   const css = own.filter((path) => path.endsWith('.css'));
   const existing = css.find(loadsTailwind) ?? css[0];
   const duplicates = own.filter((path) => !path.endsWith('.css') && loadsTailwind(path));
-  if (existing) return { sourceRoot, stylesheet: existing, duplicates };
+  const unstyled = own.every((path) => isBlank(readFileSync(join(cwd, path), 'utf8')));
+  if (existing) return { sourceRoot, stylesheet: existing, unstyled, duplicates };
 
   // Tailwind 4 does not work inside Sass or Less, so it gets a CSS file of its own.
   const stylesheet = posix.join(sourceRoot, 'arc-ng.css');
@@ -98,11 +110,11 @@ export function findAppStyles(cwd: string, projectName: string | undefined): App
     writeFileSync(join(cwd, 'angular.json'), json.replaceAll('\n', eol), 'utf8');
     return 'registered';
   };
-  return { sourceRoot, stylesheet, register, duplicates };
+  return { sourceRoot, stylesheet, unstyled, register, duplicates };
 }
 
-/** Adds the Tailwind and token imports that are missing, tokens last so they win. */
-export function addStyleImports(path: string, tokensPath: string): void {
+/** Adds the Tailwind import and those of `files`, in that order, where they are missing. */
+export function addStyleImports(path: string, files: readonly string[]): void {
   let css = existsSync(path) ? readFileSync(path, 'utf8') : '';
   const before = css;
   const eol = css.includes('\r\n') ? '\r\n' : '\n';
@@ -111,10 +123,14 @@ export function addStyleImports(path: string, tokensPath: string): void {
     const start = /^\uFEFF?(?:@charset[^;]*;\s*)?/.exec(css)![0].length;
     css = `${css.slice(0, start)}@import "tailwindcss";${eol}${css.slice(start)}`;
   }
-  const tokens = tokensPath.replace(/^\.\//, '').replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-  if (!findImport(css, String.raw`(?:\./)?${tokens}`)) {
-    const { end } = findImport(css, TAILWIND)!;
-    css = `${css.slice(0, end)}${eol}@import "${tokensPath}";${css.slice(end)}`;
+  let previous = TAILWIND;
+  for (const file of files) {
+    const target = String.raw`(?:\./)?` + file.replace(/^\.\//, '').replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+    if (!findImport(css, target)) {
+      const { end } = findImport(css, previous)!;
+      css = `${css.slice(0, end)}${eol}@import "${file}";${css.slice(end)}`;
+    }
+    previous = target;
   }
   if (css === before) return;
   mkdirSync(dirname(path), { recursive: true });

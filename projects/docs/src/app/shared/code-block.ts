@@ -20,10 +20,10 @@ const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
   selector: 'app-code-block',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ArcCopyButton],
-  host: { class: 'site-code block min-w-0 overflow-hidden rounded-xl border', '[class.site-code-plain]': 'plain()' },
+  host: { class: 'site-code block min-w-0 overflow-hidden rounded-xl border border-border', '[class.site-code-plain]': 'plain()' },
   template: `
     @if (!plain()) {
-      <div class="flex min-h-11 items-center gap-3 border-b ps-4 pe-2 text-sm text-muted-foreground">
+      <div class="flex min-h-11 items-center gap-3 border-b border-border ps-4 pe-2 text-sm text-muted-foreground">
         <span class="flex shrink-0 gap-2" aria-hidden="true">
           <span class="site-code-dot"></span><span class="site-code-dot"></span><span class="site-code-dot"></span>
         </span>
