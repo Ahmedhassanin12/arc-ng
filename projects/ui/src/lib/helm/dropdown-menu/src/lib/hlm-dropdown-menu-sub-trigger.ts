@@ -1,19 +1,22 @@
 import { CdkMenuTrigger } from '@angular/cdk/menu';
 import { computed, Directive, effect, forwardRef, inject, input } from '@angular/core';
 import {
-  createMenuPosition,
   MENU_SIDE,
   type MenuAlign,
   type MenuSide,
   updateMenuPosition,
 } from '@spartan-ng/brain/core';
 import { classes } from '@arc-ng/ui/utils';
+import { FOLLOW_TRIGGER_PROVIDER, menuPositions } from './hlm-dropdown-menu-position';
 import { injectHlmDropdownMenuConfig } from './hlm-dropdown-menu-token';
 
 @Directive({
   selector: '[hlmDropdownMenuSubTrigger]',
   exportAs: 'hlmDropdownMenuSubTrigger',
-  providers: [{ provide: MENU_SIDE, useExisting: forwardRef(() => HlmDropdownMenuSubTrigger) }],
+  providers: [
+    { provide: MENU_SIDE, useExisting: forwardRef(() => HlmDropdownMenuSubTrigger) },
+    FOLLOW_TRIGGER_PROVIDER,
+  ],
   hostDirectives: [
     {
       directive: CdkMenuTrigger,
@@ -36,7 +39,7 @@ export class HlmDropdownMenuSubTrigger {
   public readonly align = input<MenuAlign>(this._config.align);
   public readonly side = input<MenuSide>(this._config.side);
 
-  private readonly _menuPosition = computed(() => createMenuPosition(this.align(), this.side()));
+  private readonly _menuPosition = computed(() => menuPositions(this.align(), this.side()));
 
   constructor() {
     // CDK sets transform-origin on the submenu content from the resolved position; the content reads it

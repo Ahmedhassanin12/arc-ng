@@ -17,7 +17,7 @@ import { NotFound } from './not-found';
           <header class="max-w-[68ch]">
             <h1 class="text-display font-semibold">{{ page.title }}</h1>
             <p class="mt-2 text-base/7 text-muted-foreground">{{ page.description }}</p>
-            <a [href]="markdownPath()" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
+            <a target="_blank" rel="noopener" [href]="markdownPath()" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
           </header>
           <div class="mt-10 grid max-w-3xl gap-4">
             @for (section of page.sections; track $index) {

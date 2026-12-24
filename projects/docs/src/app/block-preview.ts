@@ -80,9 +80,38 @@ const ACTIVITIES: readonly ActivityItem[] = [
 ];
 
 const PRICING_PLANS: readonly PricingPlan[] = [
-  { id: 'starter', name: 'Starter', description: 'For one person trying things out.', monthlyPrice: 0, annualPrice: 0, features: ['1 project', '1,000 events a month', '7 days of history'], ctaLabel: 'Start free' },
-  { id: 'growth', name: 'Growth', description: 'For a team that ships every week.', monthlyPrice: 24, annualPrice: 19, features: ['10 projects', '100,000 events a month', '1 year of history', 'Email reports'], priceSuffix: '/mo', badge: 'Popular', highlighted: true, ctaLabel: 'Choose Growth' },
-  { id: 'business', name: 'Business', description: 'For several teams with stricter access.', monthlyPrice: 79, annualPrice: 64, priceSuffix: '/mo', features: ['Unlimited projects', '1 million events a month', '3 years of history', 'Single sign-on'], ctaLabel: 'Choose Business' },
+  {
+    id: 'starter',
+    name: 'Starter',
+    description: 'For one person trying things out.',
+    monthlyPrice: 0,
+    annualPrice: 0,
+    ctaLabel: 'Start free',
+    featuresTitle: 'Includes',
+    features: ['1 project', '1,000 events a month', '7 days of history', 'Help from the community'],
+  },
+  {
+    id: 'growth',
+    name: 'Growth',
+    description: 'For a team that ships every week.',
+    monthlyPrice: 24,
+    annualPrice: 19,
+    badge: 'Most popular',
+    highlighted: true,
+    ctaLabel: 'Choose Growth',
+    featuresTitle: 'Everything in Starter, plus',
+    features: ['10 projects', '100,000 events a month', '1 year of history', 'Email reports', 'Answers within a day'],
+  },
+  {
+    id: 'business',
+    name: 'Business',
+    description: 'For several teams with stricter access.',
+    monthlyPrice: 79,
+    annualPrice: 64,
+    ctaLabel: 'Choose Business',
+    featuresTitle: 'Everything in Growth, plus',
+    features: ['Unlimited projects', '1 million events a month', '3 years of history', 'Single sign-on'],
+  },
 ];
 
 /**
@@ -166,8 +195,9 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       @case ('pricing-picker') {
         @defer (on immediate; hydrate on immediate) {
           <arc-pricing-picker
-            title="Pricing plans"
+            title="Choose a plan"
             description="Change or cancel at any time."
+            annualSavingsLabel="Save 20%"
             [plans]="pricingPlans"
             [(cycle)]="billingCycle"
           />

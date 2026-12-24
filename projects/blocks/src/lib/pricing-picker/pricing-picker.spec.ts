@@ -64,6 +64,21 @@ describe('ArcPricingPicker', () => {
     expect(el.textContent).toContain('Save 33%');
   });
 
+  it('raises the recommended plan and shows what it costs without the yearly discount', () => {
+    const { fixture, el } = render({ plans: PLANS });
+    expect(cards(el)[1].classList.contains('border-primary')).toBe(true);
+    expect(cards(el)[0].classList.contains('border-primary')).toBe(false);
+    expect(cards(el)[0].querySelector('s')).toBeNull();
+    const before = cards(el)[1].querySelector('s')!;
+    expect(before.textContent).toBe('$15');
+    expect(before.classList.contains('invisible')).toBe(false);
+
+    fixture.componentRef.setInput('cycle', 'monthly');
+    fixture.detectChanges();
+    // Hidden, not removed, so the price does not move.
+    expect(before.classList.contains('invisible')).toBe(true);
+  });
+
   it('selects a plan, emits it with the cycle, and moves the emphasis ring', () => {
     const { fixture, el } = render({ plans: PLANS });
     const emitted: unknown[] = [];

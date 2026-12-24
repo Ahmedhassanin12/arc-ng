@@ -68,6 +68,12 @@
         "group": "Variants"
       },
       {
+        "id": "split",
+        "title": "Split button",
+        "text": "The usual action on one side, the others in a menu.",
+        "group": "In use"
+      },
+      {
         "id": "sizes",
         "title": "Sizes",
         "text": "Four heights: 24, 32, 36 and 40 pixels. On touch screens every button is at least 44.",
@@ -260,6 +266,18 @@
         "id": "radio-group",
         "title": "Radio group",
         "text": "Choose one of a few options.",
+        "group": "Variants"
+      },
+      {
+        "id": "sides",
+        "title": "Sides",
+        "text": "Opens on any side. Before and after swap places when the page runs from right to left.",
+        "group": "Variants"
+      },
+      {
+        "id": "screen-edge",
+        "title": "At the edge of the screen",
+        "text": "Open it and scroll. The menu follows its button and moves to the other side when there is no room.",
         "group": "Variants"
       },
       {
@@ -507,6 +525,18 @@
         "group": "Variants"
       },
       {
+        "id": "colours",
+        "title": "Colours",
+        "text": "The tone input has the status colours, for choices that carry that meaning.",
+        "group": "Variants"
+      },
+      {
+        "id": "brand",
+        "title": "Your own colour",
+        "text": "Set --primary on the checkbox or on a whole area. Everything inside follows.",
+        "group": "Variants"
+      },
+      {
         "id": "group",
         "title": "Select all",
         "text": "The first box is partly checked while only some are chosen.",
@@ -549,6 +579,18 @@
         "id": "default",
         "title": "Default",
         "text": "Takes effect at once, without a save button.",
+        "group": "Variants"
+      },
+      {
+        "id": "colours",
+        "title": "Colours",
+        "text": "The tone input has the status colours, for settings that carry that meaning.",
+        "group": "Variants"
+      },
+      {
+        "id": "brand",
+        "title": "Your own colour",
+        "text": "Set --primary on the switch or on a whole area. Everything inside follows.",
         "group": "Variants"
       },
       {
@@ -632,7 +674,13 @@
       {
         "id": "multiple",
         "title": "Several values",
-        "text": "Stays open while people choose more than one.",
+        "text": "Stays open while people choose more than one. A long list of names ends in … and the button keeps its width.",
+        "group": "Variants"
+      },
+      {
+        "id": "count",
+        "title": "Several values, counted",
+        "text": "Shows the first two as badges and counts the rest.",
         "group": "Variants"
       },
       {

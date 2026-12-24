@@ -24,5 +24,5 @@ import { HlmSelectImports } from '@arc-ng/ui';
 })
 export class SelectMultipleExample {
   protected readonly teams = ['Design', 'Engineering', 'Finance', 'Support'];
-  protected readonly chosen = signal<string[] | null>(['Design', 'Support']);
+  protected readonly chosen = signal<string[] | null>(['Design', 'Engineering', 'Support']);
 }

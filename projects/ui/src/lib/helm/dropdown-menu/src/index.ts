@@ -22,6 +22,7 @@ export * from './lib/hlm-dropdown-menu-group';
 export * from './lib/hlm-dropdown-menu-item';
 export * from './lib/hlm-dropdown-menu-item-sub-indicator';
 export * from './lib/hlm-dropdown-menu-label';
+export * from './lib/hlm-dropdown-menu-position';
 export * from './lib/hlm-dropdown-menu-radio';
 export * from './lib/hlm-dropdown-menu-radio-indicator';
 export * from './lib/hlm-dropdown-menu-separator';

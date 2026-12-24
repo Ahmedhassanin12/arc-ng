@@ -8,7 +8,7 @@
     },
     {
       "path": "src/lib/hlm-popover-content.ts",
-      "content": "import { Directive, inject } from '@angular/core';\nimport { BrnOverlayRef } from '@spartan-ng/brain/overlay';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmPopoverContent],hlm-popover-content',\n  exportAs: 'hlmPopoverContent',\n  host: {\n    'data-slot': 'popover-content',\n    '[attr.data-state]': 'state()',\n  },\n})\nexport class HlmPopoverContent {\n  private readonly _overlayRef = inject(BrnOverlayRef);\n  public state = this._overlayRef.state;\n\n  constructor() {\n    classes(\n      () =>\n        'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 gap-4 rounded-lg p-4 text-sm shadow-popover ring-1 duration-(--duration-fast) relative flex w-72 flex-col outline-none',\n    );\n  }\n}\n"
+      "content": "import { Directive, inject } from '@angular/core';\nimport { BrnOverlayRef } from '@spartan-ng/brain/overlay';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmPopoverContent],hlm-popover-content',\n  exportAs: 'hlmPopoverContent',\n  host: {\n    'data-slot': 'popover-content',\n    '[attr.data-state]': 'state()',\n  },\n})\nexport class HlmPopoverContent {\n  private readonly _overlayRef = inject(BrnOverlayRef);\n  public state = this._overlayRef.state;\n\n  constructor() {\n    classes(\n      () =>\n        'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 gap-4 rounded-lg p-4 text-sm shadow-popover ring-1 duration-(--duration-fast) relative flex w-72 max-w-[calc(100vw-1rem)] flex-col outline-none',\n    );\n  }\n}\n"
     },
     {
       "path": "src/lib/hlm-popover-description.ts",
@@ -32,13 +32,14 @@
     },
     {
       "path": "src/lib/hlm-popover.ts",
-      "content": "import { Directive } from '@angular/core';\nimport { BrnPopover } from '@spartan-ng/brain/popover';\n\n@Directive({\n  selector: '[hlmPopover],hlm-popover',\n  exportAs: 'hlmPopover',\n  hostDirectives: [\n    {\n      directive: BrnPopover,\n      inputs: [\n        'align',\n        'aria-modal',\n        'attachTo',\n        'autoFocus',\n        'closeOnOutsidePointerEvents',\n        'offsetX',\n        'restoreFocus',\n        'scrollStrategy',\n        'sideOffset',\n        'state',\n      ],\n      outputs: ['stateChanged', 'closed'],\n    },\n  ],\n  host: { 'data-slot': 'popover' },\n})\nexport class HlmPopover {}\n"
+      "content": "import type { ConnectedPosition } from '@angular/cdk/overlay';\nimport { Directive } from '@angular/core';\nimport { BrnOverlay } from '@spartan-ng/brain/overlay';\nimport { BrnPopover } from '@spartan-ng/brain/popover';\n\n/** @internal. Use HlmPopover instead. */\n@Directive({\n  selector: '[hlmPopoverOverlay]',\n  exportAs: 'hlmPopoverOverlay',\n  providers: [\n    { provide: BrnPopover, useExisting: HlmPopoverOverlay },\n    { provide: BrnOverlay, useExisting: HlmPopoverOverlay },\n  ],\n})\nexport class HlmPopoverOverlay extends BrnPopover {\n  /** A centred popover near the edge of the screen lines up with the button instead of being cut off. */\n  protected override getAttachPositions(): ConnectedPosition[] {\n    const positions = super.getAttachPositions();\n    if (this.align() !== 'center') return positions;\n    return [\n      ...positions,\n      ...(['end', 'start'] as const).flatMap((edge) =>\n        positions.map((position) => ({ ...position, originX: edge, overlayX: edge })),\n      ),\n    ];\n  }\n}\n\n@Directive({\n  selector: '[hlmPopover],hlm-popover',\n  exportAs: 'hlmPopover',\n  hostDirectives: [\n    {\n      directive: HlmPopoverOverlay,\n      inputs: [\n        'align',\n        'aria-modal',\n        'attachTo',\n        'autoFocus',\n        'closeOnOutsidePointerEvents',\n        'offsetX',\n        'restoreFocus',\n        'scrollStrategy',\n        'sideOffset',\n        'state',\n      ],\n      outputs: ['stateChanged', 'closed'],\n    },\n  ],\n  host: { 'data-slot': 'popover' },\n})\nexport class HlmPopover {}\n"
     }
   ],
   "uiDependencies": [
     "utils"
   ],
   "npmDependencies": [
+    "@angular/cdk",
     "@spartan-ng/brain"
   ]
 }

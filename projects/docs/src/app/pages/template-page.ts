@@ -45,7 +45,7 @@ import { NotFound } from './not-found';
           <section aria-labelledby="wiring">
             <h2 id="wiring" class="text-title font-semibold">How it fits together</h2>
             <p class="mt-3 max-w-[68ch] text-base/7">{{ template.wiring }}</p>
-            <a [href]="'/templates/' + template.name + '.md'" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
+            <a target="_blank" rel="noopener" [href]="'/templates/' + template.name + '.md'" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
           </section>
         </div>
       </article>

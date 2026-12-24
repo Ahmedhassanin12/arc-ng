@@ -7,6 +7,7 @@ import { classes } from '@arc-ng/ui/utils';
 })
 export class HlmSelectValuesContent {
   constructor() {
-    classes(() => 'gap-2 flex');
+    // Text and badges share one line and end in … when they do not fit.
+    classes(() => 'block min-w-0 truncate text-start *:not-last:me-1');
   }
 }

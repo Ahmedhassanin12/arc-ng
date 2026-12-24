@@ -72,15 +72,16 @@ import { NotFound } from './not-found';
             <p class="mt-3 max-w-[60ch] text-base/7 text-muted-foreground">{{ detail.description }}</p>
             <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
               <app-install-command [command]="command()" />
-              <a [href]="markdownPath()" class="site-link text-sm">View as Markdown</a>
+              <a target="_blank" rel="noopener" [href]="markdownPath()" class="site-link text-sm">View as Markdown</a>
             </div>
           </header>
 
           <hlm-tabs tab="preview" class="block min-w-0">
             <!-- The preview draws its own controls at the other end of this row. -->
-            <hlm-tabs-list aria-label="Preview or code" class="relative z-10">
+            <hlm-tabs-list aria-label="Preview, code or source" class="relative z-10">
               <button hlmTabsTrigger="preview" type="button">Preview</button>
               <button hlmTabsTrigger="code" type="button">Code</button>
+              <button hlmTabsTrigger="source" type="button">Source</button>
             </hlm-tabs-list>
             <div hlmTabsContent="preview" class="-mt-9 pointer-coarse:-mt-12">
               <app-preview-frame [name]="item.name" [title]="item.title" />
@@ -91,6 +92,15 @@ import { NotFound } from './not-found';
               }
             </div>
             <div hlmTabsContent="code" class="mt-3 min-h-104">
+              <app-code-block [code]="usage()" language="ts" label="example.ts" [limitHeight]="true" />
+            </div>
+            <div hlmTabsContent="source" class="mt-3 min-h-104">
+              @if (file()) {
+                <p class="mb-3 text-sm text-muted-foreground">
+                  The command above copies {{ detail.files.length === 1 ? 'this file' : 'these files' }} into your app, so you can change
+                  {{ detail.files.length === 1 ? 'it' : 'them' }}. To use the {{ kind() }}, the Code tab is all you need.
+                </p>
+              }
               @if (file(); as open) {
                 <app-code-block [code]="open.content" language="ts" [label]="open.path" [limitHeight]="true">
                   @if (detail.files.length > 1) {
@@ -110,7 +120,7 @@ import { NotFound } from './not-found';
                 </app-code-block>
               } @else {
                 <div class="grid min-h-104 place-content-center justify-items-start gap-4 rounded-lg shadow-panel border border-border bg-card p-6 sm:justify-items-center sm:text-center">
-                  <h2 class="text-title font-semibold">The code comes with Pro</h2>
+                  <h2 class="text-title font-semibold">The source comes with Pro</h2>
                   <p class="max-w-md text-sm/6 text-muted-foreground">
                     With a licence, the command above copies the full source into your app. You can read and change all of it.
                   </p>
@@ -258,6 +268,10 @@ export class ItemPage {
   protected readonly item = computed(() => findItem(this.slug()));
   protected readonly command = computed(() => `npx arc-ng add ${this.slug()}`);
   protected readonly markdownPath = computed(() => `/${this.kind()}s/${this.slug()}.md`);
+  /** Complete code to start with: the preview of a component, or the first case of a block. */
+  protected readonly usage = computed(() =>
+    this.kind() === 'component' ? (this.detail()?.usage ?? '') : (this.examples()[0]?.code ?? this.detail()?.usage ?? ''),
+  );
   protected readonly file = linkedSignal(() => {
     const files = this.detail()?.files ?? [];
     // The index only re-exports the others, so start with the main component.
