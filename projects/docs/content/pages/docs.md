@@ -75,5 +75,16 @@ Add the `dark` class to the `<html>` element. Menus and dialogs open outside you
 document.documentElement.classList.toggle('dark', isDark);
 ```
 
+## Right to left
+Set the direction and the language on the page. Components, menus, dialogs and arrow keys follow.
+
+```html
+<html lang="ar" dir="rtl">
+```
+
+Pass your translated text to the inputs, and set `locale` where an input has that name. A few words, such as "Monthly" in the pricing plans, are in the copied file: change them there. The previews on this website show Arabic when you switch them to right to left.
+
+Hanken Grotesk has no Arabic letters, so add a font that does.
+
 ## Reduced motion
 When someone's system asks for reduced motion, Arc-NG components change at once. The three durations in the tokens file drop to almost zero, so there is nothing to set up. Your own animations are not changed.

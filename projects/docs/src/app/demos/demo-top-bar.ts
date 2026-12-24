@@ -140,9 +140,9 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
       </nav>
 
       <hlm-dialog (closed)="term.set('')">
-        <button hlmBtn type="button" variant="outline" size="sm" hlmDialogTrigger>
+        <button hlmBtn type="button" variant="outline" size="sm" class="gap-2 text-muted-foreground sm:w-56 sm:justify-start md:w-72 lg:w-96" hlmDialogTrigger>
           <ng-icon name="lucideSearch" aria-hidden="true" />
-          <span class="sr-only sm:not-sr-only">Search</span>
+          <span class="sr-only truncate sm:not-sr-only">{{ searchPlaceholder() }}</span>
         </button>
         <hlm-dialog-content *hlmDialogPortal="let ctx">
           <hlm-dialog-header>
@@ -182,7 +182,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
         </hlm-dialog-content>
       </hlm-dialog>
 
-      <hlm-popover>
+      <hlm-popover align="end" sideOffset="6">
         <button
           hlmBtn
           type="button"
@@ -200,7 +200,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
             ></span>
           }
         </button>
-        <hlm-popover-content *hlmPopoverPortal>
+        <hlm-popover-content *hlmPopoverPortal class="w-80">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-semibold">Notifications</h3>
             <button
@@ -238,6 +238,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
         type="button"
         class="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
         [attr.aria-label]="'Account menu for ' + user().name"
+        align="end"
         [hlmDropdownMenuTrigger]="accountMenu"
       >
         <hlm-avatar size="sm"
@@ -286,7 +287,7 @@ export class DemoTopBar {
   /** Shows the button that opens the sidebar. */
   readonly showMenuButton = input(true);
   /** Placeholder of the search field. */
-  readonly searchPlaceholder = input('Type to search');
+  readonly searchPlaceholder = input('Search pages and actions');
   /** Joins the edge of the app: one dividing line instead of a card. */
   readonly flush = input(false);
   /** Placeholder instead of the bar. */

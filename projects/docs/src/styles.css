@@ -132,10 +132,12 @@ html {
 .site-highlights [data-demo-only],
 .site-scene [data-demo-only] { display: none; }
 .site-scene * { scrollbar-width: thin; }
-/* The sample text is English, so it keeps its word order while the layout runs from right to left. */
-.site-scene[dir="rtl"], .site-preview[dir="rtl"],
-:is(.site-scene, .site-preview)[dir="rtl"] .text-start { text-align: right; }
-:is(.site-scene, .site-preview)[dir="rtl"] :is(p, h2, h3, button, label, span) { unicode-bidi: plaintext; }
+/* Right-to-left previews are in Arabic, which Hanken Grotesk does not have. */
+:lang(ar) {
+  --font-arabic: "SF Arabic", "Segoe UI", "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+  font-family: var(--font-arabic);
+}
+:lang(ar):is(pre, code, kbd, .font-mono) { font-family: var(--default-mono-font-family, monospace); }
 /* Shorter in pictures, so it can be drawn larger. */
 .site-stage .site-demo-tall { height: 30rem; }
 /* Gallery pictures stand still, so one card is shown on its way to another column. */

@@ -1,9 +1,10 @@
 import { Dir } from '@angular/cdk/bidi';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, viewChildren } from '@angular/core';
 import { ArcActivityFeed, ArcStatsOverview, type ActivityItem, type StatItem } from '@arc-ng/blocks';
 import { ArcSegmented, HlmBadgeImports, HlmButtonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideRotateCcw } from '@ng-icons/lucide';
+import { ArabicText } from '../shared/arabic/arabic-text';
 import { DemoAreaChartCard, type AreaChartSeries } from '../demos/demo-area-chart-card';
 import { DemoCustomersTable } from '../demos/demo-data-table';
 import { ThemeService } from '../theme.service';
@@ -48,7 +49,7 @@ const line = (id: string, label: string, tone: AreaChartSeries['tone'], values: 
 });
 const SERIES: readonly AreaChartSeries[] = [
   line('actual', 'Actual', 'chart-1', [25_190, 26_400, 27_950, 28_600, 30_700, 32_100, 34_850, 36_200, 38_900, 41_050, 43_100, 48_210]),
-  line('plan', 'Plan', 'chart-past', [25_000, 26_200, 27_400, 28_700, 30_000, 31_300, 32_600, 33_900, 35_200, 36_500, 37_800, 39_100]),
+  line('target', 'Target', 'chart-past', [25_000, 26_200, 27_400, 28_700, 30_000, 31_300, 32_600, 33_900, 35_200, 36_500, 37_800, 39_100]),
 ];
 
 const ACTIVITY: readonly ActivityItem[] = [
@@ -155,7 +156,7 @@ const ACTIVITY: readonly ActivityItem[] = [
                 <app-demo-area-chart-card
                   class="grid"
                   title="Recurring revenue"
-                  description="Actual and plan, this year"
+                  description="Actual and target, this year"
                   mode="area"
                   [compact]="true"
                   [headlineValue]="48210"
@@ -212,6 +213,13 @@ export class BuildDemo {
   protected readonly series = SERIES;
   protected readonly activity = ACTIVITY;
   protected readonly category = signal('all');
+
+  constructor() {
+    const arabic = inject(ArabicText);
+    effect(() => {
+      if (this.direction() === 'rtl') void arabic.start();
+    });
+  }
 
   protected pick(index: number): void {
     this.picked.update((current) => (current === index ? null : index));

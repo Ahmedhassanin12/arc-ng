@@ -26,6 +26,8 @@ import { SITE_CONFIG } from '../site.config';
         <a
           hlmBtn
           size="sm"
+          target="_blank"
+          rel="noopener"
           [href]="site.checkoutUrls.personal"
           target="_blank"
           rel="noopener noreferrer"

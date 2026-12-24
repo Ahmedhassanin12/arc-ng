@@ -116,7 +116,7 @@ const GALLERY: Readonly<Record<string, readonly string[]>> = {
       <section class="mt-24 border-t border-border pt-8" aria-labelledby="yours">
         <h2 id="yours" class="text-title font-semibold">Built something with Arc-NG?</h2>
         <p class="mt-2 max-w-[60ch] text-base/7 text-muted-foreground">
-          Open an issue on <a [href]="site.githubUrl" class="site-link">GitHub</a> with a link, and
+          Open an issue on <a target="_blank" rel="noopener" [href]="site.githubUrl" class="site-link">GitHub</a> with a link, and
           we will add it here.
         </p>
       </section>

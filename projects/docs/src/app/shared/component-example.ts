@@ -1,12 +1,13 @@
 import { Dir } from '@angular/cdk/bidi';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { ArcCopyButton, HlmButtonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCodeXml, lucideMoon, lucidePilcrowLeft, lucidePilcrowRight, lucideSun } from '@ng-icons/lucide';
 import type { ItemExample } from '../site-content';
 import { ThemeService } from '../theme.service';
+import { ArabicText } from './arabic/arabic-text';
 import { CodeBlock } from './code-block';
 
 /** One case of a component or block: what it is for, the live result, and its code. */
@@ -90,6 +91,10 @@ export class ComponentExample {
   private readonly differs = computed(() => (this.theme() === 'dark') !== this.site.dark());
 
   constructor() {
+    const arabic = inject(ArabicText);
+    effect(() => {
+      if (this.direction() === 'rtl') void arabic.start();
+    });
     inject(DestroyRef).onDestroy(() => {
       if (typeof document !== 'undefined') this.overlays.getContainerElement().classList.remove('light', 'dark');
     });

@@ -7,7 +7,7 @@ import { HlmButtonImports } from './helm/button/src/index';
 import { HlmCardImports } from './helm/card/src/index';
 import { HlmLabelImports } from './helm/label/src/index';
 import { HlmSeparatorImports } from './helm/separator/src/index';
-import { HlmSwitchImports } from './helm/switch/src/index';
+import { HlmSwitch, HlmSwitchImports } from './helm/switch/src/index';
 import { HlmTextareaImports } from './helm/textarea/src/index';
 import { hlm } from './helm/utils/src/index';
 
@@ -186,5 +186,23 @@ describe('Wave 1 Spartan Helm Primitives (behavior, accessibility, SSR)', () => 
     expect(fixture.nativeElement.querySelector('[data-slot="card"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[data-slot="avatar-group"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('brn-switch')).not.toBeNull();
+  });
+
+  it('switch tone: the primary colour, a status colour, or your own class', () => {
+    const fixture = TestBed.createComponent(HlmSwitch);
+    fixture.componentRef.setInput('checked', true);
+    fixture.detectChanges();
+    const classes = () => (fixture.nativeElement as HTMLElement).querySelector('button')!.className;
+    expect(classes()).toContain('data-checked:bg-primary');
+
+    fixture.componentRef.setInput('tone', 'danger');
+    fixture.detectChanges();
+    expect(classes()).toContain('data-checked:bg-danger');
+    expect(classes()).not.toContain('data-checked:bg-primary');
+
+    fixture.componentRef.setInput('class', 'data-checked:bg-foreground');
+    fixture.detectChanges();
+    expect(classes()).toContain('data-checked:bg-foreground');
+    expect(classes()).not.toContain('data-checked:bg-danger');
   });
 });

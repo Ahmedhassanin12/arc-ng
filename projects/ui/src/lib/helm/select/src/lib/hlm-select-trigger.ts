@@ -48,7 +48,7 @@ export class HlmSelectTrigger {
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected readonly _computedClass = computed(() =>
     hlm(
-      'cursor-pointer disabled:cursor-default border-input data-placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring data-[matches-spartan-invalid=true]:ring-destructive/20 data-[matches-spartan-invalid=true]:border-destructive gap-1.5 rounded-md border bg-card py-2 ps-2.5 pe-2 text-sm transition-colors duration-(--duration-fast) pointer-coarse:min-h-11 focus-visible:ring-1 data-[matches-spartan-invalid=true]:ring-3 data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:gap-1.5 flex w-fit items-center justify-between whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+      'cursor-pointer disabled:cursor-default border-input data-placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring data-[matches-spartan-invalid=true]:ring-destructive/20 data-[matches-spartan-invalid=true]:border-destructive gap-1.5 rounded-md border bg-card py-2 ps-2.5 pe-2 text-sm transition-colors duration-(--duration-fast) pointer-coarse:min-h-11 focus-visible:ring-1 data-[matches-spartan-invalid=true]:ring-3 data-[size=default]:h-9 data-[size=sm]:h-8 flex w-fit max-w-full items-center justify-between whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
       this.userClass(),
     ),
   );

@@ -26,8 +26,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`team-members`** and **`settings-sections`** (Pro): `inviting` and `inviteErrorMessage`, and `deleting` and `deleteErrorMessage` in settings, show progress and failures.
 - **`sidebar-nav`** and **`top-bar`** (Pro): `flush` joins the block to the edge of the app with one dividing line instead of a card.
 - **`area-chart-card`** (Pro): the tone `chart-past` draws an earlier period in grey.
+- **`checkbox`** and **`switch`**: a `tone` input with the status colours `success`, `warning` and `danger`. Set `--primary` on them for your own colour.
+- **`pricing-picker`**: `featuresTitle` on a plan, for a line such as "Everything in Starter, plus".
+- **Website**: previews show Arabic text when you switch them to right to left. The installation guide explains how to set up a right-to-left app.
+- **Website**: new examples for split buttons, menu sides, menus at the edge of the screen, several selected values, and checkbox and switch colours.
 
 ### Changed
+- **`pricing-picker`**: the recommended plan is raised above the others with a solid badge. Yearly prices show the monthly one crossed out beside them. Plans sit side by side when the block itself has room, not the screen.
+- **`top-bar`** (Pro): the search field is wider.
+- **Website**: the Code tab of a component or block shows how to use it. The installed files moved to a Source tab.
+- **Website**: links to other sites and to Markdown files open in a new tab.
 - **Tokens**: `arc-tokens.css` no longer has rules for `*`, `body`, buttons or icons, and no `!important`, so adding Arc-NG does not change the rest of your app. The values are in a CSS layer, so yours win. If your app relied on the page background, text colour, fonts or default border colour, run `arc-ng init --base`. `dark:` classes now also need `arc-base.css`.
 - **Tokens**: deeper dark surfaces, larger radii (6, 8, 12 and 16px) and brighter chart colours in the dark. New `shadow-panel` for panels, and `icon-*` for the size and colour of an icon. `ease-out` and `text-xl` have Tailwind's own values again: use `ease-standard` and `text-title` for ours.
 - **Website**: the footer appears only on the home, Pro, pricing, changelog, roadmap and legal pages.
@@ -50,6 +58,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`activity-feed`**: now built on the `card`, `avatar` and `separator` primitives. "Load more activity" stays available when the selected category has no loaded events.
 
 ### Fixed
+- **`dropdown-menu`**: an open menu follows its button while any part of the page scrolls, and changes sides when there is no room left. It also lines up with the other edge of the button instead of leaving the screen.
+- **`popover`**: a centred popover near the edge of the screen is no longer cut off. **`top-bar`** (Pro): notifications and the account menu line up with their buttons.
+- **`select`**: several long values end in … inside the button instead of running out of it.
+- **`arc-base.css`**: large Arabic, Persian and Urdu text keeps its letters joined.
 - **`select`** and **`date-picker`**: `aria-label` and `aria-describedby` on the trigger now reach its button, so screen readers announce labels, hints and errors. Pass them as `[aria-label]` instead of `[attr.aria-label]`.
 - **`auth-screens`**, and **`settings-sections`** and **`team-members`** (Pro): field ids are unique, so labels keep working with several on one page.
 - **`area-chart-card`** (Pro): the headline uses `valueFormat` unless you set `headlineFormat`, so a count no longer gets a dollar sign. Dates under the chart no longer touch on phones, and the labels stay at their lines in right-to-left layouts.

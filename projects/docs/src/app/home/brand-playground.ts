@@ -1,5 +1,5 @@
 import { Dir } from '@angular/cdk/bidi';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import {
   ArcCountUp,
   ArcMetricDelta,
@@ -18,6 +18,7 @@ import {
 } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMail, lucidePlus } from '@ng-icons/lucide';
+import { ArabicText } from '../shared/arabic/arabic-text';
 import { CodeBlock } from '../shared/code-block';
 import { ThemeService } from '../theme.service';
 
@@ -234,6 +235,13 @@ export class BrandPlayground {
   protected readonly range = signal<keyof typeof REPORTS | undefined>('month');
   protected readonly report = computed(() => REPORTS[this.range() ?? 'month']);
   protected readonly invited = signal('');
+
+  constructor() {
+    const arabic = inject(ArabicText);
+    effect(() => {
+      if (this.direction() === 'rtl') void arabic.start();
+    });
+  }
 
   protected setLimit(value: readonly number[]): void {
     this.limit.set(value[0]);

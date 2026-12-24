@@ -19,6 +19,15 @@ import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 import { hlm } from '@arc-ng/ui/utils';
 import type { ClassValue } from 'cn';
 
+export type CheckboxTone = 'primary' | 'success' | 'warning' | 'danger';
+
+const TONES: Readonly<Record<CheckboxTone, string>> = {
+  primary: 'data-checked:bg-primary data-checked:border-primary',
+  success: 'data-checked:bg-success data-checked:border-success',
+  warning: 'data-checked:bg-warning data-checked:border-warning',
+  danger: 'data-checked:bg-danger data-checked:border-danger',
+};
+
 export const HLM_CHECKBOX_VALUE_ACCESSOR = {
   provide: NG_VALUE_ACCESSOR,
   useExisting: forwardRef(() => HlmCheckbox),
@@ -72,11 +81,15 @@ export class HlmCheckbox implements ControlValueAccessor {
 
   protected readonly _computedClass = computed(() =>
     hlm(
-      'border-input data-checked:bg-primary data-checked:text-primary-foreground data-checked:border-primary data-[matches-spartan-invalid=true]:aria-checked:border-primary data-[matches-spartan-invalid=true]:border-destructive focus-visible:ring-ring data-[matches-spartan-invalid=true]:ring-destructive/20 flex size-4 items-center justify-center relative rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 border group-has-disabled/field:opacity-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[matches-spartan-invalid=true]:ring-3 peer shrink-0 cursor-pointer outline-none disabled:cursor-not-allowed disabled:opacity-50',
+      'border-input data-checked:text-primary-foreground data-[matches-spartan-invalid=true]:aria-checked:border-primary data-[matches-spartan-invalid=true]:border-destructive focus-visible:ring-ring data-[matches-spartan-invalid=true]:ring-destructive/20 flex size-4 items-center justify-center relative rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 border group-has-disabled/field:opacity-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[matches-spartan-invalid=true]:ring-3 peer shrink-0 cursor-pointer outline-none disabled:cursor-not-allowed disabled:opacity-50',
+      TONES[this.tone()],
       this.userClass(),
       this._errorStateClass(),
     ),
   );
+
+  /** Colour when it is checked. Use a status colour only when the choice has that meaning. */
+  public readonly tone = input<CheckboxTone>('primary');
 
   /** Used to set the id on the underlying brn element. */
   public readonly inputId = input<string | null>(null);

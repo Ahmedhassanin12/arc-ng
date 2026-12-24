@@ -54,7 +54,7 @@ describe('Demo-only Pro previews', () => {
     click('Mark all read', document);
     expect(button('Notifications, 0 unread')).toBeDefined();
 
-    click('Search');
+    click('Search pages and actions');
     await fixture.whenStable();
     const search = document.querySelector(
       'input[aria-label="Search commands"]',
