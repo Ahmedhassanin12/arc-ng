@@ -76,7 +76,7 @@ const FOLLOW_DISTANCE = 32;
       #scroller
       role="log"
       tabindex="0"
-      class="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       [attr.aria-label]="label()"
       [attr.aria-busy]="loading() || busy()"
       (scroll)="onScroll()"

@@ -1,6 +1,6 @@
 # Arc-NG
 
-Premium, motion-polished dashboard block library for Angular, built on design tokens and `@spartan-ng/brain`.
+Premium, motion-polished UI blocks for Angular apps, built on design tokens and `@spartan-ng/brain`.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ Premium, motion-polished dashboard block library for Angular, built on design to
 ```
 projects/
   ui/          @arc-ng/ui        Design tokens & small UI primitives (MIT)
-  blocks/      @arc-ng/blocks    Dashboard blocks, each tagged free | pro
+  blocks/      @arc-ng/blocks    App blocks, each tagged free | pro
   templates/   @arc-ng/templates Full pages composed from blocks
   docs/        docs              Demo & documentation app
   registry/    @arc-ng/registry  Registry JSON builder (Node/TS)

@@ -181,9 +181,10 @@ export const DEMO_RANGES = [
           }
         </div>
 
-        <div class="me-10 mt-2 flex text-center text-xs text-muted-foreground" aria-hidden="true">
+        <div class="@container me-10 mt-2 flex text-xs text-muted-foreground" aria-hidden="true">
           @for (slot of slots(); track $index) {
-            <span class="min-w-0 flex-1 truncate">{{ slot.label }}</span>
+            <!-- Narrow charts name every third point, so the names never touch. -->
+            <span class="flex min-w-0 flex-1 justify-center whitespace-nowrap" [class]="slots().length > 7 && $index % 3 ? '@max-md:invisible' : ''">{{ slot.label }}</span>
           }
         </div>
       </div>

@@ -1,6 +1,6 @@
 # Arc-NG CLI (`arc-ng`)
 
-Command-line installer for **Arc-NG** — motion-polished Angular 22 dashboard blocks built on signals, Tailwind CSS v4 design tokens, and `@spartan-ng/brain`.
+Command-line installer for **Arc-NG** — motion-polished Angular 22 app blocks built on signals, Tailwind CSS v4 design tokens, and `@spartan-ng/brain`.
 
 ## Requirements
 

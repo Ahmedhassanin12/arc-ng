@@ -3,6 +3,7 @@ import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@arc-ng/ui';
 import { SITE_TEMPLATES } from '../generated/site/catalog';
+import { PageHeader } from '../shared/page-header';
 import { PreviewFrame } from '../shared/preview-frame';
 import { TierBadge } from '../shared/tier-badge';
 import { findItem, itemPath } from '../site-data';
@@ -12,22 +13,15 @@ import { NotFound } from './not-found';
 @Component({
   selector: 'app-template-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, NotFound, PreviewFrame, RouterLink, TierBadge],
+  imports: [HlmButtonImports, NotFound, PageHeader, PreviewFrame, RouterLink, TierBadge],
   template: `
     @if (template(); as template) {
-      <article class="site-container py-10 lg:py-14">
-        <header class="flex flex-wrap items-end justify-between gap-6">
-          <div class="max-w-[68ch]">
-            <div class="flex items-center gap-3">
-              <h1 class="text-figure font-semibold">{{ template.title }}</h1>
-              <app-tier-badge tier="pro" />
-            </div>
-            <p class="mt-2 text-base/7 text-muted-foreground">{{ template.description }}</p>
-          </div>
-          <a hlmBtn routerLink="/pricing">Get Pro</a>
-        </header>
-
-        <app-preview-frame class="mt-6 block" [name]="template.name" [title]="template.title" [minHeight]="800" [fixedHeight]="true" />
+      <app-page-header [title]="template.title" [text]="template.description">
+        <app-tier-badge headerBadge tier="pro" />
+        <a hlmBtn routerLink="/pricing">Get Pro</a>
+      </app-page-header>
+      <article class="site-container py-8">
+        <app-preview-frame class="block" [name]="template.name" [title]="template.title" [minHeight]="800" [fixedHeight]="true" />
         <p class="mt-3 text-sm text-muted-foreground">Pro blocks in this preview are simplified demos.</p>
 
         <div class="mt-12 grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">

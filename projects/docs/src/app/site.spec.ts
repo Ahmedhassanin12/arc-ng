@@ -103,7 +103,7 @@ describe('site content', () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding())] });
     const harness = await RouterTestingHarness.create();
     let found = 0;
-    for (const path of ['/', '/docs', '/docs/ai', '/licence', '/licensing', '/pricing', '/pro', '/showcase', '/components/button', '/blocks/data-table', '/templates/crm']) {
+    for (const path of ['/', '/docs', '/docs/ai', '/docs/foundations', '/licence', '/licensing', '/pricing', '/pro', '/showcase', '/components/button', '/blocks/data-table', '/templates/crm']) {
       await harness.navigateByUrl(path);
       harness.detectChanges();
       for (const link of (harness.fixture.nativeElement as HTMLElement).querySelectorAll('a[href]')) {

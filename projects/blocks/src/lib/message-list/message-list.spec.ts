@@ -42,6 +42,12 @@ describe('ArcMessageList', () => {
     expect(Array.from(el.querySelectorAll('li .sr-only')).map((s) => s.textContent)).toEqual(['You:', 'Helper:']);
   });
 
+  it('keeps the hidden names inside its scroll area, so they cannot stretch the page', () => {
+    const { log } = render({ messages: TALK });
+    expect(log.querySelector('.sr-only')).toBeTruthy();
+    expect(log.classList.contains('relative')).toBe(true);
+  });
+
   it('follows new text until you scroll up, and back again', () => {
     const { log, jump, set, scrollTo } = render({ messages: TALK });
     set('messages', [...TALK, { id: '3', role: 'assistant', text: 'More', status: 'streaming' }]);

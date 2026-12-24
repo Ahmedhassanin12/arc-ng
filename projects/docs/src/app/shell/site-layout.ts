@@ -6,6 +6,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMenu } from '@ng-icons/lucide';
 import { SITE_CONFIG } from '../site.config';
 import { FOOTER_GROUPS, MAIN_LINKS } from './nav-links';
+import { SiteLogo } from './site-logo';
 import { SiteSearch } from './site-search';
 import { ThemeMenu } from './theme-menu';
 
@@ -20,6 +21,7 @@ import { ThemeMenu } from './theme-menu';
     HlmButtonImports,
     HlmDropdownMenuImports,
     NgIcon,
+    SiteLogo,
     SiteSearch,
     ThemeMenu,
   ],
@@ -35,13 +37,7 @@ import { ThemeMenu } from './theme-menu';
 
     <header class="sticky top-0 z-40 border-b border-border bg-background">
       <div class="flex h-14 items-center gap-2 px-4 sm:px-6 lg:px-5">
-        <a routerLink="/" class="me-4 flex shrink-0 items-center gap-2 rounded-md font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-            <path d="M3.5 19.5a8.5 8.5 0 0 1 17 0" />
-            <path d="M12 19.5v0" />
-          </svg>
-          {{ site.brandName }}
-        </a>
+        <a routerLink="/" class="me-4 shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"><app-site-logo /></a>
 
         <nav aria-label="Main" class="hidden items-center md:flex">
           @for (link of links; track link.path) {
@@ -84,12 +80,15 @@ import { ThemeMenu } from './theme-menu';
     </main>
 
     @if (hasFooter()) {
-      <footer class="border-t border-border">
-        <div class="site-container grid gap-10 py-12 sm:grid-cols-[1fr_auto_auto_auto] sm:gap-16">
-          <p class="max-w-xs text-sm text-muted-foreground">
-            {{ site.brandName }} is a UI library for Angular dashboards. Its components build on
-            <a target="_blank" rel="noopener" href="https://www.spartan.ng" class="site-link">Spartan</a> and Tailwind CSS.
-          </p>
+      <footer class="border-t border-border bg-card">
+        <div class="site-container grid grid-cols-2 gap-x-8 gap-y-10 py-12 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
+          <div class="max-lg:col-span-full">
+            <app-site-logo />
+            <p class="mt-3 max-w-xs text-sm/6 text-muted-foreground">
+              A UI library for Angular apps of every kind. Its components build on
+              <a target="_blank" rel="noopener" href="https://www.spartan.ng" class="site-link">Spartan</a> and Tailwind CSS.
+            </p>
+          </div>
           @for (group of footer; track group.title) {
             <nav [attr.aria-label]="group.title">
               <h2 class="text-sm font-medium">{{ group.title }}</h2>

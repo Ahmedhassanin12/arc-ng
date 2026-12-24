@@ -18,7 +18,7 @@ export interface FaqEntry {
   host: { class: 'block divide-y divide-border border-y border-border' },
   template: `
     @for (entry of entries(); track entry.question) {
-      <details class="group">
+      <details class="site-unfold group">
         <summary
           class="flex list-none items-center justify-between gap-4 rounded-md py-4 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
         >

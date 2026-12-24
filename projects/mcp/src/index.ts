@@ -315,7 +315,7 @@ export function createMcpServer(): McpServer {
     'list_blocks',
     {
       title: 'List Arc-NG Blocks',
-      description: 'List available Arc-NG dashboard blocks, optionally filtered by category or tier.',
+      description: 'List available Arc-NG app blocks, optionally filtered by category or tier.',
       inputSchema: {
         category: z.string().optional().describe('Optional category filter (e.g. ai, analytics, data, forms, navigation).'),
         tier: z.enum(['free', 'pro']).optional().describe('Optional tier filter: free or pro.'),

@@ -26,29 +26,35 @@ export const FOOTER_GROUPS: readonly { readonly title: string; readonly links: r
       { label: 'Blocks', path: '/blocks' },
       { label: 'Templates', path: '/templates' },
       { label: 'Showcase', path: '/showcase' },
-      { label: 'Installation', path: '/docs' },
-      { label: 'Design system', path: '/docs/foundations' },
-      { label: 'Changelog', path: '/changelog' },
-      { label: 'Roadmap', path: '/roadmap' },
-      { label: 'Pricing', path: '/pricing' },
-      { label: 'Licensing', path: '/licensing' },
     ],
   },
   {
-    title: 'AI',
+    title: 'Docs',
     links: [
+      { label: 'Installation', path: '/docs' },
+      { label: 'Design system', path: '/docs/foundations' },
       { label: 'AI docs', path: '/docs/ai' },
       { label: 'MCP server', path: '/docs/ai#connect-the-mcp-server' },
       { label: 'llms.txt', path: '/llms.txt' },
     ],
   },
   {
+    title: 'Product',
+    links: [
+      { label: 'Pro', path: '/pro' },
+      { label: 'Pricing', path: '/pricing' },
+      { label: 'Changelog', path: '/changelog' },
+      { label: 'Roadmap', path: '/roadmap' },
+    ],
+  },
+  {
     title: 'Legal',
     links: [
+      { label: 'Licensing', path: '/licensing' },
+      { label: 'MIT licence', path: '/licence' },
       { label: 'Terms', path: '/terms' },
       { label: 'Privacy', path: '/privacy' },
       { label: 'Refunds', path: '/refunds' },
-      { label: 'Licence', path: '/licence' },
     ],
   },
 ];

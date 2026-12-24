@@ -7,11 +7,11 @@
 
 /* Headlines of the website only. An app has no use for these sizes. */
 @theme {
-  --text-hero: clamp(2.75rem, 1.55rem + 5vw, 4.5rem);
-  --text-hero--line-height: 1.02;
+  --text-hero: clamp(2.25rem, 1.5rem + 2.8vw, 3.5rem);
+  --text-hero--line-height: 1.06;
   --text-hero--letter-spacing: -0.04em;
-  --text-headline: clamp(2rem, 1.4rem + 2.4vw, 3rem);
-  --text-headline--line-height: 1.08;
+  --text-headline: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --text-headline--line-height: 1.15;
   --text-headline--letter-spacing: -0.035em;
 }
 
@@ -35,6 +35,53 @@ html {
 
 @utility site-container {
   @apply mx-auto w-full max-w-[84rem] px-4 sm:px-6 lg:px-8;
+}
+
+/* The sample of the brand section stands on a hint of the chosen colour. */
+.site-branded { background-color: color-mix(in oklab, var(--primary) 9%, var(--background)); }
+
+/* Tabs and code on one line. They scroll sideways where there is no room, without a bar. */
+.site-tabs { scrollbar-width: none; }
+
+/* The mark is dark red. On dark pages it is the same hue, lighter, because this red is almost black. */
+.site-logo-mark { color: #301f1f; }
+.dark .site-logo-mark { color: oklch(0.45 0.115 20); }
+
+/* Small motion, on the website only. All of it is off when someone asks for reduced motion. */
+@keyframes site-arrive { from { opacity: 0; translate: 0 0.75rem; } }
+@keyframes site-appear { from { opacity: 0; translate: 0 0.25rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* The parts of the introduction, one after the other. */
+  .site-arrive > * { animation: site-arrive 600ms var(--ease-standard) backwards; }
+  .site-arrive > :nth-child(2) { animation-delay: 90ms; }
+  .site-arrive > :nth-child(3) { animation-delay: 180ms; }
+  .site-arrive + app-live-scenes { animation: site-arrive 700ms var(--ease-standard) 260ms backwards; }
+  /* What someone just chose. */
+  .site-appear { animation: site-appear var(--duration-slow) var(--ease-standard); }
+  /* A section rises with the scroll itself, so scrolling fast never shows an empty page. */
+  @supports (animation-timeline: view()) {
+    .site-rise {
+      animation: site-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0 entry 12rem;
+    }
+  }
+  /* An answer opens instead of popping in. */
+  .site-unfold { interpolate-size: allow-keywords; }
+  .site-unfold::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition: block-size var(--duration-slow) var(--ease-standard), opacity var(--duration-slow) var(--ease-standard),
+      content-visibility var(--duration-slow) allow-discrete;
+  }
+  .site-unfold[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* Topics of a page under each other, each with a line above it. */
+@utility site-topics {
+  @apply py-10;
+  & > section + section { @apply mt-14 border-t border-border pt-12; }
 }
 
 /* Written pages, rendered from Markdown. */
@@ -138,8 +185,9 @@ html {
   font-family: var(--font-arabic);
 }
 :lang(ar):is(pre, code, kbd, .font-mono) { font-family: var(--default-mono-font-family, monospace); }
-/* Shorter in pictures, so it can be drawn larger. */
+/* Shorter in pictures, so it can be drawn larger, and on the stage of the homepage, so it fits. */
 .site-stage .site-demo-tall { height: 30rem; }
+#live-scene .site-demo-tall { height: 38rem; }
 /* Gallery pictures stand still, so one card is shown on its way to another column. */
 .site-stage [data-held] {
   position: relative;

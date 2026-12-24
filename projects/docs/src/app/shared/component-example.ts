@@ -24,7 +24,7 @@ import { CodeBlock } from './code-block';
     <div class="mt-3 overflow-hidden rounded-lg border border-border">
       <div
         class="site-preview min-w-0 text-foreground"
-        [class]="(theme() === 'dark' ? 'dark ' : 'light ') + (wide() ? 'bg-muted p-4 sm:p-6' : 'flex min-h-48 items-center justify-center overflow-x-auto bg-background p-6 sm:p-10')"
+        [class]="(differs() ? theme() + ' ' : '') + (wide() ? 'bg-muted p-4 sm:p-6' : 'flex min-h-48 items-center justify-center overflow-x-auto bg-background p-6 sm:p-10')"
         [dir]="direction()"
         (pointerenter)="dressOverlays()"
         (focusin)="dressOverlays()"
@@ -88,7 +88,8 @@ export class ComponentExample {
   protected readonly open = signal(false);
   protected readonly theme = linkedSignal<'light' | 'dark'>(() => (this.site.dark() ? 'dark' : 'light'));
   protected readonly direction = signal<'ltr' | 'rtl'>('ltr');
-  private readonly differs = computed(() => (this.theme() === 'dark') !== this.site.dark());
+  /** Only then has the example a theme of its own. Otherwise it looks like the page, also before this code has loaded. */
+  protected readonly differs = computed(() => (this.theme() === 'dark') !== this.site.dark());
 
   constructor() {
     const arabic = inject(ArabicText);

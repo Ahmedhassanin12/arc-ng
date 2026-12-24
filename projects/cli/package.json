@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "license": "MIT",
   "type": "module",
-  "description": "CLI for installing Arc-NG Angular 22 dashboard blocks and design tokens.",
+  "description": "CLI for installing Arc-NG Angular 22 app blocks and design tokens.",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

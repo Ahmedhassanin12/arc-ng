@@ -20,7 +20,7 @@
     "test:ui": "ng test ui --watch=false",
     "test:blocks": "ng test blocks --watch=false",
     "test:docs": "ng test docs --watch=false",
-    "test:tools": "node --test projects/registry/test/registry.test.mjs projects/cli/test/cli.test.mjs projects/mcp/test/mcp.test.mjs scripts/test/check-pro-leaks.test.mjs scripts/test/licenses.test.mjs",
+    "test:tools": "node --test projects/registry/test/registry.test.mjs projects/cli/test/cli.test.mjs projects/mcp/test/mcp.test.mjs scripts/test/check-pro-leaks.test.mjs scripts/test/licenses.test.mjs scripts/test/website.test.mjs",
     "test:install": "node scripts/test-cli-install.mjs",
     "test": "npm run test:ui && npm run test:blocks && npm run test:docs && npm run test:tools"
   },
