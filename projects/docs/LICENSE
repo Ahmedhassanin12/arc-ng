@@ -1,0 +1,12 @@
+Arc-NG website
+
+Copyright (c) 2026 Arc-NG. All rights reserved.
+
+This folder is the Arc-NG website, with its texts, design and pictures. It is
+not under the MIT License of the rest of this repository. You can read it here,
+but you need our permission to copy, publish or sell it.
+
+The components and free blocks that the website shows are in `projects/ui` and
+`projects/blocks`. They are under the MIT License.
+
+Code from other projects keeps its own licence.

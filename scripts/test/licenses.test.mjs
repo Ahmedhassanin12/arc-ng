@@ -14,10 +14,11 @@ test('every published package carries the MIT license', () => {
   }
 });
 
-test('the repository has the same MIT text, and leaves out the website and Pro', () => {
-  const license = read('LICENSE');
-  assert.ok(license.endsWith(read('projects/ui/LICENSE')));
-  assert.match(license, /except:[\s\S]*`projects\/docs`[\s\S]*Pro blocks and templates/);
+test('the repository is MIT, except for the website and Pro', () => {
+  // GitHub only shows "MIT" when this file has the plain text and nothing else.
+  assert.equal(read('LICENSE'), read('projects/ui/LICENSE'));
+  assert.match(read('projects/docs/LICENSE'), /All rights reserved[\s\S]*not under the MIT License/);
+  assert.match(read('README.md'), /not under the MIT License:[\s\S]*\(projects\/docs\/LICENSE\)[\s\S]*Pro blocks and templates/);
 });
 
 test('packages that ship Spartan code carry its copyright notice', () => {

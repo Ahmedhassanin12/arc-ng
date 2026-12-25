@@ -161,4 +161,9 @@ npm run test:install
 
 The components, free blocks, design tokens, CLI and MCP server are under the [MIT License](LICENSE). Use them in personal and commercial projects.
 
-The website in `projects/docs` is not included. Pro blocks and templates have a separate paid licence, and their source code is not in this repository.
+Two things are not under the MIT License:
+
+- **The website** in `projects/docs` has [its own licence](projects/docs/LICENSE). All rights reserved.
+- **Pro blocks and templates** have a separate paid licence. Their source code is not in this repository.
+
+Code from other projects keeps its own licence. See the [third-party notices](projects/ui/THIRD_PARTY_NOTICES.md).
