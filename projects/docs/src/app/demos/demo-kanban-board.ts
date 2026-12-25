@@ -40,7 +40,7 @@ const DEMO_LANES: readonly KanbanColumn[] = [
     cards: [
       { id: 't-1', title: 'Add webhook retries', priority: 'medium', tags: ['API'], due: '12 Jan', assigneeInitials: 'LC' },
       { id: 't-2', title: 'Shorten the welcome checklist', priority: 'low', tags: ['Onboarding'], assigneeInitials: 'HB' },
-      { id: 't-3', title: 'Let admins export the audit log', priority: 'medium', tags: ['Security'], due: '20 Jan', assigneeInitials: 'DK' },
+      { id: 't-3', title: 'Let admins export the audit log', priority: 'medium', tags: ['Admin'], due: '20 Jan', assigneeInitials: 'DK' },
     ],
   },
   {

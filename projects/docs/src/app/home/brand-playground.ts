@@ -114,7 +114,7 @@ const REPORTS = {
     </div>
 
     <div
-      class="site-scene site-branded p-4 text-foreground transition-colors duration-(--duration-slow) sm:p-8 lg:py-12"
+      class="site-scene site-arcs site-branded p-4 text-foreground transition-colors duration-(--duration-slow) sm:p-8 lg:py-12"
       [class]="chosenTheme() ?? ''"
       [dir]="direction() ?? 'ltr'"
       [style.--primary]="shade()[0]"

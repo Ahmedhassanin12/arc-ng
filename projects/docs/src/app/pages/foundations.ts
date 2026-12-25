@@ -245,8 +245,8 @@ export class Foundations {
     slow: 'dialogs and charts',
   };
   protected readonly type = [
-    { name: 'text-hero', class: 'text-hero font-semibold', sample: 'Built block by block', detail: '36 to 56px, this website only' },
-    { name: 'text-headline', class: 'text-headline font-semibold', sample: 'Everything on one page', detail: '28 to 36px, this website only' },
+    { name: 'text-hero', class: 'text-hero font-semibold', sample: 'Built block by block', detail: '40 to 68px, this website only' },
+    { name: 'text-headline', class: 'text-headline font-semibold', sample: 'Everything on one page', detail: '30 to 48px, this website only' },
     { name: 'text-display', class: 'text-display font-semibold', sample: 'Team settings', detail: `${display.px}px, page headings` },
     { name: 'text-figure', class: 'text-figure font-semibold', sample: '$48,290.50', detail: `${figure.px}px, key figures` },
     { name: 'text-title', class: 'text-title font-semibold', sample: 'Invoices due this week', detail: `${title.px}px, titles` },

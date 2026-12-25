@@ -7,13 +7,47 @@
 
 /* Headlines of the website only. An app has no use for these sizes. */
 @theme {
-  --text-hero: clamp(2.25rem, 1.5rem + 2.8vw, 3.5rem);
-  --text-hero--line-height: 1.06;
-  --text-hero--letter-spacing: -0.04em;
-  --text-headline: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
-  --text-headline--line-height: 1.15;
-  --text-headline--letter-spacing: -0.035em;
+  --text-hero: clamp(2.5rem, 1.75rem + 2.5vw, 4.25rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.045em;
+  --text-headline: clamp(1.875rem, 1.5rem + 1.4vw, 3rem);
+  --text-headline--line-height: 1.08;
+  --text-headline--letter-spacing: -0.04em;
 }
+
+/* The red of Arc-NG, #c10007. Only the logo and the soft light below use it. */
+:root {
+  --site-red-parts: 0.505 0.213 27.518;
+  --site-red: oklch(var(--site-red-parts));
+  --site-width: 90rem;
+}
+/* The homepage is narrower, with its footer. */
+:root:has(app-landing) { --site-width: 76.5rem; }
+/*
+ * A little red light: from the top left and the bottom right of the first screen, and in the footer.
+ * It fades out before the edge of its area, so there is never a line where it stops.
+ */
+.site-glow, .site-glow-footer {
+  --glow: 0.11;
+  --glow-width: 46rem;
+  --glow-stops:
+    oklch(var(--site-red-parts) / var(--glow)),
+    oklch(var(--site-red-parts) / calc(var(--glow) * 0.62)) 28%,
+    oklch(var(--site-red-parts) / calc(var(--glow) * 0.24)) 58%,
+    oklch(var(--site-red-parts) / calc(var(--glow) * 0.06)) 82%,
+    oklch(var(--site-red-parts) / 0);
+}
+.dark :is(.site-glow, .site-glow-footer) { --glow: 0.38; }
+@media (width < 48rem) {
+  .site-glow, .site-glow-footer { --glow-width: 22rem; }
+}
+.site-glow, .site-glow-footer { background-repeat: no-repeat; }
+.site-glow {
+  background-image:
+    radial-gradient(var(--glow-width) 26rem at 0 0, var(--glow-stops)),
+    radial-gradient(var(--glow-width) 24rem at 100% calc(100% - 24rem), var(--glow-stops));
+}
+.site-glow-footer { background-image: radial-gradient(var(--glow-width) 16rem at 100% 100%, var(--glow-stops)); }
 
 /* The page keeps its width when a longer or shorter view opens. */
 html {
@@ -34,28 +68,81 @@ html {
 }
 
 @utility site-container {
-  @apply mx-auto w-full max-w-[84rem] px-4 sm:px-6 lg:px-8;
+  @apply mx-auto w-full max-w-(--site-width) px-4 sm:px-6 lg:px-8;
 }
 
-/* The sample of the brand section stands on a hint of the chosen colour. */
-.site-branded { background-color: color-mix(in oklab, var(--primary) 9%, var(--background)); }
+/*
+ * The accents of the homepage: a brand colour for the components, as anyone would set it, and the two
+ * hues of the stage behind them. Text on every accent is at least 4.5:1.
+ */
+.site-tone-ember { --hue: 24; --turn: 9; --primary: light-dark(oklch(0.53 0.14 45), oklch(0.78 0.14 55)); --primary-hover: light-dark(oklch(0.47 0.13 45), oklch(0.84 0.11 60)); }
+.site-tone-violet { --hue: 285; --turn: 14; --primary: light-dark(oklch(0.5 0.21 305), oklch(0.77 0.13 308)); --primary-hover: light-dark(oklch(0.44 0.2 305), oklch(0.83 0.1 308)); }
+.site-tone-indigo { --hue: 262; --turn: 7; --primary: light-dark(oklch(0.5 0.19 270), oklch(0.74 0.12 275)); --primary-hover: light-dark(oklch(0.44 0.19 270), oklch(0.8 0.1 275)); }
+.site-tone-green { --hue: 170; --turn: -5; --primary: light-dark(oklch(0.48 0.11 155), oklch(0.8 0.15 155)); --primary-hover: light-dark(oklch(0.42 0.1 155), oklch(0.86 0.12 155)); }
+.site-tone-lagoon { --hue: 240; --turn: -14; --primary: light-dark(oklch(0.48 0.09 215), oklch(0.8 0.11 205)); --primary-hover: light-dark(oklch(0.42 0.08 215), oklch(0.86 0.09 205)); }
+[class*='site-tone-'] { --primary-foreground: light-dark(oklch(0.985 0 0), oklch(0.16 0 0)); --ring: var(--primary); }
+.site-day { background: color-mix(in oklab, var(--primary) 22%, transparent); }
+.site-bar { background: color-mix(in oklab, var(--primary) 38%, transparent); }
+
+/* A stage: the arc of the logo, again and again, brighter towards its centre at the bottom. */
+.site-arcs {
+  --arc-1: light-dark(oklch(0.955 0.022 var(--hue)), oklch(0.2 0.06 var(--hue)));
+  --arc-2: light-dark(oklch(0.92 0.042 calc(var(--hue) + var(--turn))), oklch(0.27 0.1 calc(var(--hue) + var(--turn))));
+  --arc-3: light-dark(oklch(0.88 0.068 calc(var(--hue) + var(--turn) * 2)), oklch(0.36 0.14 calc(var(--hue) + var(--turn) * 2)));
+  --arc-4: light-dark(oklch(0.84 0.095 calc(var(--hue) + var(--turn) * 3)), oklch(0.46 0.165 calc(var(--hue) + var(--turn) * 3)));
+  --arc-5: light-dark(oklch(0.8 0.12 calc(var(--hue) + var(--turn) * 4)), oklch(0.57 0.18 calc(var(--hue) + var(--turn) * 4)));
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--arc-1);
+  view-timeline: --stage block;
+}
+.site-arcs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  width: max(112%, 52rem);
+  aspect-ratio: 1;
+  margin-inline-start: calc(max(112%, 52rem) / -2);
+  translate: 0 -46%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--arc-5) 34%, var(--arc-4) 34.2% 56%, var(--arc-3) 56.2% 78%, var(--arc-2) 78.2%);
+}
+/* The stage of the brand section takes the chosen colour. */
+.site-branded {
+  --arc-1: color-mix(in oklab, var(--primary) 7%, var(--background));
+  --arc-2: color-mix(in oklab, var(--primary) 14%, var(--background));
+  --arc-3: color-mix(in oklab, var(--primary) 22%, var(--background));
+  --arc-4: color-mix(in oklab, var(--primary) 31%, var(--background));
+  --arc-5: color-mix(in oklab, var(--primary) 41%, var(--background));
+}
+/* A deck of pictures. Those behind look out at the top. */
+.site-deck {
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--deck) * -1.75rem)) scale(calc(1 - var(--deck) * 0.07));
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+.group:hover .site-deck { transform: translateY(calc(var(--deck) * -2.25rem)) scale(calc(1 - var(--deck) * 0.07)); }
 
 /* Tabs and code on one line. They scroll sideways where there is no room, without a bar. */
 .site-tabs { scrollbar-width: none; }
 
-/* The mark is dark red. On dark pages it is the same hue, lighter, because this red is almost black. */
-.site-logo-mark { color: #301f1f; }
-.dark .site-logo-mark { color: oklch(0.45 0.115 20); }
+/* At least 3:1 on the page in both themes. */
+.site-logo-mark { color: var(--site-red); }
 
 /* Small motion, on the website only. All of it is off when someone asks for reduced motion. */
 @keyframes site-arrive { from { opacity: 0; translate: 0 0.75rem; } }
+@keyframes site-open { from { scale: 0.7; } }
+@keyframes site-float { from { translate: 0 4rem; } }
 @keyframes site-appear { from { opacity: 0; translate: 0 0.25rem; } }
 @media (prefers-reduced-motion: no-preference) {
   /* The parts of the introduction, one after the other. */
   .site-arrive > * { animation: site-arrive 600ms var(--ease-standard) backwards; }
   .site-arrive > :nth-child(2) { animation-delay: 90ms; }
   .site-arrive > :nth-child(3) { animation-delay: 180ms; }
-  .site-arrive + app-live-scenes { animation: site-arrive 700ms var(--ease-standard) 260ms backwards; }
+  .site-arrive + app-live-apps { animation: site-arrive 700ms var(--ease-standard) 260ms backwards; }
   /* What someone just chose. */
   .site-appear { animation: site-appear var(--duration-slow) var(--ease-standard); }
   /* A section rises with the scroll itself, so scrolling fast never shows an empty page. */
@@ -64,6 +151,19 @@ html {
       animation: site-arrive linear both;
       animation-timeline: view();
       animation-range: entry 0 entry 12rem;
+    }
+  }
+  /* The arcs of a stage open and what stands on it rises, both with the scroll. */
+  @supports (animation-timeline: view()) {
+    .site-arcs::before {
+      animation: site-open linear both;
+      animation-timeline: --stage;
+      animation-range: entry 0% cover 55%;
+    }
+    .site-float {
+      animation: site-float linear both;
+      animation-timeline: --stage;
+      animation-range: entry 0% entry 100%;
     }
   }
   /* An answer opens instead of popping in. */
@@ -179,15 +279,23 @@ html {
 .site-highlights [data-demo-only],
 .site-scene [data-demo-only] { display: none; }
 .site-scene * { scrollbar-width: thin; }
+/* Two of them can stand side by side in the window of the homepage, so they stay quiet. */
+.site-window * { scrollbar-color: var(--border) transparent; }
+/* The window is narrower than a real app, so its side menu and the columns of the board are too. */
+.site-window aside { width: 13rem; }
+.site-window [cdkDropListGroup] { grid-auto-columns: minmax(10rem, 1fr); gap: 0.75rem; }
 /* Right-to-left previews are in Arabic, which Hanken Grotesk does not have. */
 :lang(ar) {
   --font-arabic: "SF Arabic", "Segoe UI", "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
   font-family: var(--font-arabic);
 }
 :lang(ar):is(pre, code, kbd, .font-mono) { font-family: var(--default-mono-font-family, monospace); }
-/* Shorter in pictures, so it can be drawn larger, and on the stage of the homepage, so it fits. */
+/* Shorter in pictures, so it can be drawn larger, and in the window of the homepage, so it fits. */
 .site-stage .site-demo-tall { height: 30rem; }
-#live-scene .site-demo-tall { height: 38rem; }
+.site-window .site-demo-tall { height: 38rem; }
+@media (width < 64rem) {
+  .site-window .site-demo-tall { height: 32rem; }
+}
 /* Gallery pictures stand still, so one card is shown on its way to another column. */
 .site-stage [data-held] {
   position: relative;

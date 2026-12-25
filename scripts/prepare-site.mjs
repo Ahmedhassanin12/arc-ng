@@ -3,6 +3,7 @@
  * Last step before the website goes online. Run it after `npm run build`.
  *
  * - Adds what a shared link shows (title, text, picture) and the one address of each page.
+ * - Gives files their full address. Cloudflare repeats them in a header, where a relative one starts at the wrong folder.
  * - Writes `sitemap.xml` and `robots.txt` for search engines.
  * - Adds `404.html`, so an unknown address gets a real "not found" answer with our own page.
  * - Stops when something would be missing online, such as the live apps, which need the private Pro repository.
@@ -33,7 +34,8 @@ for (const entry of readdirSync(site, { recursive: true, withFileTypes: true }))
   if (entry.name !== 'index.html') continue;
   const file = join(entry.parentPath, entry.name);
   const path = relative(site, entry.parentPath).replaceAll('\\', '/');
-  const html = readFileSync(file, 'utf8');
+  const html = readFileSync(file, 'utf8').replace(/(<link rel="(?:modulepreload|preload|stylesheet)"[^>]*? href=")(?!\/|https?:)/g, '$1/');
+  writeFileSync(file, html);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const text = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
   // Old addresses only send people on, and previews belong to other pages.

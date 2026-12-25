@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - **Website**: online at [arc-ng.pages.dev](https://arc-ng.pages.dev). Shared links show a picture, and every page has its own description.
 
+### Changed
+- **Home page**: opens with four working apps made from blocks. Pro, setup and questions are shorter, and the logo has a new red, which also lights the first screen and the footer a little. Components stand on coloured stages, in brand accents, and five blocks show how they move.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added

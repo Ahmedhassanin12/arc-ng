@@ -52,10 +52,12 @@ export class CodeBlock {
   readonly limitHeight = input(false);
   /** Only the code, for use inside another panel. */
   readonly plain = input(false);
+  /** Line numbers beside the code. A terminal never has them. */
+  readonly numbered = input(true);
 
   protected readonly title = computed(() => this.label() || (LANGUAGE_NAMES[this.language()] ?? 'Code'));
   protected readonly html = computed(() => highlight(this.code(), this.language()));
   protected readonly numbers = computed(() =>
-    this.language() === 'bash' ? '' : Array.from({ length: this.code().split('\n').length }, (_, i) => i + 1).join('\n'),
+    this.language() === 'bash' || !this.numbered() ? '' : Array.from({ length: this.code().split('\n').length }, (_, i) => i + 1).join('\n'),
   );
 }
