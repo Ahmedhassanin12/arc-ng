@@ -197,17 +197,20 @@ function hasDependency(pkg: PackageJsonShape, name: string): boolean {
   return Boolean(pkg.dependencies?.[name] || pkg.devDependencies?.[name]);
 }
 
+/** Runs before any file is written, so a running app never meets an import it cannot find. */
 function runNpmInstall(cwd: string, packages: readonly string[]): void {
   if (packages.length === 0) return;
   console.log(`Installing dependencies: ${packages.join(', ')}...`);
-  const isWindows = process.platform === 'win32';
   // npm.cmd needs a shell, and cmd.exe drops an unquoted "^" from ranges such as ^1.2.0.
-  const args = isWindows ? packages.map((spec) => `"${spec}"`) : packages;
-  const result = spawnSync(isWindows ? 'npm.cmd' : 'npm', ['install', ...args], {
-    cwd,
-    stdio: 'inherit',
-    shell: isWindows,
-  });
+  // It gets one string, because Node prints a deprecation warning for a shell with separate arguments.
+  const result =
+    process.platform === 'win32'
+      ? spawnSync(['npm.cmd install', ...packages.map((spec) => `"${spec}"`)].join(' '), {
+          cwd,
+          stdio: 'inherit',
+          shell: true,
+        })
+      : spawnSync('npm', ['install', ...packages], { cwd, stdio: 'inherit' });
   if (result.status !== 0) {
     throw new Error(`npm install failed for: ${packages.join(', ')}`);
   }
@@ -364,6 +367,11 @@ async function cmdInit(
   const project = typeof flags['project'] === 'string' ? flags['project'] : undefined;
   const styles = findAppStyles(cwd, project);
   const config = readArcConfig(cwd, styles.sourceRoot);
+  const installer = new FileInstaller(cwd, flags['overwrite'] ? OVERWRITE_ALL : KEEP_EXISTING);
+
+  // Tailwind v4 packages
+  const npmPlan = planNpmDependencies(cwd, registryDir, ['tailwindcss', '@tailwindcss/postcss', 'postcss']);
+  if (!flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
 
   // PostCSS config for Tailwind v4
   const postcssPath = join(cwd, '.postcssrc.json');
@@ -382,7 +390,6 @@ async function cmdInit(
 
   // Tokens file
   const targetTokens = join(cwd, config.tokensFile);
-  const installer = new FileInstaller(cwd, flags['overwrite'] ? OVERWRITE_ALL : KEEP_EXISTING);
   const tokensResult = installer.write(targetTokens, tokensContent(targetTokens, tokens));
   const baseCss = wantsBase ? tokens.baseCss : undefined;
   if (baseCss) installer.write(targetBase, baseCss);
@@ -410,11 +417,6 @@ async function cmdInit(
   writeArcConfig(cwd, config);
   console.log('Wrote .arc-ng.json.');
 
-  // Ensure Tailwind v4 packages
-  const npmPlan = planNpmDependencies(cwd, registryDir, ['tailwindcss', '@tailwindcss/postcss', 'postcss']);
-  if (!flags['skip-install']) {
-    runNpmInstall(cwd, npmPlan.missing);
-  }
   printUnsupported(npmPlan);
 
   const todo = styles.duplicates.map(
@@ -673,8 +675,9 @@ async function cmdAdd(
   const npmDeps = collectNpmDependencies(blocks, uiEntries);
 
   const installer = new FileInstaller(cwd, flags['overwrite'] === true ? OVERWRITE_ALL : KEEP_EXISTING, dryRun);
-  installFiles(installer, cwd, config, blocks, uiEntries);
   const npmPlan = planNpmDependencies(cwd, registries.publicDir, npmDeps);
+  if (!dryRun && !flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
+  installFiles(installer, cwd, config, blocks, uiEntries);
 
   if (!dryRun) {
     if (uiEntries.size > 0) updateUiBarrel(cwd, config.uiDir, uiEntries);
@@ -686,7 +689,6 @@ async function cmdAdd(
       installer.amend(join(cwd, config.tokensFile), (css) => withSpartanPreset(css, tokens));
     }
     installer.saveLock();
-    if (!flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
   }
 
   const titles = [
@@ -763,6 +765,8 @@ async function cmdUpdate(
   const replaceable = new Set<FileStatus>(['outdated']);
   if (flags['overwrite'] === true) replaceable.add('conflict');
   const installer = new FileInstaller(cwd, replaceable, dryRun);
+  const npmPlan = planNpmDependencies(cwd, registries.publicDir, npmDeps);
+  if (!dryRun && !flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
   installFiles(installer, cwd, config, blocks, uiEntries);
 
   let movedPageStyles = false;
@@ -783,11 +787,9 @@ async function cmdUpdate(
     return;
   }
 
-  const npmPlan = planNpmDependencies(cwd, registries.publicDir, npmDeps);
   if (!dryRun) {
     if (uiEntries.size > 0) updateUiBarrel(cwd, config.uiDir, uiEntries);
     installer.saveLock();
-    if (!flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
   }
 
   const updated = installer.paths('updated');

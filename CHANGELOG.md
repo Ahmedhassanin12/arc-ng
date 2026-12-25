@@ -4,13 +4,17 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.1] - 2026-12-25
 
 ### Added
 - **Website**: online at [arc-ng.pages.dev](https://arc-ng.pages.dev). Shared links show a picture, and every page has its own description.
 
 ### Changed
 - **Home page**: opens with four working apps made from blocks. Pro, setup and questions are shorter, and the logo has a new red, which also lights the first screen and the footer a little. Components stand on coloured stages, in brand accents, and five blocks show how they move.
+
+### Fixed
+- **CLI**: `init`, `add` and `update` install npm packages before they write files. A running app no longer shows an error while the packages install, and nothing changes in your app if npm fails.
+- **CLI**: no more Node deprecation warning on Windows after `init`, `add` and `update`.
 
 ## [0.2.0] - 2026-12-24
 

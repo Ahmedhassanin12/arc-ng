@@ -343,25 +343,69 @@ test('add points out untouched files that are older than the new block needs', (
   assert.ok(!app.read(COUNT_UP).includes(NEWER));
 });
 
-test('npm receives version ranges intact', (t) => {
-  const app = createApp(t);
-  // A stand-in for npm that records its arguments, so nothing is downloaded.
+/**
+ * Runs the CLI with a stand-in for npm, so nothing is downloaded. It records its arguments, and
+ * the files in `src` at that moment.
+ */
+function runWithFakeNpm(app, args, { fails = false } = {}) {
   const bin = join(app.cwd, 'bin');
-  mkdirSync(bin);
-  writeFileSync(join(bin, 'npm.js'), `require('node:fs').writeFileSync('npm-args.json', JSON.stringify(process.argv.slice(2)))`);
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(
+    join(bin, 'npm.js'),
+    `const { readdirSync, readFileSync, writeFileSync } = require('node:fs');
+    writeFileSync('npm-call.json', JSON.stringify({
+      args: process.argv.slice(2),
+      files: readdirSync('src', { recursive: true }),
+      styles: readFileSync('src/styles.css', 'utf8'),
+    }));
+    process.exitCode = ${fails ? 1 : 0};`,
+  );
   writeFileSync(join(bin, 'npm.cmd'), `@"${process.execPath}" "%~dp0npm.js" %*\r\n`);
   writeFileSync(join(bin, 'npm'), `#!/bin/sh\nexec "${process.execPath}" "$(dirname "$0")/npm.js" "$@"\n`);
   chmodSync(join(bin, 'npm'), 0o755);
-  const { PATH, Path, ...rest } = process.env;
+  const { PATH, Path, ...rest } = app.env;
   const env = { ...rest, PATH: bin + delimiter + (PATH ?? Path) };
-  const result = spawnSync(process.execPath, [cli, 'add', 'stats-overview'], { cwd: app.cwd, env, encoding: 'utf8' });
-  assert.equal(result.status, 0, result.stderr);
+  const result = spawnSync(process.execPath, [cli, ...args], { cwd: app.cwd, env, encoding: 'utf8' });
+  return { ...result, npm: app.has('npm-call.json') ? JSON.parse(app.read('npm-call.json')) : null };
+}
 
-  const [command, ...specs] = JSON.parse(app.read('npm-args.json'));
+test('npm receives version ranges intact, and Node prints no warning', (t) => {
+  const { status, stderr, npm } = runWithFakeNpm(createApp(t), ['add', 'stats-overview']);
+  assert.equal(status, 0, stderr);
+  assert.equal(stderr, '');
+
+  const [command, ...specs] = npm.args;
   const { npmVersions } = JSON.parse(readFileSync(new URL('../registry-public/index.json', import.meta.url), 'utf8'));
   assert.equal(command, 'install');
   assert.ok(specs.includes(`@spartan-ng/brain@${npmVersions['@spartan-ng/brain']}`), specs.join(' '));
   for (const spec of specs) assert.match(spec, /^@?[^@]+@[\^~]/);
+});
+
+test('packages are installed before a running app sees files that import them', (t) => {
+  const app = createApp(t);
+  const init = runWithFakeNpm(app, ['init']);
+  assert.equal(init.status, 0, init.stderr);
+  assert.deepEqual(init.npm.files, ['styles.css']);
+  assert.equal(init.npm.styles, '');
+  const tokens = app.read(TOKENS);
+
+  const failed = runWithFakeNpm(app, ['add', 'stats-overview'], { fails: true });
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr, /npm install failed/);
+  assert.ok(!app.has(BLOCK) && !app.has(BARREL), 'nothing is written when npm fails');
+  assert.equal(app.read(TOKENS), tokens);
+
+  const add = runWithFakeNpm(app, ['add', 'stats-overview']);
+  assert.equal(add.status, 0, add.stderr);
+  assert.ok(!add.npm.files.some((file) => file.endsWith('stats-overview.ts')));
+  assert.ok(app.has(BLOCK));
+
+  // The packages are missing again, as in an update that needs a new one.
+  app.remove(SKELETON);
+  const update = runWithFakeNpm(app, ['update']);
+  assert.equal(update.status, 0, update.stderr);
+  assert.ok(!update.npm.files.some((file) => file.endsWith('hlm-skeleton.ts')));
+  assert.ok(app.has(SKELETON));
 });
 
 test('warns about installed packages outside the supported range', (t) => {

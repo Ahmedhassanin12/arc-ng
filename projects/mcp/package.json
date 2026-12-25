@@ -1,6 +1,6 @@
 {
   "name": "arc-ng-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "type": "module",
   "description": "MCP server that lets AI coding agents find and add Arc-NG blocks to an Angular 22 app.",
@@ -33,7 +33,7 @@
     }
   },
   "bin": {
-    "arc-ng-mcp": "./dist/index.js"
+    "arc-ng-mcp": "dist/index.js"
   },
   "files": [
     "dist",
