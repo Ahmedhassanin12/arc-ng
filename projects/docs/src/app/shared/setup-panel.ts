@@ -1,64 +1,59 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HlmTabsImports } from '@arc-ng/ui';
+import { ArcCopyButton, HlmTabsImports } from '@arc-ng/ui';
 import { CodeBlock } from './code-block';
 
-const SERVER = { command: 'npx', args: ['-y', 'arc-ng-mcp'] };
+const SERVER = '{ "command": "npx", "args": ["-y", "arc-ng-mcp"] }';
 
-const CLIENTS = [
-  { id: 'claude', name: 'Claude Code', where: 'Run in your terminal', language: 'bash', code: 'claude mcp add arc-ng -- npx -y arc-ng-mcp' },
-  { id: 'cursor', name: 'Cursor', where: '.cursor/mcp.json', language: 'json', code: toJson({ mcpServers: { 'arc-ng': SERVER } }) },
+const WAYS = [
+  { id: 'terminal', name: 'Terminal', note: 'The code lands in your project, so it is yours to change.', language: 'bash', code: 'npx arc-ng init\nnpx arc-ng add sidebar-nav' },
+  { id: 'claude', name: 'Claude Code', note: 'Run it in your terminal. Your agent can then find and add blocks.', language: 'bash', code: 'claude mcp add arc-ng -- npx -y arc-ng-mcp' },
+  { id: 'cursor', name: 'Cursor', note: 'Put it in .cursor/mcp.json. Your agent can then find and add blocks.', language: 'json', code: `{\n  "mcpServers": { "arc-ng": ${SERVER} }\n}` },
   {
     id: 'vscode',
     name: 'VS Code',
-    where: '.vscode/mcp.json',
+    note: 'Put it in .vscode/mcp.json. Your agent can then find and add blocks.',
     language: 'json',
-    code: toJson({ servers: { 'arc-ng': { type: 'stdio', ...SERVER } } }),
+    code: `{\n  "servers": { "arc-ng": ${SERVER.replace('{ ', '{ "type": "stdio", ')} }\n}`,
   },
 ];
 
-function toJson(value: unknown): string {
-  return JSON.stringify(value, null, 2).replace(/\[\s+("[^\]]*?")\s+\]/g, (_, list: string) => `[${list.replace(/\s+/g, ' ')}]`);
-}
-
-/** Two ways to add code: the CLI, or an AI agent through the MCP server. */
+/** The ways to add code in one panel: the CLI, or an AI agent through the MCP server. */
 @Component({
   selector: 'app-setup-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, HlmTabsImports, RouterLink],
-  host: { class: 'grid gap-10 lg:grid-cols-2 lg:gap-16' },
+  imports: [ArcCopyButton, CodeBlock, HlmTabsImports, RouterLink],
+  host: { class: 'block min-w-0' },
   template: `
-    <section class="min-w-0" aria-labelledby="terminal">
-      <h3 id="terminal" class="text-base font-semibold">With the command line</h3>
-      <p class="mt-1 mb-4 max-w-[60ch] text-sm/6 text-muted-foreground">
-        Set up your app once, then add pieces by name. The code lands in your project, so it is yours to change.
-        <a routerLink="/docs" class="site-link text-foreground">Read the installation guide</a>
-      </p>
-      <app-code-block [code]="cli" language="bash" label="Terminal" />
-    </section>
-    <section class="min-w-0" aria-labelledby="agent">
-      <h3 id="agent" class="text-base font-semibold">With your AI agent</h3>
-      <p class="mt-1 mb-4 max-w-[60ch] text-sm/6 text-muted-foreground">
-        Connect the MCP server. Your agent can then search the blocks, read their code and follow the design rules.
-        <a routerLink="/docs/ai" class="site-link text-foreground">Read the AI docs</a>
-      </p>
-      <hlm-tabs tab="claude" class="block">
-        <hlm-tabs-list aria-label="AI tool">
-          @for (client of clients; track client.id) {
-            <button [hlmTabsTrigger]="client.id" type="button">{{ client.name }}</button>
-          }
-        </hlm-tabs-list>
-        @for (client of clients; track client.id) {
-          <!-- The same height for every tool, so nothing below moves. -->
-          <div [hlmTabsContent]="client.id" class="mt-3 min-h-74">
-            <app-code-block [code]="client.code" [language]="client.language" [label]="client.where" />
-          </div>
-        }
-      </hlm-tabs>
-    </section>
+    <hlm-tabs [tab]="way().id" (tabActivated)="choose($event)" class="site-code block overflow-hidden rounded-xl border border-border">
+      <div class="flex items-center justify-between gap-1 p-2 sm:gap-3">
+        <div class="site-tabs min-w-0 overflow-x-auto">
+          <hlm-tabs-list aria-label="Where you add it">
+            @for (item of ways; track item.id) {
+              <button [hlmTabsTrigger]="item.id" type="button" class="max-sm:px-1.5">{{ item.name }}</button>
+            }
+          </hlm-tabs-list>
+        </div>
+        <arc-copy-button [value]="way().code" label="" copiedLabel="" errorLabel="" variant="ghost" size="icon" class="shrink-0" [ariaLabel]="'Copy for ' + way().name" />
+      </div>
+      @for (item of ways; track item.id) {
+        <!-- The same height for every way, so nothing below moves. -->
+        <div [hlmTabsContent]="item.id" class="min-h-27">
+          <app-code-block [plain]="true" [numbered]="false" [code]="item.code" [language]="item.language" />
+        </div>
+      }
+    </hlm-tabs>
+    <p class="mt-4 min-h-12 text-sm/6 text-muted-foreground sm:min-h-6">
+      {{ way().note }}
+      <a [routerLink]="way().id === 'terminal' ? '/docs' : '/docs/ai'" class="site-link text-foreground">{{ way().id === 'terminal' ? 'Installation guide' : 'AI docs' }}</a>
+    </p>
   `,
 })
 export class SetupPanel {
-  protected readonly clients = CLIENTS;
-  protected readonly cli = '# Once per app\nnpx arc-ng init\n\n# Add a block and everything it needs\nnpx arc-ng add stats-overview\n\n# Later, update what you have not edited\nnpx arc-ng@latest update';
+  protected readonly ways = WAYS;
+  protected readonly way = signal(WAYS[0]);
+
+  protected choose(id: string): void {
+    this.way.set(WAYS.find((item) => item.id === id) ?? WAYS[0]);
+  }
 }

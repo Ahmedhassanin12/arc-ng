@@ -24,7 +24,9 @@ reference block: match its structure, naming and level of polish.
 Calm, neutral surfaces with quiet borders. **`primary` (near-black, off-white in dark
 mode) marks only what is current**: the next action, the selected item, the focused field. If `primary` does not answer "where am I?" or "what is now?", use a
 quieter neutral. Hues appear only in status and charts. Red always means danger, and never
-fills the area behind text. Links in text have no colour of their own, so always underline them. Links in menus, lists,
+fills the area behind text. The website has one exception, its brand red `--site-red` (#c10007): the logo and
+a soft light in two corners of the homepage's first screen and one of the footer (`site-glow`), never on a control. The homepage also shows
+components in brand accents (`site-tone-*`) on stages made of the arc of the logo (`site-arcs`). Links in text have no colour of their own, so always underline them. Links in menus, lists,
 buttons and cards are not underlined: their shape or place shows that they are links.
 
 ## Design tokens (projects/ui/src/styles/tokens.css) — never hard-code values
@@ -41,7 +43,7 @@ each one names its own border colour, icon size and pointer. `/docs/foundations`
 | Lines | `border border-border` and `divide-y divide-border` separate (faint, and never without the colour); `border-outline` for buttons; `border-input` for fields and checkboxes (3:1); `ring-ring` for focus |
 | Shape | `rounded-sm` 6px menu items, `rounded-md` 8px controls, `rounded-lg` 12px cards and menus, `rounded-xl` 16px dialogs, chat bubbles and composers, `rounded-full` avatars, dots, and the pills and send button of AI blocks |
 | Elevation | `shadow-popover` menus and tooltips, `shadow-dialog` dialogs; cards have a border and `shadow-panel`, a light top line seen only in the dark |
-| Type | `text-xs` 12 axis labels and timestamps only, `text-sm` 14 interface, `text-base` 16 reading, `text-title` 20 titles, `text-figure` 28 key figures, `text-display` 40 page headings. Website only: `text-headline` 28 to 36, `text-hero` 36 to 56. `font-mono` for commands, versions and code |
+| Type | `text-xs` 12 axis labels and timestamps only, `text-sm` 14 interface, `text-base` 16 reading, `text-title` 20 titles, `text-figure` 28 key figures, `text-display` 40 page headings. Website only: `text-headline` 30 to 48, `text-hero` 40 to 68. `font-mono` for commands, versions and code |
 | Weight | `font-normal` `font-medium` `font-semibold` |
 | Motion | `duration-(--duration-fast|base|slow)` (120, 180, 240ms) with `ease-standard`. Every transition names one of them, because that is how reduced motion works |
 | Icons | `icon-4`, `icon-5` for size and `icon-muted-foreground`, `icon-danger` for colour, on `<ng-icon>` (its own styles win over `size-*` and `text-*`) |
@@ -53,11 +55,12 @@ No raw hex/rgb/oklch colors, no arbitrary pixel spacing, no `dark:` color
 overrides (dark mode works by swapping tokens).
 
 ## Never
-- Gradients, glows, glass blur, noise, or coloured washes as decoration.
+- Gradients, glows, glass blur, noise, or coloured washes as decoration. (Only the website has some: `site-glow` and `site-arcs`.)
 - ALL-CAPS tracked labels, one coloured word in a heading, `01 / 02` markers for things that
   are not a sequence, `→` on buttons or links, details joined with ` · `.
 - Entrance animations in components and blocks, or cards that lift on hover. (The website has a little more, in
-  `styles.css`: the introduction arrives once, and sections rise 12px with the scroll. Off for reduced motion.)
+  `styles.css`: the introduction arrives once, sections and stages rise with the scroll, and the small scenes of the homepage play once
+  when seen and again under the pointer. Off for reduced motion.)
 - Content that jumps. Selecting, filtering, sorting or paging must not move or resize anything
   the user did not act on: reserve the space, or swap content in place.
 - Rows of identical rounded cards. Group related items in one panel with dividers. (Only the

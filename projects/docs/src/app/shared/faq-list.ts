@@ -15,12 +15,12 @@ export interface FaqEntry {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, RouterLink],
   providers: [provideIcons({ lucideChevronDown })],
-  host: { class: 'block divide-y divide-border border-y border-border' },
+  host: { class: 'block divide-y divide-border' },
   template: `
     @for (entry of entries(); track entry.question) {
       <details class="site-unfold group">
         <summary
-          class="flex list-none items-center justify-between gap-4 rounded-md py-4 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+          class="flex list-none items-center justify-between gap-4 rounded-md py-5 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
         >
           {{ entry.question }}
           <ng-icon

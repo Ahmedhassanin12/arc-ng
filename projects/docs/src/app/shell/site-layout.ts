@@ -80,7 +80,7 @@ import { ThemeMenu } from './theme-menu';
     </main>
 
     @if (hasFooter()) {
-      <footer class="border-t border-border bg-card">
+      <footer class="site-glow-footer border-t border-border bg-card">
         <div class="site-container grid grid-cols-2 gap-x-8 gap-y-10 py-12 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
           <div class="max-lg:col-span-full">
             <app-site-logo />

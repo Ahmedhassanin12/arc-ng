@@ -1,50 +1,22 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@arc-ng/ui';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBlocks, lucideBot, lucideCodeXml, lucideLanguages, lucideScale } from '@ng-icons/lucide';
 import { AgentSession } from '../home/agent-session';
 import { BrandPlayground } from '../home/brand-playground';
+import { DetailTiles } from '../home/detail-tiles';
 import { HomeSection } from '../home/home-section';
-import { LiveScenes } from '../home/live-scenes';
-import { ProPower } from '../home/pro-power';
+import { LibraryStages } from '../home/library-stages';
+import { LiveApps } from '../home/live-apps';
 import { FaqList, type FaqEntry } from '../shared/faq-list';
 import { SetupPanel } from '../shared/setup-panel';
 import { SITE_COUNTS } from '../site-data';
 
 const { components, blocks, proBlocks, templates } = SITE_COUNTS;
 
-const FACTS = [
-  { icon: 'lucideBlocks', text: `${components} components, ${blocks} blocks` },
-  { icon: 'lucideCodeXml', text: 'The code lives in your project' },
-  { icon: 'lucideLanguages', text: 'Light, dark and right to left' },
-  { icon: 'lucideBot', text: 'Works with Claude Code, Cursor and VS Code' },
-  { icon: 'lucideScale', text: 'Free to start, MIT licence' },
-] as const;
-
 const FAQ: readonly FaqEntry[] = [
   {
-    question: 'How do I add a component to my app?',
-    answer:
-      'Run npx arc-ng init once, then npx arc-ng add with the name of the component or block. The code is copied into your project, along with anything it depends on.',
-    link: { label: 'Installation guide', path: '/docs' },
-  },
-  {
-    question: 'How do I use it with AI tools?',
-    answer:
-      'Connect the MCP server to Claude Code, Cursor or VS Code. Your agent can then search the blocks, read their code and follow our design rules. Every page here also has a plain Markdown version.',
-    link: { label: 'AI docs', path: '/docs/ai' },
-  },
-  {
-    question: 'What does Pro include?',
-    answer: `The ${proBlocks} Pro blocks, such as the data table, charts and kanban board, and ${templates} full-page templates. You pay once and later updates are included.`,
-    link: { label: 'Compare the plans', path: '/pricing' },
-  },
-  {
-    question: 'Can I change how it looks?',
-    answer:
-      'Yes. Colours, radius, shadows and motion are CSS variables in one file. Three of them set your brand colour everywhere. For anything else, edit the code, since it is in your project.',
-    link: { label: 'Change the look', path: '/docs' },
+    question: 'Which Angular versions does it support?',
+    answer: 'Angular 22 and later, with Tailwind CSS 4. Components are standalone and use signals.',
   },
   {
     question: 'What is the difference between components and blocks?',
@@ -57,100 +29,89 @@ const FAQ: readonly FaqEntry[] = [
     link: { label: 'See all blocks', path: '/blocks' },
   },
   {
-    question: 'Does it respect reduced motion?',
-    answer: "Yes. When someone's system asks for reduced motion, animations and transitions finish at once. You do not need to set anything up.",
-  },
-  {
-    question: 'Which Angular versions does it support?',
-    answer: 'Angular 22 and later, with Tailwind CSS 4. Components are standalone and use signals.',
+    question: 'What does Pro include?',
+    answer: `The ${proBlocks} Pro blocks, such as the data table, charts and kanban board, and ${templates} full-page templates. You pay once and later updates are included.`,
+    link: { label: 'Compare the plans', path: '/pricing' },
   },
 ];
 
 @Component({
   selector: 'app-landing',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    AgentSession,
-    BrandPlayground,
-    FaqList,
-    HlmButtonImports,
-    HomeSection,
-    LiveScenes,
-    NgIcon,
-    ProPower,
-    RouterLink,
-    SetupPanel,
-  ],
-  providers: [provideIcons({ lucideBlocks, lucideBot, lucideCodeXml, lucideLanguages, lucideScale })],
+  imports: [AgentSession, BrandPlayground, DetailTiles, FaqList, HlmButtonImports, HomeSection, LibraryStages, LiveApps, RouterLink, SetupPanel],
   template: `
-    <section aria-labelledby="hero">
-      <div class="site-container pt-14 pb-12 sm:pt-20 lg:pb-16">
-        <div class="site-arrive mx-auto grid max-w-3xl justify-items-center text-center">
-          <h1 id="hero" class="text-hero font-semibold text-balance">The hard parts of an Angular app, finished</h1>
-          <p class="mt-6 max-w-[54ch] text-base/7 text-pretty text-muted-foreground">
-            Boards, chat, tables, sign-in, files and pricing that already work. Add them to any web app with one command, and keep the code.
-          </p>
-          <div class="mt-8 flex flex-wrap justify-center gap-3">
-            <a hlmBtn size="lg" class="px-4" routerLink="/blocks">Browse blocks</a>
-            <a hlmBtn size="lg" variant="outline" class="px-4" routerLink="/components">See {{ counts.components }} free components</a>
+    <section aria-labelledby="hero" class="site-glow">
+      <div class="site-container pt-10 pb-16 sm:pt-14 lg:pb-24">
+        <div class="site-arrive grid items-end gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <h1 id="hero" class="max-w-[19ch] text-hero font-semibold text-balance">The hard parts of an Angular app, finished</h1>
+          <div class="lg:pb-1.5">
+            <p class="max-w-[44ch] text-base/7 text-pretty text-muted-foreground">
+              Real parts for real apps. Add them with one command, and keep the code.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <a hlmBtn size="lg" class="px-4" routerLink="/blocks">Browse blocks</a>
+              <a hlmBtn size="lg" variant="outline" class="px-4" routerLink="/components">{{ counts.components }} free components</a>
+            </div>
           </div>
         </div>
-        <app-live-scenes class="mt-12 lg:mt-16" />
+        <app-live-apps class="mt-8 lg:mt-10" />
       </div>
     </section>
 
-    <div class="border-t border-border">
-      <ul aria-label="In short" class="site-rise site-container grid grid-cols-2 gap-x-6 gap-y-3 py-5 text-sm lg:flex lg:justify-between">
-        @for (fact of facts; track fact.text) {
-          <li class="flex items-center gap-2.5">
-            <ng-icon [name]="fact.icon" class="icon-4 shrink-0 icon-muted-foreground" aria-hidden="true" />
-            {{ fact.text }}
-          </li>
+    <div class="pt-4">
+      <app-home-section
+        name="library"
+        title="Take one part, or a whole app"
+        text="Everything shares one theme, so what you add today matches what you add next month."
+      >
+        @defer (on viewport; hydrate on viewport) {
+          <app-library-stages />
+        } @placeholder {
+          <div class="h-392"></div>
         }
-      </ul>
+      </app-home-section>
+
+      <app-home-section
+        name="agent-work"
+        title="Ask your agent. Get the real code."
+        text="It searches the library, reads the rules and adds a finished block to your project. Choose a request to see how."
+      >
+        <div class="site-arcs site-tone-indigo rounded-xl px-4 py-10 sm:px-8 lg:py-20">
+          <app-agent-session class="site-float mx-auto max-w-2xl" />
+        </div>
+      </app-home-section>
+
+      <app-home-section
+        name="details"
+        title="The small details are done"
+        text="Things move only to show what changed. Point at a picture to play it again."
+      >
+        @defer (on viewport; hydrate on viewport) {
+          <app-detail-tiles />
+        } @placeholder {
+          <div class="h-192"></div>
+        }
+      </app-home-section>
+
+      <app-home-section
+        name="brand"
+        title="Make it look like yours"
+        text="Set your brand colour and corner size once. Every component follows, in light and dark, in both reading directions."
+      >
+        <app-brand-playground />
+      </app-home-section>
     </div>
 
-    <app-home-section
-      name="agent-work"
-      [raised]="true"
-      title="Ask your agent, get a finished block"
-      text="Your agent searches the library, reads the rules and adds the real code. Choose a request to see what it does."
-    >
-      <app-agent-session />
-    </app-home-section>
-
-    <app-home-section
-      name="brand"
-      title="A few lines make it look like your product"
-      text="Set your brand colour and corner size once. Every component follows, in light and dark, in both reading directions."
-    >
-      <app-brand-playground />
-    </app-home-section>
-
-    <app-home-section
-      name="pro"
-      title="Pro gives you whole apps, not only parts"
-      text="Open one, change the data and the colours, and you have a product to show. Every block inside it is yours to use anywhere."
-      [raised]="true"
-    >
-      <app-pro-power />
-    </app-home-section>
-
-    <app-home-section
-      name="start"
-      title="Set it up in two commands"
-      text="Add it to an app you already have. Your existing pages keep their look."
-    >
+    <app-home-section name="start" title="Set it up in two commands" text="It works in an app you already have." [quiet]="true">
       <app-setup-panel />
     </app-home-section>
 
-    <app-home-section name="faq" title="Questions" text="What people ask before they start.">
-      <app-faq-list [entries]="faq" />
+    <app-home-section name="faq" title="Questions" [quiet]="true">
+      <app-faq-list class="-mt-5" [entries]="faq" />
     </app-home-section>
   `,
 })
 export class Landing {
   protected readonly counts = SITE_COUNTS;
-  protected readonly facts = FACTS;
   protected readonly faq = FAQ;
 }

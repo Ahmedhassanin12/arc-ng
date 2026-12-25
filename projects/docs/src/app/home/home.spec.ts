@@ -4,9 +4,11 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AgentSession } from './agent-session';
 import { BRANDS, BrandPlayground } from './brand-playground';
-import { LiveScenes } from './live-scenes';
+import { DetailTiles } from './detail-tiles';
+import { LibraryStages } from './library-stages';
+import { LiveApps } from './live-apps';
 import { PRO_GROUPS } from '../shared/pro-groups';
-import { itemsOf } from '../site-data';
+import { findItem, itemsOf } from '../site-data';
 
 beforeAll(() => {
   Element.prototype.scrollIntoView ??= () => undefined;
@@ -82,20 +84,61 @@ describe('homepage', () => {
     expect(shown).toEqual(all);
   });
 
-  it('shows one working block at a time, with a link to its page', async () => {
+  it('opens a working screen for every item of every app', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(LiveScenes);
+    const fixture = TestBed.createComponent(LiveApps);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const choices = [...el.querySelectorAll<HTMLButtonElement>('ul[aria-label="Blocks to try"] button')];
-    expect(choices).toHaveLength(7);
-    const pressed = () => choices.filter((choice) => choice.getAttribute('aria-pressed') === 'true');
-    expect(pressed()).toEqual([choices[0]]);
-    choices[1].click();
+    const kinds = [...el.querySelectorAll<HTMLButtonElement>('ul[aria-label="Kinds of apps"] button')];
+    expect(kinds).toHaveLength(4);
+    const items = () => [...el.querySelectorAll<HTMLButtonElement>('arc-sidebar-nav nav button')];
+    const seen = new Set<string>();
+    for (const kind of kinds) {
+      kind.click();
+      fixture.detectChanges();
+      expect(kinds.filter((other) => other.getAttribute('aria-pressed') === 'true')).toEqual([kind]);
+      expect(items()[0].getAttribute('aria-current')).toBe('page');
+      for (let i = 0; i < items().length; i++) {
+        items()[i].click();
+        fixture.detectChanges();
+        expect(items()[i].getAttribute('aria-current')).toBe('page');
+        const label = el.querySelector('#live-app [role=region]')?.getAttribute('aria-label') ?? '';
+        expect(label).toContain(items()[i].textContent?.trim());
+        seen.add(label);
+        // The sidebar and at least one block, each with a page of its own.
+        const links = [...el.querySelectorAll('a[href^="/blocks/"]')];
+        expect(links.length).toBeGreaterThanOrEqual(2);
+        expect(links[0].getAttribute('href')).toBe('/blocks/sidebar-nav');
+      }
+    }
+    expect(seen.size).toBe(13);
+  });
+
+  it('has working components on the stage, and a way into each part of the library', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(LibraryStages);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('2 of 3 packed');
+    el.querySelectorAll<HTMLButtonElement>('hlm-checkbox button')[2].click();
+    button(el, 'Save trip').click();
     fixture.detectChanges();
-    expect(pressed()).toEqual([choices[1]]);
-    expect([...el.querySelectorAll('a')].at(-1)?.getAttribute('href')).toBe('/blocks/chat-panel');
-    expect(el.querySelector('[role=region]')?.getAttribute('aria-label')).toBe('Chat panel');
+    expect(el.textContent).toContain('3 of 3 packed');
+    expect(button(el, 'Trip saved').getAttribute('aria-pressed')).toBe('true');
+    const links = [...el.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+    expect(links).toEqual(expect.arrayContaining(['/components', '/blocks', '/templates', '/pro']));
+  });
+
+  it('links every moving picture to a block that exists', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(DetailTiles);
+    await fixture.whenStable();
+    const tiles = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')];
+    expect(tiles).toHaveLength(5);
+    for (const tile of tiles) {
+      expect(findItem(tile.getAttribute('href')?.split('/').pop() ?? '')).toBeTruthy();
+      expect(tile.querySelector('strong')?.closest('[aria-hidden]')).toBeNull();
+    }
   });
 
   it('shows the CSS for the chosen brand and corners', async () => {
@@ -110,7 +153,8 @@ describe('homepage', () => {
     expect((el.querySelector('.site-scene') as HTMLElement).style.getPropertyValue('--radius')).toBe('1.125rem');
   });
 
-  it('works through a request, and shows its block at the end', async () => {
+  it('works through a request, and links to its block at the end', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(AgentSession);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -118,12 +162,12 @@ describe('homepage', () => {
     (el.querySelectorAll('input')[1] as HTMLInputElement).click();
     fixture.detectChanges();
     expect(el.textContent).toContain('get_block("pricing-picker")');
-    expect(el.querySelector('hlm-tabs')?.getAttribute('aria-busy')).toBe('true');
+    expect(el.getAttribute('aria-busy')).toBe('true');
+    expect(el.querySelector('a')?.closest('[inert]')).toBeTruthy();
     vi.advanceTimersByTime(2000);
     fixture.detectChanges();
-    expect(el.querySelector('hlm-tabs')?.getAttribute('aria-busy')).toBe('false');
-    vi.useRealTimers();
-    await fixture.whenStable();
-    expect(el.querySelector('arc-pricing-picker')).toBeTruthy();
+    expect(el.getAttribute('aria-busy')).toBe('false');
+    expect(el.querySelector('a')?.closest('[inert]')).toBeNull();
+    expect(el.querySelector('a')?.getAttribute('href')).toBe('/blocks/pricing-picker');
   });
 });
