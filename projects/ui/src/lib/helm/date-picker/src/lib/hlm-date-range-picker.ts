@@ -20,12 +20,14 @@ import {
   BrnDatePickerTriggerToken,
   provideBrnDatePicker,
 } from '@spartan-ng/brain/date-picker';
+import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 import type { BrnOverlayState } from '@spartan-ng/brain/overlay';
 import { BrnPopover, type BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmCalendarRange } from '@arc-ng/ui/calendar';
 import { HlmPopoverImports } from '@arc-ng/ui/popover';
+import { isWithinBounds } from './hlm-date-bounds';
 import { injectHlmDateRangePickerConfig } from './hlm-date-range-picker.token';
 
 export const HLM_DATE_RANGE_PICKER_VALUE_ACCESSOR = {
@@ -76,6 +78,7 @@ export const HLM_DATE_RANGE_PICKER_VALUE_ACCESSOR = {
 })
 export class HlmDateRangePicker<T> implements BrnDatePickerBase<[T, T]>, ControlValueAccessor {
   private readonly _config = injectHlmDateRangePickerConfig<T>();
+  private readonly _dateAdapter = injectDateAdapter<T>();
 
   public readonly popover = viewChild.required(BrnPopover);
 
@@ -186,11 +189,12 @@ export class HlmDateRangePicker<T> implements BrnDatePickerBase<[T, T]>, Control
    * Commit a range to the picker. Updates the internal model, notifies form
    * controls, and emits `dateChange`. Intended to be called from a text input
    * that parses user-entered values. Pass `null` to clear the range.
+   * A range outside the limits, or one that ends before it starts, clears it too.
    */
   public updateDate(value: [T, T] | null) {
     if (this._disabled()) return;
 
-    if (!value) {
+    if (!value || !this._isAllowed(value)) {
       this._mutableDate.set(undefined);
       this._start.set(undefined);
       this._end.set(undefined);
@@ -205,6 +209,13 @@ export class HlmDateRangePicker<T> implements BrnDatePickerBase<[T, T]>, Control
     this._end.set(transformedDates[1]);
     this._onChange?.(transformedDates);
     this.dateChange.emit(transformedDates);
+  }
+
+  private _isAllowed([start, end]: [T, T]): boolean {
+    return (
+      isWithinBounds(this._dateAdapter, start, this.minDate(), end) &&
+      isWithinBounds(this._dateAdapter, end, start, this.maxDate())
+    );
   }
 
   public touched(): void {
@@ -251,10 +262,11 @@ export class HlmDateRangePicker<T> implements BrnDatePickerBase<[T, T]>, Control
   }
 
   protected _onClose(): void {
-    const dates = this._mutableDate();
-    if (this._start() && !this._end() && dates) {
-      this._start.set(dates[0]);
-      this._end.set(dates[1]);
+    // Half a range is not a value, so show the last whole one again, or nothing.
+    if (this._start() && !this._end()) {
+      const dates = this._mutableDate();
+      this._start.set(dates?.[0]);
+      this._end.set(dates?.[1]);
     }
   }
 }

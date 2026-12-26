@@ -6,6 +6,7 @@ import { BlockPreview } from '../block-preview';
 import { ComponentPreview } from '../component-preview';
 import { ArabicText } from '../shared/arabic/arabic-text';
 import { findItem } from '../site-data';
+import { NotFound } from './not-found';
 
 /** These open downwards, so their button sits at the top to leave room. */
 const OPENS_BELOW: ReadonlySet<string> = new Set(['date-picker', 'dropdown-menu', 'popover', 'select']);
@@ -14,7 +15,7 @@ const OPENS_BELOW: ReadonlySet<string> = new Set(['date-picker', 'dropdown-menu'
 @Component({
   selector: 'app-preview-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BlockPreview, ComponentPreview, NgComponentOutlet],
+  imports: [BlockPreview, ComponentPreview, NgComponentOutlet, NotFound],
   template: `
     @if (template(); as component) {
       <ng-container [ngComponentOutlet]="component" />
@@ -24,6 +25,8 @@ const OPENS_BELOW: ReadonlySet<string> = new Set(['date-picker', 'dropdown-menu'
       <main class="flex min-h-104 justify-center bg-muted p-6" [class.items-center]="!opensBelow()">
         <app-component-preview [name]="name()" />
       </main>
+    } @else {
+      <main><app-not-found /></main>
     }
   `,
 })

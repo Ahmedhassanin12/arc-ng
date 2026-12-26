@@ -18,12 +18,14 @@ import {
   BrnDatePickerTriggerToken,
   provideBrnDatePicker,
 } from '@spartan-ng/brain/date-picker';
+import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 import type { BrnOverlayState } from '@spartan-ng/brain/overlay';
 import { BrnPopover, type BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmCalendar } from '@arc-ng/ui/calendar';
 import { HlmPopoverImports } from '@arc-ng/ui/popover';
+import { isWithinBounds } from './hlm-date-bounds';
 import { injectHlmDatePickerConfig } from './hlm-date-picker.token';
 
 export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
@@ -72,6 +74,7 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
 })
 export class HlmDatePicker<T> implements BrnDatePickerBase<T>, ControlValueAccessor {
   private readonly _config = injectHlmDatePickerConfig<T>();
+  private readonly _dateAdapter = injectDateAdapter<T>();
 
   public readonly popover = viewChild.required(BrnPopover);
 
@@ -156,11 +159,14 @@ export class HlmDatePicker<T> implements BrnDatePickerBase<T>, ControlValueAcces
    * Commit a date to the picker. Updates the internal model, notifies form
    * controls, and emits `dateChange`. Unlike `_handleChange`, this does not
    * close the popover - it's intended to be called from a text input that
-   * is parsing user-entered values while typing.
+   * is parsing user-entered values while typing. A date outside the limits
+   * counts as no date.
    */
   public updateDate(value: T | null) {
     if (this._disabled()) return;
-    const transformedDate = value != null ? this.transformDate()(value) : undefined;
+    const isAllowed =
+      value != null && isWithinBounds(this._dateAdapter, value, this.minDate(), this.maxDate());
+    const transformedDate = isAllowed ? this.transformDate()(value) : undefined;
 
     this._mutableDate.set(transformedDate);
     this._onChange?.(transformedDate ?? null);

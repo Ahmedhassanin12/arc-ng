@@ -418,7 +418,7 @@ export class ArcPromptInput {
       } else if (file.size > this.maxSizeMb() * 1024 * 1024) {
         problem = `"${file.name}" is over ${this.maxSizeMb()} MB. Choose a smaller file.`;
       } else if (this.attachments().length + added.length >= this.maxFiles()) {
-        problem = `You can attach ${this.maxFiles()} files at most. Remove one to add another.`;
+        problem = `You can attach ${this.maxFiles()} ${this.maxFiles() === 1 ? 'file' : 'files'} at most. Remove one to add another.`;
         break;
       } else {
         added.push({ id: `file-${nextId++}`, name: file.name, sizeBytes: file.size, file });

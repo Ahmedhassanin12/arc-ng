@@ -54,9 +54,10 @@ export interface StatItem {
     </header>
 
     @if (!loading() && stats().length === 0) {
-      <p class="rounded-lg border border-border border-dashed p-8 text-center text-sm text-muted-foreground">
-        No metrics yet.
-      </p>
+      <div class="rounded-lg border border-dashed border-border p-8 text-center">
+        <p class="text-sm font-semibold text-foreground">{{ emptyTitle() }}</p>
+        <p class="mt-1 text-sm text-muted-foreground">{{ emptyDescription() }}</p>
+      </div>
     } @else {
       <!-- One panel: the 1px gaps let the border colour through as dividers. -->
       <div
@@ -68,8 +69,9 @@ export interface StatItem {
           @for (sk of skeletonIndices(); track sk) {
             <article class="flex grow flex-col bg-card p-4 sm:p-5" [class]="tileWidth()">
               <hlm-skeleton class="h-5 w-24" />
-              <hlm-skeleton class="mt-2 h-8 w-28" />
-              <hlm-skeleton class="mt-2 h-5 w-14" />
+              <!-- As tall as the figure, so nothing moves when it arrives. -->
+              <hlm-skeleton class="mt-1 w-28 text-figure">&nbsp;</hlm-skeleton>
+              <hlm-skeleton class="mt-1 h-5 w-14" />
               <hlm-skeleton class="mt-4 h-8 w-full" />
             </article>
           }
@@ -106,6 +108,10 @@ export class ArcStatsOverview<P extends string = string> {
   readonly loading = input(false);
   /** Number of skeleton figures rendered while loading. */
   readonly skeletonCards = input(4);
+  /** Heading shown when `stats` is empty. */
+  readonly emptyTitle = input('No metrics yet');
+  /** What to do next, shown when `stats` is empty. */
+  readonly emptyDescription = input('Choose another period, or come back when there is data.');
   /** Selected period (two-way bindable). Listen to `periodChange` to refetch. */
   readonly period = model<P>();
 

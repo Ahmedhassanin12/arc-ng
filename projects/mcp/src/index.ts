@@ -86,6 +86,14 @@ interface TemplateRegistryEntry {
 }
 
 const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+  dashboard: ['stats-overview', 'area-chart-card', 'activity-feed', 'data-table'],
+  onboarding: ['multi-step-form'],
+  sign: ['auth-screens'],
+  signin: ['auth-screens'],
+  register: ['auth-screens'],
+  notification: ['activity-feed', 'top-bar'],
+  plan: ['pricing-picker'],
+  subscription: ['pricing-picker'],
   kpi: ['stats', 'overview', 'metric', 'revenue', 'sparkline'],
   metric: ['stats', 'overview', 'kpi', 'analytics'],
   table: ['data-table', 'grid', 'rows', 'sort', 'filter', 'pagination', 'team'],
@@ -131,6 +139,11 @@ const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   quota: ['usage-meter'],
 };
 
+/** Words that say nothing about which block fits. */
+const FILLER_WORDS: ReadonlySet<string> = new Set(
+  'a an the i we my our me it its is are be in on of to for from with without and or by at as up that this some need want add show page screen app block component'.split(' '),
+);
+
 const DESIGN_TOKEN_TABLE = `# Arc-NG Design Tokens & Usage Rules
 
 | Use | Utilities |
@@ -145,7 +158,7 @@ const DESIGN_TOKEN_TABLE = `# Arc-NG Design Tokens & Usage Rules
 | Type | \`text-sm\` interface, \`text-base\` reading, \`text-title\` 20px, \`text-figure\` 28px key figures, \`text-display\` 40px |
 | Icons | \`icon-4\` or \`icon-5\` for size and \`icon-muted-foreground\`, \`icon-success\` for colour, on \`<ng-icon>\` |
 | Elevation | \`shadow-popover\` menus and tooltips, \`shadow-dialog\` dialogs; cards use \`border border-border shadow-panel\`, a light top line seen only in dark mode |
-| Motion | \`duration-(--duration-fast|base|slow)\`, \`ease-standard\`; only where something changed |
+| Motion | \`duration-(--duration-fast)\`, \`-base\` or \`-slow\`, with \`ease-standard\`; only where something changed |
 
 Rules:
 - Always name the border colour (\`border border-border\`, \`divide-y divide-border\`). The tokens file sets no global styles, so a plain \`border\` takes the text colour.
@@ -225,11 +238,17 @@ function resolveUiDependencies(
   return [...map.values()];
 }
 
+const singular = (word: string): string => (word.length > 3 && /[^su]s$/.test(word) ? word.slice(0, -1) : word);
+const wordsOf = (text: string): string[] => (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).map(singular);
+
+/** Whole words only: "in" must not match "pricing". Long words also match longer forms, as in "analytic" and "analytics". */
+function mentions(text: string, term: string): boolean {
+  const words = wordsOf(text);
+  return wordsOf(term).every((part) => words.some((word) => word === part || (part.length > 3 && word.startsWith(part))));
+}
+
 function rankBlocks(blocks: readonly RegistryIndexBlock[], query: string) {
-  const rawTokens = query
-    .toLowerCase()
-    .split(/[^a-z0-9-]+/)
-    .filter((t) => t.length > 1);
+  const rawTokens = wordsOf(query).filter((word) => word.length > 1 && !FILLER_WORDS.has(word));
   const expanded = new Set<string>(rawTokens);
   for (const token of rawTokens) {
     for (const syn of SEARCH_SYNONYMS[token] ?? []) {
@@ -239,20 +258,19 @@ function rankBlocks(blocks: readonly RegistryIndexBlock[], query: string) {
 
   return blocks
     .map((block) => {
-      const haystack = `${block.name} ${block.title} ${block.category} ${block.description}`.toLowerCase();
       let score = 0;
       const matched: string[] = [];
       for (const term of expanded) {
-        if (block.name.includes(term)) {
+        if (mentions(block.name, term)) {
           score += 5;
           matched.push(term);
-        } else if (block.title.toLowerCase().includes(term)) {
+        } else if (mentions(block.title, term)) {
           score += 4;
           matched.push(term);
-        } else if (block.category.toLowerCase().includes(term)) {
+        } else if (mentions(block.category, term)) {
           score += 3;
           matched.push(term);
-        } else if (haystack.includes(term)) {
+        } else if (mentions(block.description, term)) {
           score += 2;
           matched.push(term);
         }
@@ -394,7 +412,7 @@ export function createMcpServer(): McpServer {
     'get_block',
     {
       title: 'Get Arc-NG Block Source',
-      description: 'Retrieve full source code, API documentation, usage example, and dependencies for a block. Pro blocks require ARC_NG_LICENSE_KEY.',
+      description: 'Retrieve full source code, API documentation, usage example, and dependencies for a block, and the command that adds it to an app. Pro blocks require ARC_NG_LICENSE_KEY.',
       inputSchema: {
         name: z.string().min(1).describe('Block slug (e.g. stats-overview, data-table).'),
       },
@@ -459,6 +477,10 @@ export function createMcpServer(): McpServer {
                 description: block.description,
                 tier: block.tier,
                 category: block.category,
+                install: {
+                  command: `npx arc-ng add ${block.name}`,
+                  note: 'Run "npx arc-ng init" once before the first block. The command copies these files to src/app/blocks and src/app/ui, points their @arc-ng/ui imports there, and installs the npm packages. @arc-ng/ui is not on npm, so do not install it or copy the files by hand.',
+                },
                 example: block.example,
                 api: block.api,
                 dependencies: block.dependencies,
@@ -566,7 +588,12 @@ export function createMcpServer(): McpServer {
                 wiring: found.wiring,
                 ...(source
                   ? { source }
-                  : { note: 'Full template source requires a valid Pro ARC_NG_LICENSE_KEY and private registry access.' }),
+                  : {
+                      note:
+                        LICENSE_PRODUCT_IDS.length === 0
+                          ? 'The source of this template is part of Pro, which is not on sale yet.'
+                          : 'Full template source requires a valid Pro ARC_NG_LICENSE_KEY and private registry access.',
+                    }),
               },
               null,
               2,

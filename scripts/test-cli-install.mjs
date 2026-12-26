@@ -2,7 +2,7 @@
 /**
  * End-to-end check of what a user gets: packs the CLI, creates a new Angular app,
  * adds every free block and component with real npm installs, copies in every usage
- * example from the docs, then builds the app.
+ * example of them from the website, then builds the app.
  *
  * Run `npm run build` first, then `npm run test:install`. Pass `--keep` to keep the app.
  */
@@ -52,6 +52,15 @@ try {
     const ui = '../'.repeat(file.split(sep).length) + 'ui';
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, readFileSync(join(demos, file), 'utf8').replaceAll("'@arc-ng/ui'", `'${ui}'`));
+  }
+  // Block examples come from the Markdown pages, which already import blocks from where they are installed.
+  for (const name of free) {
+    const page = readFileSync(join(root, 'projects', 'docs', '.generated-public', 'blocks', `${name}.md`), 'utf8');
+    const examples = [...page.matchAll(/^```ts\r?\n([\s\S]*?)^```/gm)].map((match) => match[1]);
+    if (!examples.length) throw new Error(`No examples in the Markdown page of ${name}`);
+    examples.forEach((code, i) =>
+      writeFileSync(join(app, 'src', 'app', `example-${name}-${i}.ts`), code.replaceAll("'@arc-ng/ui'", "'./ui'")),
+    );
   }
 
   const { npmVersions } = JSON.parse(readFileSync(join(root, 'registry', 'public', 'index.json'), 'utf8'));

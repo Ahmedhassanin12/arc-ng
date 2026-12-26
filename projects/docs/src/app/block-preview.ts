@@ -197,7 +197,6 @@ const PRICING_PLANS: readonly PricingPlan[] = [
           <arc-pricing-picker
             title="Choose a plan"
             description="Change or cancel at any time."
-            annualSavingsLabel="Save 20%"
             [plans]="pricingPlans"
             [(cycle)]="billingCycle"
           />

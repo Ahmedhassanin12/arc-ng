@@ -74,6 +74,26 @@ describe('ArcMessageList', () => {
     expect(log.scrollTop).toBe(1000);
   });
 
+  it('brings your message into view when an empty reply is added with it', () => {
+    const { log, set, scrollTo } = render({ messages: TALK });
+    scrollTo(100);
+    set('messages', [...TALK, { id: '3', role: 'user', text: 'And now?' }, { id: '4', role: 'assistant', text: '', status: 'streaming' }]);
+    expect(log.scrollTop).toBe(1000);
+  });
+
+  it('opens at the latest message when loading ends after the messages arrive', () => {
+    const { log, set } = render({ messages: [], loading: true });
+    set('messages', TALK);
+    log.scrollTop = 0;
+    log.dispatchEvent(new Event('scroll'));
+    // The placeholders were shorter than the list, so the end was in view.
+    Object.defineProperty(log, 'scrollHeight', { value: 300, configurable: true });
+    log.dispatchEvent(new Event('scroll'));
+    Object.defineProperty(log, 'scrollHeight', { value: 1000, configurable: true });
+    set('loading', false);
+    expect(log.scrollTop).toBe(1000);
+  });
+
   it('is marked busy while a reply is on its way', () => {
     const { el, log, set } = render({ messages: TALK });
     expect(log.getAttribute('aria-busy')).toBe('false');

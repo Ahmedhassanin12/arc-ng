@@ -127,33 +127,34 @@ The [guide for AI agents](https://arc-ng.pages.dev/docs/ai/) also covers Cursor 
 
 ```
 projects/
-  ui/          @arc-ng/ui        Design tokens & small UI primitives (MIT)
-  blocks/      @arc-ng/blocks    App blocks, each tagged free | pro
-  templates/   @arc-ng/templates Full pages composed from blocks
-  docs/        docs              Demo & documentation app
+  ui/          @arc-ng/ui        Design tokens and components
+  blocks/      @arc-ng/blocks    Free blocks
+  docs/        docs              The website, with live demos and guides
   registry/    @arc-ng/registry  Registry JSON builder (Node/TS)
   cli/         arc-ng            CLI (`npx arc-ng init`, `add <block>`, `update`)
   mcp/         arc-ng-mcp        MCP server for AI coding agents
 ```
 
+Read [ARCHITECTURE.md](ARCHITECTURE.md) for how the parts fit together, and [AGENTS.md](AGENTS.md) for the coding and design rules.
+
 ```bash
-# Build all 7 projects in dependency order
+# Once, after cloning. The other commands need this build.
+npm ci
 npm run build
 
-# Build individual targets
+# Build one part
 npm run build:ui
 npm run build:blocks
-npm run build:templates
 npm run build:docs
 npm run build:tools
 
-# Serve the docs/demo app (http://localhost:4200)
+# Open the website at http://localhost:4200
 npm start
 
-# Run all tests (needs a build first)
+# Run all tests
 npm test
 
-# Install every free block into a new Angular app with the packed CLI (needs a build first)
+# Install every free block into a new Angular app with the packed CLI
 npm run test:install
 ```
 

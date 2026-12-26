@@ -112,6 +112,7 @@ html {
 }
 /* The stage of the brand section takes the chosen colour. */
 .site-branded {
+  --ring: var(--primary);
   --arc-1: color-mix(in oklab, var(--primary) 7%, var(--background));
   --arc-2: color-mix(in oklab, var(--primary) 14%, var(--background));
   --arc-3: color-mix(in oklab, var(--primary) 22%, var(--background));

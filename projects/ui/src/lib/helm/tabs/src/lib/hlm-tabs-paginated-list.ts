@@ -44,7 +44,7 @@ import { listVariants } from './hlm-tabs-list';
       (mousedown)="_handlePaginatorPress('before', $event)"
       (touchend)="_stopInterval()"
     >
-      <ng-icon name="lucideChevronLeft" />
+      <ng-icon name="lucideChevronLeft" class="rtl:rotate-180" />
     </button>
 
     <div
@@ -76,7 +76,7 @@ import { listVariants } from './hlm-tabs-list';
       (mousedown)="_handlePaginatorPress('after', $event)"
       (touchend)="_stopInterval()"
     >
-      <ng-icon name="lucideChevronRight" />
+      <ng-icon name="lucideChevronRight" class="rtl:rotate-180" />
     </button>
   `,
 })

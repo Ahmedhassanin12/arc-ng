@@ -4,6 +4,35 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **CLI**: `init`, `add` and `update` install packages with pnpm, Yarn or Bun when your project uses them.
+- **CLI**: `init` and `add` say so when your app has an Angular version older than 22, or a PostCSS file that does not run Tailwind. `--skip-install` prints the packages to install.
+- **Website**: an example that uses other components or packages now shows the command that adds them.
+- **`stats-overview`**: `emptyTitle` and `emptyDescription`.
+
+### Changed
+- **`pricing-picker`**: the saving beside "Yearly" is worked out from your prices. Set `annualSavingsLabel` for your own words, or to an empty text to hide it.
+- **`dropdown-menu`**: a submenu opens beside its item. It used to open below and cover the next ones.
+- **`sidebar-nav`**: the group of the current page opens by itself, and closing the menu on a phone no longer changes the sidebar on wide screens.
+
+### Fixed
+- **`auth-screens`**: an app that added only this block did not compile, because `segmented` was not installed with it. Run `npx arc-ng@latest update`.
+- **`auth-screens`**: signing in no longer asks for 8 characters, only creating an account does. Errors go away when you switch between the two, and screen readers read them with their field.
+- **`dialog`**: a dialog taller than the window scrolls, so its buttons can always be reached.
+- **`date-picker`**: typed dates follow `minDate`, `maxDate` and `maxSelection`, a range cannot end before it starts, and leaving the field without typing keeps the time of day.
+- **`popover`**: `hlmPopoverTitle` names the popover for screen readers.
+- **`message-list`**: scrolls to your newest message, also while the answer loads.
+- **`sidebar-nav`**: icons in the narrow sidebar have names for screen readers.
+- **`switch`** and **`select`**: large enough to press on touch screens.
+- **`tabs`**, **`button`**, **`calendar`**, **`avatar`** and **`message-list`**: arrows, spacing and marks are on the right side in right-to-left apps.
+- **`copy-button`** no longer stays on "Copied" when it is disabled, and **`segmented`** leaves Alt and arrow to the browser.
+- **CLI**: `update` brings back a deleted tokens file, page styles or component, as its own advice says. An older CLI no longer replaces newer files.
+- **CLI**: `add` stops outside a project, and errors name the file or option that is wrong.
+- **MCP server**: search matches whole words, and `get_block` returns the command that installs the block.
+- **Website**: links to a heading stop below the top bar, and menus no longer keep the theme of an example.
+
 ## [0.2.1] - 2026-12-25
 
 ### Added
@@ -28,7 +57,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`prompt-input`**: `tools` and `activeTools` for options such as web search. `PromptSubmission` has a new `toolIds` field.
 - **`message-list`**: `reasoning` and `sources` on a message.
 - **`usage-meter`** (Pro): `compact` shows a small ring that opens the details. **`suggested-prompts`** (Pro): a `chips` layout, and icons for prompts. **`message-actions`** (Pro): tooltips, and icons in the menu.
-- **Website**: every component page shows each case on its own, with a preview and its code. Block pages now do too: 126 cases for 23 blocks and 134 for components, such as variants, sizes, loading, empty and error. Each one can be switched to dark and to right to left.
+- **Website**: every component page shows each case on its own, with a preview and its code. Block pages now do too: 126 cases for 23 blocks and 142 for components, such as variants, sizes, loading, empty and error. Each one can be switched to dark and to right to left.
 - **`arc-count-up`**: `fractionDigits` input for a fixed number of decimal places.
 
 - **CLI**: `add` takes several names, `update` also takes component names, and `add --dry-run` shows what would change. `init --project <name>` chooses the application in a workspace with several.
@@ -49,7 +78,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Website**: the Code tab of a component or block shows how to use it. The installed files moved to a Source tab.
 - **Website**: a shorter homepage about apps of every kind, not only dashboards. Seven working blocks share one stage under the headline, an agent works on an app beside its conversation, and a panel takes on your brand colour. Pro is shown by its finished apps and by what its blocks do, there and on its own page. Product pages have the same compact header.
 - **Website**: links to other sites and to Markdown files open in a new tab.
-- **Tokens**: `arc-tokens.css` no longer has rules for `*`, `body`, buttons or icons, and no `!important`, so adding Arc-NG does not change the rest of your app. The values are in a CSS layer, so yours win. If your app relied on the page background, text colour, fonts or default border colour, run `arc-ng init --base`. `dark:` classes now also need `arc-base.css`.
+- **Tokens**: `arc-tokens.css` no longer has rules for `*`, `body`, buttons or icons, and no `!important`, so adding Arc-NG changes much less in the rest of your app. The values are in a CSS layer, so yours win. If your app relied on the page background, text colour, fonts or default border colour, run `arc-ng init --base`.
 - **Tokens**: deeper dark surfaces, larger radii (6, 8, 12 and 16px) and brighter chart colours in the dark. New `shadow-panel` for panels, and `icon-*` for the size and colour of an icon. `ease-out` and `text-xl` have Tailwind's own values again: use `ease-standard` and `text-title` for ours.
 - **Website**: the footer appears only on the home, Pro, pricing, changelog, roadmap and legal pages.
 - **Templates** (Pro): SaaS Admin, Analytics and CRM fill the window like an app, with more data and denser screens. Analytics has an assistant, and SaaS Admin shows what the plan has used.

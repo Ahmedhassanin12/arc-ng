@@ -1112,7 +1112,8 @@
     ],
     "accessibility": [
       "Announced politely, without moving focus.",
-      "Messages disappear on their own, so do not use them for errors that need fixing."
+      "Messages disappear on their own, so do not use them for errors that need fixing.",
+      "To keep messages above an open dialog, add provideSpartanHlm() to the providers of your app. The installation guide shows how."
     ],
     "related": [
       "dialog",

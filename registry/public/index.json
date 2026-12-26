@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T19:15:06.655Z",
+  "generatedAt": "2026-12-26T13:28:14.367Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -91,6 +91,7 @@
           "button",
           "checkbox",
           "input",
+          "segmented",
           "skeleton",
           "utils"
         ]

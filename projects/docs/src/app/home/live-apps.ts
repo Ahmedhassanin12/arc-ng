@@ -290,6 +290,8 @@ export class LiveApps {
     // On phones the row scrolls sideways, and the chosen tab comes to the middle of it.
     const tab = (event.currentTarget as HTMLElement).parentElement;
     const row = tab?.parentElement;
-    if (tab && row?.scrollTo) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+    if (!tab || !row?.scrollTo) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
   }
 }

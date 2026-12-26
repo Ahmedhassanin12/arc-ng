@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import semver from 'semver';
-import { detectNpmDependencies } from '../../../dist/registry/index.js';
+import { detectNpmDependencies, extractApiMembers, findMissingDependencies } from '../../../dist/registry/index.js';
 import { contrast, readTokens, resolveToken } from '../../../scripts/design-tokens.mjs';
 
 const root = new URL('../../../', import.meta.url);
@@ -23,6 +23,31 @@ test('npm dependency detection ignores imports inside comments', () => {
     "export * from './local';",
   ].join('\n');
   assert.deepEqual(detectNpmDependencies([source]), ['@angular/cdk', 'cn']);
+});
+
+test('a block that imports more than it lists is found', () => {
+  const entry = (name, content, uiDependencies = [], npmDependencies = []) => ({
+    name, kind: 'primitive', files: [{ path: `${name}.ts`, content }], uiDependencies, npmDependencies,
+  });
+  const ui = [
+    entry('segmented', 'export interface SegmentOption {}\nexport class ArcSegmented {}\n'),
+    entry('card', "export const HlmCardImports = [];\n", ['utils']),
+    entry('utils', 'export { cn, hlm as classes };\n', [], ['cn']),
+  ];
+  const source = [
+    "import {\n  ArcSegmented,\n  type SegmentOption,\n  HlmCardImports,\n} from '@arc-ng/ui';",
+    "import { classes } from '@arc-ng/ui/utils';",
+    "import { cn } from 'cn';",
+    "import x from 'left-pad';",
+  ].join('\n');
+  assert.deepEqual(findMissingDependencies([source], { ui: ['card'], npm: [] }, ui), { ui: ['segmented'], npm: ['left-pad'] });
+  assert.deepEqual(findMissingDependencies([source], { ui: ['card', 'segmented'], npm: ['left-pad'] }, ui), { ui: [], npm: [] });
+});
+
+test('inputs with a function type are listed', () => {
+  const [member] = extractApiMembers('/** Shows a date. */\nreadonly format = input<(date: Date) => string>(String);');
+  assert.equal(member.type, '(date: Date) => string');
+  assert.equal(member.defaultValue, 'String');
 });
 
 test('every npm dependency in the public registry has a range this repo itself satisfies', () => {

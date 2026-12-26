@@ -123,6 +123,7 @@ const GALLERY: Readonly<Record<string, readonly string[]>> = {
 export class Showcase {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
+  private readonly preview = viewChild.required(PreviewFrame);
 
   protected readonly site = SITE_CONFIG;
   protected readonly path = itemPath;
@@ -144,6 +145,7 @@ export class Showcase {
   );
 
   protected open(name: string, screen = TEMPLATE_SCREENS[name]?.[0], scroll = false): void {
+    if (screen && name === this.name() && screen === this.screen()) this.preview().show(screen);
     this.name.set(name);
     this.screen.set(screen);
     if (scroll && this.isBrowser) {

@@ -185,7 +185,7 @@ const FOLLOW_DISTANCE = 32;
         variant="outline"
         size="sm"
         type="button"
-        class="absolute start-1/2 bottom-3 -translate-x-1/2 rounded-full bg-card shadow-popover pointer-coarse:min-h-11"
+        class="absolute left-1/2 bottom-3 -translate-x-1/2 rounded-full bg-card shadow-popover pointer-coarse:min-h-11"
         (click)="follow()"
       >
         <ng-icon name="lucideArrowDown" aria-hidden="true" />
@@ -227,11 +227,12 @@ export class ArcMessageList {
 
   constructor() {
     afterRenderEffect(() => {
-      const last = this.messages().at(-1);
+      const mine = this.messages().filter((message) => message.role === 'user').at(-1)?.id;
       this.pending();
-      // Your own new message always comes into view.
-      const sent = last?.role === 'user' && last.id !== this.lastSentId;
-      if (last?.role === 'user') this.lastSentId = last.id;
+      this.loading();
+      // Your own new message always comes into view, also when an empty reply arrives with it.
+      const sent = mine !== undefined && mine !== this.lastSentId;
+      this.lastSentId = mine;
       // The reader may have scrolled since the last scroll event.
       this.onScroll();
       if (sent || untracked(this.following)) this.follow();

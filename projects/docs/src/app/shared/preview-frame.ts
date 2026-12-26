@@ -172,6 +172,11 @@ export class PreviewFrame {
     inject(DestroyRef).onDestroy(() => this.observer?.disconnect());
   }
 
+  /** Opens a screen again, after the visitor went to another one inside the app. */
+  show(screen: string): void {
+    if (this.loaded()) openScreen(this.frame().nativeElement, screen);
+  }
+
   protected connect(): void {
     const body = this.document()?.body;
     if (!body) return;

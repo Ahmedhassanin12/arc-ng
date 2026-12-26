@@ -264,7 +264,18 @@ export class Foundations {
     { id: 'motion', title: 'Motion' },
     { id: 'brand', title: 'Use your own values' },
   ];
-  protected readonly brandCode = ':root {\n  --primary: oklch(0.45 0.16 265);\n  --radius: 0.5rem;\n}';
+  protected readonly brandCode = `:root {
+  --primary: oklch(0.45 0.16 265);
+  --primary-hover: oklch(0.39 0.16 265);
+  --primary-foreground: oklch(0.985 0 0);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --primary: oklch(0.74 0.12 275);
+  --primary-hover: oklch(0.8 0.1 275);
+  --primary-foreground: oklch(0.16 0 0);
+}`;
   /** Which end the motion samples are at. */
   protected readonly moved = signal(false);
 

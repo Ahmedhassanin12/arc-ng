@@ -1,6 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, model, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, model, output, signal } from '@angular/core';
 import { HlmButtonImports, HlmSkeletonImports, HlmTooltipImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -26,13 +26,16 @@ export interface SidebarNavItem {
   readonly id: string;
   /** Visible navigation label. */
   readonly label: string;
-  /** Lucide icon key (e.g. `'dashboard'`, `'analytics'`, `'users'`, `'billing'`, `'settings'`). */
+  /**
+   * One of `dashboard`, `analytics`, `users`, `billing`, `settings`, `projects`, `inbox`, `security` or `docs`.
+   * Others show a circle. Add your own to `ICON_MAP` and `provideIcons` in this file.
+   */
   readonly icon?: string;
   /** Optional count or short pill badge. */
   readonly badge?: string | number;
   /** Disables interaction for this item. */
   readonly disabled?: boolean;
-  /** Optional nested submenu items. */
+  /** Pages below this one. Only one level is shown, without icons. */
   readonly children?: readonly SidebarNavItem[];
 }
 
@@ -196,21 +199,25 @@ const ICON_MAP: Readonly<Record<string, string>> = {
               }
               <ul class="grid gap-0.5">
                 @for (item of group.items; track item.id) {
-                  @let active = activeId() === item.id;
+                  @let rail = !isMobile && collapsed();
                   @let hasChildren = (item.children?.length ?? 0) > 0;
-                  @let expanded = isExpanded(item.id);
+                  @let expanded = isExpanded(item.id) && !rail;
+                  <!-- A closed parent stands in for the current page inside it. -->
+                  @let holdsActive = activeParentId() === item.id && !expanded;
+                  @let active = activeId() === item.id;
                   <li>
                     <button
                       type="button"
                       [disabled]="item.disabled ?? false"
-                      [attr.aria-current]="active ? 'page' : null"
+                      [attr.aria-label]="rail ? railName(item) : null"
+                      [attr.aria-current]="active ? 'page' : holdsActive ? 'true' : null"
                       [attr.aria-expanded]="hasChildren ? expanded : null"
-                      [hlmTooltip]="!isMobile && collapsed() ? item.label : null"
+                      [hlmTooltip]="rail ? item.label : null"
                       position="right"
-                      (click)="onItemClick(item, hasChildren)"
+                      (click)="onItemClick(item, hasChildren, rail)"
                       class="cursor-pointer disabled:cursor-default flex min-h-9 w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                       [class]="
-                        active
+                        active || holdsActive
                           ? 'bg-accent text-accent-foreground'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       "
@@ -240,7 +247,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
                       }
                     </button>
 
-                    @if (hasChildren && expanded && (isMobile || !collapsed())) {
+                    @if (hasChildren && expanded) {
                       <ul class="mt-0.5 ms-5 grid gap-0.5 border-s border-border ps-2.5">
                         @for (child of item.children!; track child.id) {
                           @let childActive = activeId() === child.id;
@@ -406,6 +413,21 @@ export class ArcSidebarNav {
 
   protected readonly skeletonRows = [1, 2, 3, 4, 5, 6];
   private readonly expandedIds = signal<ReadonlySet<string>>(new Set());
+  /** Item whose submenu has the current page. */
+  protected readonly activeParentId = computed(() => {
+    const active = this.activeId();
+    return this.groups()
+      .flatMap((group) => group.items)
+      .find((item) => item.children?.some((child) => child.id === active))?.id;
+  });
+
+  constructor() {
+    // Opens the submenu of the current page. The user can still close it.
+    effect(() => {
+      const parent = this.activeParentId();
+      if (parent) this.expandedIds.update((ids) => new Set(ids).add(parent));
+    });
+  }
 
   protected brandInitial(): string {
     return this.brandName().trim().charAt(0).toUpperCase() || 'A';
@@ -424,11 +446,18 @@ export class ArcSidebarNav {
     return this.expandedIds().has(id);
   }
 
-  protected onItemClick(item: SidebarNavItem, hasChildren: boolean): void {
+  /** The rail shows only the icon, so the button needs its words. */
+  protected railName(item: SidebarNavItem): string {
+    return item.badge === undefined ? item.label : `${item.label}, ${item.badge}`;
+  }
+
+  protected onItemClick(item: SidebarNavItem, hasChildren: boolean, rail: boolean): void {
+    if (hasChildren && rail) {
+      this.collapsed.set(false);
+      this.expandedIds.update((ids) => new Set(ids).add(item.id));
+      return;
+    }
     if (hasChildren) {
-      if (this.collapsed()) {
-        this.collapsed.set(false);
-      }
       this.expandedIds.update((current) => {
         const next = new Set(current);
         if (next.has(item.id)) next.delete(item.id);

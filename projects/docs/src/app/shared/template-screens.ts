@@ -5,8 +5,12 @@ export const TEMPLATE_SCREENS: Readonly<Record<string, readonly string[]>> = {
   crm: ['Pipeline', 'Deals', 'New deal', 'Sales team'],
 };
 
+const waiting = new WeakMap<HTMLIFrameElement, ReturnType<typeof setTimeout>>();
+
 /** Opens a screen of a template in a frame. Tries again until the app in the frame has started. */
 export function openScreen(frame: HTMLIFrameElement, screen: string, tries = 60): void {
+  // Only the latest choice counts.
+  clearTimeout(waiting.get(frame));
   const items = frame.contentDocument?.querySelectorAll<HTMLButtonElement>('nav[aria-label="Sidebar navigation"] button');
   const item = Array.from(items ?? []).find((button) => {
     const label = button.querySelector('span');
@@ -16,5 +20,5 @@ export function openScreen(frame: HTMLIFrameElement, screen: string, tries = 60)
   });
   if (item?.getAttribute('aria-current') === 'page') return;
   item?.click();
-  if (tries > 0) setTimeout(() => openScreen(frame, screen, tries - 1), 100);
+  if (tries > 0) waiting.set(frame, setTimeout(() => openScreen(frame, screen, tries - 1), 100));
 }

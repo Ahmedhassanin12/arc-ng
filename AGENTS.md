@@ -1,7 +1,7 @@
 # Arc-NG — rules for AI agents
 
 You are building blocks for Arc-NG, a premium Angular block library for web apps of every kind.
-Read this file fully before writing code. `blocks/stats-overview` is the
+Read this file fully before writing code. `projects/blocks/src/lib/stats-overview` is the
 reference block: match its structure, naming and level of polish.
 
 ## Stack (do not deviate)
@@ -43,13 +43,13 @@ each one names its own border colour, icon size and pointer. `/docs/foundations`
 | Lines | `border border-border` and `divide-y divide-border` separate (faint, and never without the colour); `border-outline` for buttons; `border-input` for fields and checkboxes (3:1); `ring-ring` for focus |
 | Shape | `rounded-sm` 6px menu items, `rounded-md` 8px controls, `rounded-lg` 12px cards and menus, `rounded-xl` 16px dialogs, chat bubbles and composers, `rounded-full` avatars, dots, and the pills and send button of AI blocks |
 | Elevation | `shadow-popover` menus and tooltips, `shadow-dialog` dialogs; cards have a border and `shadow-panel`, a light top line seen only in the dark |
-| Type | `text-xs` 12 axis labels and timestamps only, `text-sm` 14 interface, `text-base` 16 reading, `text-title` 20 titles, `text-figure` 28 key figures, `text-display` 40 page headings. Website only: `text-headline` 30 to 48, `text-hero` 40 to 68. `font-mono` for commands, versions and code |
+| Type | `text-xs` 12 axis labels, timestamps, badges and initials in avatars only, `text-sm` 14 interface, `text-base` 16 reading, `text-title` 20 titles, `text-figure` 28 key figures, `text-display` 40 page headings. Website only: `text-headline` 30 to 48, `text-hero` 40 to 68. `font-mono` for commands, versions and code |
 | Weight | `font-normal` `font-medium` `font-semibold` |
-| Motion | `duration-(--duration-fast|base|slow)` (120, 180, 240ms) with `ease-standard`. Every transition names one of them, because that is how reduced motion works |
+| Motion | `duration-(--duration-fast)` 120ms, `duration-(--duration-base)` 180ms, `duration-(--duration-slow)` 240ms, with `ease-standard`. Every transition names one of them, because that is how reduced motion works. Components from Spartan keep their own easing |
 | Icons | `icon-4`, `icon-5` for size and `icon-muted-foreground`, `icon-danger` for colour, on `<ng-icon>` (its own styles win over `size-*` and `text-*`) |
 
 Spacing: 4, 8, 12, 16, 20, 24, 32, 48, 64px. Controls are 32 or 36px high and at least
-44px on touch (`pointer-coarse:min-h-11`). Plain buttons need `cursor-pointer`. The website also uses 96 and 128px between sections. Icons: Lucide, 16 or 20px, 1.5px stroke.
+44px on touch (`pointer-coarse:min-h-11`). Buttons also come in 24 and 40px for tight rows and large actions. Plain buttons need `cursor-pointer`. The website also uses 96 and 128px between sections. Icons: Lucide, 16 or 20px, 1.5px stroke.
 
 No raw hex/rgb/oklch colors, no arbitrary pixel spacing, no `dark:` color
 overrides (dark mode works by swapping tokens).
@@ -76,8 +76,8 @@ overrides (dark mode works by swapping tokens).
 projects/ui/src/lib/<name>.ts                       small reusable pieces (prefix: arc-, MIT)
 projects/ui/src/styles/tokens.css                   shared design tokens
 projects/blocks/src/lib/<block>/<block>.ts          one block per folder
-projects/blocks/src/lib/<block>/block.json          block metadata (tier: free | pro)
-projects/templates/src/lib/                         full pages built only from blocks
+projects/blocks/src/lib/<block>/<block>.spec.ts     its tests
+projects/blocks/src/lib/<block>/block.json          block metadata, and the components and packages it imports
 projects/docs/src/app/                              demo & documentation site
 projects/registry/                                  registry JSON builder
 projects/cli/                                       `npx arc-ng` CLI
@@ -99,5 +99,5 @@ Selector `arc-<name>`, class `Arc<Name>`.
 ## Workflow
 1. Restate the block's inputs/outputs as a TypeScript interface first.
 2. Write the block.
-3. Add it to the demo in `projects/docs/src/app/app.ts` with realistic data.
-4. Run `npm run build` — fix every error before replying.
+3. Add it to the website with realistic data. "Add something" in `ARCHITECTURE.md` lists the files.
+4. Run `npm run build` and `npm test`, and fix every error before replying.

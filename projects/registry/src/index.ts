@@ -236,7 +236,8 @@ function readBalanced(
       continue;
     }
     if (ch === open) depth++;
-    else if (ch === close) {
+    // The arrow of a function type such as `(v: number) => string` closes nothing.
+    else if (ch === close && !(close === '>' && source[i - 1] === '=')) {
       depth--;
       if (depth === 0) {
         return { text: source.slice(startIdx + 1, i), end: i + 1 };
@@ -370,6 +371,74 @@ export function detectNpmDependencies(contents: readonly string[]): string[] {
     }
   }
   return [...deps].sort();
+}
+
+/** The entry that exports each name of `@arc-ng/ui`. */
+export function mapUiExports(entries: readonly Pick<UiRegistryEntry, 'name' | 'files'>[]): Map<string, string> {
+  const owners = new Map<string, string>();
+  for (const entry of entries) {
+    for (const { content } of entry.files) {
+      for (const [, name] of content.matchAll(
+        /^export (?:declare )?(?:abstract )?(?:const|let|function|class|type|interface|enum) (\w+)/gm,
+      )) {
+        owners.set(name, entry.name);
+      }
+      for (const [, names] of content.matchAll(/^export (?:type )?\{([^}]*)\}/gm)) {
+        for (const item of names.split(',')) {
+          const name = item.trim().split(/\s+/).at(-1);
+          if (name) owners.set(name, entry.name);
+        }
+      }
+    }
+  }
+  return owners;
+}
+
+/**
+ * Components and packages that the sources import and that `arc-ng add` would not install.
+ * An app that adds only this block would then not compile.
+ */
+export function findMissingDependencies(
+  contents: readonly string[],
+  declared: { readonly ui: readonly string[]; readonly npm: readonly string[] },
+  uiEntries: readonly UiRegistryEntry[],
+): { readonly ui: string[]; readonly npm: string[] } {
+  const owners = mapUiExports(uiEntries);
+  const byName = new Map(uiEntries.map((entry) => [entry.name, entry]));
+  const installed = new Set<string>();
+  const npm = new Set(declared.npm);
+  const queue = [...declared.ui];
+  for (let name = queue.pop(); name !== undefined; name = queue.pop()) {
+    const entry = byName.get(name);
+    if (!entry || installed.has(name)) continue;
+    installed.add(name);
+    queue.push(...entry.uiDependencies);
+    entry.npmDependencies.forEach((dep) => npm.add(dep));
+  }
+  const ui = new Set(detectUiDependencies(contents, ''));
+  for (const content of contents) {
+    for (const [, names] of content.matchAll(/^import (?:type )?\{([^}]*)\} from '@arc-ng\/ui'/gm)) {
+      for (const item of names.split(',')) {
+        const name = item.trim().replace(/^type\s+/, '').split(/\s+/)[0];
+        if (name) ui.add(owners.get(name) ?? name);
+      }
+    }
+  }
+  return {
+    ui: [...ui].filter((name) => !installed.has(name)).sort(),
+    npm: detectNpmDependencies(contents).filter((name) => !npm.has(name)),
+  };
+}
+
+function assertDependenciesDeclared(blocks: readonly RegistryEntry[], uiEntries: readonly UiRegistryEntry[]): void {
+  for (const block of blocks) {
+    const missing = findMissingDependencies(block.files.map((file) => file.content), block.dependencies, uiEntries);
+    for (const [field, names] of [['uiDependencies', missing.ui], ['npmDependencies', missing.npm]] as const) {
+      if (names.length > 0) {
+        throw new Error(`Block "${block.name}" imports ${names.join(', ')}. Add to "${field}" in its block.json.`);
+      }
+    }
+  }
 }
 
 /** Packages `arc-ng init` installs. Any Tailwind v4 release is supported, as documented. */
@@ -603,6 +672,8 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
     }
   }
   uiEntries.sort((a, b) => a.name.localeCompare(b.name));
+  assertDependenciesDeclared(freeBlockEntries, uiEntries);
+
   // 3. Tokens -> registry/public/tokens.json
   const tokensPath = join(root, 'projects', 'ui', 'src', 'styles', 'tokens.css');
   const fullTokensCss = readFileSync(tokensPath, 'utf8');
@@ -644,6 +715,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
     privateOutputDir = privateDir;
 
     const proBlocks = readBlocksFromDir(join(proDir, 'blocks'), 'pro');
+    assertDependenciesDeclared(proBlocks, uiEntries);
     for (const entry of proBlocks) {
       proBlockNames.add(entry.name);
       writeFileSync(

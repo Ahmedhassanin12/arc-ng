@@ -142,14 +142,22 @@ export class ArcCopyButton {
 
     try {
       await navigator.clipboard.writeText(text);
-      if (currentAttempt !== this.attemptId || this.disabled()) return;
+      if (this.wasStopped(currentAttempt)) return;
       this.status.set('copied');
       this.copied.emit(text);
       this.scheduleReset(currentAttempt);
     } catch (err) {
-      if (currentAttempt !== this.attemptId || this.disabled()) return;
+      if (this.wasStopped(currentAttempt)) return;
       this.handleFailure(currentAttempt, err instanceof Error ? err : new Error(String(err)));
     }
+  }
+
+  /** Whether a newer attempt, or disabling the button, made this one pointless. */
+  private wasStopped(attempt: number): boolean {
+    if (attempt !== this.attemptId) return true;
+    // An earlier result can still show, and its timer has been cleared.
+    if (this.disabled()) this.status.set('idle');
+    return this.disabled();
   }
 
   private handleFailure(attempt: number, error: Error): void {

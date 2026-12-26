@@ -24,9 +24,14 @@ function parseArgs(argv) {
   const args = { version: null, dryRun: false, skipBuild: false };
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
-    if (flag === '--version' && argv[i + 1]) args.version = argv[++i];
+    if (flag === '--version' && argv[i + 1] && !argv[i + 1].startsWith('--')) args.version = argv[++i];
     else if (flag === '--dry-run') args.dryRun = true;
     else if (flag === '--skip-build') args.skipBuild = true;
+    else {
+      // A mistyped option must not look like a finished release.
+      console.error(`Cannot use "${flag}". Options: --version X.Y.Z, --dry-run, --skip-build.`);
+      process.exit(1);
+    }
   }
   return args;
 }
@@ -97,7 +102,7 @@ function main() {
     if (opts.dryRun) {
       console.log('[dry-run] Would run: npm run build');
     } else {
-      console.log('Running full build (ui, blocks, templates, tools, registry, docs)...');
+      console.log('Running full build (ui, blocks, Pro previews, tools, registry, docs)...');
       execSync('npm run build', { stdio: 'inherit' });
     }
   }

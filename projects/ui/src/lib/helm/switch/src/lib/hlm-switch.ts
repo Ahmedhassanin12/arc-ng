@@ -66,7 +66,7 @@ export class HlmSwitch implements ControlValueAccessor {
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected readonly _computedClass = computed(() =>
     hlm(
-      'data-unchecked:bg-input cursor-pointer focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[matches-spartan-invalid=true]:ring-destructive/20 data-[matches-spartan-invalid=true]:border-destructive rounded-full border border-transparent focus-visible:ring-2 data-[matches-spartan-invalid=true]:ring-3 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] group/switch inline-flex shrink-0 items-center transition-colors duration-(--duration-fast) outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50',
+      'data-unchecked:bg-input cursor-pointer focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[matches-spartan-invalid=true]:ring-destructive/20 data-[matches-spartan-invalid=true]:border-destructive rounded-full border border-transparent focus-visible:ring-2 data-[matches-spartan-invalid=true]:ring-3 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] group/switch relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-inset-y-4 inline-flex shrink-0 items-center transition-colors duration-(--duration-fast) outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50',
       TONES[this.tone()],
       this.userClass(),
     ),

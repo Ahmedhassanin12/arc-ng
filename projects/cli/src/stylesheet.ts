@@ -20,6 +20,8 @@ interface Workspace {
 }
 
 export interface AppStyles {
+  /** Folder of the application, empty for the workspace itself. */
+  readonly root: string;
   /** Folder with the app's source, such as `src`. */
   readonly sourceRoot: string;
   /** Global stylesheet that gets the Tailwind and token imports, relative to the workspace. */
@@ -83,7 +85,8 @@ export function findAppStyles(cwd: string, projectName: string | undefined): App
   if (!app) throw new Error(`There is no application "${projectName}" in angular.json. Choose one of: ${names}.`);
 
   const [name, project] = app;
-  const sourceRoot = project.sourceRoot ?? posix.join(project.root ?? '', 'src');
+  const root = project.root ?? '';
+  const sourceRoot = project.sourceRoot ?? posix.join(root, 'src');
   const build = (project.architect ?? project.targets)!.build!;
   const styles = build.options?.styles ?? [];
   const own = styles
@@ -96,7 +99,7 @@ export function findAppStyles(cwd: string, projectName: string | undefined): App
   const existing = css.find(loadsTailwind) ?? css[0];
   const duplicates = own.filter((path) => !path.endsWith('.css') && loadsTailwind(path));
   const unstyled = own.every((path) => isBlank(readFileSync(join(cwd, path), 'utf8')));
-  if (existing) return { sourceRoot, stylesheet: existing, unstyled, duplicates };
+  if (existing) return { root, sourceRoot, stylesheet: existing, unstyled, duplicates };
 
   // Tailwind 4 does not work inside Sass or Less, so it gets a CSS file of its own.
   const stylesheet = posix.join(sourceRoot, 'arc-ng.css');
@@ -110,7 +113,7 @@ export function findAppStyles(cwd: string, projectName: string | undefined): App
     writeFileSync(join(cwd, 'angular.json'), json.replaceAll('\n', eol), 'utf8');
     return 'registered';
   };
-  return { sourceRoot, stylesheet, unstyled, register, duplicates };
+  return { root, sourceRoot, stylesheet, unstyled, register, duplicates };
 }
 
 /** Adds the Tailwind import and those of `files`, in that order, where they are missing. */

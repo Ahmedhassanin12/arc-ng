@@ -4,10 +4,10 @@
 ## What you need
 - Angular 22 or later
 - Tailwind CSS 4
-- Node.js 22.22.3 or later
+- Node.js 22.22.3 or later in version 22, 24.15 or later in version 24, or 26 and later
 
 ## Set up your app
-Run this once in the folder with your `angular.json`. It adds the design tokens and installs the npm packages Arc-NG needs. The tokens only define names, so your existing pages keep their look.
+Run this once in the folder with your `angular.json`. It adds the design tokens and installs the npm packages Arc-NG needs, with npm, pnpm, Yarn or Bun, whichever your project uses.
 
 ```bash
 npx arc-ng init
@@ -18,6 +18,12 @@ A new app with an empty stylesheet also gets page styles in `arc-base.css`: the 
 ```bash
 npx arc-ng init --base
 ```
+
+The tokens only define names, so nothing changes in an app without Tailwind. In an app that already uses Tailwind, check three things:
+
+- `rounded-sm`, `rounded-md`, `rounded-lg` and `rounded-xl` follow the Arc-NG corner size, which is a little rounder.
+- `container` is centred and has space at the sides.
+- `dark:` classes follow the `dark` class on the page, not the setting of the system.
 
 ## Add a component or block
 Use the name shown on its page. Everything it depends on is added too.
@@ -30,10 +36,12 @@ npx arc-ng add dialog
 npx arc-ng add stats-overview
 ```
 
+Import components from `src/app/ui`. The examples on this website say `@arc-ng/ui` in that place. An example can also use other components, and then it names the command that adds them.
+
 Components go to `src/app/ui` and blocks to `src/app/blocks`. A file that already exists and differs is kept, and the command lists it. Pass `--overwrite` to replace it.
 
 ## Get updates
-`update` refreshes the files you have not edited and lists the ones you have. Add `--dry-run` to see what would change.
+`update` refreshes the files you have not edited. It keeps the ones you have, and lists those that have a newer version. To take the new version of one, delete it and run `update` again. Add `--dry-run` to see what would change.
 
 ```bash
 npx arc-ng@latest update
@@ -66,13 +74,24 @@ Colours, radius, shadows and motion are CSS variables in your tokens file. To us
 
 Set the same three inside `.dark`. Check that text on `--primary` has a contrast of at least 4.5:1 in both.
 
-Your values win wherever you put them, because the tokens are in a CSS layer. The [design system](/docs/foundations) page shows every token.
+Your values win, because the tokens are in a CSS layer. Put yours outside `@layer`: inside `@layer base` they lose. The [design system](/docs/foundations) page shows every token.
 
 ## Dark mode
 Add the `dark` class to the `<html>` element. Menus and dialogs open outside your app's own element, so the class must be there and not further in.
 
 ```ts
 document.documentElement.classList.toggle('dark', isDark);
+```
+
+## Messages above dialogs
+A browser draws an open dialog above everything else, also above toast messages. If your app uses both, add this to the providers of your app.
+
+```ts
+import { provideSpartanHlm } from './ui';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideSpartanHlm()],
+};
 ```
 
 ## Right to left

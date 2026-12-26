@@ -92,6 +92,14 @@ import { NotFound } from './not-found';
               }
             </div>
             <div hlmTabsContent="code" class="mt-3 min-h-104">
+              @if (usageNeeds().length) {
+                <p class="mb-3 text-sm/6 text-muted-foreground">
+                  Also needs
+                  @for (command of usageNeeds(); track command; let last = $last) {
+                    <code class="text-foreground">{{ command }}</code>{{ last ? '.' : ' and ' }}
+                  }
+                </p>
+              }
               <app-code-block [code]="usage()" language="ts" label="example.ts" [limitHeight]="true" />
             </div>
             <div hlmTabsContent="source" class="mt-3 min-h-104">
@@ -150,7 +158,7 @@ import { NotFound } from './not-found';
               @for (group of groups(); track group.title) {
                 <section class="grid min-w-0 gap-8" [attr.aria-labelledby]="group.id">
                   <h3 [id]="group.id" class="scroll-mt-32 lg:scroll-mt-20 border-b border-border pb-2 text-base font-semibold">{{ group.title }}</h3>
-                  @for (example of group.examples; track example.id) {
+                  @for (example of group.examples; track example) {
                     <app-component-example [example]="example" [wide]="kind() === 'block'" />
                   }
                 </section>
@@ -271,6 +279,9 @@ export class ItemPage {
   /** Complete code to start with: the preview of a component, or the first case of a block. */
   protected readonly usage = computed(() =>
     this.kind() === 'component' ? (this.detail()?.usage ?? '') : (this.examples()[0]?.code ?? this.detail()?.usage ?? ''),
+  );
+  protected readonly usageNeeds = computed(
+    () => (this.kind() === 'component' ? this.detail()?.usageNeeds : this.examples()[0]?.needs) ?? [],
   );
   protected readonly file = linkedSignal(() => {
     const files = this.detail()?.files ?? [];

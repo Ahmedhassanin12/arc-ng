@@ -347,7 +347,7 @@ test('add points out untouched files that are older than the new block needs', (
  * Runs the CLI with a stand-in for npm, so nothing is downloaded. It records its arguments, and
  * the files in `src` at that moment.
  */
-function runWithFakeNpm(app, args, { fails = false } = {}) {
+function runWithFakeNpm(app, args, { fails = false, manager = 'npm' } = {}) {
   const bin = join(app.cwd, 'bin');
   mkdirSync(bin, { recursive: true });
   writeFileSync(
@@ -360,9 +360,9 @@ function runWithFakeNpm(app, args, { fails = false } = {}) {
     }));
     process.exitCode = ${fails ? 1 : 0};`,
   );
-  writeFileSync(join(bin, 'npm.cmd'), `@"${process.execPath}" "%~dp0npm.js" %*\r\n`);
-  writeFileSync(join(bin, 'npm'), `#!/bin/sh\nexec "${process.execPath}" "$(dirname "$0")/npm.js" "$@"\n`);
-  chmodSync(join(bin, 'npm'), 0o755);
+  writeFileSync(join(bin, `${manager}.cmd`), `@"${process.execPath}" "%~dp0npm.js" %*\r\n`);
+  writeFileSync(join(bin, manager), `#!/bin/sh\nexec "${process.execPath}" "$(dirname "$0")/npm.js" "$@"\n`);
+  chmodSync(join(bin, manager), 0o755);
   const { PATH, Path, ...rest } = app.env;
   const env = { ...rest, PATH: bin + delimiter + (PATH ?? Path) };
   const result = spawnSync(process.execPath, [cli, ...args], { cwd: app.cwd, env, encoding: 'utf8' });
@@ -379,6 +379,26 @@ test('npm receives version ranges intact, and Node prints no warning', (t) => {
   assert.equal(command, 'install');
   assert.ok(specs.includes(`@spartan-ng/brain@${npmVersions['@spartan-ng/brain']}`), specs.join(' '));
   for (const spec of specs) assert.match(spec, /^@?[^@]+@[\^~]/);
+});
+
+test('packages are installed with the package manager of the project', (t) => {
+  const byLockFile = createApp(t);
+  byLockFile.write('pnpm-lock.yaml', '');
+  byLockFile.write('pnpm-workspace.yaml', '');
+  const pnpm = runWithFakeNpm(byLockFile, ['add', 'badge'], { manager: 'pnpm' });
+  assert.equal(pnpm.status, 0, pnpm.stderr);
+  assert.deepEqual(pnpm.npm.args.slice(0, 2), ['add', '--workspace-root']);
+  assert.ok(pnpm.npm.args.some((arg) => arg.startsWith('@spartan-ng/brain@^')), pnpm.npm.args.join(' '));
+
+  // package.json wins over a leftover lock file.
+  const byField = createApp(t);
+  byField.write('package.json', '{ "packageManager": "yarn@4.9.0" }');
+  byField.write('package-lock.json', '{}');
+  const yarn = runWithFakeNpm(byField, ['add', 'badge'], { manager: 'yarn' });
+  assert.equal(yarn.status, 0, yarn.stderr);
+  assert.equal(yarn.npm.args[0], 'add');
+
+  assert.match(byField.run('add', 'dialog'), /Run this before you start the app:\n {2}yarn add "/);
 });
 
 test('packages are installed before a running app sees files that import them', (t) => {
@@ -499,4 +519,72 @@ test('a key saved in the project by an earlier version works, stays ignored, and
   assert.deepEqual(Object.keys(JSON.parse(app.read(CONFIG))), ['uiDir', 'blocksDir', 'tokensFile']);
   assert.equal(JSON.parse(app.read(CONFIG)).uiDir, 'src/ui');
   assert.match(app.spawn('add', 'data-table').stdout, /checked good-key/);
+});
+
+test('update brings back every deleted file the app still uses', (t) => {
+  const app = createApp(t);
+  app.run('init');
+  app.run('add', 'count-up');
+  for (const file of [COUNT_UP, TOKENS, BASE]) app.remove(file);
+  const output = app.run('update');
+  for (const file of [COUNT_UP, TOKENS, BASE]) {
+    assert.ok(app.has(file), file);
+    assert.ok(output.includes(file), file);
+  }
+  assert.match(app.run('update'), /Everything is up to date/);
+});
+
+test('update stops when a newer version wrote the files', (t) => {
+  const app = createInstalledApp(t);
+  const lock = JSON.parse(app.read(LOCK));
+  app.write(LOCK, JSON.stringify({ ...lock, version: '99.0.0' }));
+  const { status, stderr } = app.spawn('update');
+  assert.equal(status, 1);
+  assert.match(stderr, /99\.0\.0[\s\S]*npx arc-ng@latest update/);
+});
+
+test('init keeps the styles of installed menus and dialogs, and names every kept file', (t) => {
+  const app = createApp(t);
+  app.run('add', 'dialog');
+  app.run('init');
+  assert.ok(app.read(TOKENS).includes('hlm-tailwind-preset.css'));
+  app.edit(BASE);
+  assert.match(app.run('init'), /Kept existing src\/arc-base\.css/);
+});
+
+test('init says when the PostCSS file of the app does not run Tailwind', (t) => {
+  const app = createApp(t);
+  app.write('postcss.config.json', '{ "plugins": { "autoprefixer": {} } }');
+  assert.match(app.run('init'), /Add "@tailwindcss\/postcss": \{\} to the plugins in postcss\.config\.json/);
+  assert.ok(!app.has('.postcssrc.json'));
+  app.write('postcss.config.json', '{ "plugins": { "@tailwindcss/postcss": {} } }');
+  assert.doesNotMatch(app.run('init'), /postcss\.config\.json/);
+});
+
+test('an app that is older than the components is told so', (t) => {
+  const app = createApp(t);
+  app.write('package.json', '{ "dependencies": { "@angular/core": "^21.0.0" } }');
+  for (const args of [['init'], ['add', 'badge']]) assert.match(app.run(...args), /needs Angular 22 or later, and this app has 21/);
+  app.write('package.json', '{ "dependencies": { "@angular/core": "^22.0.0" } }');
+  assert.doesNotMatch(app.run('add', 'card'), /needs Angular/);
+});
+
+test('add works only in a project, and errors name what is wrong', (t) => {
+  const app = createApp(t);
+  for (const name of ['index', 'tokens', 'ui/button']) assert.match(app.spawn('add', name).stderr, new RegExp(`"${name}" not found`));
+  assert.match(app.spawn('add', 'badge', '--project', 'app').stderr, /--project works only with "arc-ng init"/);
+  app.write('.arc-ng.json', '{ "uiDir": "src/ui", }');
+  assert.match(app.spawn('add', 'badge').stderr, /\.arc-ng\.json is not valid JSON/);
+  app.remove('.arc-ng.json');
+  app.remove('package.json');
+  assert.match(app.spawn('add', 'badge').stderr, /No package\.json in/);
+  assert.ok(!app.has('src/app'));
+});
+
+test('a formatted barrel gets no second copy of its exports', (t) => {
+  const app = createInstalledApp(t);
+  const formatted = app.read(BARREL).replaceAll("'", '"');
+  app.write(BARREL, formatted);
+  app.run('update');
+  assert.equal(app.read(BARREL), formatted);
 });

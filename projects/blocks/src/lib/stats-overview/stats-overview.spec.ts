@@ -153,7 +153,7 @@ describe('ArcStatsOverview', () => {
     fixture.componentRef.setInput('stats', []);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('No metrics yet.');
+    expect(fixture.nativeElement.textContent).toContain('No metrics yet');
   });
 
   it('renders cleanly under SSR (PLATFORM_ID = server)', () => {

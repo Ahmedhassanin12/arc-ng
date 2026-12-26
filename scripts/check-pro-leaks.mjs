@@ -6,7 +6,7 @@
  * blocks act as fingerprints. They are read from the Pro source on every run, so
  * new blocks are covered automatically. Public-only builds have nothing to check.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findFilesRecursive, resolveProDir } from './lib/pro-source.mjs';
@@ -93,4 +93,5 @@ function main() {
   console.log(`Pro leak check: ${count} fingerprints from ${fingerprints.size} blocks, none in ${published.length} published files.`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+// The real path, so the check also runs from a linked folder.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

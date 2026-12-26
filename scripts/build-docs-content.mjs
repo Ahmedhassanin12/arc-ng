@@ -20,7 +20,7 @@ const publicDir = join(docs, '.generated-public');
 const read = (...path) => readFileSync(join(...path), 'utf8').replaceAll('\r\n', '\n');
 const readJson = (...path) => JSON.parse(read(...path));
 
-const { extractApiMembers } = await import(pathToFileURL(join(root, 'dist', 'registry', 'index.js')).href);
+const { extractApiMembers, findMissingDependencies } = await import(pathToFileURL(join(root, 'dist', 'registry', 'index.js')).href);
 
 /* ---------- Component API ---------- */
 
@@ -42,6 +42,7 @@ const COMMON_INPUTS = {
   inset: 'Aligns the text with items that have an icon.',
   invert: 'Uses the opposite theme.',
   keepOpen: 'Keeps the menu open after a choice.',
+  restoreFocus: 'Moves focus back to where it was, if closing would lose it.',
   offset: 'Distance from the edge of the screen.',
   position: 'Where it appears.',
   richColors: 'Colours the whole message by its type.',
@@ -130,21 +131,42 @@ function variantNames(source, key) {
 
 const brainTypes = new Map();
 const brainParents = new Map();
+const brainProperties = new Map();
+/** Name and parent of a class, from its text after the word `class`. */
+function classHeader(text) {
+  let header = text.slice(0, text.indexOf('{'));
+  while (/<[^<>]*>/.test(header)) header = header.replace(/<[^<>]*>/g, '');
+  const [, name, parent] = header.match(/^(\w+)(?:\s+extends\s+(\w+))?/);
+  return { name, parent };
+}
 const brainDir = join(root, 'node_modules', '@spartan-ng', 'brain', 'types');
-for (const file of readdirSync(brainDir).filter((name) => name.endsWith('.d.ts'))) {
-  for (const chunk of read(brainDir, file).split(/^declare (?:abstract )?class /m).slice(1)) {
+const typeFiles = readdirSync(brainDir).filter((name) => name.endsWith('.d.ts')).map((name) => read(brainDir, name));
+// The dropdown menu forwards inputs of Angular's own menu.
+typeFiles.push(read(root, 'node_modules', '@angular', 'cdk', 'types', 'menu.d.ts'));
+for (const text of typeFiles) {
+  for (const chunk of text.split(/^declare (?:abstract )?class /m).slice(1)) {
     const members = new Map();
     const aliases = new Map(
       [...chunk.matchAll(/"(\w+)": \{ "alias": "([^"]+)"/g)].map((m) => [m[1], m[2]]),
     );
-    const re = /(?:\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*)?readonly (\w+): _angular_core\.(\w+)<([^;]*)>;/g;
+    const re = /(?:\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*)?readonly (\w+): (?:_angular_core|i0)\.(\w+)<([^;]*)>;/g;
     for (const [, doc = '', name, kind, type] of chunk.matchAll(re)) {
       members.set(aliases.get(name) ?? name, {
         type: kind.includes('WithTransform') ? type.replace(/,[^,]*$/, '') : type,
         description: doc.replace(/^\s*\*\s?/gm, '').replace(/\s+/g, ' ').trim(),
       });
     }
-    const [, name, parent] = chunk.match(/^(\w+)(?:<[^{]*?>)?(?:\s+extends\s+(\w+))?/);
+    const { name, parent } = classHeader(chunk);
+    // Angular's own members are plain properties, and a class can rename one it inherits.
+    const properties = new Map(brainProperties.get(parent));
+    for (const [, property, type] of chunk.matchAll(/^ {4}(?:get |readonly )?(\w+)(?:\(\))?: ([^;]+);/gm)) {
+      properties.set(property, type.replace(/^EventEmitter<(.*)>$/, '$1'));
+    }
+    brainProperties.set(name, properties);
+    for (const [, property, alias] of chunk.matchAll(/"(\w+)": (?:\{ "alias": )?"([^"]+)"/g)) {
+      const type = properties.get(property);
+      if (type && !members.has(alias) && !/Signal|EmitterRef/.test(type)) members.set(alias, { type, description: '' });
+    }
     brainTypes.set(name, members);
     if (parent) brainParents.set(name, parent);
   }
@@ -160,7 +182,7 @@ function brainMember(className, member) {
 }
 
 const tidyType = (type) =>
-  type.replaceAll('_angular_core.', '').replace(/\s*\|\s*undefined\b/g, '').replace(/\s+/g, ' ').replace(/^\| /, '').trim();
+  type.replace(/\b(?:_angular_\w+|_spartan_ng_\w+|i\d+)\./g, '').replace(/\s*\|\s*undefined\b/g, '').replace(/\s+/g, ' ').replace(/^\| /, '').trim();
 
 const sentence = (text) => {
   const trimmed = text.replace(/@internal\b/g, '').trim();
@@ -172,15 +194,22 @@ const sentence = (text) => {
 const EXAMPLE_GROUPS = ['Variants', 'Sizes', 'States', 'In use'];
 const pascal = (name) => name.replace(/(?:^|-)(\w)/g, (_match, letter) => letter.toUpperCase());
 
+/** Commands for what an example uses and adding the item itself does not bring. */
+function commandsFor(code, installed) {
+  const { ui, npm } = findMissingDependencies([code], installed, uiEntries);
+  return [ui.length ? `npx arc-ng add ${ui.join(' ')}` : '', npm.length ? `npm install ${npm.join(' ')}` : ''].filter(Boolean);
+}
+
 /** Every case of an item, group by group, in the order of the content file. */
-function itemExamples(folder, name, examples, tidy = (code) => code) {
+function itemExamples(folder, name, examples, installed, tidy = (code) => code) {
   const wrong = examples.find((example) => !EXAMPLE_GROUPS.includes(example.group));
   if (wrong) throw new Error(`Example "${name}/${wrong.id}" needs one of these groups: ${EXAMPLE_GROUPS.join(', ')}.`);
   const files = readdirSync(join(docs, 'src', 'app', 'demos', folder, name)).filter((file) => !examples.some(({ id }) => file === `${id}.ts`));
   if (files.length) throw new Error(`Not listed in the content of "${name}": ${files.join(', ')}.`);
   return EXAMPLE_GROUPS.flatMap((group) => examples.filter((example) => example.group === group)).map((example) => {
-    const code = read(docs, 'src', 'app', 'demos', folder, name, `${example.id}.ts`).trim();
-    return { ...example, folder, code: tidy(code), className: code.match(/export class (\w+)/)[1] };
+    const source = read(docs, 'src', 'app', 'demos', folder, name, `${example.id}.ts`).trim();
+    const code = tidy(source);
+    return { ...example, folder, code, needs: commandsFor(code, installed), className: source.match(/export class (\w+)/)[1] };
   });
 }
 
@@ -219,6 +248,15 @@ function appCode(code, proNames) {
 function componentApi(files) {
   const buttonSource = read(root, 'projects', 'ui', 'src', 'lib', 'helm', 'button', 'src', 'lib', 'hlm-button.ts');
   const parts = [];
+  // Some directives are defined in our own source, on top of one from a package.
+  for (const { content } of files) {
+    for (const chunk of content.split(/^export (?:abstract )?class /m).slice(1)) {
+      const { name, parent } = classHeader(chunk);
+      if (!parent) continue;
+      brainParents.set(name, parent);
+      brainTypes.set(name, new Map(extractApiMembers(chunk).map((m) => [m.name, { type: m.type.replace(/,\s*(?:Boolean|Number)Input$/, ''), description: m.description }])));
+    }
+  }
   for (const { content } of files) {
     const source = content.replaceAll('\r\n', '\n');
     const starts = [...source.matchAll(/^@(?:Component|Directive)\(/gm)].map((m) => m.index);
@@ -254,7 +292,7 @@ function componentApi(files) {
               name,
               kind,
               required: false,
-              type: tidyType(known?.type ?? (name === 'disabled' || name === 'checked' ? 'boolean' : '')),
+              type: tidyType(known?.type ?? (directive === 'HlmButton' && variantNames(buttonSource, name)) ?? (name === 'disabled' || name === 'checked' ? 'boolean' : '')),
               description: sentence((!inner.endsWith('Change') && known?.description) || COMMON_INPUTS[name] || (kind === 'output' && name.endsWith('Change') ? `Emitted when ${name.slice(0, -6)} changes.` : '')),
             });
           }
@@ -287,6 +325,12 @@ function inlineHtml(text) {
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 }
 
+/** A second "Added" on a page gets the id "added-2". */
+function uniqueId(id, used) {
+  used.set(id, (used.get(id) ?? 0) + 1);
+  return used.get(id) > 1 ? `${id}-${used.get(id)}` : id;
+}
+
 const slugify = (text) => text.toLowerCase().replace(/[^\w\s.-]/g, '').trim().replace(/[\s.]+/g, '-');
 
 /** The small part of Markdown our own pages use. Returns sections the app renders one by one. */
@@ -294,6 +338,7 @@ function parsePage(markdown) {
   const lines = markdown.split('\n');
   const title = lines.shift().replace(/^# /, '');
   const page = { title, description: '', sections: [] };
+  const ids = new Map();
   let html = '';
   const flush = () => {
     if (html) page.sections.push({ kind: 'html', html });
@@ -313,7 +358,7 @@ function parsePage(markdown) {
       flush();
       const level = line.indexOf(' ');
       const text = line.slice(level + 1);
-      page.sections.push({ kind: `h${level}`, id: slugify(text), text });
+      page.sections.push({ kind: `h${level}`, id: uniqueId(slugify(text), ids), text });
     } else if (line.startsWith('- ')) {
       const items = [line];
       while (lines[0]?.startsWith('- ')) items.push(lines.shift());
@@ -349,15 +394,23 @@ function apiMarkdown(members) {
 
 const listMarkdown = (items) => items.map((item) => `- ${item}`).join('\n');
 
+/** The CLI accepts no key while it has no product to check keys for. */
+const PRO_ON_SALE = !/LICENSE_PRODUCT_IDS: readonly number\[\] = \[\]/.test(read(root, 'projects', 'cli', 'src', 'license.ts'));
+
 function itemMarkdown(item, detail, items, cases = []) {
   const kind = item.kind === 'block' ? 'blocks' : 'components';
   const parts = [`# ${item.title}`, detail.description];
-  if (item.tier === 'pro') parts.push('This is a Pro block. Adding it needs a licence key.');
-  parts.push('## Install', `\`\`\`bash\nnpx arc-ng add ${item.name}\n\`\`\``);
-  if (detail.usage) parts.push('## Usage', `\`\`\`${detail.usageLanguage}\n${detail.usage}\n\`\`\``);
+  if (item.tier === 'pro') parts.push(PRO_ON_SALE ? 'This is a Pro block. Adding it needs a licence key.' : 'This is a Pro block. Pro is not on sale yet, so it cannot be added now.');
+  if (item.tier === 'free' || PRO_ON_SALE) parts.push('## Install', `\`\`\`bash\nnpx arc-ng add ${item.name}\n\`\`\``);
+  const needs = (commands) => (commands.length ? [`Also needs ${commands.map((command) => `\`${command}\``).join(' and ')}.`] : []);
+  if (detail.usage) {
+    parts.push('## Usage');
+    if (item.kind === 'component') parts.push('Import from `src/app/ui` instead of `@arc-ng/ui`.');
+    parts.push(...needs(detail.usageNeeds), `\`\`\`${detail.usageLanguage}\n${detail.usage}\n\`\`\``);
+  }
   if (cases.length) parts.push('## Examples');
   if (cases.length && item.kind === 'block') parts.push('The code is for a file in `src/app`, next to the `blocks` folder. Import from `src/app/ui` instead of `@arc-ng/ui`.');
-  for (const { title, text, code } of cases) parts.push(`### ${title}`, text, `\`\`\`ts\n${code}\n\`\`\``);
+  for (const { title, text, code, needs: commands } of cases) parts.push(`### ${title}`, text, ...needs(commands), `\`\`\`ts\n${code}\n\`\`\``);
   parts.push('## Inputs and outputs');
   for (const part of detail.api.filter((p) => p.members.length)) {
     if (part.selector) parts.push(`### \`${part.selector}\``);
@@ -383,6 +436,7 @@ const proMeta = readJson(root, 'projects', 'registry', 'src', 'public-pro-metada
 const componentText = readJson(docs, 'content', 'components.json');
 const blockText = readJson(docs, 'content', 'blocks.json');
 
+const uiEntries = index.ui.map(({ name }) => readJson(registry, 'ui', `${name}.json`));
 const items = [];
 const details = new Map();
 const examples = new Map();
@@ -390,10 +444,13 @@ const examples = new Map();
 for (const [name, text] of Object.entries(componentText)) {
   const entry = readJson(registry, 'ui', `${name}.json`);
   items.push({ kind: 'component', name, title: text.title, category: text.category, summary: text.description, tier: 'free' });
-  examples.set(name, itemExamples('ui', name, text.examples));
+  const installed = { ui: [name], npm: [] };
+  const usage = read(docs, 'src', 'app', 'demos', 'ui', `${name}.ts`).trim();
+  examples.set(name, itemExamples('ui', name, text.examples, installed));
   details.set(name, {
     description: text.description,
-    usage: read(docs, 'src', 'app', 'demos', 'ui', `${name}.ts`).trim(),
+    usage,
+    usageNeeds: commandsFor(usage, installed),
     usageLanguage: 'ts',
     api: componentApi(entry.files),
     keyboard: text.keyboard,
@@ -410,10 +467,11 @@ for (const [name, text] of Object.entries(blockText)) {
   if (!meta) throw new Error(`content/blocks.json describes "${name}", which is not in the registry.`);
   const source = meta.tier === 'free' ? readJson(registry, `${name}.json`) : proMeta.blocks.find((block) => block.name === name);
   items.push({ kind: 'block', name, title: text.title, category: text.category, summary: text.summary, tier: meta.tier });
-  examples.set(name, itemExamples('blocks', name, text.examples, (code) => appCode(code, proNames)));
+  examples.set(name, itemExamples('blocks', name, text.examples, meta.dependencies, (code) => appCode(code, proNames)));
   details.set(name, {
     description: meta.description,
     usage: source.example,
+    usageNeeds: [],
     usageLanguage: 'html',
     api: [{ selector: '', members: source.api.map(({ name: n, kind, required, type, defaultValue, description }) => ({ name: n, kind, required, type, defaultValue, description })) }],
     keyboard: text.keyboard,
@@ -594,7 +652,7 @@ for (const [name, cases] of examples) {
   writeModule(
     `examples/${name}.ts`,
     `import type { ItemExample } from '../../../site-content';\n${cases.map((c) => `import { ${c.className} } from '../../../demos/${c.folder}/${name}/${c.id}';\n`).join('')}\nconst examples: readonly ItemExample[] = [\n${cases
-      .map((c) => `  { id: '${c.id}', title: ${JSON.stringify(c.title)}, text: ${JSON.stringify(c.text)}, group: '${c.group}', component: ${c.className}, code: ${JSON.stringify(c.code)} },\n`)
+      .map((c) => `  { id: '${c.id}', title: ${JSON.stringify(c.title)}, text: ${JSON.stringify(c.text)}, group: '${c.group}', component: ${c.className}, code: ${JSON.stringify(c.code)}, needs: ${JSON.stringify(c.needs)} },\n`)
       .join('')}];\nexport default examples;\n`,
   );
 }

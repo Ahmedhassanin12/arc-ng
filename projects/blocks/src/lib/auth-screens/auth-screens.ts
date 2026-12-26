@@ -78,7 +78,7 @@ let nextId = 0;
   template: `
     <div class="mx-auto w-full max-w-md">
       <div class="mb-5 flex justify-center">
-        <arc-segmented [options]="modeOptions" [(value)]="mode" label="Authentication mode" />
+        <arc-segmented [options]="modeOptions" [value]="mode()" (valueChange)="switchMode($event ?? 'sign-in')" label="Authentication mode" />
       </div>
 
       <article class="rounded-lg shadow-panel border border-border bg-card p-5 text-card-foreground sm:p-6">
@@ -131,7 +131,7 @@ let nextId = 0;
           }
 
           @if (mode() !== 'reset' && providers().length > 0) {
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid gap-2.5 sm:grid-cols-2">
               @for (provider of providers(); track provider.id) {
                 <button
                   hlmBtn
@@ -163,10 +163,10 @@ let nextId = 0;
                   autocomplete="name"
                   placeholder="Maya Patel"
                   [value]="name()"
-                  [forceInvalid]="!!errors()['name']"
+                  [forceInvalid]="!!errors()['name']" [aria-describedby]="errors()['name'] ? uid + '-name-error' : null"
                   (input)="onFieldInput('name', $event)"
                 />
-                <p class="min-h-5 text-sm text-danger" role="alert">{{ errors()['name'] }}</p>
+                <p [id]="uid + '-name-error'" class="min-h-5 text-sm text-danger" role="alert">{{ errors()['name'] }}</p>
               </div>
             }
 
@@ -181,10 +181,10 @@ let nextId = 0;
                 autocomplete="email"
                 placeholder="you@company.com"
                 [value]="email()"
-                [forceInvalid]="!!errors()['email']"
+                [forceInvalid]="!!errors()['email']" [aria-describedby]="errors()['email'] ? uid + '-email-error' : null"
                 (input)="onFieldInput('email', $event)"
               />
-              <p class="min-h-5 text-sm text-danger" role="alert">{{ errors()['email'] }}</p>
+              <p [id]="uid + '-email-error'" class="min-h-5 text-sm text-danger" role="alert">{{ errors()['email'] }}</p>
             </div>
 
             @if (mode() !== 'reset') {
@@ -197,7 +197,7 @@ let nextId = 0;
                     <button
                       type="button"
                       (click)="switchMode('reset')"
-                      class="cursor-pointer rounded-sm text-sm font-medium text-primary outline-none underline decoration-input underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
+                      class="cursor-pointer rounded-sm text-sm font-medium text-primary outline-none underline decoration-input underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                     >
                       Forgot password?
                     </button>
@@ -207,19 +207,19 @@ let nextId = 0;
                   <input
                     hlmInput
                     [id]="uid + '-password'"
-                    class="pe-9"
+                    class="pe-9 pointer-coarse:pe-11"
                     [type]="showPassword() ? 'text' : 'password'"
                     [attr.autocomplete]="mode() === 'sign-up' ? 'new-password' : 'current-password'"
                     placeholder="••••••••"
                     [value]="password()"
-                    [forceInvalid]="!!errors()['password']"
+                    [forceInvalid]="!!errors()['password']" [aria-describedby]="errors()['password'] ? uid + '-password-error' : null"
                     (input)="onFieldInput('password', $event)"
                   />
                   <button
                     type="button"
                     (click)="showPassword.set(!showPassword())"
                     [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-                    class="cursor-pointer absolute end-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    class="cursor-pointer absolute end-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:end-0 pointer-coarse:size-11"
                   >
                     <ng-icon
                       [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'"
@@ -247,7 +247,7 @@ let nextId = 0;
                     }}</span>
                   </div>
                 }
-                <p class="min-h-5 text-sm text-danger" role="alert">{{ errors()['password'] }}</p>
+                <p [id]="uid + '-password-error'" class="min-h-5 text-sm text-danger" role="alert">{{ errors()['password'] }}</p>
               </div>
             }
 
@@ -272,7 +272,7 @@ let nextId = 0;
               <button
                 type="button"
                 (click)="switchMode('sign-up')"
-                class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
+                class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
               >
                 Create one
               </button>
@@ -281,7 +281,7 @@ let nextId = 0;
               <button
                 type="button"
                 (click)="switchMode('sign-in')"
-                class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
+                class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
               >
                 Sign in
               </button>
@@ -290,7 +290,7 @@ let nextId = 0;
               <button
                 type="button"
                 (click)="switchMode('sign-in')"
-                class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current"
+                class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
               >
                 Back to sign in
               </button>
@@ -440,8 +440,11 @@ export class ArcAuthScreens {
     if (!emailRe.test(this.email().trim())) {
       errs['email'] = 'Enter a valid email address.';
     }
-    if (mode !== 'reset' && this.password().length < 8) {
+    // Only a new password has rules. An existing one may be older than them.
+    if (mode === 'sign-up' && this.password().length < 8) {
       errs['password'] = 'Use at least 8 characters.';
+    } else if (mode === 'sign-in' && !this.password()) {
+      errs['password'] = 'Enter your password.';
     }
 
     this.errors.set(errs);

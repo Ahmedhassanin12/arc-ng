@@ -161,7 +161,7 @@
       {
         "id": "sources",
         "title": "Reasoning and sources",
-        "text": "Both stay closed until someone wants to check the answer.",
+        "text": "The reasoning stays closed until someone opens it. The sources are always listed.",
         "group": "Variants"
       },
       {
@@ -768,7 +768,7 @@
     "keyboard": [
       [
         "Tab",
-        "Moves to the filter, then to Load more"
+        "Moves to the filter, through the events, then to Load more"
       ],
       [
         "Arrow keys",
@@ -793,7 +793,7 @@
       {
         "id": "tones",
         "title": "Without filters",
-        "text": "Each tone has its own icon, so the meaning does not rest on colour.",
+        "text": "A status has its own icon, so the meaning does not rest on colour.",
         "group": "Variants"
       },
       {
@@ -978,7 +978,7 @@
   "auth-screens": {
     "title": "Sign in and sign up",
     "category": "Account",
-    "summary": "Sign in, create an account or ask for a sign-in link.",
+    "summary": "Sign in, create an account or ask for a link to reset the password.",
     "keyboard": [
       [
         "Tab",
@@ -1031,7 +1031,7 @@
       {
         "id": "submitting",
         "title": "Signing in",
-        "text": "Locks the form while you wait for the server.",
+        "text": "Shows progress and stops a second press while you wait for the server.",
         "group": "States"
       },
       {
@@ -1369,7 +1369,7 @@
     ],
     "accessibility": [
       "The icon is hidden, because the heading and text say the same.",
-      "Each state offers a next step."
+      "Give each state a next step. Its button shows when you pass a label."
     ],
     "related": [
       "data-table",
@@ -1403,7 +1403,7 @@
       {
         "id": "offline",
         "title": "Offline",
-        "text": "Changes on its own once the connection is back.",
+        "text": "Shown while there is no connection. Take it away once the connection is back.",
         "group": "States"
       },
       {

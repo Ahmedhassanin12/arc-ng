@@ -42,7 +42,7 @@ const PLANS: readonly PricingPlan[] = [
   imports: [ArcPricingPicker],
   host: { class: 'block min-w-0' },
   template: `
-    <arc-pricing-picker title="Choose a plan" description="Change or cancel at any time." annualSavingsLabel="Save 20%" [plans]="plans" [(cycle)]="cycle" />
+    <arc-pricing-picker title="Choose a plan" description="Change or cancel at any time." [plans]="plans" [(cycle)]="cycle" />
   `,
 })
 export class PricingPickerThreePlansExample {

@@ -35,9 +35,18 @@ describe('menuPositions', () => {
   template: `
     <div class="scroller"><button id="menu" type="button" [hlmDropdownMenuTrigger]="menu">Menu</button></div>
     <ng-template #menu>
-      <hlm-dropdown-menu><button hlmDropdownMenuItem type="button">Edit</button></hlm-dropdown-menu>
+      <hlm-dropdown-menu>
+        <button hlmDropdownMenuItem type="button">Edit</button>
+        <button hlmDropdownMenuItem type="button" [hlmDropdownMenuSubTrigger]="sub">Move to</button>
+      </hlm-dropdown-menu>
     </ng-template>
-    <hlm-popover #popover><button hlmPopoverTrigger type="button">Info</button></hlm-popover>
+    <ng-template #sub>
+      <hlm-dropdown-menu-sub><button hlmDropdownMenuItem type="button">Archive</button></hlm-dropdown-menu-sub>
+    </ng-template>
+    <hlm-popover #popover>
+      <button hlmPopoverTrigger id="named" type="button">Info</button>
+      <hlm-popover-content *hlmPopoverPortal><h3 hlmPopoverTitle>Dimensions</h3></hlm-popover-content>
+    </hlm-popover>
     <hlm-popover align="end"><button hlmPopoverTrigger type="button">Info</button></hlm-popover>
   `,
 })
@@ -76,6 +85,28 @@ describe('open menus and popovers', () => {
     expect(menu.style.transformOrigin).toBe('left top');
     vi.restoreAllMocks();
     fixture.nativeElement.remove();
+  });
+
+  it('opens a submenu beside its item, not over the next ones', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('#menu').click();
+    await fixture.whenStable();
+    const overlays = TestBed.inject(OverlayContainer).getContainerElement();
+    overlays.querySelector<HTMLElement>('[data-slot=dropdown-menu-sub-trigger]')!.click();
+    await fixture.whenStable();
+    expect(overlays.querySelector('[data-slot=dropdown-menu-sub]')!.getAttribute('data-side')).toMatch(/right|left/);
+  });
+
+  it('names a popover after its title', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('#named').click();
+    await fixture.whenStable();
+    const popover = TestBed.inject(OverlayContainer).getContainerElement().querySelector('[role=dialog]')!;
+    const name = popover.querySelector('h3')!;
+    expect(name.id).not.toBe('');
+    expect(popover.getAttribute('aria-labelledby')).toBe(name.id);
   });
 
   it('lines a centred popover up with an edge when the middle does not fit', async () => {

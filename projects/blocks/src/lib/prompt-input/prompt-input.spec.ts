@@ -116,7 +116,7 @@ describe('ArcPromptInput', () => {
     drop(big);
     expect(el.textContent).toContain('over 1 MB');
     drop(new File(['x'], 'photo.png', { type: 'image/png' }), new File(['x'], 'b.csv'));
-    expect(el.textContent).toContain('1 files at most');
+    expect(el.textContent).toContain('1 file at most');
     expect(el.querySelectorAll('li').length).toBe(1);
   });
 });

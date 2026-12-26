@@ -407,6 +407,7 @@ Change your plan|تغيير الباقة
 A change starts at once. We charge or credit the difference.|يبدأ التغيير فورًا، ونحتسب الفرق أو نعيده.
 Save #%|وفّر #%
 Save #% when billed yearly|وفّر #% مع الفوترة السنوية
+Save up to #% when billed yearly|وفّر حتى #% مع الفوترة السنوية
 Monthly|شهري
 Annual|سنوي
 Yearly|سنوي

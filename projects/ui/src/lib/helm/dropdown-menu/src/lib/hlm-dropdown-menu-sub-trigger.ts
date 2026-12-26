@@ -37,16 +37,15 @@ export class HlmDropdownMenuSubTrigger {
   private readonly _config = injectHlmDropdownMenuConfig();
 
   public readonly align = input<MenuAlign>(this._config.align);
-  public readonly side = input<MenuSide>(this._config.side);
+  /** Side it opens to. Below, it would cover the next items of its own menu. */
+  public readonly side = input<MenuSide>('right');
 
   private readonly _menuPosition = computed(() => menuPositions(this.align(), this.side()));
 
   constructor() {
     // CDK sets transform-origin on the submenu content from the resolved position; the content reads it
-    // to animate from the anchored corner and to derive its data-side. Cast tolerates @angular/cdk < 21.2
-    // (we still support >=21.0), where the property is absent and the assignment is a harmless no-op.
-    (this._cdkTrigger as { transformOriginSelector?: string }).transformOriginSelector =
-      '[data-slot="dropdown-menu-sub"]';
+    // to animate from the anchored corner and to derive its data-side.
+    this._cdkTrigger.transformOriginSelector = '[data-slot="dropdown-menu-sub"]';
 
     effect(() => {
       updateMenuPosition(this._cdkTrigger, this._menuPosition());

@@ -47,4 +47,15 @@ describe('ArcSegmented', () => {
     expect(press('ArrowLeft')).toBe('c');
     expect(press('ArrowRight')).toBe('b');
   });
+
+  it('leaves shortcuts of the browser alone', () => {
+    const fixture = TestBed.createComponent(ArcSegmented);
+    fixture.componentRef.setInput('options', OPTIONS);
+    fixture.componentRef.setInput('value', 'a');
+    fixture.detectChanges();
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, cancelable: true });
+    fixture.nativeElement.dispatchEvent(event);
+    expect(fixture.componentInstance.value()).toBe('a');
+    expect(event.defaultPrevented).toBe(false);
+  });
 });

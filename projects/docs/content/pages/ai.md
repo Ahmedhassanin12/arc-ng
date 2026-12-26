@@ -2,36 +2,29 @@
 > Let your coding agent find, read and install Arc-NG blocks, with the design rules it needs to use them well.
 
 ## Connect the MCP server
-The server runs on your computer through `npx`, and works without an account. The Pro key is optional.
+The server runs on your computer through `npx`, and works without an account. Pro is not on sale yet, so there is no key to set.
 
 ### Claude Code
 ```bash
 claude mcp add arc-ng -- npx -y arc-ng-mcp
 ```
 
-With a Pro licence key:
-
-```bash
-claude mcp add arc-ng -e ARC_NG_LICENSE_KEY=YOUR_KEY -- npx -y arc-ng-mcp
-```
-
 ### Cursor
-Add this to `.cursor/mcp.json`. Leave out `env` if you do not have a key.
+Add this to `.cursor/mcp.json`.
 
 ```json
 {
   "mcpServers": {
     "arc-ng": {
       "command": "npx",
-      "args": ["-y", "arc-ng-mcp"],
-      "env": { "ARC_NG_LICENSE_KEY": "YOUR_KEY" }
+      "args": ["-y", "arc-ng-mcp"]
     }
   }
 }
 ```
 
 ### VS Code
-Add this to `.vscode/mcp.json`. Leave out `env` if you do not have a key.
+Add this to `.vscode/mcp.json`.
 
 ```json
 {
@@ -39,8 +32,7 @@ Add this to `.vscode/mcp.json`. Leave out `env` if you do not have a key.
     "arc-ng": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "arc-ng-mcp"],
-      "env": { "ARC_NG_LICENSE_KEY": "YOUR_KEY" }
+      "args": ["-y", "arc-ng-mcp"]
     }
   }
 }
@@ -51,7 +43,7 @@ Add this to `.vscode/mcp.json`. Leave out `env` if you do not have a key.
 |---|---|
 | `list_blocks` | Lists the blocks, by category or by free and Pro |
 | `search_blocks` | Finds the blocks that fit a description |
-| `get_block` | Reads a block's code, example, inputs and outputs. Pro blocks need a key |
+| `get_block` | Reads a free block's code, example, inputs and outputs |
 | `get_design_tokens` | Reads the colours, sizes and rules for using them |
 | `get_conventions` | Reads the coding and design rules |
 | `get_template` | Shows which blocks a template uses and how they connect |

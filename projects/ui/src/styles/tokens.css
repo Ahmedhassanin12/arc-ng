@@ -6,7 +6,9 @@
    3. Utilities names for Tailwind: bg-card, text-title, icon-4.
 
    This file only defines names. It has no rules for *, body, button or any
-   other element, so adding it does not change an app that already exists.
+   other element. In an app that already uses Tailwind, three names change:
+   rounded-sm to rounded-xl follow --radius, container is centred with space
+   at the sides, and dark: follows the .dark class.
    Page styles for a new app are in base.css, which is optional.
 
    The names follow the shadcn and Spartan convention. Everything sits in the

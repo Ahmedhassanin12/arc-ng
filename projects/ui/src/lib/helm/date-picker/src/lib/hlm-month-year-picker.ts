@@ -18,12 +18,14 @@ import {
   BrnDatePickerTriggerToken,
   provideBrnDatePicker,
 } from '@spartan-ng/brain/date-picker';
+import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 import type { BrnOverlayState } from '@spartan-ng/brain/overlay';
 import { BrnPopover, type BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmCalendarImports } from '@arc-ng/ui/calendar';
 import { HlmPopoverImports } from '@arc-ng/ui/popover';
+import { isWithinBounds } from './hlm-date-bounds';
 import { injectHlmMonthYearPickerConfig } from './hlm-month-year-picker.token';
 
 export const HLM_MONTH_YEAR_PICKER_VALUE_ACCESSOR = {
@@ -70,6 +72,7 @@ export const HLM_MONTH_YEAR_PICKER_VALUE_ACCESSOR = {
 })
 export class HlmMonthYearPicker<T> implements BrnDatePickerBase<T>, ControlValueAccessor {
   private readonly _config = injectHlmMonthYearPickerConfig<T>();
+  private readonly _dateAdapter = injectDateAdapter<T>();
 
   public readonly popover = viewChild.required(BrnPopover);
 
@@ -149,15 +152,29 @@ export class HlmMonthYearPicker<T> implements BrnDatePickerBase<T>, ControlValue
    * Commit a date to the picker. Updates the internal model, notifies form
    * controls, and emits `dateChange`. Unlike `_handleChange`, this does not
    * close the popover - it's intended to be called from a text input that
-   * is parsing user-entered values while typing.
+   * is parsing user-entered values while typing. A month outside the limits
+   * counts as no date.
    */
   public updateDate(value: T | null) {
     if (this._disabled()) return;
-    const transformedDate = value != null ? this.transformDate()(value) : undefined;
+    const transformedDate =
+      value != null && this._isAllowed(value) ? this.transformDate()(value) : undefined;
 
     this._mutableDate.set(transformedDate);
     this._onChange?.(transformedDate ?? null);
     this.dateChange.emit(transformedDate ?? null);
+  }
+
+  /** A month counts when any of its days is within the limits. */
+  private _isAllowed(value: T): boolean {
+    const min = this.minDate();
+    const max = this.maxDate();
+    return isWithinBounds(
+      this._dateAdapter,
+      value,
+      min != null ? this._dateAdapter.startOfMonth(min) : undefined,
+      max != null ? this._dateAdapter.endOfMonth(max) : undefined,
+    );
   }
 
   /** CONTROL VALUE ACCESSOR */

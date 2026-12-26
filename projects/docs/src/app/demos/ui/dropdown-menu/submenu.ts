@@ -17,7 +17,7 @@ import { lucideArchive, lucideFolderInput, lucideShare2 } from '@ng-icons/lucide
           <ng-icon name="lucideShare2" aria-hidden="true" />
           Share
         </button>
-        <button hlmDropdownMenuItem type="button" side="right" [hlmDropdownMenuSubTrigger]="folders">
+        <button hlmDropdownMenuItem type="button" [hlmDropdownMenuSubTrigger]="folders">
           <ng-icon name="lucideFolderInput" aria-hidden="true" />
           Move to
           <hlm-dropdown-menu-item-sub-indicator />

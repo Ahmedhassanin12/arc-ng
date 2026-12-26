@@ -109,6 +109,16 @@ describe('ArcPricingPicker', () => {
     expect(el.textContent).toContain('No plans available');
   });
 
+  it('works out the yearly saving from the prices, unless you give a text', () => {
+    const plan = (monthlyPrice: number, annualPrice: number) => ({ ...PLANS[1], id: `${monthlyPrice}`, monthlyPrice, annualPrice });
+    const note = (inputs: Record<string, unknown>) => /Save[^%]*%[a-z ]*yearly|Two months free/.exec(render(inputs).el.textContent!)?.[0];
+    expect(note({ plans: [PLANS[0], plan(10, 8)] })).toBe('Save 20% when billed yearly');
+    expect(note({ plans: [plan(24, 19), plan(79, 64)] })).toBe('Save up to 20% when billed yearly');
+    expect(note({ plans: [plan(49, 49)] })).toBeUndefined();
+    expect(note({ plans: [plan(12, 10)], annualSavingsLabel: 'Two months free' })).toBe('Two months free');
+    expect(note({ plans: [plan(10, 8)], annualSavingsLabel: '' })).toBeUndefined();
+  });
+
   it('hides the billing toggle and savings badge when showBillingToggle is false', () => {
     const { el } = render({ plans: PLANS, showBillingToggle: false });
     expect(el.querySelector('arc-segmented')).toBeNull();

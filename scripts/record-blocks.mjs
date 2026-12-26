@@ -4,7 +4,7 @@
  *
  * Usage:
  *   npm run record:blocks
- *   node scripts/record-blocks.mjs --base-url http://localhost:4201 --blocks stats-overview,data-table
+ *   node scripts/record-blocks.mjs --base-url http://localhost:4200 --blocks stats-overview,data-table
  *   node scripts/record-blocks.mjs --gif
  *
  * Requires Playwright (`npm i -D playwright && npx playwright install chromium`).
@@ -16,7 +16,7 @@ import { join, resolve } from 'node:path';
 
 function parseArgs(argv) {
   const args = {
-    baseUrl: 'http://localhost:4201',
+    baseUrl: 'http://localhost:4200',
     outDir: resolve('launch-assets'),
     previewDir: resolve('previews'),
     blocks: null,

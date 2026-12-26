@@ -306,4 +306,19 @@ describe('ArcCopyButton', () => {
     expect(fixture.componentInstance.status()).toBe('copied');
     expect(errors.length).toBe(0);
   });
+
+  it('does not stay on "Copied" when it is disabled during a second copy', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const fixture = TestBed.createComponent(ArcCopyButton);
+    fixture.componentRef.setInput('value', 'x');
+    fixture.detectChanges();
+
+    await fixture.componentInstance.copy();
+    expect(fixture.componentInstance.status()).toBe('copied');
+    const second = fixture.componentInstance.copy();
+    fixture.componentRef.setInput('disabled', true);
+    await second;
+    expect(fixture.componentInstance.status()).toBe('idle');
+  });
 });

@@ -24,7 +24,7 @@
     },
     {
       "path": "src/lib/hlm-popover-title.ts",
-      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmPopoverTitle]',\n  exportAs: 'hlmPopoverTitle',\n  host: { 'data-slot': 'popover-title' },\n})\nexport class HlmPopoverTitle {\n  constructor() {\n    classes(() => 'font-medium');\n  }\n}\n"
+      "content": "import { afterNextRender, Directive, ElementRef, inject } from '@angular/core';\nimport { BrnOverlayRef } from '@spartan-ng/brain/overlay';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** Title of a popover, and its name for screen readers. */\n@Directive({\n  selector: '[hlmPopoverTitle]',\n  exportAs: 'hlmPopoverTitle',\n  host: { 'data-slot': 'popover-title' },\n})\nexport class HlmPopoverTitle {\n  private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;\n  private readonly _overlayId = inject(BrnOverlayRef, { optional: true })?.overlayId;\n\n  constructor() {\n    classes(() => 'font-medium');\n    afterNextRender(() => {\n      const popover = this._element.closest('[role=dialog]');\n      if (!popover || popover.hasAttribute('aria-label') || popover.hasAttribute('aria-labelledby')) return;\n      this._element.id ||= `hlm-popover-title-${this._overlayId}`;\n      popover.setAttribute('aria-labelledby', this._element.id);\n    });\n  }\n}\n"
     },
     {
       "path": "src/lib/hlm-popover-trigger.ts",

@@ -41,3 +41,27 @@ test('refuses Pro block source without a license key', async () => {
   assert.equal(result.isError, true);
   assert.match(result.content[0].text, /not on sale yet/);
 });
+
+test('finds the right block for everyday requests', async () => {
+  const names = async (query) => JSON.parse((await call('search_blocks', { query })).content[0].text).map((match) => match.name);
+  for (const [query, expected] of [
+    ['sign in form', 'auth-screens'],
+    ['a dashboard with charts', 'area-chart-card'],
+    ['charts', 'bar-chart-card'],
+    ['tables', 'data-table'],
+    ['a side menu for navigation', 'sidebar-nav'],
+    ['onboarding', 'multi-step-form'],
+    ['pricing plans', 'pricing-picker'],
+  ]) {
+    const found = await names(query);
+    assert.ok(found.slice(0, 2).includes(expected), `"${query}" found ${found.join(', ') || 'nothing'}`);
+  }
+  // Filler words and parts of words are not matches.
+  assert.deepEqual(await names('in the with'), []);
+});
+
+test('says how to add a block, because its imports do not exist on npm', async () => {
+  const { install } = JSON.parse((await call('get_block', { name: 'auth-screens' })).content[0].text);
+  assert.equal(install.command, 'npx arc-ng add auth-screens');
+  assert.match(install.note, /not on npm/);
+});

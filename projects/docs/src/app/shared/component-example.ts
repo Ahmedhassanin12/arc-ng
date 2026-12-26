@@ -1,7 +1,7 @@
 import { Dir } from '@angular/cdk/bidi';
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import { DOCUMENT, NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { ArcCopyButton, HlmButtonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCodeXml, lucideMoon, lucidePilcrowLeft, lucidePilcrowRight, lucideSun } from '@ng-icons/lucide';
@@ -71,6 +71,14 @@ import { CodeBlock } from './code-block';
         <arc-copy-button [value]="item.code" variant="ghost" size="sm" [ariaLabel]="'Copy the code of ' + item.title" />
       </div>
       @if (open()) {
+        @if (item.needs.length) {
+          <p class="border-t border-border bg-card px-4 py-3 text-sm/6 text-muted-foreground">
+            Also needs
+            @for (command of item.needs; track command; let last = $last) {
+              <code class="text-foreground">{{ command }}</code>{{ last ? '.' : ' and ' }}
+            }
+          </p>
+        }
         <app-code-block class="border-t border-border" [code]="item.code" language="ts" [plain]="true" [limitHeight]="true" />
       }
     </div>
@@ -79,6 +87,8 @@ import { CodeBlock } from './code-block';
 export class ComponentExample {
   private readonly site = inject(ThemeService);
   private readonly overlays = inject(OverlayContainer);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly document = inject(DOCUMENT);
 
   /** The case to show. */
   readonly example = input.required<ItemExample>();
@@ -97,7 +107,7 @@ export class ComponentExample {
       if (this.direction() === 'rtl') void arabic.start();
     });
     inject(DestroyRef).onDestroy(() => {
-      if (typeof document !== 'undefined') this.overlays.getContainerElement().classList.remove('light', 'dark');
+      if (typeof document !== 'undefined') this.undressOverlays();
     });
   }
 
@@ -106,5 +116,22 @@ export class ComponentExample {
     const { classList } = this.overlays.getContainerElement();
     classList.toggle('dark', this.differs() && this.theme() === 'dark');
     classList.toggle('light', this.differs() && this.theme() === 'light');
+    if (!this.differs()) return;
+    this.document.addEventListener('pointerover', this.onElsewhere);
+    this.document.addEventListener('focusin', this.onElsewhere);
+  }
+
+  /** The site's own menus share the container, so it gets the page's theme back once the visitor is elsewhere. */
+  private readonly onElsewhere = (event: Event): void => {
+    const container = this.overlays.getContainerElement();
+    // An open menu of the example keeps its theme until it closes.
+    if (container.childElementCount || this.host.contains(event.target as Node)) return;
+    this.undressOverlays();
+  };
+
+  private undressOverlays(): void {
+    this.document.removeEventListener('pointerover', this.onElsewhere);
+    this.document.removeEventListener('focusin', this.onElsewhere);
+    this.overlays.getContainerElement().classList.remove('light', 'dark');
   }
 }

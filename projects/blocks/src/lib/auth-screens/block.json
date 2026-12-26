@@ -5,6 +5,6 @@
   "tier": "free",
   "category": "auth",
   "files": ["auth-screens.ts"],
-  "uiDependencies": ["button", "checkbox", "input", "skeleton", "utils"],
+  "uiDependencies": ["button", "checkbox", "input", "segmented", "skeleton", "utils"],
   "npmDependencies": ["@spartan-ng/brain", "@angular/cdk", "@ng-icons/core", "@ng-icons/lucide"]
 }

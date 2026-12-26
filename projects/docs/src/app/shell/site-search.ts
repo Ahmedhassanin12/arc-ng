@@ -23,7 +23,7 @@ import { SearchPalette } from './search-palette';
     >
       <ng-icon name="lucideSearch" aria-hidden="true" />
       <span class="hidden flex-1 text-start font-normal lg:inline">Search</span>
-      <kbd class="hidden font-sans text-xs lg:inline">⌘K</kbd>
+      <kbd class="hidden font-sans text-xs lg:inline">{{ shortcut }}</kbd>
     </button>
 
     @defer (when open(); prefetch on idle) {
@@ -34,6 +34,7 @@ import { SearchPalette } from './search-palette';
 export class SiteSearch {
   private readonly document = inject(DOCUMENT);
   protected readonly open = signal(false);
+  protected readonly shortcut = /Mac|iPhone|iPad/.test(this.document.defaultView?.navigator?.userAgent ?? '') ? '⌘K' : 'Ctrl K';
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;

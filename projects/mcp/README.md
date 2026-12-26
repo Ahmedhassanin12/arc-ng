@@ -57,6 +57,16 @@ claude mcp add arc-ng -- npx -y arc-ng-mcp
 
 Pro blocks are listed, but they are not on sale yet.
 
+## Settings
+
+All optional, as environment variables:
+
+| Variable | Description |
+|---|---|
+| `ARC_NG_REGISTRY` | Folder to read blocks and components from, instead of the copy in this package. |
+| `ARC_NG_PRIVATE_REGISTRY` | Folder with Pro blocks. |
+| `ARC_NG_LICENSE_KEY` | Key for Pro blocks. No key is accepted until Pro is on sale. |
+
 ## License
 
 This package, including the free blocks and UI files it returns, is [MIT licensed](./LICENSE). Pro blocks and templates are not part of this package and are covered by the separate Pro license. The `helm` UI files come from Spartan; see [third-party notices](./THIRD_PARTY_NOTICES.md).

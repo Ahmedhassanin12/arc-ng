@@ -73,14 +73,17 @@ export interface PricingPlan {
         </div>
         @if (showBillingToggle()) {
           <div class="flex flex-wrap items-center gap-3">
-            @if (annualSavingsLabel()) {
-              <span class="text-sm text-muted-foreground">{{ annualSavingsLabel() }}</span>
+            @if (savingsNote()) {
+              <span class="text-sm text-muted-foreground">{{ savingsNote() }}</span>
             }
             <arc-segmented [options]="cycleOptions" [(value)]="cycle" label="Billing cycle" />
           </div>
         }
       </header>
 
+      @if (loading()) {
+        <span class="sr-only" role="status" aria-busy="true">Loading pricing plans</span>
+      }
       <!-- The recommended plan is taller than the panel, so the panel leaves room for it. -->
       <div
         class="grid rounded-lg border border-border bg-card text-card-foreground shadow-panel @3xl:grid-cols-[repeat(var(--plans),minmax(0,1fr))]"
@@ -88,10 +91,9 @@ export interface PricingPlan {
         [style.--plans]="loading() ? 3 : plans().length || 1"
       >
         @if (loading()) {
-          <span class="sr-only" role="status" aria-busy="true">Loading pricing plans</span>
           @for (sk of [1, 2, 3]; track sk) {
             <div
-              class="grid gap-4 border-border p-6 not-first:border-t @3xl:border-s @3xl:not-first:border-t-0 @3xl:first-of-type:border-s-0"
+              class="grid gap-4 border-border p-6 not-first:border-t @3xl:not-first:border-s @3xl:not-first:border-t-0"
               aria-hidden="true"
             >
               <hlm-skeleton class="h-5 w-24" />
@@ -211,8 +213,8 @@ export class ArcPricingPicker {
   readonly currency = input('USD');
   /** Locale used for price formatting. */
   readonly locale = input('en-US');
-  /** Savings note beside the billing switch, always visible (pass `''` to hide it). */
-  readonly annualSavingsLabel = input('Save 20% when billed yearly');
+  /** Savings note beside the billing switch. Without one, it is worked out from the prices. Pass `''` to hide it. */
+  readonly annualSavingsLabel = input<string>();
   /** Displays the monthly/annual segmented toggle when `true`. */
   readonly showBillingToggle = input(true);
   /** Displays skeleton placeholders when `true`. */
@@ -234,6 +236,17 @@ export class ArcPricingPicker {
     { value: 'monthly', label: 'Monthly' },
     { value: 'annual', label: 'Annual' },
   ];
+
+  protected readonly savingsNote = computed(() => {
+    const label = this.annualSavingsLabel();
+    if (label !== undefined) return label;
+    const savings = this.plans()
+      .filter((plan) => plan.monthlyPrice > 0)
+      .map((plan) => Math.floor(((plan.monthlyPrice - plan.annualPrice) * 100) / plan.monthlyPrice));
+    const most = Math.max(0, ...savings);
+    if (most === 0) return '';
+    return `Save ${savings.every((saving) => saving === most) ? '' : 'up to '}${most}% when billed yearly`;
+  });
 
   /** Longest feature list, so every list starts at the same height. */
   protected readonly featureRows = computed(() =>

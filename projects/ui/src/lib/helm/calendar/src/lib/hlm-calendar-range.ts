@@ -195,9 +195,11 @@ export class HlmCalendarRange<T> {
     'data-[highlighted]:before:start-1/2',
     'data-[highlighted]:before:h-1',
     'data-[highlighted]:before:w-1',
-    'data-[highlighted]:before:-translate-x-1/2',
+    'data-[highlighted]:before:-translate-x-1/2 rtl:data-[highlighted]:before:translate-x-1/2',
     'data-[highlighted]:before:rounded-full',
     'data-[highlighted]:before:bg-primary',
+    // The day itself has the primary colour when it is chosen.
+    'data-[highlighted]:data-[selected-single=true]:before:bg-primary-foreground data-[highlighted]:data-[range-start=true]:before:bg-primary-foreground data-[highlighted]:data-[range-end=true]:before:bg-primary-foreground',
   );
 
   protected readonly _selectClass = 'gap-0 px-1.5 py-2 [&>ng-icon]:ms-1';

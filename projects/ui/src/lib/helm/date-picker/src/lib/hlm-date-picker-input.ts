@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendar, lucideX } from '@ng-icons/lucide';
 import {
-  BrnDateInput,
   type BrnDatePickerTriggerBase,
   provideBrnDatePickerTrigger,
 } from '@spartan-ng/brain/date-picker';
 import { BrnFieldControl } from '@spartan-ng/brain/field';
 import { HlmInputGroup, HlmInputGroupImports } from '@arc-ng/ui/input-group';
+import { HlmDateInputBase } from './hlm-date-input-base';
 import { injectHlmDatePickerConfig } from './hlm-date-picker.token';
 
 @Component({
@@ -76,7 +76,7 @@ import { injectHlmDatePickerConfig } from './hlm-date-picker.token';
     </hlm-input-group-addon>
   `,
 })
-export class HlmDatePickerInput<T> extends BrnDateInput<T> implements BrnDatePickerTriggerBase {
+export class HlmDatePickerInput<T> extends HlmDateInputBase<T> implements BrnDatePickerTriggerBase {
   private readonly _config = injectHlmDatePickerConfig<T>();
   private readonly _fieldControl = inject(BrnFieldControl, { optional: true });
 

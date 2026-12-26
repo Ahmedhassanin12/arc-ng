@@ -74,6 +74,8 @@ export class ArcSegmented<T extends string = string> {
   );
 
   protected onKeydown(e: KeyboardEvent) {
+    // Alt with an arrow goes back in the browser.
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     const n = this.options().length;
     const i = this.selectedIndex();
     const rtl = getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl';

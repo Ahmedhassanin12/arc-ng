@@ -70,12 +70,16 @@ interface RegistryIndex {
 }
 
 interface PackageJsonShape {
+  /** Such as `pnpm@10.4.1`. */
+  packageManager?: string;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
 }
 
 /** Records each installed file as it was written, to tell user edits from outdated files. */
 const LOCK_FILE = 'arc-ng.lock.json';
+
+const MIN_ANGULAR = 22;
 
 const defaultConfig = (sourceRoot = 'src'): ArcConfig => ({
   uiDir: `${sourceRoot}/app/ui`,
@@ -139,11 +143,20 @@ function resolvePrivateRegistryDir(flags: Record<string, string | boolean>): str
   return resolve(pkgRoot, '..', '..', 'registry', 'private');
 }
 
+/** Reads a file people edit by hand, and names it when it is broken. */
+function readEditableJson<T>(cwd: string, file: string): T {
+  try {
+    return JSON.parse(readFileSync(join(cwd, file), 'utf8').replace(/^\uFEFF/, '')) as T;
+  } catch (err) {
+    throw new Error(`${file} is not valid JSON. Fix it, then try again. ${err instanceof Error ? err.message : ''}`.trim());
+  }
+}
+
 function readArcConfig(cwd: string, sourceRoot?: string): ArcConfig {
   const defaults = defaultConfig(sourceRoot);
   const configPath = join(cwd, '.arc-ng.json');
   if (!existsSync(configPath)) return defaults;
-  const parsed = JSON.parse(readFileSync(configPath, 'utf8')) as Partial<ArcConfig>;
+  const parsed = readEditableJson<Partial<ArcConfig>>(cwd, '.arc-ng.json');
   return {
     uiDir: parsed.uiDir ?? defaults.uiDir,
     blocksDir: parsed.blocksDir ?? defaults.blocksDir,
@@ -190,30 +203,76 @@ function ensureGitignoreHasArcConfig(cwd: string): void {
 }
 
 function readPackageJson(cwd: string): PackageJsonShape {
-  return JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')) as PackageJsonShape;
+  return readEditableJson<PackageJsonShape>(cwd, 'package.json');
 }
 
 function hasDependency(pkg: PackageJsonShape, name: string): boolean {
   return Boolean(pkg.dependencies?.[name] || pkg.devDependencies?.[name]);
 }
 
+type PackageManager = 'npm' | 'pnpm' | 'yarn' | 'bun';
+const ADD_COMMANDS: Readonly<Record<PackageManager, string>> = { npm: 'install', pnpm: 'add', yarn: 'add', bun: 'add' };
+const LOCK_FILES: Readonly<Record<string, PackageManager>> = {
+  'package-lock.json': 'npm',
+  'pnpm-lock.yaml': 'pnpm',
+  'yarn.lock': 'yarn',
+  'bun.lock': 'bun',
+  'bun.lockb': 'bun',
+};
+
+/** What the project itself uses: `packageManager` in package.json, else the nearest lock file, else npm. */
+function detectPackageManager(cwd: string): PackageManager {
+  for (let dir = cwd; ; dir = dirname(dir)) {
+    const declared = existsSync(join(dir, 'package.json')) ? readPackageJson(dir).packageManager?.split('@')[0] : undefined;
+    if (declared && declared in ADD_COMMANDS) return declared as PackageManager;
+    const lockFile = Object.keys(LOCK_FILES).find((file) => existsSync(join(dir, file)));
+    if (lockFile) return LOCK_FILES[lockFile];
+    // Folders above the repository belong to something else.
+    if (existsSync(join(dir, '.git')) || dirname(dir) === dir) return 'npm';
+  }
+}
+
+function installArguments(cwd: string, manager: PackageManager): string[] {
+  // pnpm refuses to add to the root of a workspace unless it is told that this is intended.
+  const isWorkspaceRoot = manager === 'pnpm' && existsSync(join(cwd, 'pnpm-workspace.yaml'));
+  return [ADD_COMMANDS[manager], ...(isWorkspaceRoot ? ['--workspace-root'] : [])];
+}
+
 /** Runs before any file is written, so a running app never meets an import it cannot find. */
-function runNpmInstall(cwd: string, packages: readonly string[]): void {
+function installPackages(cwd: string, packages: readonly string[], skip: boolean): void {
   if (packages.length === 0) return;
-  console.log(`Installing dependencies: ${packages.join(', ')}...`);
-  // npm.cmd needs a shell, and cmd.exe drops an unquoted "^" from ranges such as ^1.2.0.
+  const manager = detectPackageManager(cwd);
+  const args = installArguments(cwd, manager);
+  // cmd.exe drops an unquoted "^" from ranges such as ^1.2.0.
+  const quoted = packages.map((spec) => `"${spec}"`);
+  if (skip) {
+    console.log(`Not installed, because of --skip-install. Run this before you start the app:\n  ${[manager, ...args, ...quoted].join(' ')}`);
+    return;
+  }
+  console.log(`Installing dependencies with ${manager}: ${packages.join(', ')}...`);
+  // On Windows these are .cmd files, which need a shell.
   // It gets one string, because Node prints a deprecation warning for a shell with separate arguments.
   const result =
     process.platform === 'win32'
-      ? spawnSync(['npm.cmd install', ...packages.map((spec) => `"${spec}"`)].join(' '), {
-          cwd,
-          stdio: 'inherit',
-          shell: true,
-        })
-      : spawnSync('npm', ['install', ...packages], { cwd, stdio: 'inherit' });
+      ? spawnSync([manager, ...args, ...quoted].join(' '), { cwd, stdio: 'inherit', shell: true })
+      : spawnSync(manager, [...args, ...packages], { cwd, stdio: 'inherit' });
   if (result.status !== 0) {
-    throw new Error(`npm install failed for: ${packages.join(', ')}`);
+    throw new Error(
+      [`${manager} ${args[0]} failed for: ${packages.join(', ')}. No files were changed.`, unsupportedAngular(cwd)].filter(Boolean).join('\n'),
+    );
   }
+}
+
+/** Says so when the app is older than the components, which npm only reports as a conflict between packages. */
+function unsupportedAngular(cwd: string): string | null {
+  const version = currentVersion(cwd, readPackageJson(cwd), '@angular/core');
+  if (!version || semver.major(version) >= MIN_ANGULAR) return null;
+  return `Arc-NG needs Angular ${MIN_ANGULAR} or later, and this app has ${version}. Update it first: https://angular.dev/update-guide`;
+}
+
+function requirePackageJson(cwd: string): void {
+  if (existsSync(join(cwd, 'package.json'))) return;
+  throw new Error(`No package.json in "${cwd}". Run this in the main folder of your Angular project.`);
 }
 
 function rewriteRelativeImport(fromFile: string, toPathWithoutExt: string): string {
@@ -235,6 +294,8 @@ const hashContent = (text: string): string =>
 /** Writes registry files into the app and keeps `arc-ng.lock.json` in step. */
 class FileInstaller {
   readonly results: { readonly path: string; readonly status: FileStatus }[] = [];
+  /** CLI version that last wrote the lock file. */
+  readonly lockVersion: string | undefined;
   private readonly hashes: Record<string, string>;
 
   constructor(
@@ -243,7 +304,14 @@ class FileInstaller {
     private readonly replaceable: ReadonlySet<FileStatus>,
     private readonly dryRun = false,
   ) {
-    this.hashes = this.readLock();
+    const lock = this.readLock();
+    this.hashes = { ...lock.files };
+    this.lockVersion = lock.version;
+  }
+
+  /** On disk, or installed before and then deleted. */
+  knows(dest: string): boolean {
+    return existsSync(dest) || toPosix(relative(this.cwd, dest)) in this.hashes;
   }
 
   write(dest: string, content: string): FileStatus {
@@ -286,7 +354,8 @@ class FileInstaller {
         .filter(([path]) => existsSync(join(this.cwd, path)))
         .sort(([a], [b]) => (a < b ? -1 : 1)),
     );
-    writeFileSync(join(this.cwd, LOCK_FILE), JSON.stringify({ files }, null, 2) + '\n', 'utf8');
+    const version = this.lockVersion && semver.gt(this.lockVersion, CLI_VERSION) ? this.lockVersion : CLI_VERSION;
+    writeFileSync(join(this.cwd, LOCK_FILE), JSON.stringify({ version, files }, null, 2) + '\n', 'utf8');
   }
 
   private compare(path: string, dest: string, content: string): FileStatus {
@@ -299,32 +368,32 @@ class FileInstaller {
     return installed === latest ? 'edited' : 'conflict';
   }
 
-  private readLock(): Record<string, string> {
+  private readLock(): { readonly version?: string; readonly files?: Record<string, string> } {
     const lockPath = join(this.cwd, LOCK_FILE);
     if (!existsSync(lockPath)) return {};
     try {
-      const lock = JSON.parse(readFileSync(lockPath, 'utf8')) as { files?: Record<string, string> };
-      return { ...lock.files };
+      return JSON.parse(readFileSync(lockPath, 'utf8')) as { version?: string; files?: Record<string, string> };
     } catch {
       throw new Error(`${LOCK_FILE} is not valid JSON. Resolve any merge conflict in it, then try again.`);
     }
   }
 }
 
+const barrelPathOf = (entry: UiRegistryEntry): string =>
+  entry.kind === 'primitive' ? `./${entry.name}` : `./helm/${entry.name}/src/index`;
+
+/** In any quote style, because formatters change it. */
+const barrelExports = (barrel: string, entry: UiRegistryEntry): boolean =>
+  new RegExp(`^\\s*export\\b[^'"\\n]*from\\s*['"]${barrelPathOf(entry).replaceAll('.', '\\.')}['"]`, 'm').test(barrel);
+
 function updateUiBarrel(cwd: string, uiDir: string, entries: ReadonlyMap<string, UiRegistryEntry>): void {
   const barrelPath = join(cwd, uiDir, 'index.ts');
   const existing = existsSync(barrelPath) ? readFileSync(barrelPath, 'utf8') : '';
-  const existingLines = new Set(existing.split(/\r?\n/).map((l) => l.trim()));
-  const exportSet = new Set<string>();
-  for (const entry of entries.values()) {
-    if (entry.kind === 'primitive') {
-      exportSet.add(`export * from './${entry.name}';`);
-    } else {
-      exportSet.add(`export * from './helm/${entry.name}/src/index';`);
-    }
-  }
   // Only append what is missing so hand-written exports and comments survive.
-  const missing = [...exportSet].filter((line) => !existingLines.has(line)).sort();
+  const missing = [...entries.values()]
+    .filter((entry) => !barrelExports(existing, entry))
+    .map((entry) => `export * from '${barrelPathOf(entry)}';`)
+    .sort();
   if (missing.length === 0) return;
   const separator = existing.length > 0 && !existing.endsWith('\n') ? '\n' : '';
   mkdirSync(dirname(barrelPath), { recursive: true });
@@ -349,6 +418,20 @@ function withSpartanPreset(css: string, tokens: TokensRegistry): string {
 const baseStylesPath = (cwd: string, config: ArcConfig): string =>
   join(cwd, dirname(config.tokensFile), 'arc-base.css');
 
+/** The PostCSS file Angular uses, relative to the workspace. It looks in the application first. */
+function findPostcssConfig(cwd: string, projectRoot: string): string | undefined {
+  return [projectRoot, '']
+    .flatMap((dir) => ['postcss.config.json', '.postcssrc.json'].map((file) => toPosix(join(dir, file))))
+    .find((file) => existsSync(join(cwd, file)));
+}
+
+/** Whether an installed component needs Spartan's styles for menus and dialogs. */
+function usesSpartan(cwd: string, publicDir: string, config: ArcConfig): boolean {
+  return [...collectUiEntries(publicDir, installedUiNames(cwd, publicDir, config)).values()].some((entry) =>
+    entry.npmDependencies.includes('@spartan-ng/brain'),
+  );
+}
+
 async function cmdInit(
   cwd: string,
   registryDir: string,
@@ -371,13 +454,13 @@ async function cmdInit(
 
   // Tailwind v4 packages
   const npmPlan = planNpmDependencies(cwd, registryDir, ['tailwindcss', '@tailwindcss/postcss', 'postcss']);
-  if (!flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
+  installPackages(cwd, npmPlan.missing, flags['skip-install'] === true);
 
   // PostCSS config for Tailwind v4
-  const postcssPath = join(cwd, '.postcssrc.json');
-  if (!existsSync(postcssPath)) {
+  const postcssFile = findPostcssConfig(cwd, styles.root);
+  if (!postcssFile) {
     writeFileSync(
-      postcssPath,
+      join(cwd, '.postcssrc.json'),
       JSON.stringify({ plugins: { '@tailwindcss/postcss': {} } }, null, 2) + '\n',
       'utf8',
     );
@@ -390,15 +473,20 @@ async function cmdInit(
 
   // Tokens file
   const targetTokens = join(cwd, config.tokensFile);
-  const tokensResult = installer.write(targetTokens, tokensContent(targetTokens, tokens));
+  installer.write(targetTokens, tokensContent(targetTokens, tokens, usesSpartan(cwd, registryDir, config)));
   const baseCss = wantsBase ? tokens.baseCss : undefined;
   if (baseCss) installer.write(targetBase, baseCss);
   installer.saveLock();
-  console.log(
-    tokensResult === 'created' || tokensResult === 'updated' || tokensResult === 'unchanged'
-      ? `Wrote ${config.tokensFile}`
-      : `Kept existing ${config.tokensFile} (pass --overwrite to replace it).`,
-  );
+  for (const { path, status } of installer.results) {
+    console.log(
+      status === 'created' || status === 'updated' || status === 'unchanged'
+        ? `Wrote ${path}`
+        : `Kept existing ${path} (pass --overwrite to replace it).`,
+    );
+  }
+  if (!config.tokensFile.startsWith(`${styles.sourceRoot}/`)) {
+    console.log(`All applications in this workspace share the files in ${dirname(config.tokensFile)}. "arc-ng add" puts components and blocks there too.`);
+  }
 
   // Wire the stylesheet the app loads
   const stylesPath = join(cwd, styles.stylesheet);
@@ -425,6 +513,11 @@ async function cmdInit(
   if (registered === 'manual') {
     todo.push(`Add "${styles.stylesheet}" as the first entry of "styles" in angular.json. It has comments, so it was not changed.`);
   }
+  if (postcssFile && !readFileSync(join(cwd, postcssFile), 'utf8').includes('@tailwindcss/postcss')) {
+    todo.push(`Add "@tailwindcss/postcss": {} to the plugins in ${postcssFile}. Tailwind does not run without it, so nothing would have styles.`);
+  }
+  const oldAngular = unsupportedAngular(cwd);
+  if (oldAngular) todo.push(oldAngular);
   printFiles('Do this to finish the setup:', '!', todo);
 
   console.log('\nArc-NG initialized! Try: arc-ng add stats-overview');
@@ -489,6 +582,10 @@ function createBlockLoader(
 
   return async (blockName) => {
     const meta = index?.blocks.find((b) => b.name === blockName);
+    // The registry has other files too, such as its index.
+    if (index && !meta) {
+      throw new Error(`"${blockName}" not found. Run "arc-ng list" to see available blocks and components.`);
+    }
     const publicBlockPath = join(registries.publicDir, `${blockName}.json`);
     const isPro = meta?.tier === 'pro' || (!existsSync(publicBlockPath) && meta !== undefined);
 
@@ -656,6 +753,7 @@ async function cmdAdd(
   if (names.length === 0) {
     throw new Error('Usage: arc-ng add <block or component>...');
   }
+  requirePackageJson(cwd);
 
   const config = readArcConfig(cwd);
   const dryRun = flags['dry-run'] === true;
@@ -676,7 +774,7 @@ async function cmdAdd(
 
   const installer = new FileInstaller(cwd, flags['overwrite'] === true ? OVERWRITE_ALL : KEEP_EXISTING, dryRun);
   const npmPlan = planNpmDependencies(cwd, registries.publicDir, npmDeps);
-  if (!dryRun && !flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
+  if (!dryRun) installPackages(cwd, npmPlan.missing, flags['skip-install'] === true);
   installFiles(installer, cwd, config, blocks, uiEntries);
 
   if (!dryRun) {
@@ -711,6 +809,8 @@ async function cmdAdd(
     installer.paths('edited', 'conflict'),
   );
   printUnsupported(npmPlan);
+  const oldAngular = unsupportedAngular(cwd);
+  if (oldAngular) printFiles('The new files may not compile:', '!', [oldAngular]);
   if (dryRun) return;
   for (const { example } of blocks) {
     if (example) console.log(`\nUsage:\n${example}`);
@@ -725,6 +825,7 @@ async function cmdUpdate(
 ): Promise<void> {
   const index = readRegistryIndex(registries.publicDir);
   if (!index) throw new Error(`Registry index not found in "${registries.publicDir}".`);
+  requirePackageJson(cwd);
   const config = readArcConfig(cwd);
   const dryRun = flags['dry-run'] === true;
   const isInstalled = (name: string) => existsSync(join(cwd, config.blocksDir, name));
@@ -765,20 +866,25 @@ async function cmdUpdate(
   const replaceable = new Set<FileStatus>(['outdated']);
   if (flags['overwrite'] === true) replaceable.add('conflict');
   const installer = new FileInstaller(cwd, replaceable, dryRun);
+  if (installer.lockVersion && semver.gt(installer.lockVersion, CLI_VERSION)) {
+    throw new Error(
+      `This project has files from arc-ng ${installer.lockVersion}, and this is ${CLI_VERSION}, which would bring older ones back. Run "npx arc-ng@latest update".`,
+    );
+  }
   const npmPlan = planNpmDependencies(cwd, registries.publicDir, npmDeps);
-  if (!dryRun && !flags['skip-install']) runNpmInstall(cwd, npmPlan.missing);
+  if (!dryRun) installPackages(cwd, npmPlan.missing, flags['skip-install'] === true);
   installFiles(installer, cwd, config, blocks, uiEntries);
 
   let movedPageStyles = false;
   const tokensPath = join(cwd, config.tokensFile);
-  if (existsSync(tokensPath)) {
+  if (installer.knows(tokensPath)) {
     const tokens = JSON.parse(
       readFileSync(join(registries.publicDir, 'tokens.json'), 'utf8'),
     ) as TokensRegistry;
-    const hadPageStyles = /@layer base\s*\{/.test(readFileSync(tokensPath, 'utf8'));
-    const status = installer.write(tokensPath, tokensContent(tokensPath, tokens, npmDeps.has('@spartan-ng/brain')));
+    const hadPageStyles = existsSync(tokensPath) && /@layer base\s*\{/.test(readFileSync(tokensPath, 'utf8'));
+    const status = installer.write(tokensPath, tokensContent(tokensPath, tokens, usesSpartan(cwd, registries.publicDir, config)));
     const basePath = baseStylesPath(cwd, config);
-    if (tokens.baseCss && existsSync(basePath)) installer.write(basePath, tokens.baseCss);
+    if (tokens.baseCss && installer.knows(basePath)) installer.write(basePath, tokens.baseCss);
     else if (tokens.baseCss && hadPageStyles && status === 'updated') movedPageStyles = true;
   }
 
@@ -813,12 +919,14 @@ async function cmdUpdate(
   }
 }
 
-/** UI entries present in the app, including ones no installed block needs any more. */
+/** UI entries present in the app, including ones no installed block needs any more, and deleted ones the app still exports. */
 function installedUiNames(cwd: string, publicDir: string, config: ArcConfig): string[] {
+  const barrelPath = join(cwd, config.uiDir, 'index.ts');
+  const barrel = existsSync(barrelPath) ? readFileSync(barrelPath, 'utf8') : '';
   return readdirSync(join(publicDir, 'ui'))
     .filter((file) => file.endsWith('.json'))
     .map((file) => JSON.parse(readFileSync(join(publicDir, 'ui', file), 'utf8')) as UiRegistryEntry)
-    .filter((entry) => entry.files.some((file) => existsSync(uiFileDest(cwd, config, entry, file))))
+    .filter((entry) => barrelExports(barrel, entry) || entry.files.some((file) => existsSync(uiFileDest(cwd, config, entry, file))))
     .map((entry) => entry.name);
 }
 
@@ -859,9 +967,16 @@ async function dispatch(argv: readonly string[]): Promise<number> {
     console.log('  --base                       Add page styles too: background, text colour and fonts (init)');
     console.log('  --overwrite                  Replace existing files that differ (init, add, update)');
     console.log('  --dry-run                    Show what would change without writing (add, update)');
-    console.log('  --skip-install               Do not run npm install (init, add, update)');
+    console.log('  --skip-install               Do not install npm packages, only name them (init, add, update)');
+    console.log('  --key <license-key>          Use this Pro license key once (add, update)');
+    console.log('  --cwd <folder>               Work in another folder');
+    console.log('  --registry <folder>          Read components and blocks from another folder');
+    console.log('  --private-registry <folder>  Read Pro blocks from this folder');
+    console.log('  --version, --help            Show the version or this help');
     return 0;
   }
+
+  if (flags['project'] && command !== 'init') throw new Error('--project works only with "arc-ng init".');
 
   switch (command) {
     case 'init':

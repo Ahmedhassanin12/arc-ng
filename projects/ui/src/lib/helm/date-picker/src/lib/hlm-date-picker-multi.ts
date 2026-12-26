@@ -19,12 +19,14 @@ import {
   BrnDatePickerTriggerToken,
   provideBrnDatePicker,
 } from '@spartan-ng/brain/date-picker';
+import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 import type { BrnOverlayState } from '@spartan-ng/brain/overlay';
 import { BrnPopover, type BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmCalendarMulti } from '@arc-ng/ui/calendar';
 import { HlmPopoverImports } from '@arc-ng/ui/popover';
+import { isWithinBounds } from './hlm-date-bounds';
 import { injectHlmDatePickerMultiConfig } from './hlm-date-picker-multi.token';
 
 export const HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR = {
@@ -74,6 +76,7 @@ export const HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR = {
 })
 export class HlmDatePickerMulti<T> implements BrnDatePickerBase<T[]>, ControlValueAccessor {
   private readonly _config = injectHlmDatePickerMultiConfig<T>();
+  private readonly _dateAdapter = injectDateAdapter<T>();
 
   public readonly popover = viewChild.required(BrnPopover);
 
@@ -174,14 +177,23 @@ export class HlmDatePickerMulti<T> implements BrnDatePickerBase<T[]>, ControlVal
    * Commit dates to the picker. Updates the internal model, notifies form
    * controls, and emits `dateChange`. Intended to be called from a text input
    * that parses user-entered values. Pass `null` to clear the selection.
+   * Too many dates, or one outside the limits, count as no selection.
    */
   public updateDate(value: T[] | null) {
     if (this._disabled()) return;
-    const transformedDate = value ? this.transformDates()(value) : undefined;
+    const transformedDate =
+      value && this._isAllowed(value) ? this.transformDates()(value) : undefined;
 
     this._mutableDate.set(transformedDate);
     this._onChange?.(transformedDate ?? []);
     this.dateChange.emit(transformedDate ?? []);
+  }
+
+  private _isAllowed(value: readonly T[]): boolean {
+    if (value.length > (this.maxSelection() ?? Infinity)) return false;
+    return value.every((date) =>
+      isWithinBounds(this._dateAdapter, date, this.minDate(), this.maxDate()),
+    );
   }
 
   public touched(): void {

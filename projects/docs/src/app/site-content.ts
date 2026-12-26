@@ -15,6 +15,8 @@ export interface ItemExample {
   readonly group: 'Variants' | 'Sizes' | 'States' | 'In use';
   readonly component: Type<unknown>;
   readonly code: string;
+  /** Commands for what the code uses and adding the item does not bring. */
+  readonly needs: readonly string[];
 }
 
 export interface SiteItem {
@@ -58,6 +60,8 @@ export interface SourceFile {
 export interface ItemDetail {
   readonly description: string;
   readonly usage: string;
+  /** Commands for what `usage` uses and adding the item does not bring. */
+  readonly usageNeeds: readonly string[];
   readonly usageLanguage: 'ts' | 'html';
   readonly api: readonly ApiPart[];
   readonly keyboard: readonly (readonly [key: string, action: string])[];
