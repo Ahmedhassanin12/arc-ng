@@ -130,7 +130,7 @@ const FOLLOW_DISTANCE = 32;
                     <li class="min-w-0">
                       @if (source.url) {
                         <a
-                          class="flex min-h-8 max-w-full items-center gap-2 rounded-full border border-outline px-3 outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                          class="flex min-h-8 max-w-full items-center gap-2 rounded-full border border-outline px-3 outline-none transition-colors duration-(--duration-fast) hover:bg-hover active:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                           target="_blank"
                           rel="noopener noreferrer"
                           [href]="source.url"

@@ -10,7 +10,7 @@ const ROWS: readonly { readonly label: string; readonly free: string | boolean; 
   { label: 'Blocks', free: `${COUNTS.freeBlocks} of ${COUNTS.blocks}`, pro: `All ${COUNTS.blocks} (${COUNTS.proBlocks} in Pro)` },
   { label: 'Full-page templates', free: false, pro: `${COUNTS.templates} in private repo (demos live)` },
   { label: 'CLI install and updates', free: 'Available now', pro: 'Planned for release' },
-  { label: 'MCP server for AI agents', free: 'Free blocks', pro: 'Planned for release' },
+  { label: 'MCP server for AI agents', free: 'Components and free blocks', pro: 'Planned for release' },
   { label: 'Licence', free: 'MIT (personal and commercial)', pro: 'Planned commercial licence' },
   { label: 'Status', free: 'Available now', pro: 'In development (early access)' },
 ];

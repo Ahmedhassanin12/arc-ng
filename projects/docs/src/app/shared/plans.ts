@@ -16,7 +16,7 @@ const TIERS = [
     features: [
       `${components} standalone Angular 22 UI components`,
       `${freeBlocks} MIT-licensed app blocks`,
-      'CLI (arc-ng) and MCP server (arc-ng-mcp) for free blocks',
+      'CLI (arc-ng) and MCP server (arc-ng-mcp) for all of them',
       'Tailwind CSS 4 design tokens, dark mode, and RTL support',
     ],
   },

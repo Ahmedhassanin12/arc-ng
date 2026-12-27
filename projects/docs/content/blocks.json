@@ -474,7 +474,7 @@
       {
         "id": "formats",
         "title": "Formats and direction",
-        "text": "Currency, plain numbers and percentages. Where lower is better, a fall counts as good.",
+        "text": "Money with or without cents, plain numbers and percentages. Where lower is better, a fall counts as good.",
         "group": "Variants"
       },
       {

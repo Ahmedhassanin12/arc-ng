@@ -83,7 +83,7 @@ let nextId = 0;
 
       <article class="rounded-lg shadow-panel border border-border bg-card p-5 text-card-foreground sm:p-6">
         @if (loading()) {
-          <div class="grid gap-4" aria-busy="true" aria-label="Loading authentication form">
+          <div class="grid gap-4" role="status" aria-busy="true" aria-label="Loading authentication form">
             <hlm-skeleton class="mx-auto size-9 rounded-md" />
             <hlm-skeleton class="mx-auto h-5 w-40" />
             <hlm-skeleton class="h-9 w-full" />

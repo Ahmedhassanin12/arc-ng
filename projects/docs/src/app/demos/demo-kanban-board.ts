@@ -137,7 +137,7 @@ const DEMO_LANES: readonly KanbanColumn[] = [
         }
 
         @if (loading()) {
-          <div class="grid gap-4 md:grid-cols-3" aria-busy="true" aria-label="Loading the board">
+          <div class="grid gap-4 md:grid-cols-3" role="status" aria-busy="true" aria-label="Loading the board">
             @for (col of [1, 2, 3]; track col) {
               <div class="grid gap-3 rounded-lg bg-muted p-3">
                 <hlm-skeleton class="h-4 w-24" />

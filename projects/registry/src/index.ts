@@ -119,7 +119,16 @@ export interface RegistryIndex {
     readonly kind: 'primitive' | 'helm';
     readonly uiDependencies: readonly string[];
   }[];
+  /** What each entry of `ui` is for. Text comes from the website. */
+  readonly components: readonly ComponentMeta[];
   readonly templates: readonly PublicTemplateMeta[];
+}
+
+export interface ComponentMeta {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly category: string;
 }
 
 export interface RegistryCatalogBlock {
@@ -535,6 +544,19 @@ function loadPublicProMetadata(root: string): PublicProMetadataFile {
   throw new Error('Missing projects/registry/src/public-pro-metadata.json');
 }
 
+/** Every UI entry with its title and purpose, except `utils`, which people do not use on its own. */
+function loadComponents(root: string, uiEntries: readonly UiRegistryEntry[]): ComponentMeta[] {
+  const path = join(root, 'projects', 'docs', 'content', 'components.json');
+  const texts = JSON.parse(readFileSync(path, 'utf8')) as Record<string, Omit<ComponentMeta, 'name'>>;
+  const names = uiEntries.map((entry) => entry.name).filter((name) => name !== 'utils');
+  const wrong = [...names.filter((name) => !texts[name]), ...Object.keys(texts).filter((name) => !names.includes(name))];
+  if (wrong.length) throw new Error(`content/components.json and projects/ui do not match: ${wrong.join(', ')}.`);
+  return names.map((name) => {
+    const { title, description, category } = texts[name];
+    return { name, title, description, category };
+  });
+}
+
 function validatePublicRegistryOutput(
   publicDir: string,
   catalogPath: string,
@@ -774,6 +796,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
       kind: u.kind,
       uiDependencies: u.uiDependencies,
     })),
+    components: loadComponents(root, uiEntries),
     templates: publicProMeta.templates,
   };
   writeFileSync(join(publicDir, 'index.json'), JSON.stringify(index, null, 2) + '\n', 'utf8');

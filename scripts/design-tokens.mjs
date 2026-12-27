@@ -41,17 +41,31 @@ function linearRgb(value) {
   ].map((channel) => Math.min(1, Math.max(0, channel)));
 }
 
-/** A short name people recognise: a hex code, or how strong a see-through white is. */
+const encode = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+const decode = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+/** How strong a see-through black or white is. */
+const SEE_THROUGH = /^oklch\(([01]) 0 0 \/ ([\d.]+)\)$/;
+
+/** A short name people recognise: a hex code, or how strong a see-through black or white is. */
 export function describeColor(value) {
-  const white = /^oklch\(1 0 0 \/ ([\d.]+)\)$/.exec(value);
-  if (white) return `White, ${Math.round(Number(white[1]) * 100)}%`;
-  const channels = linearRgb(value).map((c) => Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)));
+  const tint = SEE_THROUGH.exec(value);
+  if (tint) return `${tint[1] === '1' ? 'White' : 'Black'}, ${Math.round(Number(tint[2]) * 100)}%`;
+  const channels = linearRgb(value).map((c) => Math.round(255 * encode(c)));
   return `#${channels.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** Light of each channel. A list is a see-through colour and the surface below it, mixed as browsers do. */
+function lightOf(value) {
+  if (!Array.isArray(value)) return linearRgb(value);
+  const tint = SEE_THROUGH.exec(value[0]);
+  if (!tint) return linearRgb(value[0]);
+  const strength = Number(tint[2]);
+  return linearRgb(value[1]).map((c) => decode(encode(c) * (1 - strength) + Number(tint[1]) * strength));
 }
 
 export function contrast(first, second) {
   const [x, y] = [first, second].map((value) => {
-    const [r, g, b] = linearRgb(value);
+    const [r, g, b] = lightOf(value);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   });
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);

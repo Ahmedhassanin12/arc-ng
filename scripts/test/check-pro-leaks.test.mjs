@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { collectFingerprints, findLeaks } from '../check-pro-leaks.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'arc-ng-leaks-'));
@@ -34,4 +36,28 @@ test('reports Pro members and source maps, and accepts clean files', () => {
   const map = write('main.js.map', '{}');
   assert.deepEqual(findLeaks([clean], fingerprints), []);
   assert.equal(findLeaks([clean, leaky, map], fingerprints).length, 2);
+});
+
+/** Runs the check as a script, in a computer without the private folder. */
+const runWithoutPro = (args, env = {}) => {
+  const { npm_command: _, ...rest } = process.env;
+  const script = fileURLToPath(new URL('../check-pro-leaks.mjs', import.meta.url));
+  return spawnSync(process.execPath, [script, ...args], { env: { ...rest, ARC_NG_PRO_DIR: 'none', ...env }, encoding: 'utf8' });
+};
+
+test('a build may skip the check, but an upload or publish may not', () => {
+  assert.equal(runWithoutPro([]).status, 0);
+  assert.equal(runWithoutPro([], { npm_command: 'pack' }).status, 0);
+  for (const refused of [runWithoutPro(['--required']), runWithoutPro([], { npm_command: 'publish' })]) {
+    assert.notEqual(refused.status, 0);
+    assert.match(refused.stderr, /arc-ng-pro folder is missing/);
+  }
+});
+
+test('the check comes before the upload, and after the packages are filled', () => {
+  const scripts = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')).scripts;
+  assert.match(scripts('package.json')['site:upload'], /^node scripts\/check-pro-leaks\.mjs --required && /);
+  for (const name of ['cli', 'mcp']) {
+    assert.match(scripts(`projects/${name}/package.json`).prepack, /stage-tool-assets\.mjs && node \S+check-pro-leaks\.mjs$/);
+  }
 });

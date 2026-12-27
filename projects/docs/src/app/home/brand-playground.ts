@@ -90,7 +90,7 @@ const REPORTS = {
         <div class="flex flex-wrap gap-2">
           @for (option of brands; track option.id) {
             <label
-              class="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-outline ps-1.5 pe-3.5 text-sm transition-colors duration-(--duration-fast) hover:bg-muted has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:min-h-11"
+              class="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-outline ps-1.5 pe-3.5 text-sm transition-colors duration-(--duration-fast) hover:bg-hover has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:min-h-11"
             >
               <input type="radio" name="brand" class="sr-only" [checked]="option === brand()" (change)="brand.set(option)" />
               <span class="size-6 rounded-full" [style.background]="shadeOf(option, 0)" aria-hidden="true"></span>

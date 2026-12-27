@@ -114,7 +114,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
       </button>
       }
       @if (loading()) {
-        <div class="flex h-9 flex-1 items-center justify-between gap-3" aria-busy="true" aria-label="Loading the top bar">
+        <div class="flex h-9 flex-1 items-center justify-between gap-3" role="status" aria-busy="true" aria-label="Loading the top bar">
           <hlm-skeleton class="h-4 w-40" />
           <span class="flex items-center gap-3"><hlm-skeleton class="h-8 w-24" /><hlm-skeleton class="size-8 rounded-full" /></span>
         </div>
@@ -237,11 +237,11 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
       <button
         type="button"
         class="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        [attr.aria-label]="'Account menu for ' + user().name"
         align="end"
         [hlmDropdownMenuTrigger]="accountMenu"
       >
-        <hlm-avatar size="sm"
+        <span class="sr-only">Account menu for {{ user().name }}</span>
+        <hlm-avatar size="sm" aria-hidden="true"
           ><span hlmAvatarFallback>{{ user().initials }}</span></hlm-avatar
         >
       </button>

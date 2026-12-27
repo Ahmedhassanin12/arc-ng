@@ -15,10 +15,14 @@ export interface StatItem {
   label: string;
   value: number;
   format?: NumberFormat;
-  /** Change vs previous period, as a fraction (0.12 = +12%). */
-  delta: number;
+  /** Fixed number of decimal places. Money is whole without it, so use `2` for `$49.99`. */
+  fractionDigits?: number;
+  /** ISO currency code when `format` is `currency`. Defaults to `USD`. */
+  currency?: string;
+  /** Change vs previous period, as a fraction (0.12 = +12%). Leave it out when there is nothing to compare. */
+  delta?: number;
   /** Trend points for the sparkline, oldest first. */
-  trend: number[];
+  trend?: number[];
   /** Set for metrics where going down is good (churn, refunds, latency). */
   lowerIsBetter?: boolean;
 }
@@ -62,6 +66,7 @@ export interface StatItem {
       <!-- One panel: the 1px gaps let the border colour through as dividers. -->
       <div
         class="flex flex-wrap gap-px overflow-hidden rounded-lg border border-border bg-border bg-clip-padding"
+        [attr.role]="loading() ? 'status' : null"
         [attr.aria-busy]="loading() || null"
         [attr.aria-label]="loading() ? 'Loading metrics' : null"
       >
@@ -80,14 +85,26 @@ export interface StatItem {
             <article class="flex grow flex-col bg-card p-4 sm:p-5" [class]="tileWidth()">
               <h3 class="text-sm font-medium text-muted-foreground">{{ stat.label }}</h3>
               <p class="mt-1 text-figure font-semibold">
-                <arc-count-up [value]="stat.value" [format]="stat.format ?? 'number'" />
+                <arc-count-up
+                  [value]="stat.value"
+                  [format]="stat.format ?? 'number'"
+                  [currency]="stat.currency ?? 'USD'"
+                  [locale]="locale()"
+                  [fractionDigits]="stat.fractionDigits"
+                />
               </p>
-              <arc-metric-delta
-                class="mt-1"
-                [value]="stat.delta"
-                [lowerIsBetter]="stat.lowerIsBetter ?? false"
-              />
-              <arc-sparkline class="mt-4 h-8 pe-1" [points]="stat.trend" />
+              @if (stat.delta !== undefined) {
+                <arc-metric-delta
+                  class="mt-1"
+                  [value]="stat.delta"
+                  [locale]="locale()"
+                  [lowerIsBetter]="stat.lowerIsBetter ?? false"
+                />
+              }
+              <!-- An empty list keeps its space, so a period without points does not move anything. -->
+              @if (stat.trend; as points) {
+                <arc-sparkline class="mt-4 h-8 pe-1" [points]="points" />
+              }
             </article>
           }
         }
@@ -104,6 +121,8 @@ export class ArcStatsOverview<P extends string = string> {
   readonly stats = input.required<StatItem[]>();
   /** Period options; pass an empty array to hide the switcher. */
   readonly periods = input<SegmentOption<P>[]>([]);
+  /** Locale used to write the figures. */
+  readonly locale = input('en-US');
   /** Displays skeleton placeholders when `true`. */
   readonly loading = input(false);
   /** Number of skeleton figures rendered while loading. */

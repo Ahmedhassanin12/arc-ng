@@ -23,7 +23,7 @@ after a new npm release and `npx arc-ng@latest update`.
 | `projects/blocks` | Free blocks, one folder each, with a `block.json`. |
 | `projects/registry` | Turns the source of both into JSON files in `registry/public/`. |
 | `projects/cli` | `init`, `list`, `add`, `update`, `login`. Reads the registry and writes into the user's app. |
-| `projects/mcp` | Gives the same registry, and `AGENTS.md`, to AI agents. |
+| `projects/mcp` | Gives the same registry, and the guide in `guide.md`, to AI agents. |
 | `projects/docs` | The website. Has its own licence and is not MIT. |
 | `scripts` | Build steps, release, checks. Each file starts with a comment that explains it. |
 
@@ -58,10 +58,15 @@ dist/docs/browser ──site:prepare──► ready to upload
   may (`projects/registry/src/public-pro-metadata.json`, written by hand). The website shows Pro blocks with
   separate demo components in `projects/docs/src/app/demos/demo-*.ts`. Pro templates are compiled into the
   live previews on purpose. `check:pro-leaks` checks the build when the private folder is there. CI has no
-  private folder, so it skips this check.
+  private folder, so it skips this check. `npm publish` and `site:upload` never skip it: they stop when the
+  folder is missing.
 - **`projects/cli/src/license.ts` and `projects/mcp/src/license.ts` stay identical.** While
   `LICENSE_PRODUCT_IDS` is empty, Pro is not on sale and no key is accepted.
-- **`AGENTS.md` is shipped to users** as the MCP server's conventions. Keep private notes out of it.
+- **`projects/mcp/guide.md` is shipped to users** as the MCP server's conventions. It is for people who use
+  the library. `AGENTS.md` is for work on this repository, and is not shipped. A change to a design rule may
+  belong in both.
+- **The MCP server's search knows other names**, such as "modal" for `dialog`. A new component gets its names
+  in `COMPONENT_NAMES` in `projects/mcp/src/index.ts`.
 - **npm ranges** come from the peer dependencies of `@arc-ng/ui`, else from the root `package.json`. Every
   package a component or block uses must be in the root `dependencies`, or the registry build stops.
 - **Dependencies between components are found from imports** (`@arc-ng/ui/<name>`). For blocks they are
@@ -89,7 +94,8 @@ those apps get a separate `arc-ng.css`.
 **A component:** follow "Stack" in `AGENTS.md`, then describe it in `projects/docs/content/components.json`,
 add `projects/docs/src/app/demos/ui/<name>.ts` (selector `app-<name>-demo`) and one file per case in
 `demos/ui/<name>/`. Add a `@case` in `component-preview.ts` and in `component-picture.ts`, both in
-`projects/docs/src/app/`, and raise the number of components in `projects/cli/test/cli.test.mjs`.
+`projects/docs/src/app/`, and raise the number of components in `projects/cli/test/cli.test.mjs` and
+`projects/mcp/test/mcp.test.mjs`.
 
 **A free block:** a folder in `projects/blocks/src/lib/` with the block, its test and `block.json`; an export
 in `projects/blocks/src/public-api.ts`; a description in `projects/docs/content/blocks.json`; one file per
@@ -111,9 +117,10 @@ After cloning, run `npm ci` and `npm run build` once: the website and the tests 
 |---|---|
 | `npm run build` | Everything compiles, and no Pro code is published |
 | `npm test` | Components, blocks, website, registry, CLI, MCP server and scripts |
+| `npm run check:browser` | Every preview in Chrome, in light, dark, 390px and right-to-left: accessibility, width and errors. Saves pictures in `dist/browser-check` to compare before and after a change. Under a minute, after a build. |
 | `npm run test:install` | A new Angular app, with every free block and component and all website examples of them, builds. About 4 minutes. |
 
-CI runs all three on Linux and Windows, with `ARC_NG_PRO_DIR=none`. Use the same setting to try a build
+CI runs all but the browser check on Linux and Windows, with `ARC_NG_PRO_DIR=none`. Use the same setting to try a build
 without Pro.
 
 ## Release
@@ -124,7 +131,7 @@ without Pro.
    It publishes nothing.
 3. `npm install --package-lock-only`, then `npm run build` again, so the packages and the website have the
    new version.
-4. Run the three checks above, commit, and wait for CI.
+4. Run the checks above, commit, and wait for CI.
 5. `npm publish` in `projects/cli` and in `projects/mcp`, signed in with `npm login`.
 6. `npm run site:prepare`, then `npm run site:upload`, which asks you to sign in to Cloudflare the first
    time. The first needs the `arc-ng-pro` folder, or the live apps

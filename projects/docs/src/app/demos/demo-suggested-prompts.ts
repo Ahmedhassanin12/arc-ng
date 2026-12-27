@@ -34,7 +34,7 @@ export interface SuggestedPrompt {
       <!-- Every topic keeps the room of the longest one. -->
       <div class="grid">
         @if (loading()) {
-          <div [class]="arrangement()" aria-busy="true" aria-label="Loading suggestions">
+          <div [class]="arrangement()" role="status" aria-busy="true" aria-label="Loading suggestions">
             @for (line of [1, 2, 3, 4]; track line) {
               <hlm-skeleton [class]="layout() === 'chips' ? 'h-9 w-40 rounded-full' : 'h-19 rounded-lg'" />
             }
@@ -53,7 +53,7 @@ export interface SuggestedPrompt {
                 } @else {
                   <button
                     type="button"
-                    class="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 text-start text-sm shadow-panel transition-colors duration-(--duration-fast) outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
+                    class="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 text-start text-sm shadow-panel transition-colors duration-(--duration-fast) outline-none hover:bg-hover active:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
                     [disabled]="disabled()"
                     (click)="promptSelect.emit(item)"
                   >

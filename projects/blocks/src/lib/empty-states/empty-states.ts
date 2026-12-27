@@ -94,6 +94,7 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
       @if (loading()) {
         <div
           class="flex flex-col items-center gap-3"
+          role="status"
           aria-busy="true"
           aria-label="Loading empty state"
         >

@@ -45,7 +45,7 @@ export interface SegmentOption<T extends string = string> {
         [attr.aria-checked]="opt.value === value()"
         [tabIndex]="i === selectedIndex() ? 0 : -1"
         (click)="value.set(opt.value)"
-        class="cursor-pointer relative z-10 rounded-sm px-3 py-1 font-medium pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="cursor-pointer relative z-10 rounded-sm px-3 py-1 font-medium active:bg-hover pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
         [class.text-foreground]="opt.value === value()"
         [class.text-muted-foreground]="opt.value !== value()"
       >

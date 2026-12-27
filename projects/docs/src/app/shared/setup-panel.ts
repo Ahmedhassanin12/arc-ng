@@ -7,12 +7,12 @@ const SERVER = '{ "command": "npx", "args": ["-y", "arc-ng-mcp"] }';
 
 const WAYS = [
   { id: 'terminal', name: 'Terminal', note: 'The code lands in your project, so it is yours to change.', language: 'bash', code: 'npx arc-ng init\nnpx arc-ng add sidebar-nav' },
-  { id: 'claude', name: 'Claude Code', note: 'Run it in your terminal. Your agent can then find and add blocks.', language: 'bash', code: 'claude mcp add arc-ng -- npx -y arc-ng-mcp' },
-  { id: 'cursor', name: 'Cursor', note: 'Put it in .cursor/mcp.json. Your agent can then find and add blocks.', language: 'json', code: `{\n  "mcpServers": { "arc-ng": ${SERVER} }\n}` },
+  { id: 'claude', name: 'Claude Code', note: 'Run it in your terminal. Your agent can then find and add components and blocks.', language: 'bash', code: 'claude mcp add arc-ng -- npx -y arc-ng-mcp' },
+  { id: 'cursor', name: 'Cursor', note: 'Put it in .cursor/mcp.json. Your agent can then find and add components and blocks.', language: 'json', code: `{\n  "mcpServers": { "arc-ng": ${SERVER} }\n}` },
   {
     id: 'vscode',
     name: 'VS Code',
-    note: 'Put it in .vscode/mcp.json. Your agent can then find and add blocks.',
+    note: 'Put it in .vscode/mcp.json. Your agent can then find and add components and blocks.',
     language: 'json',
     code: `{\n  "servers": { "arc-ng": ${SERVER.replace('{ ', '{ "type": "stdio", ')} }\n}`,
   },

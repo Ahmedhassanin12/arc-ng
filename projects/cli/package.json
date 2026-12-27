@@ -47,7 +47,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "prepack": "npm run build && node ../../scripts/stage-tool-assets.mjs"
+    "prepack": "npm run build && node ../../scripts/stage-tool-assets.mjs && node ../../scripts/check-pro-leaks.mjs"
   },
   "dependencies": {
     "semver": "^7.8.6"

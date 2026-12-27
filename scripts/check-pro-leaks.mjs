@@ -5,6 +5,9 @@
  * Class member names survive minification, so the names that exist only in Pro
  * blocks act as fingerprints. They are read from the Pro source on every run, so
  * new blocks are covered automatically. Public-only builds have nothing to check.
+ *
+ * `npm run site:upload` and `npm publish` run it too. They stop when the private folder is
+ * missing, because then nobody can tell if the files are clean.
  */
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -60,10 +63,18 @@ export function findLeaks(files, fingerprints) {
   return leaks;
 }
 
+/** True right before files leave this computer. npm sets `npm_command` for the scripts it runs. */
+export const mustCheck = (args, env) => args.includes('--required') || env.npm_command === 'publish';
+
 function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const proDir = resolveProDir(root);
   if (!proDir) {
+    if (mustCheck(process.argv.slice(2), process.env)) {
+      throw new Error(
+        'Pro leak check: the arc-ng-pro folder is missing, so nothing was checked. Publish from a computer that has it beside this one.',
+      );
+    }
     console.log('Pro leak check: skipped, public-only build.');
     return;
   }

@@ -24,14 +24,14 @@ const AI_VALUE_POINTS = [
   },
   {
     title: 'Built for AI-assisted workflows via MCP',
-    text: 'The open-source MCP server lets Claude Code, Cursor, and VS Code search blocks and read design rules directly instead of guessing conventions.',
+    text: 'The open-source MCP server lets Claude Code, Cursor, and VS Code search components and blocks and read design rules directly instead of guessing conventions.',
   },
 ] as const;
 
 const STATUS_ROWS = [
   {
     stage: 'Available now (Free, MIT)',
-    detail: `${SITE_COUNTS.components} UI components, ${SITE_COUNTS.freeBlocks} app blocks, the arc-ng CLI, the arc-ng-mcp server for free blocks, design tokens, dark mode, and RTL support.`,
+    detail: `${SITE_COUNTS.components} UI components, ${SITE_COUNTS.freeBlocks} app blocks, the arc-ng CLI and arc-ng-mcp server for all of them, design tokens, dark mode, and RTL support.`,
   },
   {
     stage: 'In private repository (Pro, in development)',
@@ -39,7 +39,7 @@ const STATUS_ROWS = [
   },
   {
     stage: 'Planned (pending developer feedback)',
-    detail: 'Expanded behavioural tests for the remaining Pro blocks, single-component lookup in the MCP server, and Pro delivery/licensing once demand is validated.',
+    detail: 'Expanded behavioural tests for the remaining Pro blocks, and Pro delivery/licensing once demand is validated.',
   },
 ] as const;
 

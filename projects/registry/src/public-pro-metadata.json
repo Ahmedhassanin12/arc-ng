@@ -486,6 +486,13 @@
           "description": "Column definitions controlling accessors, formatting, sorting, and visibility."
         },
         {
+          "name": "trackBy",
+          "kind": "input",
+          "required": true,
+          "type": "(row: T) => string",
+          "description": "Function returning a stable unique id for each row."
+        },
+        {
           "name": "filters",
           "kind": "input",
           "required": false,

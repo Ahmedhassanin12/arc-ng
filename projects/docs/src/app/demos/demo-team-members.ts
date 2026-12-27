@@ -127,7 +127,7 @@ const DEMO_TEAM: readonly TeamMember[] = [
         </hlm-input-group>
 
         @if (loading()) {
-          <div class="divide-y divide-border" aria-busy="true" aria-label="Loading the team">
+          <div class="divide-y divide-border" role="status" aria-busy="true" aria-label="Loading the team">
             @for (line of [1, 2, 3, 4]; track line) {
               <div class="flex h-16 items-center gap-3">
                 <hlm-skeleton class="size-8 rounded-full" />

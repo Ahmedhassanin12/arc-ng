@@ -51,7 +51,7 @@ const DEMO_FILES: readonly UploadFileItem[] = [
       </div>
       <div hlmCardContent class="grid gap-4">
         @if (loading()) {
-          <div class="grid gap-4" aria-busy="true" aria-label="Loading files">
+          <div class="grid gap-4" role="status" aria-busy="true" aria-label="Loading files">
             <hlm-skeleton class="h-44 w-full" />
             <hlm-skeleton class="h-12 w-full" />
             <hlm-skeleton class="h-12 w-full" />

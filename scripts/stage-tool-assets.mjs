@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Stages the Free public registry (`registry/public/`) and `AGENTS.md` into
+ * Stages the Free public registry (`registry/public/`) into
  * `projects/cli` and `projects/mcp` so both packages work standalone when
  * installed from npm tarballs outside the monorepo.
  *
  * Strictly validates that ZERO private registry or Pro source files are staged.
  */
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,36 +42,28 @@ function assertCleanPublicStage(dir) {
 function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const publicRegistry = join(root, 'registry', 'public');
-  const agentsMd = join(root, 'AGENTS.md');
 
   if (!existsSync(join(publicRegistry, 'index.json')) || !existsSync(join(publicRegistry, 'tokens.json'))) {
     throw new Error(
       `Public registry not found at "${publicRegistry}". Run "npm run build:registry" first.`,
     );
   }
-  if (!existsSync(agentsMd)) {
-    throw new Error(`AGENTS.md not found at "${agentsMd}".`);
-  }
 
   const cliRegistryDest = join(root, 'projects', 'cli', 'registry-public');
   const mcpRegistryDest = join(root, 'projects', 'mcp', 'registry-public');
-  const mcpAssetsDir = join(root, 'projects', 'mcp', 'assets');
 
   rmSync(cliRegistryDest, { recursive: true, force: true });
   rmSync(mcpRegistryDest, { recursive: true, force: true });
-  rmSync(mcpAssetsDir, { recursive: true, force: true });
 
   cpSync(publicRegistry, cliRegistryDest, { recursive: true });
   cpSync(publicRegistry, mcpRegistryDest, { recursive: true });
-  mkdirSync(mcpAssetsDir, { recursive: true });
-  cpSync(agentsMd, join(mcpAssetsDir, 'AGENTS.md'));
 
   assertCleanPublicStage(cliRegistryDest);
   assertCleanPublicStage(mcpRegistryDest);
 
   const stagedCount = walkFiles(cliRegistryDest).length;
   console.log(
-    `Staged ${stagedCount} public registry files into projects/cli and projects/mcp (+ AGENTS.md in projects/mcp/assets).`,
+    `Staged ${stagedCount} public registry files into projects/cli and projects/mcp.`,
   );
 }
 

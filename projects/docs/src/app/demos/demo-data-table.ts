@@ -144,7 +144,7 @@ const DOTS = { neutral: 'bg-input', primary: 'bg-primary', success: 'bg-success'
                 <button
                   type="button"
                   class="cursor-pointer rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
-                  [class]="chosen(only.id) === choice.value ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted'"
+                  [class]="chosen(only.id) === choice.value ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-hover'"
                   [attr.aria-pressed]="chosen(only.id) === choice.value"
                   (click)="narrow(only.id, choice.value)"
                 >
@@ -174,7 +174,7 @@ const DOTS = { neutral: 'bg-input', primary: 'bg-primary', success: 'bg-success'
         <!-- Keeps the height of a full page, so nothing below moves while filtering. -->
         <div class="flex flex-col" [style.min-height.rem]="room()">
           @if (loading()) {
-            <div class="divide-y divide-border rounded-lg border border-border" aria-busy="true" aria-label="Loading the table">
+            <div class="divide-y divide-border rounded-lg border border-border" role="status" aria-busy="true" aria-label="Loading the table">
               @for (line of ghosts(); track line) {
                 <div class="flex items-center gap-6 px-3" [class]="tall() ? 'h-15' : 'h-10'">
                   <hlm-skeleton class="h-4 flex-1" />
@@ -238,7 +238,7 @@ const DOTS = { neutral: 'bg-input', primary: 'bg-primary', success: 'bg-success'
                 <tbody class="divide-y divide-border">
                   @for (row of visible(); track trackBy()(row)) {
                     @let key = trackBy()(row);
-                    <tr class="transition-colors duration-(--duration-fast) hover:bg-muted/40" [class.bg-muted]="marked().has(key)">
+                    <tr class="transition-colors duration-(--duration-fast) hover:bg-hover" [class.bg-muted]="marked().has(key)">
                       @if (picks()) {
                         <td class="px-3 py-2.5">
                           <hlm-checkbox [checked]="marked().has(key)" [aria-label]="'Select ' + text(row, columns()[0])" (checkedChange)="pick(key, $event)" />

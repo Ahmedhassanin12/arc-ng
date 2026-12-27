@@ -1,7 +1,8 @@
 // Runs against build output: `npm run build` first.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import semver from 'semver';
 import { detectNpmDependencies, extractApiMembers, findMissingDependencies } from '../../../dist/registry/index.js';
 import { contrast, readTokens, resolveToken } from '../../../scripts/design-tokens.mjs';
@@ -50,6 +51,17 @@ test('inputs with a function type are listed', () => {
   assert.equal(member.defaultValue, 'String');
 });
 
+test('the public list of inputs and outputs of each Pro block is complete', (t) => {
+  const pro = process.env['ARC_NG_PRO_DIR'] ? pathToFileURL(`${process.env['ARC_NG_PRO_DIR']}/`) : new URL('../arc-ng-pro/', root);
+  if (!existsSync(new URL('blocks/', pro))) return void t.skip('the arc-ng-pro folder is missing');
+  // Compares names only, so nothing else of a Pro block can appear in the output.
+  const key = (members) => members.map((m) => `${m.kind} ${m.name}${m.required ? ' (required)' : ''}`).sort();
+  for (const { name, api } of JSON.parse(read('projects/registry/src/public-pro-metadata.json')).blocks) {
+    const source = readFileSync(new URL(`blocks/${name}/${name}.ts`, pro), 'utf8');
+    assert.deepEqual(key(api), key(extractApiMembers(source.slice(source.indexOf(`selector: 'arc-${name}'`)))), name);
+  }
+});
+
 test('every npm dependency in the public registry has a range this repo itself satisfies', () => {
   const { npmVersions, blocks } = JSON.parse(read('registry/public/index.json'));
   const ui = readdirSync(new URL('registry/public/ui/', root)).map((file) => JSON.parse(read(`registry/public/ui/${file}`)));
@@ -89,6 +101,38 @@ test('every text, control edge and chart colour meets its contrast target in bot
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('people can see what is under the pointer and what is selected', () => {
+  const { light, dark } = readTokens(read('projects/ui/src/styles/tokens.css'));
+  const failures = [];
+  const expect = (what, ratio, min) => ratio < min && failures.push(`${what}: ${ratio.toFixed(2)}, needs ${min}`);
+  for (const [theme, tokens] of Object.entries({ light, dark })) {
+    const color = (name) => resolveToken(tokens, name);
+    for (const surface of SURFACES) {
+      const hovered = [color('hover'), color(surface)];
+      expect(`${theme} hover on ${surface}`, contrast(hovered, color(surface)), 1.12);
+      for (const text of ['foreground', 'muted-foreground', 'danger']) expect(`${theme} ${text} on hovered ${surface}`, contrast(color(text), hovered), 4.5);
+      if (surface !== 'muted') expect(`${theme} selected on ${surface}`, contrast(color('accent'), color(surface)), 1.25);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test('a label for loading sits on an element that screen readers announce', () => {
+  const silent = shipped('projects/blocks/src/lib').flatMap((file) =>
+    [...read(file).matchAll(/<div\b(?:"[^"]*"|[^">])*aria-busy(?:"[^"]*"|[^">])*>/g)].filter(([tag]) => /aria-label/.test(tag) && !/role[\]="]/.test(tag)).map(([tag]) => `${file}: ${tag}`),
+  );
+  assert.deepEqual(silent, []);
+});
+
+test('shipped files use the hover colour, and every button answers when it is pressed', () => {
+  const faint = [...shipped('projects/ui/src/lib'), ...shipped('projects/blocks/src/lib')].filter((file) => /hover:bg-muted/.test(read(file)));
+  assert.deepEqual(faint, []);
+  const variants = read('projects/ui/src/lib/helm/button/src/lib/hlm-button.ts').split('variant: {')[1].split('size: {')[0];
+  const names = [...variants.matchAll(/^ {8}(\w+):\s*'([^']+)'/gm)];
+  assert.equal(names.length, 6);
+  for (const [, name, classes] of names) assert.match(classes, /(?:^| )active:/, name);
 });
 
 test('the tokens file defines names only, so it cannot restyle an app', () => {

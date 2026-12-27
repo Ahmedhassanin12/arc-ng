@@ -38,11 +38,20 @@ interface PublicTemplateMeta {
   readonly wiring: string;
 }
 
+interface ComponentMeta {
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly category: string;
+}
+
 interface RegistryIndex {
   readonly generatedAt: string;
   /** Supported version range per npm package. */
   readonly npmVersions: Readonly<Record<string, string>>;
   readonly blocks: readonly RegistryIndexBlock[];
+  /** Missing in a registry folder made by version 0.2.2 or older. */
+  readonly components?: readonly ComponentMeta[];
   readonly templates: readonly PublicTemplateMeta[];
 }
 
@@ -67,6 +76,12 @@ interface UiRegistryEntry {
   readonly npmDependencies: readonly string[];
 }
 
+/** A block or a component, as agents see it in lists. */
+interface CatalogItem extends ComponentMeta {
+  readonly kind: 'block' | 'component';
+  readonly tier: 'free' | 'pro';
+}
+
 interface TokensRegistry {
   readonly spartanPresetImport: string;
   readonly tokensCss: string;
@@ -85,6 +100,7 @@ interface TemplateRegistryEntry {
   readonly source: string;
 }
 
+/** Other names people use for a component or a block. */
 const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   dashboard: ['stats-overview', 'area-chart-card', 'activity-feed', 'data-table'],
   onboarding: ['multi-step-form'],
@@ -94,7 +110,7 @@ const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   notification: ['activity-feed', 'top-bar'],
   plan: ['pricing-picker'],
   subscription: ['pricing-picker'],
-  kpi: ['stats', 'overview', 'metric', 'revenue', 'sparkline'],
+  kpi: ['stats-overview', 'stats', 'overview', 'metric', 'revenue', 'sparkline'],
   metric: ['stats', 'overview', 'kpi', 'analytics'],
   table: ['data-table', 'grid', 'rows', 'sort', 'filter', 'pagination', 'team'],
   grid: ['data-table', 'kanban', 'pricing'],
@@ -139,16 +155,74 @@ const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   quota: ['usage-meter'],
 };
 
+/** Other names people use for a component. */
+const COMPONENT_NAMES: Readonly<Record<string, readonly string[]>> = {
+  modal: ['dialog'],
+  confirm: ['dialog'],
+  confirmation: ['dialog'],
+  lightbox: ['dialog'],
+  toast: ['sonner'],
+  snackbar: ['sonner'],
+  message: ['sonner'],
+  notification: ['sonner'],
+  dropdown: ['dropdown-menu', 'select'],
+  menu: ['dropdown-menu'],
+  combobox: ['command', 'select'],
+  autocomplete: ['command'],
+  palette: ['command'],
+  cmdk: ['command'],
+  spotlight: ['command'],
+  picklist: ['select'],
+  toggle: ['switch'],
+  radio: ['segmented'],
+  tick: ['checkbox'],
+  textbox: ['input'],
+  textfield: ['input'],
+  text: ['input', 'textarea'],
+  multiline: ['textarea'],
+  range: ['slider', 'date-picker'],
+  date: ['date-picker', 'calendar'],
+  datepicker: ['date-picker'],
+  tag: ['badge'],
+  chip: ['badge'],
+  pill: ['badge'],
+  status: ['badge'],
+  spinner: ['skeleton'],
+  loader: ['skeleton'],
+  loading: ['skeleton'],
+  placeholder: ['skeleton'],
+  shimmer: ['skeleton'],
+  hint: ['tooltip'],
+  popup: ['popover', 'dialog'],
+  flyout: ['popover'],
+  divider: ['separator'],
+  line: ['separator'],
+  panel: ['card'],
+  tile: ['card'],
+  box: ['card'],
+  picture: ['avatar'],
+  photo: ['avatar'],
+  clipboard: ['copy-button'],
+  cta: ['button'],
+  counter: ['count-up'],
+  percentage: ['metric-delta'],
+  change: ['metric-delta'],
+  chart: ['sparkline'],
+  trend: ['sparkline'],
+};
+
 /** Words that say nothing about which block fits. */
 const FILLER_WORDS: ReadonlySet<string> = new Set(
-  'a an the i we my our me it its is are be in on of to for from with without and or by at as up that this some need want add show page screen app block component'.split(' '),
+  'a an the i we my our me it its is are be in on of to for from with without and or by at as up that this some need want add show page screen app block component when one small'.split(' '),
 );
 
 const DESIGN_TOKEN_TABLE = `# Arc-NG Design Tokens & Usage Rules
 
 | Use | Utilities |
 |---|---|
-| Surfaces | \`bg-background\`, \`bg-card\`, \`bg-popover\`, \`bg-muted\`; \`bg-accent\` is a neutral highlight |
+| Surfaces | \`bg-background\`, \`bg-card\`, \`bg-popover\`, \`bg-muted\` |
+| Under the pointer | \`hover:bg-hover\`, on any surface. It is see-through, so not for something that floats above text |
+| Selected or pressed | \`bg-accent\`, \`active:bg-accent\` |
 | Text | \`text-foreground\`, \`text-muted-foreground\`, \`text-card-foreground\`, \`text-popover-foreground\` |
 | Current item or next action | \`bg-primary\`, \`hover:bg-primary-hover\`, \`text-primary\` |
 | Status | \`text-success\`, \`bg-success-soft\`, \`text-warning\`, \`bg-warning-soft\`, \`text-danger\`, \`bg-danger-soft\` |
@@ -172,7 +246,7 @@ function resolveWorkspacePaths(): {
   root: string;
   publicRegistryDir: string;
   privateRegistryDir: string;
-  agentsPath: string;
+  guidePath: string;
 } {
   const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const defaultRoot = resolve(pkgRoot, '..', '..');
@@ -188,10 +262,7 @@ function resolveWorkspacePaths(): {
     ? resolve(process.env['ARC_NG_PRIVATE_REGISTRY'])
     : join(defaultRoot, 'registry', 'private');
 
-  const bundledAgents = join(pkgRoot, 'assets', 'AGENTS.md');
-  const agentsPath = existsSync(bundledAgents) ? bundledAgents : join(defaultRoot, 'AGENTS.md');
-
-  return { root: defaultRoot, publicRegistryDir, privateRegistryDir, agentsPath };
+  return { root: defaultRoot, publicRegistryDir, privateRegistryDir, guidePath: join(pkgRoot, 'guide.md') };
 }
 
 function readJsonFile<T>(filePath: string): T {
@@ -247,42 +318,96 @@ function mentions(text: string, term: string): boolean {
   return wordsOf(term).every((part) => words.some((word) => word === part || (part.length > 3 && word.startsWith(part))));
 }
 
-function rankBlocks(blocks: readonly RegistryIndexBlock[], query: string) {
-  const rawTokens = wordsOf(query).filter((word) => word.length > 1 && !FILLER_WORDS.has(word));
-  const expanded = new Set<string>(rawTokens);
-  for (const token of rawTokens) {
-    for (const syn of SEARCH_SYNONYMS[token] ?? []) {
-      expanded.add(syn);
-    }
-  }
-
-  return blocks
-    .map((block) => {
-      let score = 0;
-      const matched: string[] = [];
-      for (const term of expanded) {
-        if (mentions(block.name, term)) {
-          score += 5;
-          matched.push(term);
-        } else if (mentions(block.title, term)) {
-          score += 4;
-          matched.push(term);
-        } else if (mentions(block.category, term)) {
-          score += 3;
-          matched.push(term);
-        } else if (mentions(block.description, term)) {
-          score += 2;
-          matched.push(term);
-        }
-      }
-      return { block, score, matched: [...new Set(matched)] };
-    })
-    .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score || a.block.name.localeCompare(b.block.name));
+function catalogOf(index: RegistryIndex): CatalogItem[] {
+  return [
+    ...index.blocks.map(({ name, title, description, category, tier }) => ({ kind: 'block' as const, name, title, description, category, tier })),
+    ...(index.components ?? []).map(({ name, title, description, category }) => ({ kind: 'component' as const, name, title, description, category, tier: 'free' as const })),
+  ];
 }
 
+/** What a list says about an item, and whether it can be added today. */
+function summaryOf({ kind, name, title, tier, category, description }: CatalogItem) {
+  const later = tier === 'pro' && LICENSE_PRODUCT_IDS.length === 0;
+  return { kind, name, title, tier, category, description, ...(later ? { availability: 'Not available yet' } : {}) };
+}
+
+/** Points for the best place where an item mentions the term. */
+function pointsFor(item: CatalogItem, term: string): number {
+  if (mentions(item.name, term)) return 5;
+  if (mentions(item.title, term)) return 4;
+  if (mentions(item.category, term)) return item.kind === 'component' ? 1 : 3;
+  return mentions(item.description, term) ? 2 : 0;
+}
+
+function rankItems(items: readonly CatalogItem[], query: string) {
+  const asked = [...new Set(wordsOf(query).filter((word) => word.length > 1 && !FILLER_WORDS.has(word)))];
+  return items
+    .map((item) => {
+      const matched: string[] = [];
+      let score = 0;
+      const add = (term: string, points: number): void => {
+        if (!points) return;
+        score += points;
+        matched.push(term);
+      };
+      for (const word of asked) add(word, pointsFor(item, word));
+      // Other names for the same thing count for less than the words that were asked for.
+      const related = new Set(asked.flatMap((word) => SEARCH_SYNONYMS[word] ?? []).filter((term) => !asked.includes(term)));
+      if (item.kind === 'block') for (const term of related) add(term, pointsFor(item, term) / 2);
+      if (asked.some((word) => COMPONENT_NAMES[word]?.includes(item.name))) add(item.name, 4.5);
+      // The whole name was asked for, as in "date picker". Counts for less when more was asked, as in "kpi cards".
+      const whole = [item.name, item.title].map(wordsOf).filter((name) => name.every((word) => asked.includes(word)));
+      if (whole.length) score += (4 * Math.max(...whole.map((name) => name.length))) / asked.length;
+      // Of two that fit equally well, the one that can be added now comes first.
+      if (score > 0 && item.tier === 'free') score += 0.5;
+      return { item, score, matched: [...new Set(matched)] };
+    })
+    .filter((result) => result.score > 0)
+    .sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+}
+
+/** Names a person may have meant: what search finds, or a name that is spelled almost the same. */
+function closestNames(items: readonly CatalogItem[], name: string): string[] {
+  const distance = (a: string, b: string): number => {
+    let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const next = [i];
+      for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      row = next;
+    }
+    return row[b.length];
+  };
+  const slug = name.trim().toLowerCase().replace(/^(?:arc|hlm)-/, '').replace(/[\s_]+/g, '-');
+  const alike = items.filter((item) => distance(item.name, slug) <= 2).sort((a, b) => distance(a.name, slug) - distance(b.name, slug));
+  return [...new Set([...alike, ...rankItems(items, slug).map((result) => result.item)].map((item) => item.name))].slice(0, 3);
+}
+
+/** One entry per directive or component of a file: its selector and its inputs and outputs. */
+function componentParts(files: readonly RegistryFile[]) {
+  return files.flatMap(({ content }) =>
+    content.split(/^(?=@(?:Component|Directive)\()/m).slice(1).flatMap((part) => {
+      const selector = part.match(/selector:\s*'([^']+)'/)?.[1];
+      if (!selector) return [];
+      // Templates use the alias when there is one, as in `input('', { alias: 'class' })`.
+      const own = [...part.matchAll(/^  (?:public )?readonly (\w+)(?:: [^=;]+)? = (input|model|output)\b([\s\S]*?\));$/gm)].map(
+        ([, name, kind, rest]) => ({ name: rest.match(/\balias:\s*'([^']+)'/)?.[1] ?? name, kind }),
+      );
+      // Inputs and outputs of the Spartan directives below it, as "inner: name" or "name".
+      const host = part.match(/hostDirectives:\s*\[([\s\S]*?)^  \]/m)?.[1] ?? part.match(/hostDirectives:\s*\[(.*?)\],?$/m)?.[1] ?? '';
+      const passed = [...host.matchAll(/(input|output)s:\s*\[([^\]]*)\]/g)].flatMap(([, kind, list]) =>
+        [...list.matchAll(/'([^']+)'/g)].map(([, entry]) => ({ name: entry.split(':').at(-1)!.trim(), kind })),
+      );
+      const members = [...own, ...passed].filter(({ name }) => !name.startsWith('_'));
+      return [{ selector, inputs: members.filter((m) => m.kind !== 'output').map((m) => m.name), outputs: members.filter((m) => m.kind === 'output').map((m) => m.name) }];
+    }),
+  );
+}
+
+const INSTALL_NOTE =
+  'Run "npx arc-ng init" once before the first block or component. The command copies these files to src/app/blocks and src/app/ui, points their @arc-ng/ui imports there, and installs the npm packages. @arc-ng/ui is not on npm, so do not install it or copy the files by hand.';
+
 export function createMcpServer(): McpServer {
-  const { publicRegistryDir, privateRegistryDir, agentsPath } = resolveWorkspacePaths();
+  const { publicRegistryDir, privateRegistryDir, guidePath } = resolveWorkspacePaths();
   const registryDir = publicRegistryDir;
   const server = new McpServer({
     name: MCP_SERVER_NAME,
@@ -294,8 +419,8 @@ export function createMcpServer(): McpServer {
     'conventions',
     'arc-ng://conventions',
     {
-      title: 'Arc-NG Coding Conventions',
-      description: 'Rules and coding standards from AGENTS.md.',
+      title: 'Arc-NG guide for agents',
+      description: 'How to add Arc-NG to an app and write screens that match it.',
       mimeType: 'text/markdown',
     },
     async (uri) => ({
@@ -303,7 +428,7 @@ export function createMcpServer(): McpServer {
         {
           uri: uri.href,
           mimeType: 'text/markdown',
-          text: existsSync(agentsPath) ? readFileSync(agentsPath, 'utf8') : 'AGENTS.md not found.',
+          text: readFileSync(guidePath, 'utf8'),
         },
       ],
     }),
@@ -336,16 +461,18 @@ export function createMcpServer(): McpServer {
   server.registerTool(
     'list_blocks',
     {
-      title: 'List Arc-NG Blocks',
-      description: 'List available Arc-NG app blocks, optionally filtered by category or tier.',
+      title: 'List Arc-NG blocks and components',
+      description: 'List every Arc-NG block (a finished part of a screen) and component (a button, dialog, select and so on). Filter by kind, category or tier.',
       inputSchema: {
-        category: z.string().optional().describe('Optional category filter (e.g. ai, analytics, data, forms, navigation).'),
+        kind: z.enum(['block', 'component']).optional().describe('Optional: only blocks or only components.'),
+        category: z.string().optional().describe('Optional category. Blocks: ai, analytics, data, forms, navigation and more. Components: actions, forms, overlays, navigation, data display.'),
         tier: z.enum(['free', 'pro']).optional().describe('Optional tier filter: free or pro.'),
       },
     },
-    async ({ category, tier }) => {
+    async ({ kind, category, tier }) => {
       const index = readJsonFile<RegistryIndex>(join(registryDir, 'index.json'));
-      const filtered = index.blocks.filter((b) => {
+      const filtered = catalogOf(index).filter((b) => {
+        if (kind && b.kind !== kind) return false;
         if (category && b.category.toLowerCase() !== category.toLowerCase()) return false;
         if (tier && b.tier !== tier) return false;
         return true;
@@ -355,13 +482,7 @@ export function createMcpServer(): McpServer {
           {
             type: 'text',
             text: JSON.stringify(
-              filtered.map((b) => ({
-                name: b.name,
-                title: b.title,
-                tier: b.tier,
-                category: b.category,
-                description: b.description,
-              })),
+              filtered.map(summaryOf),
               null,
               2,
             ),
@@ -375,29 +496,21 @@ export function createMcpServer(): McpServer {
   server.registerTool(
     'search_blocks',
     {
-      title: 'Search Arc-NG Blocks',
-      description: 'Find the best matching Arc-NG blocks for a natural-language UI requirement.',
+      title: 'Search Arc-NG blocks and components',
+      description: 'Find the Arc-NG blocks and components that fit a need described in plain words, best first.',
       inputSchema: {
-        query: z.string().min(1).describe('Description of the UI need (e.g. "customer table with filters and bulk actions").'),
+        query: z.string().min(1).describe('Description of the UI need (e.g. "sign in form", "modal", "date range").'),
       },
     },
     async ({ query }) => {
       const index = readJsonFile<RegistryIndex>(join(registryDir, 'index.json'));
-      const matches = rankBlocks(index.blocks, query).slice(0, 6);
+      const matches = rankItems(catalogOf(index), query).slice(0, 6);
       return {
         content: [
           {
             type: 'text',
             text: JSON.stringify(
-              matches.map((m) => ({
-                name: m.block.name,
-                title: m.block.title,
-                tier: m.block.tier,
-                category: m.block.category,
-                description: m.block.description,
-                score: m.score,
-                matchedTerms: m.matched,
-              })),
+              matches.map((m) => ({ ...summaryOf(m.item), score: m.score, matchedTerms: m.matched })),
               null,
               2,
             ),
@@ -411,19 +524,46 @@ export function createMcpServer(): McpServer {
   server.registerTool(
     'get_block',
     {
-      title: 'Get Arc-NG Block Source',
-      description: 'Retrieve full source code, API documentation, usage example, and dependencies for a block, and the command that adds it to an app. Pro blocks require ARC_NG_LICENSE_KEY.',
+      title: 'Get an Arc-NG block or component',
+      description: 'Read the source, inputs and outputs, and dependencies of one block or component, and the command that adds it to an app. Pro blocks require ARC_NG_LICENSE_KEY.',
       inputSchema: {
-        name: z.string().min(1).describe('Block slug (e.g. stats-overview, data-table).'),
+        name: z.string().min(1).describe('Name of a block or component (e.g. stats-overview, dialog).'),
       },
     },
     async ({ name }) => {
       const index = readJsonFile<RegistryIndex>(join(publicRegistryDir, 'index.json'));
+      const component = index.components?.find((item) => item.name === name);
+      if (component) {
+        const entry = readJsonFile<UiRegistryEntry>(join(publicRegistryDir, 'ui', `${component.name}.json`));
+        const everything = resolveUiDependencies(publicRegistryDir, [component.name]);
+        const sources = entry.files.map((file) => file.content).join('\n');
+        const details = {
+          ...summaryOf({ ...component, kind: 'component', tier: 'free' }),
+          install: { command: `npx arc-ng add ${component.name}`, note: INSTALL_NOTE },
+          /** What to list in the `imports` of an Angular component. */
+          imports: [...sources.matchAll(/^export (?:const (\w+Imports)\b|class (Arc\w+))/gm)].map((match) => match[1] ?? match[2]),
+          importFrom: 'src/app/ui',
+          docs: `https://arc-ng.pages.dev/components/${component.name}.md`,
+          docsNote: 'The page has working examples, the meaning of each input, and keyboard keys. Read it before using the component.',
+          parts: componentParts(entry.files),
+          dependencies: { npm: entry.npmDependencies, ui: entry.uiDependencies },
+          npmPackages: Object.fromEntries(everything.flatMap((item) => item.npmDependencies).map((pkg) => [pkg, index.npmVersions[pkg] ?? '*'])),
+          files: entry.files,
+        };
+        return { content: [{ type: 'text', text: JSON.stringify(details, null, 2) }] };
+      }
+
       const meta = index.blocks.find((b) => b.name === name);
       if (!meta) {
+        const close = closestNames(catalogOf(index), name);
         return {
           isError: true,
-          content: [{ type: 'text', text: `Block "${name}" was not found. Call list_blocks to see available blocks.` }],
+          content: [
+            {
+              type: 'text',
+              text: `There is no block or component named "${name}". ${close.length ? `Closest: ${close.join(', ')}.` : 'Call list_blocks to see them all.'}`,
+            },
+          ],
         };
       }
 
@@ -479,7 +619,7 @@ export function createMcpServer(): McpServer {
                 category: block.category,
                 install: {
                   command: `npx arc-ng add ${block.name}`,
-                  note: 'Run "npx arc-ng init" once before the first block. The command copies these files to src/app/blocks and src/app/ui, points their @arc-ng/ui imports there, and installs the npm packages. @arc-ng/ui is not on npm, so do not install it or copy the files by hand.',
+                  note: INSTALL_NOTE,
                 },
                 example: block.example,
                 api: block.api,
@@ -529,13 +669,13 @@ export function createMcpServer(): McpServer {
     'get_conventions',
     {
       title: 'Get Arc-NG Conventions',
-      description: 'Return the contents of AGENTS.md defining stack, design-token, and accessibility rules.',
+      description: 'Read this before writing screens with Arc-NG: how to add blocks and components, and the rules for Angular, design, accessibility and words.',
     },
     async () => ({
       content: [
         {
           type: 'text',
-          text: existsSync(agentsPath) ? readFileSync(agentsPath, 'utf8') : 'AGENTS.md not found.',
+          text: readFileSync(guidePath, 'utf8'),
         },
       ],
     }),

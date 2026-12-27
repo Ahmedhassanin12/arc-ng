@@ -1,6 +1,6 @@
 # Arc-NG MCP Server (`arc-ng-mcp`)
 
-Model Context Protocol server for Arc-NG. Lets AI coding agents discover, inspect, and install Arc-NG app blocks following our design tokens and Angular 22 conventions.
+Model Context Protocol server for Arc-NG. Lets AI coding agents discover, inspect, and install Arc-NG components and app blocks following our design tokens and Angular 22 conventions.
 
 Set it up with the [guide for AI agents](https://arc-ng.pages.dev/docs/ai/).
 
@@ -8,16 +8,16 @@ Set it up with the [guide for AI agents](https://arc-ng.pages.dev/docs/ai/).
 
 | Tool | Description |
 |---|---|
-| `list_blocks({ category?, tier? })` | List all blocks with tier (`free` / `pro`), category, and one-line descriptions. |
-| `search_blocks({ query })` | Rank best-matching blocks for a natural-language UI description. |
-| `get_block({ name })` | Full block source, `@example`, inputs/models/outputs API, and transitive UI files. |
+| `list_blocks({ kind?, category?, tier? })` | List all blocks and components with tier (`free` / `pro`), category, and one-line descriptions. |
+| `search_blocks({ query })` | Rank the blocks and components that fit a description. Knows other names, such as "modal" for `dialog`. |
+| `get_block({ name })` | Source, inputs and outputs, dependencies and install command of a block or component. |
 | `get_design_tokens()` | Token utility reference table, rules, and CSS custom properties. |
-| `get_conventions()` | Contents of `AGENTS.md`. |
+| `get_conventions()` | How to add Arc-NG and write screens that match it: [guide.md](./guide.md). |
 | `get_template({ name })` | Blocks and wiring for `saas-admin`, `analytics`, or `crm`. |
 
 ## Resources
 
-- `arc-ng://conventions` — `AGENTS.md` (markdown)
+- `arc-ng://conventions` — `guide.md` (markdown)
 - `arc-ng://tokens` — `tokens.css` (CSS)
 
 ## Setup

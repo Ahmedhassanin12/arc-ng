@@ -143,7 +143,7 @@ export interface ActivityItem {
                 <button
                   type="button"
                   (click)="itemSelect.emit(item)"
-                  class="cursor-pointer mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-start outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-start sm:justify-between"
+                  class="cursor-pointer mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-start outline-none transition-colors duration-(--duration-fast) hover:bg-hover active:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-start sm:justify-between"
                 >
                   <span class="min-w-0">
                     <span class="block text-sm text-foreground">

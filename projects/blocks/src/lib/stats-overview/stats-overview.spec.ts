@@ -133,6 +133,32 @@ describe('ArcStatsOverview', () => {
     expect(latest[1].getAttribute('stroke')).toBe('var(--primary)');
   });
 
+  it('shows cents, other currencies and the locale of the app', () => {
+    const fixture = TestBed.createComponent(ArcStatsOverview);
+    const figures = () =>
+      [...fixture.nativeElement.querySelectorAll('arc-count-up .sr-only')].map((n) => (n as HTMLElement).textContent!.replace(/\s/g, ' '));
+    fixture.componentRef.setInput('stats', [
+      { id: 'order', label: 'Average order', value: 49.99, format: 'currency', fractionDigits: 2, delta: 0.0125 },
+      { id: 'refund', label: 'Average refund', value: 1249.5, format: 'currency', currency: 'EUR', fractionDigits: 2 },
+      { id: 'rating', label: 'Rating', value: 4.6, fractionDigits: 1 },
+    ]);
+    fixture.detectChanges();
+    expect(figures()).toEqual(['$49.99', '€1,249.50', '4.6']);
+
+    fixture.componentRef.setInput('locale', 'de-DE');
+    fixture.detectChanges();
+    expect(figures()).toEqual(['49,99 $', '1.249,50 €', '4,6']);
+    expect(fixture.nativeElement.querySelector('arc-metric-delta').textContent).toMatch(/1,3\s%/);
+  });
+
+  it('shows only the figure when there is no change or trend', () => {
+    const fixture = TestBed.createComponent(ArcStatsOverview);
+    fixture.componentRef.setInput('stats', [{ id: 'seats', label: 'Seats', value: 12 }]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('arc-count-up .sr-only').textContent).toBe('12');
+    expect(fixture.nativeElement.querySelector('arc-metric-delta, arc-sparkline')).toBeNull();
+  });
+
   it('renders loading skeleton cards when loading is true', () => {
     const fixture = TestBed.createComponent(ArcStatsOverview);
     fixture.componentRef.setInput('stats', SAMPLE_STATS);

@@ -115,7 +115,7 @@ const DEMO_BILLING: SettingsBillingInfo = {
       </div>
       <div hlmCardContent>
         @if (loading()) {
-          <div class="grid gap-4" aria-busy="true" aria-label="Loading settings">
+          <div class="grid gap-4" role="status" aria-busy="true" aria-label="Loading settings">
             <hlm-skeleton class="h-9 w-full" />
             <hlm-skeleton class="h-14 w-full" />
             <hlm-skeleton class="h-14 w-full" />

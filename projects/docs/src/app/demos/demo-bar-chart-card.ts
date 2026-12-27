@@ -50,7 +50,7 @@ const DEMO_MONTHS: readonly BarChartDatum[] = [
       </div>
       <div hlmCardContent class="flex flex-1 flex-col">
         @if (loading()) {
-          <div aria-busy="true" aria-label="Loading the chart"><hlm-skeleton class="w-full" [style.height.px]="height() + 72" /></div>
+          <div role="status" aria-busy="true" aria-label="Loading the chart"><hlm-skeleton class="w-full" [style.height.px]="height() + 72" /></div>
         } @else if (!data().length) {
           <div class="grid place-content-center rounded-md border border-dashed border-border px-4 text-center text-sm" [style.height.px]="height() + 72">
             <p class="font-medium">{{ emptyTitle() }}</p>
@@ -69,7 +69,7 @@ const DEMO_MONTHS: readonly BarChartDatum[] = [
               @for (bar of bars(); track bar.id) {
                 <button
                   type="button"
-                  class="flex h-full min-w-0 flex-1 cursor-pointer items-end justify-center gap-0.5 rounded-t-md outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+                  class="flex h-full min-w-0 flex-1 cursor-pointer items-end justify-center gap-0.5 rounded-t-md outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
                   [attr.aria-label]="bar.summary"
                   (mouseenter)="picked.set(bar.id)"
                   (focus)="picked.set(bar.id)"

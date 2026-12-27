@@ -3,7 +3,7 @@
   "version": "0.2.2",
   "license": "MIT",
   "type": "module",
-  "description": "MCP server that lets AI coding agents find and add Arc-NG blocks to an Angular 22 app.",
+  "description": "MCP server that lets AI coding agents find and add Arc-NG components and blocks to an Angular 22 app.",
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -38,7 +38,7 @@
   "files": [
     "dist",
     "registry-public",
-    "assets",
+    "guide.md",
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
@@ -47,7 +47,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "prepack": "npm run build && node ../../scripts/stage-tool-assets.mjs"
+    "prepack": "npm run build && node ../../scripts/stage-tool-assets.mjs && node ../../scripts/check-pro-leaks.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

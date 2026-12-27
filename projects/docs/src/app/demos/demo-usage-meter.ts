@@ -46,7 +46,7 @@ export interface UsageDetail {
           <p class="mt-1 text-muted-foreground">{{ description() }}</p>
         }
         @if (loading()) {
-          <div class="mt-3 grid gap-4" aria-busy="true" aria-label="Loading usage">
+          <div class="mt-3 grid gap-4" role="status" aria-busy="true" aria-label="Loading usage">
             <hlm-skeleton class="h-9 w-40" />
             <hlm-skeleton class="h-2.5 w-full rounded-full" />
             <hlm-skeleton class="h-14 w-full" />

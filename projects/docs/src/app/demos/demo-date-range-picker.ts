@@ -47,7 +47,7 @@ const short = (date: Date) => date.toLocaleDateString('en-US', { month: 'short',
       </div>
       <div hlmCardContent class="flex flex-col gap-4">
         @if (loading()) {
-          <div class="grid gap-4" aria-busy="true" aria-label="Loading the calendar">
+          <div class="grid gap-4" role="status" aria-busy="true" aria-label="Loading the calendar">
             <div class="flex gap-1.5">
               <hlm-skeleton class="h-7 w-24" />
               <hlm-skeleton class="h-7 w-24" />
@@ -190,7 +190,7 @@ export class DemoDateRangePicker {
     const { start, end } = this.range();
     if (this.isEdge(day)) return 'rounded-md bg-primary text-primary-foreground';
     if (start && end && day > start && day < end) return 'bg-accent';
-    return 'rounded-md enabled:hover:bg-muted';
+    return 'rounded-md enabled:hover:bg-hover enabled:active:bg-accent';
   }
 
   protected confirm(): void {

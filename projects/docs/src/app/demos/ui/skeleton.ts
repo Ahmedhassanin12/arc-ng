@@ -8,6 +8,7 @@ import { HlmSkeletonImports } from '@arc-ng/ui';
   template: `
     <div
       class="flex w-full max-w-xs items-center gap-3"
+      role="status"
       aria-busy="true"
       aria-label="Loading member"
     >

@@ -81,7 +81,7 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
       </div>
       <div hlmCardContent>
         @if (loading()) {
-          <div class="grid gap-5" aria-busy="true" aria-label="Loading the form">
+          <div class="grid gap-5" role="status" aria-busy="true" aria-label="Loading the form">
             <hlm-skeleton class="h-8 w-full" />
             <hlm-skeleton class="h-14 w-full" />
             <hlm-skeleton class="h-14 w-full" />

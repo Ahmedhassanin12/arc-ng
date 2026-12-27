@@ -84,7 +84,7 @@ export const DEMO_RANGES = [
       </div>
 
       @if (loading()) {
-        <div hlmCardContent aria-busy="true" aria-label="Loading the chart"><hlm-skeleton class="h-72 w-full" /></div>
+        <div hlmCardContent role="status" aria-busy="true" aria-label="Loading the chart"><hlm-skeleton class="h-72 w-full" /></div>
       } @else if (!slots().length) {
         <div hlmCardContent>
           <div class="grid h-72 place-content-center rounded-md border border-dashed border-border px-4 text-center text-sm">
@@ -131,7 +131,7 @@ export const DEMO_RANGES = [
             @for (slot of slots(); track $index) {
               <button
                 type="button"
-                class="flex-1 rounded-md outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+                class="flex-1 rounded-md outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
                 [attr.aria-label]="slot.summary"
                 (mouseenter)="active.set($index)"
                 (focus)="active.set($index)"

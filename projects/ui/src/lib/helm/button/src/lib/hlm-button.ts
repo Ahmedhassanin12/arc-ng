@@ -10,16 +10,17 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+        default: 'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-[color-mix(in_oklch,var(--primary-hover),var(--primary-foreground)_12%)]',
+        // Solid under the pointer too: this button may float above text.
         outline:
-          'border-outline bg-card hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground',
+          'border-outline bg-card hover:bg-[color-mix(in_srgb,var(--card),var(--foreground)_8%)] hover:text-foreground active:bg-accent aria-expanded:bg-accent aria-expanded:text-foreground',
         secondary:
-          'bg-secondary text-secondary-foreground aria-expanded:bg-secondary aria-expanded:text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]',
+          'bg-secondary text-secondary-foreground aria-expanded:bg-secondary aria-expanded:text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] active:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_12%)]',
         ghost:
-          'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground',
+          'hover:bg-hover hover:text-foreground active:bg-accent aria-expanded:bg-accent aria-expanded:text-foreground',
         destructive:
-          'border-outline bg-card text-destructive hover:bg-danger-soft',
-        link: 'text-primary underline decoration-input underline-offset-4 hover:decoration-current',
+          'border-outline bg-card text-destructive hover:bg-danger-soft active:border-danger active:bg-danger-soft',
+        link: 'text-primary underline decoration-input underline-offset-4 hover:decoration-current active:text-muted-foreground',
       },
       size: {
         default:

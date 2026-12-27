@@ -219,7 +219,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
                       [class]="
                         active || holdsActive
                           ? 'bg-accent text-accent-foreground'
-                          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                          : 'text-muted-foreground hover:bg-hover active:bg-accent hover:text-foreground'
                       "
                     >
                       <ng-icon
@@ -261,7 +261,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
                               [class]="
                                 childActive
                                   ? 'bg-accent text-accent-foreground'
-                                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                                  : 'text-muted-foreground hover:bg-hover active:bg-accent hover:text-foreground'
                               "
                             >
                               <span class="min-w-0 flex-1 truncate text-start">{{
