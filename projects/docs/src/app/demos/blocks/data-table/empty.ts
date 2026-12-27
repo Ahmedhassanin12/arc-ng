@@ -27,6 +27,6 @@ export class DataTableEmptyExample {
     { id: 'customer', label: 'Customer', accessor: (row) => row.customer, sortable: true },
     { id: 'status', label: 'Status', accessor: (row) => row.status, kind: 'badge', badgeTone: (row) => TONES[row.status] },
     { id: 'due', label: 'Due', accessor: (row) => row.due, kind: 'date', sortable: true },
-    { id: 'amount', label: 'Amount', accessor: (row) => row.amount, kind: 'currency', sortable: true },
+    { id: 'amount', label: 'Amount', accessor: (row) => row.amount, kind: 'currency', fractionDigits: 0, sortable: true },
   ];
 }

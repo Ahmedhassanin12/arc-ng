@@ -109,8 +109,9 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
       expect(el.textContent).toContain('Dec 8 – Dec 21 (14 days)');
 
       // Custom day range click (Dec 3 -> Dec 9)
-      const day3 = el.querySelector('button[aria-label="December 3, 2026"]') as HTMLButtonElement;
-      const day9 = el.querySelector('button[aria-label="December 9, 2026"]') as HTMLButtonElement;
+      const [day3, day9] = ['3', '9'].map(
+        (day) => Array.from(el.querySelectorAll<HTMLButtonElement>('[role=gridcell]:not([data-outside])')).find((cell) => cell.textContent?.trim() === day)!,
+      );
       day3.click();
       day9.click();
       fixture.detectChanges();

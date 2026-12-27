@@ -22,6 +22,7 @@ import { lucideBell, lucideChevronRight, lucideMenu, lucideSearch } from '@ng-ic
 export interface TopBarBreadcrumb {
   readonly id: string;
   readonly label: string;
+  readonly href?: string;
 }
 export interface TopBarCommand {
   readonly id: string;
@@ -130,7 +131,11 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
               "
               [attr.aria-current]="last ? 'page' : null"
             >
-              <span>{{ crumb.label }}</span>
+              @if (crumb.href && !last) {
+                <a class="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring" [href]="crumb.href">{{ crumb.label }}</a>
+              } @else {
+                <span>{{ crumb.label }}</span>
+              }
               @if (!last) {
                 <ng-icon name="lucideChevronRight" class="icon-3.5 rtl:rotate-180" aria-hidden="true" />
               }

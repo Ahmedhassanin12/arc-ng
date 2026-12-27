@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T19:24:21.741Z",
+  "generatedAt": "2026-12-27T22:37:42.771Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -162,17 +162,17 @@
     {
       "name": "date-range-picker",
       "title": "Date-Range Picker Card",
-      "description": "Interactive month calendar with quick-select presets, live hover range preview, min/max bounds, day counter, clear/apply footer, and loading skeleton.",
+      "description": "Month calendar with full keyboard support, quick-select presets that stay inside min/max bounds, localized weeks, day counter, clear/apply footer, and loading skeleton.",
       "tier": "pro",
       "category": "forms",
       "preview": "previews/date-range-picker.png",
       "dependencies": {
         "npm": [
-          "@ng-icons/core",
-          "@ng-icons/lucide"
+          "@spartan-ng/brain"
         ],
         "ui": [
           "button",
+          "calendar",
           "skeleton",
           "utils"
         ]
@@ -471,9 +471,9 @@
         ],
         "ui": [
           "button",
+          "command",
           "dialog",
           "dropdown-menu",
-          "input",
           "popover",
           "skeleton",
           "utils"

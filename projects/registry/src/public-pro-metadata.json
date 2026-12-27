@@ -525,6 +525,14 @@
           "description": "Enables row selection checkboxes (automatically enabled when `bulkActions` is non-empty)."
         },
         {
+          "name": "clickableRows",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Rows open something: `rowClick` emits, and the first cell is a button for the keyboard."
+        },
+        {
           "name": "searchPlaceholder",
           "kind": "input",
           "required": false,
@@ -625,7 +633,7 @@
           "kind": "output",
           "required": false,
           "type": "DataTableBulkActionEvent<T>",
-          "description": "Emitted when a bulk action button is clicked for the selected rows."
+          "description": "Emitted when a bulk action button is clicked, with the selected rows that fit the search and filters."
         },
         {
           "name": "rowAction",
@@ -639,24 +647,24 @@
           "kind": "output",
           "required": false,
           "type": "T",
-          "description": "Emitted when a table row is clicked."
+          "description": "Emitted when a row is clicked or opened with the keyboard. Needs `clickableRows`."
         }
       ]
     },
     {
       "name": "date-range-picker",
       "title": "Date-Range Picker Card",
-      "description": "Interactive month calendar with quick-select presets, live hover range preview, min/max bounds, day counter, clear/apply footer, and loading skeleton.",
+      "description": "Month calendar with full keyboard support, quick-select presets that stay inside min/max bounds, localized weeks, day counter, clear/apply footer, and loading skeleton.",
       "tier": "pro",
       "category": "forms",
       "preview": "previews/date-range-picker.png",
       "dependencies": {
         "npm": [
-          "@ng-icons/core",
-          "@ng-icons/lucide"
+          "@spartan-ng/brain"
         ],
         "ui": [
           "button",
+          "calendar",
           "skeleton",
           "utils"
         ]
@@ -706,7 +714,14 @@
           "required": false,
           "type": "string",
           "defaultValue": "'en-US'",
-          "description": "Locale used for month headings and formatted dates."
+          "description": "Locale of the month, the weekdays and the formatted dates."
+        },
+        {
+          "name": "weekStartsOn",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "description": "First day of the week, from `0` for Sunday to `6` for Saturday. Without it, the usual one of `locale`."
         },
         {
           "name": "loading",
@@ -722,7 +737,7 @@
           "required": false,
           "type": "DateRangeValue",
           "defaultValue": "{ start: null, end: null }",
-          "description": "Currently selected start/end range (two-way bindable)."
+          "description": "Chosen range (two-way bindable). It changes once both days are chosen, or when cleared."
         },
         {
           "name": "rangeApply",
@@ -782,7 +797,7 @@
           "required": false,
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Allows picking multiple files at once when `true`."
+          "description": "Allows more than one file. When `false`, a new file replaces the one before."
         },
         {
           "name": "maxSizeMb",
@@ -798,7 +813,7 @@
           "required": false,
           "type": "number",
           "defaultValue": "5",
-          "description": "Maximum total number of files allowed in the list."
+          "description": "Maximum total number of files allowed in the list, when `multiple` is `true`."
         },
         {
           "name": "loading",
@@ -836,7 +851,7 @@
           "kind": "output",
           "required": false,
           "type": "UploadFileItem",
-          "description": "Emitted when a file is removed from the list."
+          "description": "Emitted when a file is removed from the list, also when a new one replaces it."
         },
         {
           "name": "fileRetry",
@@ -1245,7 +1260,7 @@
           "kind": "input",
           "required": true,
           "type": "SettingsProfile",
-          "description": "Current profile settings bound to the Profile tab form."
+          "description": "Current profile. A new value updates the form, except the fields with unsaved changes."
         },
         {
           "name": "team",
@@ -1505,7 +1520,7 @@
           "kind": "input",
           "required": false,
           "type": "number",
-          "description": "Optional seat cap shown beside the member count."
+          "description": "Optional seat cap shown beside the member count. Nobody can be invited when it is reached."
         },
         {
           "name": "loading",
@@ -1558,7 +1573,7 @@
           "kind": "output",
           "required": false,
           "type": "{ readonly member: TeamMember; readonly role: TeamRole; }",
-          "description": "Emitted when a member's inline role dropdown changes."
+          "description": "Emitted when another role is chosen. The new role shows once it is in `members`."
         },
         {
           "name": "resendInvite",
@@ -1592,9 +1607,9 @@
         ],
         "ui": [
           "button",
+          "command",
           "dialog",
           "dropdown-menu",
-          "input",
           "popover",
           "skeleton",
           "utils"
@@ -1701,7 +1716,7 @@
           "kind": "output",
           "required": false,
           "type": "TopBarBreadcrumb",
-          "description": "Emitted when a parent breadcrumb link is clicked."
+          "description": "Emitted when a parent breadcrumb is clicked. One with an `href` also opens its page."
         },
         {
           "name": "commandSelect",

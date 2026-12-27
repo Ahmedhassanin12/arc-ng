@@ -10,11 +10,11 @@ interface Invoice {
 }
 
 const INVOICES: readonly Invoice[] = [
-  { id: 'INV-2044', customer: 'Northstar Labs', status: 'Paid', amount: 4800, due: new Date('2026-12-20') },
-  { id: 'INV-2043', customer: 'Helios Freight', status: 'Open', amount: 1290, due: new Date('2027-01-04') },
-  { id: 'INV-2042', customer: 'Cobalt Analytics', status: 'Paid', amount: 6200, due: new Date('2026-12-18') },
-  { id: 'INV-2041', customer: 'Paperplane Studio', status: 'Overdue', amount: 290, due: new Date('2026-12-11') },
-  { id: 'INV-2040', customer: 'Juniper Health', status: 'Open', amount: 7500, due: new Date('2027-01-08') },
+  { id: 'INV-2044', customer: 'Northstar Labs', status: 'Paid', amount: 4800, due: new Date(2026, 11, 20) },
+  { id: 'INV-2043', customer: 'Helios Freight', status: 'Open', amount: 1290, due: new Date(2027, 0, 4) },
+  { id: 'INV-2042', customer: 'Cobalt Analytics', status: 'Paid', amount: 6200, due: new Date(2026, 11, 18) },
+  { id: 'INV-2041', customer: 'Paperplane Studio', status: 'Overdue', amount: 290, due: new Date(2026, 11, 11) },
+  { id: 'INV-2040', customer: 'Juniper Health', status: 'Open', amount: 7500, due: new Date(2027, 0, 8) },
 ];
 const TONES = { Paid: 'success', Open: 'neutral', Overdue: 'danger' } as const;
 
@@ -35,7 +35,7 @@ export class DataTableBulkActionsExample {
     { id: 'customer', label: 'Customer', accessor: (row) => row.customer, sortable: true },
     { id: 'status', label: 'Status', accessor: (row) => row.status, kind: 'badge', badgeTone: (row) => TONES[row.status] },
     { id: 'due', label: 'Due', accessor: (row) => row.due, kind: 'date', sortable: true },
-    { id: 'amount', label: 'Amount', accessor: (row) => row.amount, kind: 'currency', sortable: true },
+    { id: 'amount', label: 'Amount', accessor: (row) => row.amount, kind: 'currency', fractionDigits: 0, sortable: true },
   ];
   protected readonly actions: readonly DataTableBulkAction[] = [
     { id: 'paid', label: 'Mark as paid' },

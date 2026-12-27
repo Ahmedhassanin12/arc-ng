@@ -823,7 +823,19 @@
     "keyboard": [
       [
         "Tab",
-        "Moves through the presets, months and days"
+        "Moves through the presets, the month buttons and the calendar"
+      ],
+      [
+        "Arrow keys",
+        "Moves by a day or a week in the calendar"
+      ],
+      [
+        "Home / End",
+        "Moves to the first or last day of the month"
+      ],
+      [
+        "Page up / Page down",
+        "Moves to the previous or next month"
       ],
       [
         "Enter or Space",
@@ -831,7 +843,7 @@
       ]
     ],
     "accessibility": [
-      "Every day is a button with its full date as its name.",
+      "The calendar is one stop for the Tab key, and its grid is named after the month.",
       "The chosen range is shown as text and announced."
     ],
     "related": [

@@ -21,6 +21,7 @@ export interface DataTableColumn<T> {
   readonly accessor: (row: T) => string | number | Date | null | undefined;
   readonly kind?: 'text' | 'number' | 'currency' | 'percent' | 'date' | 'badge';
   readonly currency?: string;
+  readonly fractionDigits?: number;
   readonly badgeTone?: (row: T) => 'neutral' | 'success' | 'warning' | 'danger' | 'primary';
   readonly subtext?: (row: T) => string | null | undefined;
   readonly sortable?: boolean;
@@ -77,7 +78,7 @@ const DEMO_COLUMNS: readonly DataTableColumn<DemoCustomer>[] = [
   { id: 'company', label: 'Customer', accessor: (row) => row.company, subtext: (row) => row.email, sortable: true },
   { id: 'status', label: 'Status', accessor: (row) => row.status, kind: 'badge', badgeTone: (row) => DEMO_TONES[row.status] },
   { id: 'plan', label: 'Plan', accessor: (row) => row.plan },
-  { id: 'mrr', label: 'MRR', accessor: (row) => row.mrr, kind: 'currency', sortable: true },
+  { id: 'mrr', label: 'MRR', accessor: (row) => row.mrr, kind: 'currency', fractionDigits: 0, sortable: true },
   { id: 'seats', label: 'Seats', accessor: (row) => row.seats, kind: 'number' },
 ];
 const DEMO_FILTERS: readonly DataTableFilter<DemoCustomer>[] = [
@@ -408,13 +409,12 @@ export class DemoDataTable<T = unknown> {
   protected text(row: T, column: DataTableColumn<T>): string {
     const value = column.accessor(row);
     if (value === null || value === undefined || value === '') return 'None';
-    if (value instanceof Date) return value.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    if (value instanceof Date) return value.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
     if (typeof value === 'string') return value;
-    if (column.kind === 'percent') return value.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 1 });
-    if (column.kind === 'currency') {
-      return value.toLocaleString('en-US', { style: 'currency', currency: column.currency ?? 'USD', maximumFractionDigits: 0 });
-    }
-    return value.toLocaleString('en-US');
+    const digits = { minimumFractionDigits: column.fractionDigits, maximumFractionDigits: column.fractionDigits };
+    if (column.kind === 'percent') return value.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: column.fractionDigits ?? 1 });
+    if (column.kind === 'currency') return value.toLocaleString('en-US', { style: 'currency', currency: column.currency ?? 'USD', ...digits });
+    return value.toLocaleString('en-US', digits);
   }
 
   protected chosen(filter: string): string {

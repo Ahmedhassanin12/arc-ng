@@ -1,7 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, model, output, signal } from '@angular/core';
-import { HlmButtonImports, HlmCardImports, HlmSkeletonImports } from '@arc-ng/ui';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
+import { ChangeDetectionStrategy, Component, computed, input, model, output, signal } from '@angular/core';
+import { HlmButtonImports, HlmCalendarImports, HlmCardImports, HlmSkeletonImports } from '@arc-ng/ui';
 
 export interface DateRangeValue {
   readonly start: Date | null;
@@ -34,8 +32,7 @@ const short = (date: Date) => date.toLocaleDateString('en-US', { month: 'short',
 @Component({
   selector: 'app-demo-date-range-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, HlmCardImports, HlmSkeletonImports, NgIcon],
-  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
+  imports: [HlmButtonImports, HlmCalendarImports, HlmCardImports, HlmSkeletonImports],
   host: { class: 'block min-w-0' },
   template: `
     <section hlmCard>
@@ -65,45 +62,24 @@ const short = (date: Date) => date.toLocaleDateString('en-US', { month: 'short',
               }
             </div>
           }
-          <div class="rounded-lg border border-border p-3">
-            <div class="mb-3 flex items-center justify-between">
-              <button hlmBtn type="button" variant="ghost" size="icon-sm" aria-label="Previous month" (click)="turn(-1)">
-                <ng-icon name="lucideChevronLeft" class="rtl:rotate-180" aria-hidden="true" />
-              </button>
-              <h3 class="text-sm font-semibold" aria-live="polite">{{ heading() }}</h3>
-              <button hlmBtn type="button" variant="ghost" size="icon-sm" aria-label="Next month" (click)="turn(1)">
-                <ng-icon name="lucideChevronRight" class="rtl:rotate-180" aria-hidden="true" />
-              </button>
-            </div>
-            <!-- Always six weeks, so the card keeps its height from month to month. -->
-            <div class="grid h-66 auto-rows-9 grid-cols-7 gap-y-0.5 text-center text-sm">
-              @for (day of ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']; track day) {
-                <span class="py-2 text-xs text-muted-foreground">{{ day }}</span>
-              }
-              @for (cell of cells(); track cell.key) {
-                @if (cell.date) {
-                  <button
-                    type="button"
-                    class="cursor-pointer tabular-nums transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:text-muted-foreground disabled:opacity-50"
-                    [class]="look(cell.date)"
-                    [disabled]="outside(cell.date)"
-                    [attr.aria-label]="cell.name"
-                    [attr.aria-pressed]="isEdge(cell.date)"
-                    (click)="press(cell.date)"
-                  >
-                    {{ cell.date.getDate() }}
-                  </button>
-                } @else {
-                  <span aria-hidden="true"></span>
-                }
-              }
-            </div>
+          <!-- Always as high as six weeks, so the card keeps its height from month to month. -->
+          <div class="flex justify-center rounded-lg border border-border p-3">
+            <hlm-calendar-range
+              class="min-h-[calc(7*var(--cell-size)+--spacing(20))] bg-transparent p-0 [--cell-size:--spacing(9)] pointer-coarse:[--cell-size:--spacing(10)]"
+              [min]="minDate()"
+              [max]="maxDate()"
+              [defaultFocusedDate]="range().start ?? today"
+              [startDate]="range().start ?? undefined"
+              [endDate]="range().end ?? undefined"
+              (startDateChange)="set({ start: $event ?? null, end: range().end })"
+              (endDateChange)="set({ start: range().start, end: $event ?? null })"
+            />
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-sm text-muted-foreground" aria-live="polite">{{ applied() ? 'Applied: ' : '' }}{{ summary() }}</p>
             <div class="flex gap-2">
               <button hlmBtn type="button" variant="ghost" size="sm" (click)="set({ start: null, end: null })">Clear</button>
-              <button hlmBtn type="button" size="sm" [disabled]="!range().start" (click)="confirm()">Apply dates</button>
+              <button hlmBtn type="button" size="sm" [disabled]="!range().end" (click)="confirm()">Apply dates</button>
             </div>
           </div>
         }
@@ -131,24 +107,13 @@ export class DemoDateRangePicker {
   readonly rangeApply = output<DateRangeValue>();
 
   protected readonly applied = signal(false);
-  private readonly month = linkedSignal(() => {
-    const day = this.range().end ?? this.range().start ?? DEMO_TODAY;
-    return new Date(day.getFullYear(), day.getMonth(), 1);
-  });
+  protected readonly today = DEMO_TODAY;
 
-  protected readonly heading = computed(() => this.month().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
-  protected readonly cells = computed(() => {
-    const first = this.month();
-    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-    return Array.from({ length: first.getDay() + last }, (_, i) => {
-      const date = i < first.getDay() ? null : shift(first, i - first.getDay());
-      return { key: i, date, name: date?.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) };
-    });
-  });
   protected readonly summary = computed(() => {
     const { start, end } = this.range();
     if (!start) return 'No dates selected';
-    if (!end || +end === +start) return `${short(start)} (1 day)`;
+    if (!end) return `${short(start)}, select an end date`;
+    if (+end === +start) return `${short(start)} (1 day)`;
     return `${short(start)} – ${short(end)} (${Math.round((+end - +start) / 86_400_000) + 1} days)`;
   });
 
@@ -164,33 +129,6 @@ export class DemoDateRangePicker {
   protected matches(preset: DateRangePreset): boolean {
     const wanted = preset.resolve(DEMO_TODAY);
     return Number(wanted.start) === Number(this.range().start) && Number(wanted.end) === Number(this.range().end);
-  }
-
-  protected turn(by: number): void {
-    this.month.update((month) => new Date(month.getFullYear(), month.getMonth() + by, 1));
-  }
-
-  protected press(day: Date): void {
-    const { start, end } = this.range();
-    const month = this.month();
-    if (!start || end) this.set({ start: day, end: null });
-    else this.set(day < start ? { start: day, end: start } : { start, end: day });
-    this.month.set(month);
-  }
-
-  protected outside(day: Date): boolean {
-    return (!!this.minDate() && day < this.minDate()!) || (!!this.maxDate() && day > this.maxDate()!);
-  }
-
-  protected isEdge(day: Date): boolean {
-    return +day === Number(this.range().start) || +day === Number(this.range().end);
-  }
-
-  protected look(day: Date): string {
-    const { start, end } = this.range();
-    if (this.isEdge(day)) return 'rounded-md bg-primary text-primary-foreground';
-    if (start && end && day > start && day < end) return 'bg-accent';
-    return 'rounded-md enabled:hover:bg-hover enabled:active:bg-accent';
   }
 
   protected confirm(): void {
