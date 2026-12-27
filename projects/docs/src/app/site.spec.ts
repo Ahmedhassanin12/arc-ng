@@ -138,4 +138,35 @@ describe('site content', () => {
   it('knows only templates built from existing blocks', () => {
     for (const block of SITE_TEMPLATES.flatMap((template) => template.blocks)) expect(findItem(block), block).toBeTruthy();
   });
+
+  it('keeps Pricing out of primary navigation while presenting Pro as early access without checkout prices', async () => {
+    expect(MAIN_LINKS.some((link) => link.path === '/pricing')).toBe(false);
+    TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding())] });
+    const harness = await RouterTestingHarness.create();
+    for (const path of ['/pro', '/pricing']) {
+      await harness.navigateByUrl(path);
+      harness.detectChanges();
+      const text = harness.routeNativeElement?.textContent ?? '';
+      expect(text, path).not.toMatch(/\$119|\$299|Buy Personal|Buy Team/);
+      expect(text, path).toContain('Request Early Access');
+    }
+
+    await harness.navigateByUrl('/pro');
+    harness.detectChanges();
+    const el = harness.routeNativeElement as HTMLElement;
+    const issueLink = () => el.querySelector<HTMLAnchorElement>('app-early-access a[href*="github.com"]');
+    expect(issueLink()?.getAttribute('href')).toContain('template=early-access.yml');
+
+    const problem = el.querySelector<HTMLTextAreaElement>('#ea-problem')!;
+    problem.value = 'Need a filterable customer table for an Angular 22 portal';
+    problem.dispatchEvent(new Event('input'));
+    const firstCheckbox = el.querySelector<HTMLButtonElement>('app-early-access hlm-checkbox button')!;
+    firstCheckbox.click();
+    harness.detectChanges();
+
+    const href = issueLink()?.getAttribute('href') ?? '';
+    expect(href).toContain('labels=early-access');
+    expect(href).toContain('Data+Table');
+    expect(href).toContain('filterable+customer+table');
+  });
 });

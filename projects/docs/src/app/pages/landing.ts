@@ -29,9 +29,15 @@ const FAQ: readonly FaqEntry[] = [
     link: { label: 'See all blocks', path: '/blocks' },
   },
   {
-    question: 'What does Pro include?',
-    answer: `The ${proBlocks} Pro blocks, such as the data table, charts and kanban board, and ${templates} full-page templates. You pay once and later updates are included.`,
-    link: { label: 'Compare the plans', path: '/pricing' },
+    question: 'Why use a component library when AI can generate UI?',
+    answer:
+      'Generating fresh markup on every prompt often leads to inconsistent spacing, custom CSS drift, missing keyboard behaviour, and broken dark or RTL layouts. Arc-NG gives both you and your AI agent reusable Angular 22 components, predictable signal APIs, consistent design tokens, and documented examples via MCP.',
+    link: { label: 'Read the AI docs', path: '/docs/ai' },
+  },
+  {
+    question: 'What is the status of Arc-NG Pro?',
+    answer: `Arc-NG Pro is currently in development and not yet on sale. It contains ${proBlocks} private blocks (such as the data table, charts, kanban board, date range picker, and AI chat blocks) and ${templates} full-page templates. You can try simplified demos on this site and request early access.`,
+    link: { label: 'Explore Pro and early access', path: '/pro' },
   },
 ];
 
@@ -73,8 +79,8 @@ const FAQ: readonly FaqEntry[] = [
 
       <app-home-section
         name="agent-work"
-        title="Ask your agent. Get the real code."
-        text="It searches the library, reads the rules and adds a finished block to your project. Choose a request to see how."
+        title="Ask your agent. Get reusable code."
+        text="Instead of regenerating one-off markup on every prompt, your agent searches tested Angular 22 blocks, reads the design rules over MCP, and installs predictable code into your app."
       >
         <div class="site-arcs site-tone-indigo rounded-xl px-4 py-10 sm:px-8 lg:py-20">
           <app-agent-session class="site-float mx-auto max-w-2xl" />

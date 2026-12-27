@@ -7,13 +7,12 @@ const COUNTS = SITE_COUNTS;
 
 const ROWS: readonly { readonly label: string; readonly free: string | boolean; readonly pro: string | boolean }[] = [
   { label: 'Components', free: `All ${COUNTS.components}`, pro: `All ${COUNTS.components}` },
-  { label: 'Blocks', free: `${COUNTS.freeBlocks} of ${COUNTS.blocks}`, pro: `All ${COUNTS.blocks}` },
-  { label: 'Full-page templates', free: false, pro: `All ${COUNTS.templates}` },
-  { label: 'Install command and updates', free: true, pro: true },
-  { label: 'MCP server for AI agents', free: 'Free blocks', pro: 'All blocks and templates' },
-  { label: 'Commercial projects', free: true, pro: true },
-  { label: 'Licence', free: 'MIT', pro: 'Pro, per developer or team' },
-  { label: 'Price', free: 'Nothing', pro: 'Paid once' },
+  { label: 'Blocks', free: `${COUNTS.freeBlocks} of ${COUNTS.blocks}`, pro: `All ${COUNTS.blocks} (${COUNTS.proBlocks} in Pro)` },
+  { label: 'Full-page templates', free: false, pro: `${COUNTS.templates} in private repo (demos live)` },
+  { label: 'CLI install and updates', free: 'Available now', pro: 'Planned for release' },
+  { label: 'MCP server for AI agents', free: 'Free blocks', pro: 'Planned for release' },
+  { label: 'Licence', free: 'MIT (personal and commercial)', pro: 'Planned commercial licence' },
+  { label: 'Status', free: 'Available now', pro: 'In development (early access)' },
 ];
 
 /** What is free and what Pro adds. Counts come from the registry. */

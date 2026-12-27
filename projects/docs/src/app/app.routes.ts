@@ -103,7 +103,7 @@ export const routes: Routes = [
       withFooter({
         path: 'pricing',
         loadComponent: () => import('./pages/pricing').then((m) => m.PricingPage),
-        title: titleOf('Pricing'),
+        title: titleOf('Availability'),
       }),
       withFooter(contentPage('changelog', 'Changelog')),
       withFooter(contentPage('roadmap', 'Roadmap')),

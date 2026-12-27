@@ -6,22 +6,25 @@ import { PlanComparison } from '../shared/plan-comparison';
 import { Plans } from '../shared/plans';
 
 const FAQ: readonly FaqEntry[] = [
-  { question: 'Is this a subscription?', answer: 'No. You pay once. The code stays in your project, and later updates are included.' },
   {
-    question: 'Can I use it in client and commercial projects?',
-    answer: 'Yes, both the free and the Pro parts.',
+    question: 'Is Arc-NG Pro on sale right now?',
+    answer: 'No. Arc-NG Pro is in development while we validate demand and gather feedback from Angular developers. No payment is required today.',
+    link: { label: 'Explore Pro and early access', path: '/pro' },
+  },
+  {
+    question: 'Can I use Arc-NG Free in commercial projects?',
+    answer: 'Yes. All 28 components, 8 free blocks, design tokens, the CLI, and the MCP server for free blocks are open source under the MIT licence.',
     link: { label: 'Licensing', path: '/licensing' },
   },
   {
-    question: 'How do I install Pro blocks?',
-    answer: 'You get a licence key. Run npx arc-ng login with the key once, and every Pro block installs like a free one.',
-    link: { label: 'Installation guide', path: '/docs' },
+    question: 'How will Pro pricing work?',
+    answer: 'We have not finalised commercial pricing yet. We are talking with Angular developers first to understand which blocks and workflows matter most.',
   },
   {
-    question: 'Which plan do we need?',
-    answer: 'Personal is for one developer. If two to ten developers work with the code, choose Team.',
+    question: 'How can I request early access or share feedback?',
+    answer: 'Use the early-access section on the Pro page to tell us which blocks you need and what problem you are solving.',
+    link: { label: 'Request Early Access', path: '/pro' },
   },
-  { question: 'Can I get my money back?', answer: 'See the refund page for the conditions.', link: { label: 'Refunds', path: '/refunds' } },
 ];
 
 @Component({
@@ -29,27 +32,30 @@ const FAQ: readonly FaqEntry[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FaqList, PageHeader, PlanComparison, Plans, RouterLink],
   template: `
-    <app-page-header title="Pricing" text="Start free. Pay once if you need the bigger blocks and the templates." />
+    <app-page-header
+      title="Availability & early access"
+      text="Arc-NG Free is open source and ready to use today. Arc-NG Pro is in development and not yet on sale."
+    />
     <div class="site-container site-topics">
-      <section aria-label="Plans">
+      <section aria-label="Availability">
         <app-plans />
       </section>
 
       <section aria-labelledby="compare">
-        <h2 id="compare" class="mb-4 text-title font-semibold">What is included</h2>
+        <h2 id="compare" class="mb-4 text-title font-semibold">Free vs. planned Pro</h2>
         <app-plan-comparison />
       </section>
 
       <section aria-labelledby="licence">
-        <h2 id="licence" class="text-title font-semibold">Licence in short</h2>
+        <h2 id="licence" class="text-title font-semibold">Licence status</h2>
         <ul class="mt-4 list-disc space-y-2 ps-5 text-base/7">
-          <li>The free parts are under the MIT licence.</li>
-          <li>Personal covers one developer, Team up to 10 in the same company.</li>
-          <li>Both cover commercial projects, and you can change the code.</li>
+          <li>All free components, free blocks, the CLI, and the MCP server are under the MIT licence.</li>
+          <li>Arc-NG Pro is not commercially available yet; final pricing and commercial licence terms will be published before any release.</li>
+          <li>Early access may be offered to selected interested developers during validation, with no payment required.</li>
         </ul>
         <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-base">
+          <a routerLink="/pro" fragment="early-access" class="site-link">Request Early Access</a>
           <a routerLink="/licensing" class="site-link">Licensing</a>
-          <a routerLink="/refunds" class="site-link">Refund policy</a>
         </p>
       </section>
 

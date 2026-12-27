@@ -17,7 +17,6 @@ import { SITE_TEMPLATES } from '../generated/site/catalog';
 import { TemplateThumb } from '../shared/template-thumb';
 import { TierBadge } from '../shared/tier-badge';
 import { SITE_COUNTS } from '../site-data';
-import { SITE_CONFIG } from '../site.config';
 
 const PACKING = ['Passport', 'Rain jacket', 'Phone charger'];
 
@@ -142,7 +141,7 @@ const PACKING = ['Passport', 'Rain jacket', 'Phone charger'];
       <div class="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
           <h3 class="flex items-center gap-2.5 text-title font-semibold">Whole apps <app-tier-badge tier="pro" /></h3>
-          <p class="mt-1 text-base/7 text-muted-foreground">{{ counts.templates }} apps and {{ counts.proBlocks }} more blocks. \${{ price }} once.</p>
+          <p class="mt-1 text-base/7 text-muted-foreground">{{ counts.templates }} apps and {{ counts.proBlocks }} planned blocks. In development — try the live demos.</p>
         </div>
         <a hlmBtn variant="outline" routerLink="/pro">See Pro</a>
       </div>
@@ -151,7 +150,6 @@ const PACKING = ['Passport', 'Rain jacket', 'Phone charger'];
 })
 export class LibraryStages {
   protected readonly counts = SITE_COUNTS;
-  protected readonly price = SITE_CONFIG.pricing.personal;
   /** The first one is in front, so it is drawn last. */
   protected readonly deck = [...SITE_TEMPLATES].reverse();
 

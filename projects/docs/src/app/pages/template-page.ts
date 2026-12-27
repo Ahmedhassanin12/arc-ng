@@ -18,7 +18,7 @@ import { NotFound } from './not-found';
     @if (template(); as template) {
       <app-page-header [title]="template.title" [text]="template.description">
         <app-tier-badge headerBadge tier="pro" />
-        <a hlmBtn routerLink="/pricing">Get Pro</a>
+        <a hlmBtn routerLink="/pro" fragment="early-access">Request Early Access</a>
       </app-page-header>
       <article class="site-container py-8">
         <app-preview-frame class="block" [name]="template.name" [title]="template.title" [minHeight]="800" [fixedHeight]="true" />

@@ -128,11 +128,11 @@ import { NotFound } from './not-found';
                 </app-code-block>
               } @else {
                 <div class="grid min-h-104 place-content-center justify-items-start gap-4 rounded-lg shadow-panel border border-border bg-card p-6 sm:justify-items-center sm:text-center">
-                  <h2 class="text-title font-semibold">The source comes with Pro</h2>
+                  <h2 class="text-title font-semibold">Part of Arc-NG Pro (in development)</h2>
                   <p class="max-w-md text-sm/6 text-muted-foreground">
-                    With a licence, the command above copies the full source into your app. You can read and change all of it.
+                    Arc-NG Pro is not commercially available yet. You can evaluate the live demo and API here, or request early access and tell us if you need this block.
                   </p>
-                  <a hlmBtn routerLink="/pricing">Get Pro</a>
+                  <a hlmBtn routerLink="/pro" fragment="early-access">Request Early Access</a>
                 </div>
               }
             </div>

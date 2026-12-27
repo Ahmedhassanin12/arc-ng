@@ -17,7 +17,7 @@ import { HlmButtonImports } from '@arc-ng/ui';
         Live previews of the Pro templates need the private Pro repository. This copy of the website was built without it.
       </p>
       <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
-        <a hlmBtn size="sm" routerLink="/pricing">See prices</a>
+        <a hlmBtn size="sm" routerLink="/pro">Learn about Pro</a>
         <a hlmBtn variant="outline" size="sm" routerLink="/templates">Back to templates</a>
       </div>
     </section>

@@ -1,0 +1,74 @@
+name: Pro Early Access Interest
+description: Request early access to Arc-NG Pro and tell us which blocks or templates you actually need.
+title: "[Early Access] "
+labels: ["early-access"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Arc-NG Pro is currently in development and not yet commercially available.
+        No payment is required. Note that GitHub issues are public — avoid sharing private email addresses if you prefer to stay reachable via your GitHub handle.
+
+  - type: input
+    id: contact
+    attributes:
+      label: Name or preferred contact method
+      description: Optional. Your GitHub username is enough, or add a public contact link.
+      placeholder: "@your-handle"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: experience
+    attributes:
+      label: Angular experience level (optional)
+      options:
+        - Prefer not to say
+        - New to Angular
+        - 1-3 years
+        - 3+ years
+    validations:
+      required: false
+
+  - type: input
+    id: interest
+    attributes:
+      label: What interests you most about Arc-NG?
+      description: Optional. For example: Angular 22 signals, copy-paste ownership, RTL support, or MCP integration.
+      placeholder: "Reusable Angular 22 blocks with consistent design tokens"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: features
+    attributes:
+      label: Which Pro features would you actually use?
+      options:
+        - label: Data Table
+        - label: Kanban Board
+        - label: Date Range Picker
+        - label: Multi-Step Form
+        - label: AI Chat / MCP integration
+        - label: Full-page SaaS templates
+        - label: Other
+
+  - type: dropdown
+    id: willingness_to_pay
+    attributes:
+      label: Would you consider paying for a solution like this?
+      options:
+        - Yes, for personal or freelance projects
+        - Yes, for my team or company
+        - Maybe, depends on scope and quality
+        - Free tier only
+    validations:
+      required: false
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you currently trying to solve that Arc-NG Pro could help with?
+      description: Describe the app or screen you are building so we can prioritise the right work.
+      placeholder: "Building an internal operations app with filterable tables and multi-step onboarding..."
+    validations:
+      required: true

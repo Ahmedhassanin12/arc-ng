@@ -1,8 +1,19 @@
 # AI docs
-> Let your coding agent find, read and install Arc-NG blocks, with the design rules it needs to use them well.
+> Let your coding agent find, read and install reusable Arc-NG blocks with the design rules it needs to stay consistent.
+
+## Why pair Arc-NG with AI coding agents
+AI tools can generate Angular templates quickly, but regenerating similar screens from scratch often produces drifting spacing, inconsistent states, missing keyboard handling, and fragile dark mode or RTL support.
+
+With Arc-NG and its MCP server, your agent works from a shared foundation instead of inventing one-off markup every time:
+
+- Reusable Angular 22 standalone, signal-based components and blocks with predictable APIs.
+- Shared Tailwind CSS 4 design tokens and documented rules (`AGENTS.md`) read directly by the agent.
+- Copy-paste source code you own inside your repository, backed by examples and documentation.
+
+Today, the MCP server returns source for all 8 MIT-licensed free blocks and metadata for planned Pro blocks and templates. Single-component lookup and Pro delivery are planned next.
 
 ## Connect the MCP server
-The server runs on your computer through `npx`, and works without an account. Pro is not on sale yet, so there is no key to set.
+The server runs on your computer through `npx`, and works without an account. Arc-NG Pro is currently in development and not on sale yet, so there is no key to set.
 
 ### Claude Code
 ```bash

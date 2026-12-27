@@ -1,0 +1,35 @@
+name: Product Feedback & Feature Request
+description: Share feedback on Arc-NG Free, report a bug, or suggest a block, component, or MCP improvement.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Feedback category
+      options:
+        - Free block or component request
+        - Pro feature feedback
+        - Usage report (what worked / what felt rough)
+        - MCP / AI coding workflow feedback
+        - Pricing or licensing feedback
+        - Bug report
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What are you building and what would help?
+      description: Concrete details (Angular version, screen or component, what happened) help most.
+      placeholder: "Describe the screen, workflow, or issue..."
+    validations:
+      required: true
+
+  - type: input
+    id: angular_version
+    attributes:
+      label: Angular version & package manager (optional)
+      placeholder: "Angular 22.3, pnpm"
+    validations:
+      required: false
