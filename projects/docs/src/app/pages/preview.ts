@@ -1,15 +1,19 @@
 import { Directionality } from '@angular/cdk/bidi';
 import { DOCUMENT, NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, type Type } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, computed, effect, inject, input, type Type } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { BlockPreview } from '../block-preview';
 import { ComponentPreview } from '../component-preview';
 import { ArabicText } from '../shared/arabic/arabic-text';
+import { PREVIEW_READY, PREVIEW_READY_MARK, nextPicture } from '../shared/preview-address';
 import { findItem } from '../site-data';
 import { NotFound } from './not-found';
 
 /** These open downwards, so their button sits at the top to leave room. */
 const OPENS_BELOW: ReadonlySet<string> = new Set(['date-picker', 'dropdown-menu', 'popover', 'select']);
+
+/** These measure or scroll when they start, so their prerendered page looks a little different. */
+const WAITS_FOR_APP: ReadonlySet<string> = new Set(['chat-panel', 'message-list', 'slider']);
 
 /** One component, block or template without the site around it. Shown inside `PreviewFrame`. */
 @Component({
@@ -44,8 +48,20 @@ export class PreviewPage {
     const page = inject(DOCUMENT).documentElement;
     // Templates scroll inside, so the page itself keeps no room for a scrollbar.
     effect(() => page.classList.toggle('site-app', this.template() !== null));
+    // Read by the script in `index.html`.
+    effect(() => page.toggleAttribute('data-waits-for-app', WAITS_FOR_APP.has(this.name())));
 
     if (typeof MutationObserver === 'undefined') return;
+    const app = inject(ApplicationRef);
+    // When Angular takes over the prerendered preview, it resets the classes of elements that have their own,
+    // and components add theirs again in the next update. Updating at once means nobody sees the time between.
+    const reset = new MutationObserver(() => app.tick());
+    reset.observe(page, { attributeFilter: ['class'], subtree: true });
+    afterNextRender(async () => {
+      await this.report(page, app);
+      reset.disconnect();
+    });
+
     const direction = inject(Directionality);
     const arabic = inject(ArabicText);
     // The page around the frame changes `dir`. Menus and dialogs only read it when the app starts.
@@ -59,6 +75,20 @@ export class PreviewPage {
     const observer = new MutationObserver(follow);
     observer.observe(page, { attributeFilter: ['dir'] });
     follow();
-    inject(DestroyRef).onDestroy(() => observer.disconnect());
+    inject(DestroyRef).onDestroy(() => {
+      observer.disconnect();
+      reset.disconnect();
+    });
+  }
+
+  /** Tells the frame around this page that the demo has started, so another screen can be opened. */
+  private async report(page: HTMLElement, app: ApplicationRef): Promise<void> {
+    await app.whenStable();
+    // Components turn their transitions on again one picture after their first classes.
+    await nextPicture();
+    await nextPicture();
+    page.style.visibility = '';
+    page.dataset[PREVIEW_READY_MARK] = '';
+    page.ownerDocument.defaultView?.frameElement?.dispatchEvent(new Event(PREVIEW_READY));
   }
 }

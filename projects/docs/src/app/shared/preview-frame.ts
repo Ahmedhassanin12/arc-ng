@@ -13,11 +13,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
 import { HlmButtonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMaximize2, lucideMonitor, lucideMoon, lucidePilcrowLeft, lucidePilcrowRight, lucideSmartphone, lucideSun, lucideTablet } from '@ng-icons/lucide';
 import { ThemeService } from '../theme.service';
+import { PreviewAddress } from './preview-address';
 import { openScreen } from './template-screens';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
@@ -31,7 +31,7 @@ const WIDTHS: Readonly<Record<Viewport, number | null>> = { desktop: null, table
 @Component({
   selector: 'app-preview-frame',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, NgIcon],
+  imports: [HlmButtonImports, NgIcon, PreviewAddress],
   providers: [
     provideIcons({ lucideMaximize2, lucideMonitor, lucideMoon, lucidePilcrowLeft, lucidePilcrowRight, lucideSmartphone, lucideSun, lucideTablet }),
   ],
@@ -95,25 +95,32 @@ const WIDTHS: Readonly<Record<Viewport, number | null>> = { desktop: null, table
       </a>
     </div>
     <div class="mt-3 overflow-x-auto rounded-lg border border-border bg-muted">
-      <iframe
-        #frame
-        [src]="src()"
-        [title]="'Live preview: ' + title()"
-        loading="lazy"
-        class="mx-auto block w-full bg-background"
-        [class.border-x]="width()"
-        [style.max-width.px]="width()"
-        [style.height.px]="height()"
-        (load)="connect()"
-      ></iframe>
+      <!--
+        A new frame for each preview. Opening another page in the same frame adds a step to the history,
+        and the Back button would change the preview but not the page around it.
+      -->
+      @for (preview of [name()]; track preview) {
+        <iframe
+          #frame
+          [appPreview]="preview"
+          [appPreviewScreen]="screen()"
+          [title]="'Live preview: ' + title()"
+          class="mx-auto block w-full"
+          [class.bg-background]="fixedHeight()"
+          [class.border-x]="width()"
+          [style.max-width.px]="width()"
+          [style.height.px]="height()"
+          (load)="connect()"
+        ></iframe>
+      }
     </div>
   `,
 })
 export class PreviewFrame {
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly site = inject(ThemeService);
-  private readonly frame = viewChild.required<ElementRef<HTMLIFrameElement>>('frame');
+  /** Missing for a moment, before the first frame and between two previews. */
+  private readonly frame = viewChild<ElementRef<HTMLIFrameElement>>('frame');
   private readonly loaded = signal(0);
   private readonly contentHeight = signal(0);
   private observer: ResizeObserver | null = null;
@@ -141,10 +148,6 @@ export class PreviewFrame {
   protected readonly height = computed(() =>
     this.fixedHeight() ? this.minHeight() : Math.max(this.minHeight(), this.contentHeight()),
   );
-  // The name comes from our own routes, which only know registry names.
-  protected readonly src = computed(() =>
-    this.sanitizer.bypassSecurityTrustResourceUrl(`/preview/${encodeURIComponent(this.name())}`),
-  );
 
   constructor() {
     if (!this.isBrowser) return;
@@ -162,7 +165,7 @@ export class PreviewFrame {
     });
     effect(() => {
       const screen = this.screen();
-      if (this.loaded() && screen) openScreen(this.frame().nativeElement, screen);
+      if (this.loaded() && screen) this.show(screen);
     });
     // A prerendered frame can finish loading before the app starts.
     effect(() => {
@@ -174,12 +177,14 @@ export class PreviewFrame {
 
   /** Opens a screen again, after the visitor went to another one inside the app. */
   show(screen: string): void {
-    if (this.loaded()) openScreen(this.frame().nativeElement, screen);
+    const frame = this.frame()?.nativeElement;
+    if (frame && this.loaded()) openScreen(frame, screen);
   }
 
   protected connect(): void {
     const body = this.document()?.body;
-    if (!body) return;
+    // A new frame starts with an empty page. Measuring it would make the preview jump.
+    if (!body || body.ownerDocument.URL === 'about:blank') return;
     // The site keeps room for a scrollbar. A preview that grows with its content has none.
     if (!this.fixedHeight()) body.ownerDocument.documentElement.style.scrollbarGutter = 'auto';
     this.observer?.disconnect();
@@ -187,13 +192,16 @@ export class PreviewFrame {
     const FrameObserver = (body.ownerDocument.defaultView as (Window & typeof globalThis) | null)?.ResizeObserver ?? ResizeObserver;
     this.observer = new FrameObserver(() =>
       // In the next frame, because resizing the frame can resize its content again.
-      requestAnimationFrame(() => this.contentHeight.set(body.offsetHeight)),
+      requestAnimationFrame(() => {
+        // A frame that was replaced has no height any more.
+        if (body.ownerDocument.defaultView) this.contentHeight.set(body.offsetHeight);
+      }),
     );
     this.observer.observe(body);
     this.loaded.update((count) => count + 1);
   }
 
   private document(): Document | null {
-    return this.frame().nativeElement.contentDocument;
+    return this.frame()?.nativeElement.contentDocument ?? null;
   }
 }

@@ -9,6 +9,9 @@
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Asked for before the styles, so text is not drawn in another font first. -->
+  <link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     // Sets the theme before the first paint. ThemeService keeps it up to date afterwards.
     (function () {
@@ -16,10 +19,26 @@
       try { mode = localStorage.getItem('arc-ng-theme'); } catch (e) {}
       var dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', dark);
+      // A preview is drawn when all of it has arrived. The script at the end of the page shows it.
+      if (location.pathname.indexOf('/preview/') === 0) document.documentElement.style.visibility = 'hidden';
     })();
   </script>
 </head>
 <body>
   <app-root></app-root>
+  <script>
+    // Shows a preview, hidden until now, when its font has arrived too.
+    (function () {
+      var page = document.documentElement;
+      if (location.pathname.indexOf('/preview/') !== 0) return;
+      var show = function () { page.style.visibility = ''; };
+      // Measuring the page makes the browser ask for the fonts it uses.
+      void page.offsetHeight;
+      // A few previews only look right when their app has started. PreviewPage marks them, and shows them.
+      var waits = page.hasAttribute('data-waits-for-app');
+      if (!waits) document.fonts.ready.then(show);
+      setTimeout(show, waits ? 4000 : 1000);
+    })();
+  </script>
 </body>
 </html>

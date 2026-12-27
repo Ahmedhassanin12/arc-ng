@@ -24,6 +24,7 @@ Components use a new design token, `--hover`. Run `npx arc-ng@latest update` to 
 - **`calendar`** and **`date-picker`**: the days inside a range are clearly visible.
 - **`stats-overview`**, **`auth-screens`** and **`empty-states`**: screen readers announce that they are loading.
 - **MCP server**: the inputs of `data-table` include `trackBy`.
+- **Website**: previews no longer flash. Each one loads once and appears when it is finished, instead of losing its styles or changing its font in front of you. The Back button changes the page together with its preview.
 - **Website**: the calendar in the preview of `date-range-picker` works with the arrow keys, and example tables show the same days in every time zone.
 
 ## [0.2.2] - 2026-12-26

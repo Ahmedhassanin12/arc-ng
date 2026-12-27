@@ -37,8 +37,9 @@ import { NotFound } from './not-found';
     @let item = this.item();
     @let detail = this.detail();
     @if (item && detail && item.kind === kind()) {
-      <div class="flex gap-10">
-        <article class="grid min-w-0 flex-1 gap-12 py-8 lg:py-10">
+      <!-- The list beside it has its own column, so the preview keeps its width when the list arrives. -->
+      <div class="grid grid-cols-1 gap-10" [class.xl:grid-cols-[minmax(0,1fr)_--spacing(44)]]="examples().length">
+        <article class="grid min-w-0 gap-12 py-8 lg:py-10">
           <header>
             <div class="mb-6 flex items-center justify-between gap-4 text-sm">
               <nav aria-label="Breadcrumb">
@@ -248,7 +249,7 @@ import { NotFound } from './not-found';
           </section>
         </article>
         @if (examples().length) {
-          <nav aria-label="On this page" class="sticky top-14 hidden h-fit max-h-[calc(100dvh-3.5rem)] w-44 shrink-0 overflow-y-auto py-10 text-sm xl:block">
+          <nav aria-label="On this page" class="sticky top-14 hidden h-fit max-h-[calc(100dvh-3.5rem)] overflow-y-auto py-10 text-sm xl:block">
             <h2 class="font-medium">On this page</h2>
             <ul class="mt-3 grid gap-2">
               @for (entry of contents(); track entry.id) {

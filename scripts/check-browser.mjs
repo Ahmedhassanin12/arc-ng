@@ -5,6 +5,8 @@
  * - Accessibility problems that axe calls serious or critical.
  * - Pages wider than the screen.
  * - Errors in the console.
+ * - A preview on a page of the site that flashes: it loads twice, or its look changes after it became visible.
+ * - A Back button that changes the preview but not the page.
  *
  * Each preview is checked in light and dark, at 390 and 1280 px, and from right to left.
  * A picture of each is saved, to compare before and after a change.
@@ -33,6 +35,10 @@ const VIEWS = [
   { name: 'light-390', width: 390 },
   { name: 'rtl-390', width: 390, rtl: true },
 ];
+/** Pages that show previews in frames, besides the page of each component and block. */
+const PAGES_WITH_FRAMES = ['templates', 'templates/crm', 'showcase'];
+/** Browsers for the pages of the site, with one window each: Chrome does not draw every window of one browser. */
+const PAGE_BROWSERS = 3;
 const BROWSERS = [
   process.env['CHROME_PATH'],
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -127,9 +133,11 @@ async function openTab({ send, listeners }) {
   const call = (method, params) => send(method, params, sessionId);
   let errors = [];
   let loaded = () => {};
+  let framed = null;
   listeners.add((message) => {
     if (message.sessionId !== sessionId) return;
     if (message.method === 'Page.loadEventFired') loaded();
+    if (message.method === 'Page.frameNavigated' && message.params.frame.parentId) framed?.(message.params.frame);
     if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text);
     if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') errors.push(message.params.args.map((arg) => arg.value ?? arg.description).join(' '));
   });
@@ -151,6 +159,8 @@ async function openTab({ send, listeners }) {
       await call('Page.navigate', { url });
       await inTime(url, done);
     },
+    /** Calls `listen` for each page that opens in a frame. */
+    onFrame: (listen) => (framed = listen),
     takeErrors: () => errors.splice(0),
   };
 }
@@ -191,6 +201,73 @@ async function checkPage(tab, address, name, out, axe) {
   return found;
 }
 
+/** Runs in the page around the previews. Notes each element in a preview that looks different after it became visible. */
+const WATCH_LOOKS = `(() => {
+  if (top !== self) return;
+  const watched = (window.__watched = new Map());
+  // The frame says so itself when its app has started.
+  addEventListener('previewready', ({ target }) => (target.started = true), true);
+  const look = (element) => {
+    const { backgroundColor, color, borderTopColor, borderTopWidth, fontWeight, opacity } = getComputedStyle(element);
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return [backgroundColor, color, borderTopColor, borderTopWidth, fontWeight, opacity, ...[x, y, width, height].map(Math.round)].join(' ');
+  };
+  const onScreen = (frame) => { const { top, bottom } = frame.getBoundingClientRect(); return bottom > 0 && top < innerHeight; };
+  window.__framesOnScreen = () => [...document.querySelectorAll('iframe')].filter(onScreen);
+  const watch = () => {
+    requestAnimationFrame(watch);
+    for (const frame of window.__framesOnScreen()) {
+      const page = frame.contentDocument;
+      if (!page?.querySelector('main *') || getComputedStyle(frame).opacity !== '1' || getComputedStyle(page.documentElement).visibility !== 'visible') continue;
+      const first = !watched.has(frame);
+      if (first) watched.set(frame, { looks: new Map(), changes: [] });
+      const { looks, changes } = watched.get(frame);
+      for (const element of page.querySelectorAll('body *:not(script, link, style)')) {
+        const now = look(element);
+        const before = looks.get(element);
+        if (!first && before !== now) changes.push(element.cloneNode().outerHTML.slice(0, 90) + ': ' + (before ?? 'new') + ' => ' + now);
+        looks.set(element, now);
+      }
+    }
+  };
+  requestAnimationFrame(watch);
+})()`;
+
+/** Each frame may load its preview once, and show it once. Anything else is seen as a flash. */
+async function checkFrames(tab, address, path) {
+  const loads = new Map();
+  tab.onFrame((frame) => loads.set(frame.id, [...(loads.get(frame.id) ?? []), new URL(frame.url).pathname]));
+  await tab.open(`${address}/${path}/`);
+  const frames = await tab.evaluate(`(async () => {
+    const wait = (time) => new Promise((done) => setTimeout(done, time));
+    const done = () => __framesOnScreen().length && __framesOnScreen().every((frame) => frame.started && __watched.has(frame));
+    for (let i = 0; i < 100 && !done(); i++) await wait(50);
+    await wait(700);
+    return __framesOnScreen().map((frame) => ({ started: !!frame.started, changes: __watched.get(frame)?.changes ?? null }));
+  })()`);
+  tab.onFrame(null);
+  const problem = (kind, text, nodes = []) => ({ name: path, view: 'any', kind, text, nodes });
+  const previews = [...loads.values()].map((paths) => paths.filter((loaded) => loaded.startsWith('/preview/'))).filter((paths) => paths.length);
+  return [
+    ...previews.filter((paths) => paths.length > 1).map((paths) => problem('loads twice', paths.join(', then '))),
+    ...frames.filter(({ changes }) => !changes).map(() => problem('stays hidden', 'A preview never became visible.')),
+    ...frames.filter(({ started }) => !started).map(() => problem('not started', 'The app of a preview did not start.')),
+    ...frames.filter(({ changes }) => changes?.length).map(({ changes }) => problem('flash', `${changes.length} changes after the preview was visible.`, changes.slice(0, 6))),
+    ...(frames.length ? [] : [problem('no preview', 'The page has no frame with a preview.')]),
+  ];
+}
+
+/** The Back button returns to the page before, together with its preview. */
+async function checkBack(tab, address) {
+  const from = 'components/calendar';
+  const wait = 'await new Promise((r) => setTimeout(r, 1000));';
+  await tab.open(`${address}/${from}/`);
+  await tab.evaluate(`(async () => { ${wait} document.querySelector('a[aria-label^="Next:"]').click(); ${wait} history.back(); ${wait} })()`);
+  const now = await tab.evaluate(`location.pathname + ' shows ' + document.querySelector('iframe').contentWindow.location.pathname`);
+  const right = now.replace(/\/(?= |$)/g, '') === `/${from} shows /preview/calendar`;
+  return right ? [] : [{ name: from, view: 'any', kind: 'back button', text: now, nodes: [] }];
+}
+
 async function main() {
   const site = resolve(argument('site') ?? join(root, 'dist', 'docs', 'browser'));
   const out = resolve(argument('out') ?? join(root, 'dist', 'browser-check'));
@@ -206,17 +283,42 @@ async function main() {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   const server = await serve(site);
   const address = `http://127.0.0.1:${server.address().port}`;
-  const browser = await launch();
   const found = [];
-  try {
-    const queue = [...names];
+  const browsers = [];
+  const start = async () => {
+    const browser = await launch();
+    browsers.push(browser);
+    return browser;
+  };
+  const queue = [...names];
+  const checkPreviews = async () => {
+    const browser = await start();
     const work = async () => {
       const tab = await openTab(browser);
       for (let name = queue.shift(); name; name = queue.shift()) found.push(...(await checkPage(tab, address, name, out, axe)));
     };
     await Promise.all(Array.from({ length: Math.min(TABS, names.length) }, work));
+  };
+  const folders = (kind) => readdirSync(join(site, kind), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name);
+  const pages = [
+    ...(only ? [] : PAGES_WITH_FRAMES),
+    ...['components', 'blocks'].flatMap((kind) => folders(kind).filter((name) => names.includes(name)).map((name) => `${kind}/${name}`)),
+  ];
+  const pageCount = pages.length;
+  const checkPages = async () => {
+    const tab = await openTab(await start());
+    await tab.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await tab.call('Page.addScriptToEvaluateOnNewDocument', { source: WATCH_LOOKS });
+    for (let page = pages.shift(); page; page = pages.shift()) found.push(...(await checkFrames(tab, address, page)));
+    return tab;
+  };
+  try {
+    // One after the other, so the pictures and the timing do not disturb each other.
+    await checkPreviews();
+    const [tab] = await Promise.all(Array.from({ length: Math.min(PAGE_BROWSERS, pageCount) }, checkPages));
+    if (!only) found.push(...(await checkBack(tab, address)));
   } finally {
-    await browser.close();
+    await Promise.all(browsers.map((browser) => browser.close()));
     server.close();
   }
 
@@ -227,7 +329,7 @@ async function main() {
     console.log(`- ${line} (${items.map((item) => item.view).join(', ')})`);
     for (const node of new Set(items.flatMap((item) => item.nodes))) console.log(`    ${node.slice(0, 220)}`);
   }
-  console.log(`Browser check: ${names.length} previews in ${VIEWS.length} views, ${groups.size} problems. Pictures are in ${out}.`);
+  console.log(`Browser check: ${names.length} previews in ${VIEWS.length} views and ${pageCount} pages, ${groups.size} problems. Pictures are in ${out}.`);
   if (groups.size) process.exitCode = 1;
 }
 
