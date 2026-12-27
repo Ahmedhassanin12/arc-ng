@@ -73,6 +73,7 @@ npx arc-ng add stats-overview --overwrite
 - `arc-ng update stats-overview` updates one block and the UI files it uses. Component names work too.
 - `--dry-run` shows what would change. It also works with `add`.
 - `--overwrite` also replaces the listed files, losing your edits in them. To take the new version of a single file, delete it and run `update` again.
+- If you edited the tokens file and it lacks names that Arc-NG now uses, `add` and `update` print the lines to add.
 - An older CLI refuses to update files that a newer one wrote.
 
 `init`, `add` and `update` record what they installed in `arc-ng.lock.json`. Commit it, so your team gets the same result.

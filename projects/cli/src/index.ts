@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import semver from 'semver';
 import { LICENSE_PRODUCT_IDS, validateLicenseKey } from './license.js';
 import { addStyleImports, findAppStyles } from './stylesheet.js';
+import { missingTokens } from './tokens.js';
 
 /** Read from the package, so a release cannot forget it. */
 export const CLI_VERSION = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
@@ -312,6 +313,11 @@ class FileInstaller {
   /** On disk, or installed before and then deleted. */
   knows(dest: string): boolean {
     return existsSync(dest) || toPosix(relative(this.cwd, dest)) in this.hashes;
+  }
+
+  /** On disk exactly as this CLI wrote it. */
+  isUntouched(dest: string): boolean {
+    return existsSync(dest) && this.hashes[toPosix(relative(this.cwd, dest))] === hashContent(readFileSync(dest, 'utf8'));
   }
 
   write(dest: string, content: string): FileStatus {
@@ -744,6 +750,18 @@ function printFiles(heading: string, marker: string, paths: readonly string[]): 
   for (const path of paths) console.log(`  ${marker} ${path}`);
 }
 
+/** Without these names the new files still work, but have no colour in some places. Nothing else says so. */
+function printMissingTokens(config: ArcConfig, lines: readonly string[]): void {
+  printFiles(
+    `${config.tokensFile} has your edits, so it was not changed. It lacks names that Arc-NG uses. Add these lines at the end of it:`,
+    '+',
+    lines,
+  );
+}
+
+const readTokens = (publicDir: string): TokensRegistry =>
+  JSON.parse(readFileSync(join(publicDir, 'tokens.json'), 'utf8')) as TokensRegistry;
+
 async function cmdAdd(
   cwd: string,
   registries: Registries,
@@ -777,17 +795,16 @@ async function cmdAdd(
   if (!dryRun) installPackages(cwd, npmPlan.missing, flags['skip-install'] === true);
   installFiles(installer, cwd, config, blocks, uiEntries);
 
+  const tokens = readTokens(registries.publicDir);
+  const tokensPath = join(cwd, config.tokensFile);
   if (!dryRun) {
     if (uiEntries.size > 0) updateUiBarrel(cwd, config.uiDir, uiEntries);
     // Enable spartan preset CSS if anything here depends on @spartan-ng/brain
-    if (npmDeps.has('@spartan-ng/brain')) {
-      const tokens = JSON.parse(
-        readFileSync(join(registries.publicDir, 'tokens.json'), 'utf8'),
-      ) as TokensRegistry;
-      installer.amend(join(cwd, config.tokensFile), (css) => withSpartanPreset(css, tokens));
-    }
+    if (npmDeps.has('@spartan-ng/brain')) installer.amend(tokensPath, (css) => withSpartanPreset(css, tokens));
     installer.saveLock();
   }
+  const newTokens = existsSync(tokensPath) ? missingTokens(readFileSync(tokensPath, 'utf8'), tokens.tokensCss) : [];
+  const canUpdateTokens = newTokens.length > 0 && installer.isUntouched(tokensPath);
 
   const titles = [
     ...blocks.map((block) => `"${block.title}" (${block.tier})`),
@@ -801,13 +818,14 @@ async function cmdAdd(
   printFiles(
     'These files are older than this version expects. Run "arc-ng update" to refresh them:',
     '~',
-    installer.paths('outdated'),
+    [...installer.paths('outdated'), ...(canUpdateTokens ? [config.tokensFile] : [])],
   );
   printFiles(
     'Kept existing files that differ from the registry (pass --overwrite to replace them):',
     '!',
     installer.paths('edited', 'conflict'),
   );
+  if (!canUpdateTokens) printMissingTokens(config, newTokens);
   printUnsupported(npmPlan);
   const oldAngular = unsupportedAngular(cwd);
   if (oldAngular) printFiles('The new files may not compile:', '!', [oldAngular]);
@@ -876,13 +894,13 @@ async function cmdUpdate(
   installFiles(installer, cwd, config, blocks, uiEntries);
 
   let movedPageStyles = false;
+  let newTokens: readonly string[] = [];
   const tokensPath = join(cwd, config.tokensFile);
   if (installer.knows(tokensPath)) {
-    const tokens = JSON.parse(
-      readFileSync(join(registries.publicDir, 'tokens.json'), 'utf8'),
-    ) as TokensRegistry;
+    const tokens = readTokens(registries.publicDir);
     const hadPageStyles = existsSync(tokensPath) && /@layer base\s*\{/.test(readFileSync(tokensPath, 'utf8'));
     const status = installer.write(tokensPath, tokensContent(tokensPath, tokens, usesSpartan(cwd, registries.publicDir, config)));
+    if (status === 'conflict') newTokens = missingTokens(readFileSync(tokensPath, 'utf8'), tokens.tokensCss);
     const basePath = baseStylesPath(cwd, config);
     if (tokens.baseCss && installer.knows(basePath)) installer.write(basePath, tokens.baseCss);
     else if (tokens.baseCss && hadPageStyles && status === 'updated') movedPageStyles = true;
@@ -909,6 +927,7 @@ async function cmdUpdate(
     console.log('\nTo take the new version of one file, delete it and run "arc-ng update" again.');
     console.log('To replace all files listed above, pass --overwrite. Your edits in them will be lost.');
   }
+  printMissingTokens(config, newTokens);
   if (movedPageStyles) {
     console.log('\nThe tokens file no longer styles your page background, text and fonts. To keep them, run "arc-ng init --base".');
   }

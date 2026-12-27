@@ -343,6 +343,56 @@ test('add points out untouched files that are older than the new block needs', (
   assert.ok(!app.read(COUNT_UP).includes(NEWER));
 });
 
+/** A registry whose tokens have one more colour, set for light, dark and Tailwind. */
+function createRegistryWithNewToken(t) {
+  const dir = createNewerRegistry(t);
+  const path = join(dir, 'tokens.json');
+  const data = JSON.parse(readFileSync(path, 'utf8'));
+  data.tokensCss = data.tokensCss
+    .replace('  :root,\n  .light {', '$&\n    /* --not-a-token: 1; */\n    --new-tone: oklch(0 0 0 / 0.1);')
+    .replace('    color-scheme: dark;', '$&\n    --new-tone: oklch(1 0 0 / 0.1);')
+    .replace('@theme inline {', '$&\n  --color-new-tone: var(--new-tone);');
+  assert.equal(data.tokensCss.split('--new-tone:').length, 3);
+  writeFileSync(path, JSON.stringify(data));
+  return dir;
+}
+
+const NEW_TOKEN_LINES = [
+  ':root, .light { --new-tone: oklch(0 0 0 / 0.1); }',
+  '.dark { --new-tone: oklch(1 0 0 / 0.1); }',
+  '@theme inline { --color-new-tone: var(--new-tone); }',
+];
+
+test('add and update name the lines an edited tokens file lacks, until they are added', (t) => {
+  const app = createInstalledApp(t);
+  app.edit(TOKENS);
+  const before = app.read(TOKENS);
+  const registry = createRegistryWithNewToken(t);
+  const commands = [['add', 'pricing-picker'], ['add', 'pricing-picker', '--dry-run'], ['update'], ['update', '--dry-run']];
+  for (const command of commands) {
+    const output = app.run(...command, '--registry', registry);
+    const lines = output.split(/\r?\n/).filter((line) => line.includes('new-tone'));
+    assert.deepEqual(lines, NEW_TOKEN_LINES.map((line) => `  + ${line}`), command.join(' '));
+    assert.ok(!output.includes('not-a-token'));
+  }
+  assert.equal(app.read(TOKENS), before);
+
+  app.write(TOKENS, before + NEW_TOKEN_LINES.join('\n'));
+  for (const command of commands) assert.doesNotMatch(app.run(...command, '--registry', registry), /new-tone|lacks names/);
+});
+
+test('add points to update when an untouched tokens file lacks a name', (t) => {
+  const app = createInstalledApp(t);
+  const registry = createRegistryWithNewToken(t);
+  const output = app.run('add', 'pricing-picker', '--registry', registry);
+  assert.match(output, /Run "arc-ng update"/);
+  assert.ok(output.includes(`~ ${TOKENS}`));
+  assert.doesNotMatch(output, /new-tone/);
+  assert.doesNotMatch(app.run('update', '--registry', registry), /lacks names/);
+  assert.ok(app.read(TOKENS).includes('--new-tone'));
+  assert.ok(!app.run('add', 'pricing-picker', '--registry', registry).includes(TOKENS));
+});
+
 /**
  * Runs the CLI with a stand-in for npm, so nothing is downloaded. It records its arguments, and
  * the files in `src` at that moment.
