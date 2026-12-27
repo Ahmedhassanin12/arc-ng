@@ -20,6 +20,7 @@ Components use a new design token, `--hover`. Run `npx arc-ng@latest update` to 
 
 ### Fixed
 - **`button`**, **`sidebar-nav`**, **`activity-feed`** and **`message-list`**: the colour under the pointer was almost invisible, or missing on a filled surface.
+- **`command`**: Enter no longer runs a hidden command when the search finds nothing.
 - **`calendar`** and **`date-picker`**: the days inside a range are clearly visible.
 - **`stats-overview`**, **`auth-screens`** and **`empty-states`**: screen readers announce that they are loading.
 - **MCP server**: the inputs of `data-table` include `trackBy`.

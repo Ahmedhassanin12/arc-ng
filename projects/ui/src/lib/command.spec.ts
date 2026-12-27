@@ -16,8 +16,44 @@ import { HlmCommandImports } from '@arc-ng/ui/command';
 })
 class Palette {}
 
+@Component({
+  imports: [HlmCommandImports],
+  template: `
+    <hlm-command>
+      <hlm-command-input />
+      <hlm-command-list>
+        <button hlmCommandItem value="customers" (selected)="ran.push('customers')">Customers</button>
+        <button hlmCommandItem value="invoices" (selected)="ran.push('invoices')">Invoices</button>
+      </hlm-command-list>
+    </hlm-command>
+  `,
+})
+class SearchPalette {
+  readonly ran: string[] = [];
+}
+
 describe('command', () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it('runs nothing with Enter when the search finds nothing', async () => {
+    const fixture = TestBed.createComponent(SearchPalette);
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const { ran } = fixture.componentInstance;
+    const search = async (text: string) => {
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    };
+    await search('zzz');
+    expect(ran).toEqual([]);
+    expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+
+    await search('inv');
+    await search('');
+    expect(ran).toEqual(['invoices', 'customers']);
+  });
 
   it('scrolls its own list, never the page', async () => {
     const page = vi.fn();
