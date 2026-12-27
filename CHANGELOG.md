@@ -4,12 +4,13 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-28
 
-Components use a new design token, `--hover`. Run `npx arc-ng@latest update` to get it. If you edited your tokens file, `update` leaves it alone: add `--hover: oklch(0 0 0 / 0.06);` to the light colours, `--hover: oklch(1 0 0 / 0.08);` to the dark ones, and `--color-hover: var(--hover);` to `@theme inline`. Without it, nothing shows under the pointer.
+Components use a new design token, `--hover`. Run `npx arc-ng@latest update` to get it. If you edited your tokens file, `update` leaves it alone and prints three lines to add at the end of it. Without them, some buttons and rows show nothing under the pointer.
 
 ### Added
 - **Design tokens**: `bg-hover`, for what is under the pointer. It is equally strong on every surface.
+- **CLI**: `add` and `update` say when your tokens file lacks names that the components use, and print the lines to add.
 - **MCP server**: agents can list, search and read the 28 components, not only the blocks. Search knows other names, such as "modal" and "toast", and an unknown name gets suggestions.
 - **`stats-overview`**: `fractionDigits` and `currency` for a figure, so prices can show cents, and `locale` for the whole block. `delta` and `trend` are optional.
 
@@ -17,6 +18,7 @@ Components use a new design token, `--hover`. Run `npx arc-ng@latest update` to 
 - **Colours**: selected items (`bg-accent`, `bg-secondary`) are a little stronger, so they stand out in dark menus and on light pages.
 - **`button`**, **`dropdown-menu`**, **`select`**, **`command`**, **`tabs`** and **`segmented`** show when they are pressed.
 - **MCP server**: `get_conventions` returns a guide written for people who use Arc-NG. It used to return the rules for working on Arc-NG itself.
+- **Website**: Arc-NG Pro is not for sale yet. You can try its demos and ask for early access.
 
 ### Fixed
 - **`button`**, **`sidebar-nav`**, **`activity-feed`** and **`message-list`**: the colour under the pointer was almost invisible, or missing on a filled surface.
