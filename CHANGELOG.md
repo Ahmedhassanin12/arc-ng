@@ -4,6 +4,11 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-28
+
+### Changed
+- **CLI**: a new README, with a picture, an example to copy and a list of everything that is free. The commands and components are the same as in 0.3.0.
+
 ## [0.3.0] - 2026-12-28
 
 Components use a new design token, `--hover`. Run `npx arc-ng@latest update` to get it. If you edited your tokens file, `update` leaves it alone and prints three lines to add at the end of it. Without them, some buttons and rows show nothing under the pointer.
