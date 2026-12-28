@@ -21,14 +21,27 @@ const COLUMNS: readonly KanbanColumn[] = [
   host: { class: 'block min-w-0' },
   template: `
     <app-demo-kanban-board title="Sprint 14" [(columns)]="columns" (cardMove)="save($event)" />
-    <p class="mt-3 text-sm text-muted-foreground" role="status">{{ saved() }}</p>
+    <p class="mt-3 min-h-10 text-sm text-muted-foreground sm:min-h-5" role="status">{{ message() }}</p>
   `,
 })
 export class KanbanBoardSaveMovesExample {
   protected readonly columns = signal(COLUMNS);
-  protected readonly saved = signal('Move a card to another column.');
+  protected readonly message = signal('Move a card. This pretend server saves every move, except to Done.');
 
-  protected save({ card, fromColumnId, toColumnId }: KanbanMoveEvent): void {
-    this.saved.set(`Saved: "${card.title}" went from ${fromColumnId} to ${toColumnId}.`);
+  protected async save(move: KanbanMoveEvent): Promise<void> {
+    this.message.set('Saving');
+    try {
+      await sendToServer(move);
+      this.message.set('Saved.');
+    } catch {
+      move.undo();
+      this.message.set('The move was not saved, so the card went back.');
+    }
   }
+}
+
+/** Ask your own server here, with the ids and the new place of the card. */
+async function sendToServer({ toColumnId }: KanbanMoveEvent): Promise<void> {
+  await new Promise((done) => setTimeout(done, 800));
+  if (toColumnId === 'done') throw new Error('Refused');
 }

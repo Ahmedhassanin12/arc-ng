@@ -229,7 +229,7 @@
       {
         "id": "approval",
         "title": "Ask before acting",
-        "text": "Nothing is sent until someone allows it. The list stays open meanwhile.",
+        "text": "People see what will be sent before they allow it. An answer is sent once, and the buttons wait until the status of the step changes.",
         "group": "In use"
       },
       {
@@ -723,12 +723,13 @@
       ],
       [
         "Arrow up / Arrow down",
-        "Moves between the menu's actions, including the other columns"
+        "Moves between the menu's actions: up, down, and the other columns"
       ]
     ],
     "accessibility": [
       "Everything dragging can do is also in each card's menu.",
-      "Each menu button names its card."
+      "Each menu button names its card.",
+      "Every move is read out, and after a move with the menu the focus stays on the card."
     ],
     "related": [
       "data-table",
@@ -750,7 +751,7 @@
       {
         "id": "save-moves",
         "title": "Save each move",
-        "text": "The event says which card moved, and from where to where.",
+        "text": "The card moves at once. When your server refuses, undo puts it back, and other moves stay.",
         "group": "In use"
       },
       {

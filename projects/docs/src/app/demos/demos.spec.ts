@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DemoCustomersTable } from './demo-data-table';
 import { DemoDateRangePicker } from './demo-date-range-picker';
-import { DemoKanbanBoard } from './demo-kanban-board';
+import { DemoKanbanBoard, type KanbanMoveEvent } from './demo-kanban-board';
 
 describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', () => {
   afterEach(() => {
@@ -82,6 +82,24 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
       fixture.detectChanges();
       expect(el.querySelectorAll('article').length).toBe(8);
       expect(el.textContent).toContain('Audit preview bundles');
+    });
+
+    it('changes the order with the menu, and takes a move back', () => {
+      const fixture = TestBed.createComponent(DemoKanbanBoard);
+      const moves: KanbanMoveEvent[] = [];
+      fixture.componentInstance.cardMove.subscribe((move) => moves.push(move));
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      const first = () => el.querySelector('article p')!.textContent;
+      el.querySelector<HTMLElement>('button[aria-label="Actions for Add webhook retries"]')!.click();
+      fixture.detectChanges();
+      Array.from(document.querySelectorAll<HTMLElement>('[role=menuitem]')).find((item) => item.textContent!.includes('Move down'))!.click();
+      fixture.detectChanges();
+      expect(first()).toBe('Shorten the welcome checklist');
+      expect(moves).toMatchObject([{ fromColumnId: 'backlog', fromIndex: 0, toColumnId: 'backlog', toIndex: 1 }]);
+      moves[0].undo();
+      fixture.detectChanges();
+      expect(first()).toBe('Add webhook retries');
     });
 
     it('renders cleanly under SSR (PLATFORM_ID = server)', () => {

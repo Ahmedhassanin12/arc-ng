@@ -13,7 +13,13 @@ import { DemoAgentSteps, type AgentStep } from '../../demo-agent-steps';
 export class AgentStepsApprovalExample {
   protected readonly steps = signal<readonly AgentStep[]>([
     { id: '1', title: 'Write the reminder', status: 'done', durationMs: 3100 },
-    { id: '2', title: 'Send 11 reminder emails', status: 'approval' },
+    {
+      id: '2',
+      title: 'Send 11 reminder emails',
+      status: 'approval',
+      tool: 'email.send',
+      input: '{ "to": 11, "subject": "Your invoice is still open" }',
+    },
   ]);
 
   protected finish(status: 'done' | 'skipped', summary: string): void {

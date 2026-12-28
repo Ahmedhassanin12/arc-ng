@@ -9,8 +9,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - **`message-list`**: a complete chat to copy, with a reply that arrives word by word, stop, try again, sources and formatted text. Connect your own AI by changing one function. The installation guide shows how.
 
+### Changed
+- **`agent-steps`** (Pro): shows what a step will send while it waits for approval. An answer is sent once, and the list stays open after it.
+- **`kanban-board`** (Pro): the events have `undo()`, which puts a card back when a change could not be saved. `cardMove` has `fromIndex`, also reports a new order in the same column, and `cardAdd` has the new card. `cardDefaults` sets what a new card has. New cards no longer get the initials "ME".
+- **`kanban-board`** (Pro): the menu of a card can change its order. Moves are read out, the focus stays on the card, and the drag handle is easier to touch.
+- **Pro blocks**: each block fits the space it is in, not the size of the window, so it also works in a narrow column or beside a sidebar. If you set sizes for a block with your own classes, check them after the update.
+
 ### Fixed
+- **`dropdown-menu`**: the keyboard works when the first or last item is disabled. Before, the focus stayed on the button and no item could be reached. Disabled items can now have the focus and are read out, but still do nothing.
 - **Website**: an example that uses another block names the command that adds it.
+- **`chat-panel`** (Pro): links beside text in brackets, and addresses that end in a bracket, are read correctly.
+- **`top-bar`** (Pro): the account menu is no longer cut off beside a sidebar on a tablet. The page name stays readable, and the links before it show when there is room.
+- **`date-range-picker`** (Pro): the last column of days is no longer cut off in a narrow column.
+- **`team-members`** (Pro): the menu of a member lines up with its button.
 
 ## [0.3.2] - 2026-12-28
 

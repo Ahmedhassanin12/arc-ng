@@ -1058,7 +1058,10 @@ Live|منشور
 Loading the board|جارٍ تحميل اللوحة
 This sprint has no columns|لا توجد أعمدة في هذه الدورة
 Copy them from sprint #, or add your own in the settings.|انسخها من الدورة # أو أضف أعمدتك من الإعدادات.
-Move a card to another column.|انقل بطاقة إلى عمود آخر.
+Move a card. This pretend server saves every move, except to Done.|انقل بطاقة. هذا الخادم التجريبي يحفظ كل نقل، ما عدا النقل إلى «مكتمل».
+The move was not saved, so the card went back.|لم يُحفظ النقل، فعادت البطاقة إلى مكانها.
+Move up|نقل لأعلى
+Move down|نقل لأسفل
 Move to In progress|نقل إلى قيد التنفيذ
 Move to Done|نقل إلى مكتمل
 Move to To do|نقل إلى للتنفيذ

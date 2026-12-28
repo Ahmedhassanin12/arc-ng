@@ -29,8 +29,10 @@ export interface KanbanColumn {
 export interface KanbanMoveEvent {
   readonly card: KanbanCard;
   readonly fromColumnId: string;
+  readonly fromIndex: number;
   readonly toColumnId: string;
   readonly toIndex: number;
+  readonly undo: () => void;
 }
 
 const DEMO_LANES: readonly KanbanColumn[] = [
@@ -165,7 +167,7 @@ const DEMO_LANES: readonly KanbanColumn[] = [
                   {{ lane.title }}
                   <span class="font-normal text-muted-foreground tabular-nums">{{ lane.cards.length }}</span>
                 </h3>
-                @for (task of lane.cards; track task.id) {
+                @for (task of lane.cards; track task.id; let row = $index) {
                   <article
                     class="cursor-grab rounded-md border border-border bg-card p-3 text-sm select-none hover:border-outline"
                     [attr.data-held]="task.id === 't-2' ? '' : null"
@@ -196,6 +198,15 @@ const DEMO_LANES: readonly KanbanColumn[] = [
                       </button>
                       <ng-template #taskMenu>
                         <hlm-dropdown-menu class="w-48">
+                          @if (row > 0) {
+                            <button hlmDropdownMenuItem type="button" (triggered)="placeTask(laneIdx, laneIdx, task.id, row - 1)">Move up</button>
+                          }
+                          @if (row < lane.cards.length - 1) {
+                            <button hlmDropdownMenuItem type="button" (triggered)="placeTask(laneIdx, laneIdx, task.id, row + 1)">Move down</button>
+                          }
+                          @if (lane.cards.length > 1) {
+                            <hlm-dropdown-menu-separator />
+                          }
                           @for (target of columns(); track target.id; let targetIdx = $index) {
                             @if (targetIdx !== laneIdx) {
                               <button hlmDropdownMenuItem type="button" (triggered)="shiftTask(laneIdx, targetIdx, task.id)">
@@ -301,9 +312,11 @@ export class DemoKanbanBoard {
     );
   }
 
-  private placeTask(fromIdx: number, toIdx: number, taskId: string, position: number): void {
+  protected placeTask(fromIdx: number, toIdx: number, taskId: string, position: number): void {
     const card = this.columns()[fromIdx]?.cards.find((item) => item.id === taskId);
     if (!card) return;
+    const fromIndex = this.columns()[fromIdx].cards.indexOf(card);
+    if (fromIdx === toIdx && fromIndex === position) return;
     this.columns.update((lanes) =>
       lanes.map((lane, i) => {
         if (i !== fromIdx && i !== toIdx) return lane;
@@ -314,6 +327,18 @@ export class DemoKanbanBoard {
     );
     const [from, to] = [this.columns()[fromIdx], this.columns()[toIdx]];
     this.announcement.set(`${card.title}: ${to.title}, position ${position + 1}`);
-    if (from !== to) this.cardMove.emit({ card, fromColumnId: from.id, toColumnId: to.id, toIndex: position });
+    const undo = () => this.sendBack(card, from.id, fromIndex);
+    this.cardMove.emit({ card, fromColumnId: from.id, fromIndex, toColumnId: to.id, toIndex: position, undo });
+  }
+
+  /** For a move that could not be saved. */
+  private sendBack(task: KanbanCard, laneId: string, position: number): void {
+    this.columns.update((lanes) =>
+      lanes.map((lane) => {
+        const others = lane.cards.filter((item) => item.id !== task.id);
+        return { ...lane, cards: lane.id === laneId ? [...others.slice(0, position), task, ...others.slice(position)] : others };
+      }),
+    );
+    this.announcement.set(`${task.title}: moved back`);
   }
 }

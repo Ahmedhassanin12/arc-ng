@@ -75,7 +75,11 @@ describe('AI demos', () => {
 
   it('agent steps asks before sending', () => {
     const { el, click } = render(DemoReminderRun);
+    const sent = () => Array.from(el.querySelectorAll('details')).at(-1)!;
+    expect(sent().open).toBe(true);
+    expect(sent().textContent).toContain('Your invoice is still open');
     click('Do not allow');
+    expect(sent().open).toBe(true);
     expect(el.textContent).toContain('Skipped: not allowed');
     click('Ask again');
     click('Allow');

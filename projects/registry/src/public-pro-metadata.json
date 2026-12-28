@@ -49,21 +49,21 @@
           "required": false,
           "type": "boolean",
           "defaultValue": "false",
-          "description": "Whether the list is open (two-way bindable). It is always open while approval is needed."
+          "description": "Whether the list is open (two-way bindable). It is always open while approval is needed, and stays open after the answer."
         },
         {
           "name": "approve",
           "kind": "output",
           "required": false,
           "type": "AgentStep",
-          "description": "Emitted when the user allows a step that needs approval."
+          "description": "Emitted once when the user allows a step that needs approval."
         },
         {
           "name": "reject",
           "kind": "output",
           "required": false,
           "type": "AgentStep",
-          "description": "Emitted when the user does not allow a step."
+          "description": "Emitted once when the user does not allow a step."
         },
         {
           "name": "retry",
@@ -884,7 +884,7 @@
           "utils"
         ]
       },
-      "example": "<arc-kanban-board\n  title=\"Sprint 14\"\n  [(columns)]=\"boardColumns\"\n  (cardMove)=\"onCardMove($event)\"\n  (cardAdd)=\"onCardAdd($event)\" />",
+      "example": "<arc-kanban-board\n  title=\"Sprint 14\"\n  [(columns)]=\"boardColumns\"\n  (cardMove)=\"save($event)\"\n  (cardAdd)=\"onCardAdd($event)\" />",
       "api": [
         {
           "name": "title",
@@ -908,6 +908,14 @@
           "type": "boolean",
           "defaultValue": "true",
           "description": "Displays inline quick-add card controls when `true`."
+        },
+        {
+          "name": "cardDefaults",
+          "kind": "input",
+          "required": false,
+          "type": "KanbanCardDefaults",
+          "defaultValue": "{}",
+          "description": "What a new card has besides its title, such as `{ priority: 'low', assigneeInitials: 'SR' }`."
         },
         {
           "name": "loading",
@@ -945,7 +953,7 @@
           "kind": "output",
           "required": false,
           "type": "KanbanMoveEvent",
-          "description": "Emitted when a card moves via drag-and-drop or the keyboard menu."
+          "description": "Emitted after a card moved, by dragging or with its menu. Call `undo()` of the event when the move could not be saved."
         },
         {
           "name": "cardClick",
@@ -958,15 +966,15 @@
           "name": "cardAdd",
           "kind": "output",
           "required": false,
-          "type": "{ readonly columnId: string; readonly title: string; }",
-          "description": "Emitted when a new card is submitted via quick-add."
+          "type": "KanbanAddEvent",
+          "description": "Emitted after a card was added. Has the new `card`, and `undo()`."
         },
         {
           "name": "cardDelete",
           "kind": "output",
           "required": false,
-          "type": "{ readonly columnId: string; readonly card: KanbanCard; }",
-          "description": "Emitted when a card is deleted via the card menu."
+          "type": "KanbanDeleteEvent",
+          "description": "Emitted after a card was deleted with its menu. Has `undo()`."
         }
       ]
     },

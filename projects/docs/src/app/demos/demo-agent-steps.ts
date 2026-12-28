@@ -63,7 +63,7 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
                 <ng-icon [name]="look.icon" class="mt-2.5 icon-4 shrink-0" [class]="look.tint" aria-hidden="true" />
                 <div class="min-w-0 flex-1">
                   @if (step.input || step.output) {
-                    <details class="group">
+                    <details class="group" [open]="step.status === 'approval' || asked.has(step.id)">
                       <summary class="flex cursor-pointer list-none items-start gap-2 rounded-md py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <span class="min-w-0 flex-1">
                           <span class="font-medium">{{ step.title }}</span>
@@ -78,7 +78,7 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
                         <p class="px-3 py-1.5 font-mono text-muted-foreground">{{ step.tool }}</p>
                         @for (part of [step.input, step.output]; track $index) {
                           @if (part) {
-                            <pre class="overflow-x-auto p-3" tabindex="0"><code>{{ part }}</code></pre>
+                            <pre class="max-h-48 overflow-auto p-3 wrap-break-word whitespace-pre-wrap" tabindex="0"><code>{{ part }}</code></pre>
                           }
                         }
                       </div>
@@ -97,8 +97,8 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
                   @if (step.status === 'approval') {
                     <div class="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-border bg-background p-3">
                       <p class="w-full sm:w-auto sm:flex-1">The assistant waits for you.</p>
-                      <button hlmBtn size="sm" variant="outline" type="button" (click)="reject.emit(step)">Do not allow</button>
-                      <button hlmBtn size="sm" type="button" (click)="approve.emit(step)">Allow</button>
+                      <button hlmBtn size="sm" variant="outline" type="button" (click)="reply(step, false)">Do not allow</button>
+                      <button hlmBtn size="sm" type="button" (click)="reply(step, true)">Allow</button>
                     </div>
                   } @else if (step.status === 'failed' && canRetry()) {
                     <button hlmBtn size="sm" variant="outline" type="button" class="mb-2" (click)="retry.emit(step)">Try again</button>
@@ -121,7 +121,7 @@ export class DemoAgentSteps {
   readonly canRetry = input(true);
   /** Text shown when there are no steps. */
   readonly emptyLabel = input('');
-  /** Whether the list is open. It is always open while approval is needed. */
+  /** Whether the list is open. It is always open while approval is needed, and stays open after the answer. */
   readonly expanded = model(false);
 
   /** Emits the step the user allows. */
@@ -132,6 +132,8 @@ export class DemoAgentSteps {
   readonly retry = output<AgentStep>();
 
   protected readonly looks = LOOKS;
+  /** Steps that were answered here. What they send stays in view. */
+  protected readonly asked = new Set<string>();
   protected readonly time = seconds;
   protected readonly asks = computed(() => this.steps().some((step) => step.status === 'approval'));
   protected readonly open = computed(() => this.expanded() || this.asks());
@@ -144,6 +146,12 @@ export class DemoAgentSteps {
     return `Finished in ${seconds(steps.reduce((sum, step) => sum + (step.durationMs ?? 0), 0))} seconds`;
   });
 
+  protected reply(step: AgentStep, allowed: boolean): void {
+    this.asked.add(step.id);
+    this.expanded.set(true);
+    (allowed ? this.approve : this.reject).emit(step);
+  }
+
   protected about(step: AgentStep): string {
     const word = LOOKS[step.status].word;
     return step.summary ? `${word}: ${step.summary}` : word;
@@ -154,7 +162,7 @@ const REMINDER_RUN: readonly AgentStep[] = [
   { id: 'find', title: 'Find unpaid invoices', status: 'done', summary: '12 invoices older than 30 days', durationMs: 800, tool: 'invoices.search', input: '{ "status": "unpaid", "older_than_days": 30 }' },
   { id: 'contacts', title: 'Look up billing contacts', status: 'done', summary: '11 contacts found, 1 missing', durationMs: 1400, tool: 'contacts.lookup', input: '{ "customers": 12, "role": "billing" }' },
   { id: 'write', title: 'Write the reminder', status: 'done', summary: 'one friendly paragraph and a payment link', durationMs: 3100, tool: 'text.draft', input: '{ "tone": "friendly", "language": "customer" }' },
-  { id: 'send', title: 'Send 11 reminder emails', status: 'approval' },
+  { id: 'send', title: 'Send 11 reminder emails', status: 'approval', tool: 'email.send', input: '{ "to": 11, "subject": "Your invoice is still open" }' },
 ];
 
 /** The steps with a scripted run that asks before it sends anything. */
@@ -164,7 +172,7 @@ const REMINDER_RUN: readonly AgentStep[] = [
   imports: [DemoAgentSteps, HlmButtonImports],
   host: { class: 'mx-auto block max-w-2xl min-w-0' },
   template: `
-    <div class="min-h-108 sm:min-h-104">
+    <div class="min-h-144 sm:min-h-128">
       <app-demo-agent-steps [steps]="steps()" [expanded]="true" (approve)="answer('done', 'this demo sent nothing')" (reject)="answer('skipped', 'not allowed')" />
       <div class="mt-3" data-demo-only>
         <button hlmBtn variant="outline" size="sm" type="button" [class.invisible]="!answered()" (click)="steps.set(run)">Ask again</button>
