@@ -68,6 +68,8 @@ describe('An example', () => {
   it('knows its needs from its imports', async () => {
     expect((await loadItemDetail('dialog'))?.usageNeeds).toEqual(['npx arc-ng add input label']);
     expect((await loadExamples('auth-screens')).flatMap((item) => item.needs)).toEqual([]);
+    // Also another block that the example uses.
+    expect((await loadExamples('message-list')).flatMap((item) => item.needs)).toEqual(['npx arc-ng add prompt-input']);
   });
 });
 

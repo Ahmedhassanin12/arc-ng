@@ -119,7 +119,7 @@
       {
         "id": "replying",
         "title": "Writing a reply",
-        "text": "The send button becomes a stop button. People can already write the next question.",
+        "text": "The send button becomes a stop button. People can already write the next question. The page of the message list has a complete chat that uses this.",
         "group": "States"
       },
       {
@@ -187,6 +187,12 @@
         "title": "Empty",
         "text": "Say what people can ask.",
         "group": "States"
+      },
+      {
+        "id": "complete-chat",
+        "title": "A complete chat",
+        "text": "Everything together: a reply that arrives word by word, stop, try again, sources and formatted text. The replies are pretend. Change the function reply to connect your own AI.",
+        "group": "In use"
       }
     ]
   },

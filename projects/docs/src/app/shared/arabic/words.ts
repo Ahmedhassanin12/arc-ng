@@ -1320,6 +1320,13 @@ My manager agreed|وافق مديري
 Ask your manager first, then tick this box|اسأل مديرك أولًا، ثم ضع علامة هنا
 Send request|إرسال الطلب
 Request sent|تم إرسال الطلب
+Pretend replies. Write “error” to see one fail.|ردود تجريبية. اكتب “error” لترى ردًا يفشل.
+Two invoices are overdue.|فاتورتان متأخرتان.
+from Paperplane Studio|من Paperplane Studio
+from Bramble Commerce|من Bramble Commerce
+This is a pretend reply. Connect your own AI to get real ones.|هذا رد تجريبي. اربط الذكاء الاصطناعي الخاص بك لتحصل على ردود حقيقية.
+Open invoices|الفواتير المفتوحة
+The reply did not arrive. Check your connection and try again.|لم يصل الرد. تحقق من اتصالك وحاول مرة أخرى.
 `;
 
 /** Beginnings that go with any name: `Actions for Maya Patel`. */

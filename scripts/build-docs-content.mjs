@@ -195,9 +195,12 @@ const EXAMPLE_GROUPS = ['Variants', 'Sizes', 'States', 'In use'];
 const pascal = (name) => name.replace(/(?:^|-)(\w)/g, (_match, letter) => letter.toUpperCase());
 
 /** Commands for what an example uses and adding the item itself does not bring. */
-function commandsFor(code, installed) {
+function commandsFor(code, installed, name = '') {
   const { ui, npm } = findMissingDependencies([code], installed, uiEntries);
-  return [ui.length ? `npx arc-ng add ${ui.join(' ')}` : '', npm.length ? `npm install ${npm.join(' ')}` : ''].filter(Boolean);
+  const free = new Set(blockExports.values());
+  const blocks = [...code.matchAll(/ from '\.\/blocks\/([\w-]+)\//g)].map((match) => match[1]).filter((block) => block !== name && free.has(block));
+  const add = [...new Set([...blocks, ...ui])];
+  return [add.length ? `npx arc-ng add ${add.join(' ')}` : '', npm.length ? `npm install ${npm.join(' ')}` : ''].filter(Boolean);
 }
 
 /** Every case of an item, group by group, in the order of the content file. */
@@ -209,7 +212,7 @@ function itemExamples(folder, name, examples, installed, tidy = (code) => code) 
   return EXAMPLE_GROUPS.flatMap((group) => examples.filter((example) => example.group === group)).map((example) => {
     const source = read(docs, 'src', 'app', 'demos', folder, name, `${example.id}.ts`).trim();
     const code = tidy(source);
-    return { ...example, folder, code, needs: commandsFor(code, installed), className: source.match(/export class (\w+)/)[1] };
+    return { ...example, folder, code, needs: commandsFor(code, installed, name), className: source.match(/export class (\w+)/)[1] };
   });
 }
 

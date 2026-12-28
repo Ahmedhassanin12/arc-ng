@@ -57,6 +57,32 @@ Every form control works with the three kinds of Angular forms: input, textarea,
 
 The [field](/components/field) page has a complete form of each kind.
 
+## Build a chat
+Add the conversation and the field to write in.
+
+```bash
+npx arc-ng add message-list prompt-input
+```
+
+Then copy [the complete chat](/blocks/message-list#complete-chat). It works right away with pretend replies. To connect your own AI, change one function, `reply`. This one reads plain text from your server as it arrives:
+
+```ts
+async function* reply(messages: readonly ListMessage[], signal: AbortSignal): AsyncGenerator<ReplyPart> {
+  const response = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: messages.map(({ role, text }) => ({ role, content: text })) }),
+    signal,
+  });
+  if (!response.ok || !response.body) throw new Error(`The server answered with ${response.status}.`);
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let part = await reader.read(); !part.done; part = await reader.read()) yield { text: part.value };
+}
+```
+
+- **Keep your AI key on your server.** Everyone can read what is in the browser.
+- **Do not trust a reply.** Angular removes scripts from `[innerHTML]`, so never use `bypassSecurityTrustHtml` for one. Pictures and links stay. If your chat knows private data, turn pictures off in your Markdown library, because the address of a picture can carry that data to someone else.
+
 ## Get updates
 `update` refreshes the files you have not edited. It keeps the ones you have, and lists those that have a newer version. To take the new version of one, delete it and run `update` again. Add `--dry-run` to see what would change.
 
