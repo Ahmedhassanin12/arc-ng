@@ -1,46 +1,81 @@
-# Arc-NG CLI (`arc-ng`)
+# Arc-NG
 
-Adds free UI components and finished app blocks to your Angular 22 project. The source is copied into your app, so you can read it and change anything. Built with signals and Tailwind CSS 4, on top of [Spartan](https://www.spartan.ng).
+Free UI components and finished blocks for Angular apps. One command copies the source into your project, so you own it and can change anything. Built with signals, Tailwind CSS 4 and [Spartan](https://www.spartan.ng).
 
-See and try everything at **[arc-ng.pages.dev](https://arc-ng.pages.dev)**.
+**[See and try everything at arc-ng.pages.dev](https://arc-ng.pages.dev)**
 
-## Requirements
+[![A calendar, a trip form and a packing list, made from Arc-NG components](https://raw.githubusercontent.com/Ahmedhassanin12/arc-ng/master/.github/readme/components-light.webp)](https://arc-ng.pages.dev)
 
-- **Angular 22+** (standalone, zoneless, signals)
-- **Tailwind CSS v4**
-- **Node.js** `^22.22.3`, `^24.15.0` or `>=26`, as Angular 22 needs
+- **Your code:** the files are in your app, and an update leaves the ones you edited alone.
+- **Ready for real apps:** dark mode, right-to-left, phones, keyboard and screen readers.
+- **Your look:** set your brand colour and corner size once, and every component follows.
+
+## Start
+
+You need Angular 22 or later, Tailwind CSS 4, and Node.js `^22.22.3`, `^24.15.0` or `>=26`. `init` sets up Tailwind if your app does not have it.
+
+Run these in the folder with your `angular.json`:
+
+```bash
+npx arc-ng init
+npx arc-ng add stats-overview button
+```
+
+The first command adds the design tokens. The second one copies a block and a component, with everything they use.
+
+Then use them like any other component of your app:
+
+```ts
+// src/app/app.ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ArcStatsOverview, type StatItem } from './blocks/stats-overview/stats-overview';
+import { HlmButton } from './ui';
+
+@Component({
+  selector: 'app-root',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ArcStatsOverview, HlmButton],
+  template: `
+    <main class="grid gap-6 p-6">
+      <arc-stats-overview title="December" [stats]="stats" />
+      <button hlmBtn type="button" class="justify-self-start">Download report</button>
+    </main>
+  `,
+})
+export class App {
+  protected readonly stats: StatItem[] = [
+    { id: 'revenue', label: 'Revenue', value: 48210, format: 'currency', delta: 0.126 },
+    { id: 'customers', label: 'Paying customers', value: 1284, delta: 0.041 },
+  ];
+}
+```
+
+## What you can add
+
+**8 blocks**, finished parts of an app that work with your own data:
+
+| Name | What it is |
+|---|---|
+| [`sidebar-nav`](https://arc-ng.pages.dev/blocks/sidebar-nav/) | Side menu that folds to icons, and becomes a drawer on phones |
+| [`stats-overview`](https://arc-ng.pages.dev/blocks/stats-overview/) | Key figures with their change and trend |
+| [`message-list`](https://arc-ng.pages.dev/blocks/message-list/) | Conversation with an AI assistant |
+| [`prompt-input`](https://arc-ng.pages.dev/blocks/prompt-input/) | Text field for an AI assistant, with files, tools and a model picker |
+| [`pricing-picker`](https://arc-ng.pages.dev/blocks/pricing-picker/) | Plans side by side, with monthly and annual prices |
+| [`auth-screens`](https://arc-ng.pages.dev/blocks/auth-screens/) | Sign in, sign up and reset the password |
+| [`activity-feed`](https://arc-ng.pages.dev/blocks/activity-feed/) | What happened, who did it and when |
+| [`empty-states`](https://arc-ng.pages.dev/blocks/empty-states/) | Six messages for when there is nothing to show |
+
+**[28 components](https://arc-ng.pages.dev/components)**: `avatar` `badge` `button` `calendar` `card` `checkbox` `command` `copy-button` `count-up` `date-picker` `dialog` `dropdown-menu` `input` `input-group` `label` `metric-delta` `popover` `segmented` `select` `separator` `skeleton` `slider` `sonner` `sparkline` `switch` `tabs` `textarea` `tooltip`
 
 ## Commands
 
-```bash
-# Initialize design tokens and Tailwind CSS v4 setup in your Angular app
-npx arc-ng init
-
-# List all blocks and components
-npx arc-ng list
-
-# Install a Free MIT block and its transitive UI dependencies
-npx arc-ng add stats-overview
-
-# Install one component, or several at once
-npx arc-ng add dialog
-npx arc-ng add dialog tooltip stats-overview
-
-# Update installed blocks and UI files to the latest version
-npx arc-ng@latest update
-```
-
-### What `init` changes
-
-`init` adds Tailwind and the design tokens to the global CSS file listed in `angular.json`. Tailwind 4 doesn't work inside Sass or Less, so those apps get a separate `arc-ng.css`, which `init` adds to `angular.json`. In a workspace with several applications, choose one with `--project <name>`. All of them share one folder of components: running `init` again for another application connects it to the same files.
-
-It also writes:
-
-- the tokens file (`arc-tokens.css`) and, with `--base` or in an app with an empty stylesheet, page styles (`arc-base.css`)
-- `.postcssrc.json`, which runs Tailwind. If your app has its own PostCSS file, `init` leaves it alone and says what to add
-- `.arc-ng.json` with the folders it uses, and `arc-ng.lock.json`
-
-### Options
+| Command | What it does |
+|---|---|
+| `npx arc-ng init` | Sets up Tailwind and the design tokens |
+| `npx arc-ng list` | Lists all blocks and components |
+| `npx arc-ng add dialog tooltip` | Adds one or more blocks or components |
+| `npx arc-ng@latest update` | Updates the files you have not edited |
+| `npx arc-ng@latest update dialog` | Updates one block or component, and the UI files it uses |
 
 | Option | Works with | What it does |
 |---|---|---|
@@ -52,45 +87,64 @@ It also writes:
 | `--cwd <folder>` | all | Works in another folder |
 | `--registry <folder>` | all | Reads components and blocks from another folder |
 
-`arc-ng login`, `--key` and `--private-registry` are for Pro, which is not on sale yet.
+## Your edits are safe
 
-### Fonts
+`init` and `add` keep every file that differs from theirs, and list it. To replace those files, pass `--overwrite`.
 
-The design uses [Hanken Grotesk](https://fontsource.org/fonts/hanken-grotesk) and [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono). The CLI does not install them. To use them, run `npm install @fontsource-variable/hanken-grotesk @fontsource-variable/jetbrains-mono` and import both packages in your global stylesheet. Without them, the system font is used.
+`update` refreshes the files you have not edited and adds new ones they need. It leaves your edited files alone, and lists those that have a newer version:
 
-### Your edits are safe
+- To take the new version of one file, delete it and run `update` again.
+- To take the new version of all of them, pass `--overwrite`. You lose your edits in them.
+- If you edited the tokens file and it lacks names that Arc-NG now uses, `add` and `update` print the lines to add.
 
-`init` and `add` never replace an existing file that differs from the registry. Those files are kept and listed in the output. Pass `--overwrite` to replace them:
+Use `@latest`, because each release has its own copy of the blocks. An older version refuses to update files that a newer one wrote.
 
-```bash
-npx arc-ng add stats-overview --overwrite
+Commit `.arc-ng.json` and `arc-ng.lock.json`, so your whole team gets the same files in the same folders.
+
+## Change the look
+
+Colours, corners, shadows and motion are CSS variables. To use your brand colour, set three of them in your global stylesheet, outside any `@layer`:
+
+```css
+:root {
+  --primary: oklch(0.45 0.16 265);
+  --primary-hover: oklch(0.39 0.16 265);
+  --primary-foreground: oklch(0.985 0 0);
+}
 ```
 
-### Updating
+Set the same three inside `.dark`. For dark mode, add the class `dark` to the `<html>` element. The [design system](https://arc-ng.pages.dev/docs/foundations) page shows every variable.
 
-`npx arc-ng@latest update` refreshes every installed file you have not edited, adds files that newer versions need, and lists edited files that have a newer version without touching them. Use `@latest`, because each CLI release contains its own copy of the blocks.
+## What `init` changes
 
-- `arc-ng update stats-overview` updates one block and the UI files it uses. Component names work too.
-- `--dry-run` shows what would change. It also works with `add`.
-- `--overwrite` also replaces the listed files, losing your edits in them. To take the new version of a single file, delete it and run `update` again.
-- If you edited the tokens file and it lacks names that Arc-NG now uses, `add` and `update` print the lines to add.
-- An older CLI refuses to update files that a newer one wrote.
+- **Global stylesheet:** `init` adds Tailwind and the tokens to the one listed in `angular.json`. Tailwind 4 does not work inside Sass or Less, so those apps get a separate `arc-ng.css`.
+- **Tokens:** `arc-tokens.css`. An app with an empty stylesheet also gets page styles in `arc-base.css`.
+- **PostCSS:** `.postcssrc.json`, which runs Tailwind. If your app has its own PostCSS file, `init` leaves it alone and says what to add.
+- **Settings:** `.arc-ng.json` has the folders for components, blocks and tokens. `arc-ng.lock.json` records what was installed.
+- **npm packages:** missing ones are installed with npm, pnpm, Yarn or Bun, whichever your project uses. Packages you already have are never changed. If one is outside the supported range, you are told.
 
-`init`, `add` and `update` record what they installed in `arc-ng.lock.json`. Commit it, so your team gets the same result.
+In a workspace with several applications, choose one with `--project <name>`. They all share one folder of components.
 
-### npm packages
+The design uses the fonts Hanken Grotesk and JetBrains Mono, which are not installed for you. Without them, the system font is used. The [installation guide](https://arc-ng.pages.dev/docs/) shows how to add them.
 
-Missing packages are installed at the versions Arc-NG supports, with npm, pnpm, Yarn or Bun: the one in `packageManager` in your `package.json`, or else the one your lock file belongs to. Packages you already have are never changed; if one is outside the supported range, the CLI tells you.
+## Use it with an AI agent
 
-## Free vs Pro Registry
+The MCP server lets your agent search the library, read the rules and add the real code. For Claude Code:
 
-- **Free blocks & UI primitives (MIT):** Bundled with this package. Only missing npm packages need a connection.
-- **Pro blocks:** Not on sale yet, and never part of this package. `arc-ng list` marks them, so you know what is planned.
+```bash
+claude mcp add arc-ng -- npx -y arc-ng-mcp
+```
 
-### Shared settings
+The [guide for AI agents](https://arc-ng.pages.dev/docs/ai/) also covers Cursor and VS Code.
 
-`.arc-ng.json` holds the folders: `uiDir` for components, `blocksDir` for blocks and `tokensFile` for the tokens. Commit it, so your whole team installs to the same place.
+## Pro
+
+[Pro](https://arc-ng.pages.dev/pro/) will add more blocks, such as a data table, a kanban board and a chat, and three whole apps. It is not on sale yet, but you can try all of it on the website. `arc-ng list` marks the Pro blocks, and `arc-ng login` and `--key` are for them.
+
+## Help
+
+Found a problem, or missing something? [Open an issue on GitHub](https://github.com/Ahmedhassanin12/arc-ng/issues). The [changelog](https://arc-ng.pages.dev/changelog/) lists what is new.
 
 ## License
 
-This package, including the free blocks and UI files it installs, is [MIT licensed](./LICENSE). Pro blocks and templates are not part of this package and are covered by the separate Pro license. The `helm` UI files come from Spartan; see [third-party notices](./THIRD_PARTY_NOTICES.md).
+This package, with the free blocks and components it adds, is under the [MIT License](https://github.com/Ahmedhassanin12/arc-ng/blob/master/LICENSE). Use them in personal and commercial projects. Pro blocks and templates are not part of it and have a separate licence. The `helm` components come from Spartan: see the [third-party notices](https://github.com/Ahmedhassanin12/arc-ng/blob/master/projects/ui/THIRD_PARTY_NOTICES.md).
