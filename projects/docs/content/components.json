@@ -231,7 +231,8 @@
     ],
     "accessibility": [
       "Uses the menu roles, including checkbox and radio items.",
-      "Focus returns to the button when the menu closes."
+      "Focus returns to the button when the menu closes.",
+      "Disabled items can be reached and are read out, but do nothing."
     ],
     "related": [
       "command",
