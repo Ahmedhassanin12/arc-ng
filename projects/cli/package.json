@@ -1,6 +1,6 @@
 {
   "name": "arc-ng",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "license": "MIT",
   "type": "module",
   "description": "Adds free Angular 22 UI components and app blocks to your project as source code you own.",

@@ -4,7 +4,9 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.3] - 2026-12-28
+
+Run `npx arc-ng@latest update` to get the repaired `dropdown-menu` in your app.
 
 ### Added
 - **`message-list`**: a complete chat to copy, with a reply that arrives word by word, stop, try again, sources and formatted text. Connect your own AI by changing one function. The installation guide shows how.
