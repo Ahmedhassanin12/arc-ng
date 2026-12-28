@@ -48,6 +48,32 @@ describe('ArcSegmented', () => {
     expect(press('ArrowRight')).toBe('b');
   });
 
+  it('reports that it was used only when focus leaves the whole group', () => {
+    const fixture = TestBed.createComponent(ArcSegmented);
+    fixture.componentRef.setInput('options', OPTIONS);
+    fixture.detectChanges();
+    let touched = 0;
+    fixture.componentInstance.touch.subscribe(() => touched++);
+    const [first, second] = fixture.nativeElement.querySelectorAll('button');
+    first.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: second }));
+    expect(touched).toBe(0);
+    second.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(touched).toBe(1);
+  });
+
+  it('keeps its value while it is disabled', () => {
+    const fixture = TestBed.createComponent(ArcSegmented);
+    fixture.componentRef.setInput('options', OPTIONS);
+    fixture.componentRef.setInput('value', 'a');
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelectorAll('button')[1].click();
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(fixture.componentInstance.value()).toBe('a');
+    expect(el.getAttribute('aria-disabled')).toBe('true');
+  });
+
   it('leaves shortcuts of the browser alone', () => {
     const fixture = TestBed.createComponent(ArcSegmented);
     fixture.componentRef.setInput('options', OPTIONS);

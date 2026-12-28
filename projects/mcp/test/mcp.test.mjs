@@ -83,7 +83,16 @@ test('puts the right component or block first for the names people use', async (
     ['tag', 'badge'],
     ['loading placeholder', 'skeleton'],
     ['copy to clipboard', 'copy-button'],
+    ['drawer', 'sheet'],
+    ['radio buttons', 'radio-group'],
+    ['progress bar', 'progress'],
+    ['accordion', 'collapsible'],
+    ['banner', 'alert'],
+    ['form field', 'field'],
     ['tabs', 'tabs'],
+    ['simple table', 'table'],
+    ['table', 'table'],
+    ['loading button', 'button'],
     ['avatar', 'avatar'],
     ['sign in form', 'auth-screens'],
     ['kpi cards', 'stats-overview'],
@@ -93,6 +102,7 @@ test('puts the right component or block first for the names people use', async (
     ['pricing plans', 'pricing-picker'],
     ['empty state', 'empty-states'],
     ['data table', 'data-table'],
+    ['table with sorting and filters', 'data-table'],
   ]) {
     const found = (await json('search_blocks', { query })).map((match) => match.name);
     if (found[0] !== expected) wrong.push(`"${query}": ${found.join(', ') || 'nothing'}`);
@@ -103,7 +113,7 @@ test('puts the right component or block first for the names people use', async (
 test('every free block and component can be read, and Pro ones say they are not available yet', async () => {
   const all = await json('list_blocks', {});
   const free = all.filter((item) => item.tier === 'free');
-  assert.equal(free.filter((item) => item.kind === 'component').length, 28);
+  assert.equal(free.filter((item) => item.kind === 'component').length, 35);
   assert.deepEqual(await json('list_blocks', { kind: 'component' }), all.filter((item) => item.kind === 'component'));
   for (const { name } of free) {
     const item = await json('get_block', { name });

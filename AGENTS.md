@@ -35,7 +35,7 @@ buttons and cards are not underlined: their shape or place shows that they are l
 each one names its own border colour, icon size and pointer. `/docs/foundations` shows every token.
 | Use | Utilities |
 |---|---|
-| Surfaces | `bg-background` `bg-card` `bg-popover` `bg-muted` |
+| Surfaces | `bg-background` `bg-card` `bg-popover` `bg-muted`, and `bg-overlay` to dim the page behind a dialog or drawer |
 | States | `hover:bg-hover` under the pointer, on any surface. It is see-through, so buttons that float above content mix it into `card` instead. `bg-accent` selected, and `active:` pressed. Every button answers to all three |
 | Text | `text-foreground` `text-muted-foreground` `text-card-foreground` |
 | Accent | `bg-primary` `hover:bg-primary-hover` `text-primary` |

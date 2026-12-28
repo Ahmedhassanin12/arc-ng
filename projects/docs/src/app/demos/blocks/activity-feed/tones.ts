@@ -14,7 +14,7 @@ const ITEMS: readonly ActivityItem[] = [
   imports: [ArcActivityFeed],
   host: { class: 'block min-w-0' },
   template: `
-    <arc-activity-feed title="Today" description="Everything that changed in this workspace." [items]="items" />
+    <arc-activity-feed [clickableItems]="false" title="Today" description="Everything that changed in this workspace." [items]="items" />
   `,
 })
 export class ActivityFeedTonesExample {

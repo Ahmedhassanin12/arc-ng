@@ -1,4 +1,4 @@
-import { Directive, input, signal } from '@angular/core';
+import { Directive, ElementRef, Renderer2, booleanAttribute, effect, inject, input, signal } from '@angular/core';
 import { BrnButton } from '@spartan-ng/brain/button';
 import { classes } from '@arc-ng/ui/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -43,6 +43,20 @@ export const buttonVariants = cva(
   },
 );
 
+/**
+ * The label turns see-through instead of going away, so the button keeps its width and its name.
+ * The spinner is drawn by the button itself, in the colour the label had.
+ */
+const loadingClasses = (variant: ButtonVariants['variant'], size: ButtonVariants['size']) => [
+  "text-transparent! relative cursor-default decoration-transparent *:opacity-0 after:absolute after:inset-0 after:m-auto after:rounded-full after:border-2 after:border-current after:border-e-transparent after:content-[''] motion-safe:after:animate-spin",
+  size === 'xs' || size === 'icon-xs' ? 'after:size-3' : 'after:size-4',
+  variant === 'default'
+    ? 'after:text-primary-foreground'
+    : variant === 'destructive'
+      ? 'after:text-destructive'
+      : 'after:text-foreground',
+];
+
 export type ButtonVariants = VariantProps<typeof buttonVariants>;
 
 @Directive({
@@ -60,9 +74,36 @@ export class HlmButton {
 
   public readonly size = input<ButtonVariants['size']>(this._config.size);
 
+  /** Shows a spinner in place of the label. The button keeps its width, name and focus, and cannot be pressed. */
+  public readonly loading = input(false, { transform: booleanAttribute });
+
   constructor() {
+    const button = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const renderer = inject(Renderer2);
+    // Not `disabled`, which would take the focus away from someone who uses the keyboard.
+    effect((onCleanup) => {
+      if (!this.loading()) return;
+      renderer.setAttribute(button, 'aria-busy', 'true');
+      renderer.setAttribute(button, 'aria-disabled', 'true');
+      const allowPresses = renderer.listen(
+        button,
+        'click',
+        (event: Event) => {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        },
+        { capture: true },
+      );
+      onCleanup(() => {
+        allowPresses();
+        renderer.removeAttribute(button, 'aria-busy');
+        renderer.removeAttribute(button, 'aria-disabled');
+      });
+    });
+
     classes(() => [
       buttonVariants({ variant: this.variant(), size: this.size() }),
+      this.loading() && loadingClasses(this.variant(), this.size()),
       this._additionalClasses(),
     ]);
   }

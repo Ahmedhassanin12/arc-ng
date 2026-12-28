@@ -1,8 +1,25 @@
-import { A11yModule } from '@angular/cdk/a11y';
-import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, input, model, output, signal } from '@angular/core';
-import { HlmButtonImports, HlmSkeletonImports, HlmTooltipImports } from '@arc-ng/ui';
-import { NgIcon, provideIcons } from '@ng-icons/core';
+import { Directionality } from '@angular/cdk/bidi';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Injector,
+  TemplateRef,
+  afterNextRender,
+  computed,
+  contentChild,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { HlmButtonImports, HlmSheetImports, HlmSkeletonImports, HlmTooltipImports } from '@arc-ng/ui';
+import { NgIcon, injectNgIcons, provideIcons } from '@ng-icons/core';
 import {
   lucideBarChart3,
   lucideChevronRight,
@@ -27,10 +44,17 @@ export interface SidebarNavItem {
   /** Visible navigation label. */
   readonly label: string;
   /**
-   * One of `dashboard`, `analytics`, `users`, `billing`, `settings`, `projects`, `inbox`, `security` or `docs`.
-   * Others show a circle. Add your own to `ICON_MAP` and `provideIcons` in this file.
+   * One of `dashboard`, `analytics`, `users`, `billing`, `settings`, `projects`, `inbox`, `security` or `docs`,
+   * or the name of an icon your app gives to `provideIcons`, such as `lucideRocket`. Others show a circle.
    */
   readonly icon?: string;
+  /**
+   * Page of your app, as in `routerLink`: `'/reports'` or `['/projects', id]`. Makes the item a real link,
+   * and selects it while that page or one below it is open. An item with `children` opens them instead.
+   */
+  readonly link?: string | readonly unknown[];
+  /** Address outside the router, such as `https://example.com/help`. Makes the item a real link. */
+  readonly href?: string;
   /** Optional count or short pill badge. */
   readonly badge?: string | number;
   /** Disables interaction for this item. */
@@ -46,6 +70,12 @@ export interface SidebarNavGroup {
   readonly label?: string;
   /** Navigation items in this group. */
   readonly items: readonly SidebarNavItem[];
+}
+
+/** What the `#footer` template receives. */
+export interface SidebarNavFooterContext {
+  /** Whether there is only room for an icon. */
+  readonly collapsed: boolean;
 }
 
 const ICON_MAP: Readonly<Record<string, string>> = {
@@ -72,15 +102,19 @@ const ICON_MAP: Readonly<Record<string, string>> = {
  *   [(activeId)]="activeNavId"
  *   [(collapsed)]="sidebarCollapsed"
  *   [(mobileOpen)]="drawerOpen" />
+ *
+ * An account menu, or anything else, can go at the bottom:
+ *   <ng-template #footer let-collapsed="collapsed">...</ng-template>
  */
 @Component({
   selector: 'arc-sidebar-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    A11yModule,
     NgTemplateOutlet,
     NgIcon,
+    RouterLink,
     HlmButtonImports,
+    HlmSheetImports,
     HlmSkeletonImports,
     HlmTooltipImports,
   ],
@@ -108,6 +142,88 @@ const ICON_MAP: Readonly<Record<string, string>> = {
     '[class.max-md:contents]': '!showMobileBar()',
   },
   template: `
+    <!-- One item: a link when it has an address, and a button otherwise. -->
+    <ng-template
+      #row
+      let-item="item"
+      let-child="child"
+      let-rail="rail"
+      let-expanded="expanded"
+      let-current="current"
+    >
+      @let look = rowClass(!!child, !!current);
+      @if (kindOf(item) === 'link') {
+        <a
+          [routerLink]="item.link"
+          [attr.aria-label]="rail ? railName(item) : null"
+          [attr.aria-current]="current"
+          [hlmTooltip]="rail ? item.label : null"
+          position="right"
+          (click)="onLinkClick(item, $event)"
+          class="cursor-pointer flex w-full items-center rounded-md text-sm outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring"
+          [class]="look"
+        >
+          <ng-container *ngTemplateOutlet="rowContent; context: { item, child, rail, expanded }" />
+        </a>
+      } @else if (kindOf(item) === 'href') {
+        <a
+          [href]="item.href"
+          [attr.aria-label]="rail ? railName(item) : null"
+          [attr.aria-current]="current"
+          [hlmTooltip]="rail ? item.label : null"
+          position="right"
+          (click)="onLinkClick(item, $event)"
+          class="cursor-pointer flex w-full items-center rounded-md text-sm outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring"
+          [class]="look"
+        >
+          <ng-container *ngTemplateOutlet="rowContent; context: { item, child, rail, expanded }" />
+        </a>
+      } @else {
+        <button
+          type="button"
+          [disabled]="item.disabled ?? false"
+          [attr.aria-expanded]="expanded"
+          [attr.aria-label]="rail ? railName(item) : null"
+          [attr.aria-current]="current"
+          [hlmTooltip]="rail ? item.label : null"
+          position="right"
+          (click)="onItemClick(item, expanded !== null, !!rail)"
+          class="cursor-pointer disabled:cursor-default flex w-full items-center rounded-md text-sm outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+          [class]="look"
+        >
+          <ng-container *ngTemplateOutlet="rowContent; context: { item, child, rail, expanded }" />
+        </button>
+      }
+    </ng-template>
+
+    <ng-template
+      #rowContent
+      let-item="item"
+      let-child="child"
+      let-rail="rail"
+      let-expanded="expanded"
+    >
+      @if (!child) {
+        <ng-icon [name]="resolveIcon(item.icon)" class="icon-4 shrink-0" aria-hidden="true" />
+      }
+      @if (!rail) {
+        <span class="min-w-0 flex-1 truncate text-start">{{ item.label }}</span>
+        @if (item.badge !== undefined) {
+          <span class="shrink-0 text-sm font-normal text-muted-foreground tabular-nums">
+            {{ item.badge }}
+          </span>
+        }
+        @if (expanded !== null) {
+          <ng-icon
+            name="lucideChevronRight"
+            class="icon-3.5 shrink-0 transition-transform duration-(--duration-fast)"
+            [class.rotate-90]="expanded"
+            aria-hidden="true"
+          />
+        }
+      }
+    </ng-template>
+
     <ng-template #navBody let-isMobile="isMobile">
       <!-- Brand header -->
       <div
@@ -206,73 +322,28 @@ const ICON_MAP: Readonly<Record<string, string>> = {
                   @let holdsActive = activeParentId() === item.id && !expanded;
                   @let active = activeId() === item.id;
                   <li>
-                    <button
-                      type="button"
-                      [disabled]="item.disabled ?? false"
-                      [attr.aria-label]="rail ? railName(item) : null"
-                      [attr.aria-current]="active ? 'page' : holdsActive ? 'true' : null"
-                      [attr.aria-expanded]="hasChildren ? expanded : null"
-                      [hlmTooltip]="rail ? item.label : null"
-                      position="right"
-                      (click)="onItemClick(item, hasChildren, rail)"
-                      class="cursor-pointer disabled:cursor-default flex min-h-9 w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-                      [class]="
-                        active || holdsActive
-                          ? 'bg-accent text-accent-foreground'
-                          : 'text-muted-foreground hover:bg-hover active:bg-accent hover:text-foreground'
+                    <ng-container
+                      *ngTemplateOutlet="
+                        row;
+                        context: {
+                          item,
+                          rail,
+                          expanded: hasChildren ? expanded : null,
+                          current: active ? 'page' : holdsActive ? 'true' : null,
+                        }
                       "
-                    >
-                      <ng-icon
-                        [name]="resolveIcon(item.icon)"
-                        class="icon-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      @if (isMobile || !collapsed()) {
-                        <span class="min-w-0 flex-1 truncate text-start">{{ item.label }}</span>
-                        @if (item.badge !== undefined) {
-                          <span
-                            class="shrink-0 text-sm font-normal text-muted-foreground tabular-nums"
-                          >
-                            {{ item.badge }}
-                          </span>
-                        }
-                        @if (hasChildren) {
-                          <ng-icon
-                            name="lucideChevronRight"
-                            class="icon-3.5 shrink-0 transition-transform duration-(--duration-fast)"
-                            [class.rotate-90]="expanded"
-                            aria-hidden="true"
-                          />
-                        }
-                      }
-                    </button>
+                    />
 
                     @if (hasChildren && expanded) {
                       <ul class="mt-0.5 ms-5 grid gap-0.5 border-s border-border ps-2.5">
                         @for (child of item.children!; track child.id) {
-                          @let childActive = activeId() === child.id;
                           <li>
-                            <button
-                              type="button"
-                              [disabled]="child.disabled ?? false"
-                              [attr.aria-current]="childActive ? 'page' : null"
-                              (click)="selectLeaf(child)"
-                              class="cursor-pointer disabled:cursor-default flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-                              [class]="
-                                childActive
-                                  ? 'bg-accent text-accent-foreground'
-                                  : 'text-muted-foreground hover:bg-hover active:bg-accent hover:text-foreground'
+                            <ng-container
+                              *ngTemplateOutlet="
+                                row;
+                                context: { item: child, child: true, expanded: null, current: activeId() === child.id ? 'page' : null }
                               "
-                            >
-                              <span class="min-w-0 flex-1 truncate text-start">{{
-                                child.label
-                              }}</span>
-                              @if (child.badge !== undefined) {
-                                <span class="text-sm tabular-nums text-muted-foreground">
-                                  {{ child.badge }}
-                                </span>
-                              }
-                            </button>
+                            />
                           </li>
                         }
                       </ul>
@@ -292,7 +363,13 @@ const ICON_MAP: Readonly<Record<string, string>> = {
       </nav>
 
       <!-- Footer -->
-      @if (footerTitle()) {
+      @if (footer(); as template) {
+        <div class="border-t border-border p-2.5">
+          <ng-container
+            *ngTemplateOutlet="template; context: { collapsed: !isMobile && collapsed() }"
+          />
+        </div>
+      } @else if (footerTitle()) {
         <div
           class="border-t border-border p-3"
           [class.flex]="!isMobile && collapsed()"
@@ -355,30 +432,21 @@ const ICON_MAP: Readonly<Record<string, string>> = {
       <ng-container *ngTemplateOutlet="navBody; context: { isMobile: false }" />
     </aside>
 
-    <!-- Mobile slide-over drawer -->
-    @if (mobileOpen()) {
-      <div
-        class="fixed inset-0 z-50 flex md:hidden"
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-label]="brandName() + ' navigation'"
-        (keydown.escape)="mobileOpen.set(false)"
+    <!-- Drawer on phones -->
+    <hlm-sheet
+      [side]="direction() === 'rtl' ? 'right' : 'left'"
+      [state]="mobileOpen() && !wide() ? 'open' : 'closed'"
+      [aria-label]="brandName() + ' navigation'"
+      (stateChanged)="mobileOpen.set($event === 'open')"
+    >
+      <hlm-sheet-content
+        *hlmSheetPortal
+        class="max-w-[85vw] gap-0 bg-card text-card-foreground data-[side=left]:w-72 data-[side=right]:w-72"
+        [showCloseButton]="false"
       >
-        <button
-          type="button"
-          aria-label="Close navigation menu"
-          class="cursor-pointer fixed inset-0 animate-in fade-in-0 bg-black/50 duration-(--duration-base)"
-          (click)="mobileOpen.set(false)"
-        ></button>
-        <aside
-          cdkTrapFocus
-          cdkTrapFocusAutoCapture
-          class="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-e border-border bg-card text-card-foreground shadow-dialog animate-in slide-in-from-left rtl:slide-in-from-right duration-(--duration-base)"
-        >
-          <ng-container *ngTemplateOutlet="navBody; context: { isMobile: true }" />
-        </aside>
-      </div>
-    }
+        <ng-container *ngTemplateOutlet="navBody; context: { isMobile: true }" />
+      </hlm-sheet-content>
+    </hlm-sheet>
   `,
 })
 export class ArcSidebarNav {
@@ -401,15 +469,18 @@ export class ArcSidebarNav {
   /** Displays loading skeletons when `true`. */
   readonly loading = input(false);
 
-  /** Currently active item id (two-way bindable). */
+  /** Id of the current item (two-way bindable). Follows the address of the page for items with a `link`. */
   readonly activeId = model<string>();
   /** Desktop collapsed state (two-way bindable). */
   readonly collapsed = model(false);
   /** Mobile drawer open state (two-way bindable). */
   readonly mobileOpen = model(false);
 
-  /** Emitted when a navigation item is selected. */
+  /** Emitted when an item is selected, but not when its link is opened in a new tab or window. */
   readonly itemSelect = output<SidebarNavItem>();
+
+  /** Optional `<ng-template #footer>`, shown in place of `footerTitle`. */
+  protected readonly footer = contentChild<TemplateRef<SidebarNavFooterContext>>('footer');
 
   protected readonly skeletonRows = [1, 2, 3, 4, 5, 6];
   private readonly expandedIds = signal<ReadonlySet<string>>(new Set());
@@ -421,7 +492,59 @@ export class ArcSidebarNav {
       .find((item) => item.children?.some((child) => child.id === active))?.id;
   });
 
+  protected readonly direction = inject(Directionality).valueSignal;
+  /** The rail is visible from `md` on, so the drawer closes there. */
+  protected readonly wide = signal(false);
+
+  private readonly injector = inject(Injector);
+  private readonly providedIcons = injectNgIcons();
+  private readonly linkedItems = computed(() =>
+    this.groups()
+      .flatMap((group) => group.items)
+      .flatMap((item) => (item.children?.length ? item.children : [item]))
+      .filter((item) => this.kindOf(item) === 'link'),
+  );
+  /**
+   * Item for the open page: the one with the longest matching address. `null` when there is none, and
+   * `undefined` before the first page is open. The router is only asked for when an item has a `link`.
+   */
+  private readonly routedId = computed(() => {
+    const items = this.linkedItems();
+    if (items.length === 0) return undefined;
+    const router = untracked(() => this.injector.get(Router));
+    const page = router.lastSuccessfulNavigation()?.finalUrl;
+    if (!page) return undefined;
+    const relativeTo = untracked(() => this.injector.get(ActivatedRoute));
+    const pathOf = (tree: typeof page) => router.serializeUrl(tree).split(/[?#]/)[0];
+    const current = pathOf(page);
+    let best: { readonly id: string; readonly length: number } | null = null;
+    for (const { id, link } of items) {
+      const path = pathOf(router.createUrlTree(typeof link === 'string' ? [link] : [...link!], { relativeTo }));
+      const matches = current === path || current.startsWith(`${path}/`);
+      if (matches && path.length > (best?.length ?? 0)) best = { id, length: path.length };
+    }
+    return best?.id ?? null;
+  });
+
   constructor() {
+    const { defaultView } = inject(DOCUMENT);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const query = defaultView?.matchMedia?.('(min-width: 48rem)');
+      if (!query) return;
+      const update = () => this.wide.set(query.matches);
+      update();
+      query.addEventListener('change', update);
+      destroyRef.onDestroy(() => query.removeEventListener('change', update));
+    });
+    effect(() => {
+      const id = this.routedId();
+      if (id === undefined) return;
+      untracked(() => {
+        if (id !== null) this.activeId.set(id);
+        else if (this.linkedItems().some((item) => item.id === this.activeId())) this.activeId.set(undefined);
+      });
+    });
     // Opens the submenu of the current page. The user can still close it.
     effect(() => {
       const parent = this.activeParentId();
@@ -439,7 +562,22 @@ export class ArcSidebarNav {
 
   protected resolveIcon(key?: string): string {
     if (!key) return 'lucideCircle';
-    return ICON_MAP[key] ?? 'lucideCircle';
+    return ICON_MAP[key] ?? (this.providedIcons.some((icons) => key in icons) ? key : 'lucideCircle');
+  }
+
+  /** A disabled item has nowhere to go, and one with pages below it opens them, so both stay buttons. */
+  protected kindOf(item: SidebarNavItem): 'link' | 'href' | 'button' {
+    if (item.disabled || item.children?.length) return 'button';
+    if (item.link !== undefined) return 'link';
+    return item.href === undefined ? 'button' : 'href';
+  }
+
+  protected rowClass(child: boolean, current: boolean): string {
+    const size = child ? 'gap-2 px-2.5 py-1.5' : 'min-h-9 gap-2.5 px-3 py-2 font-medium';
+    const state = current
+      ? 'bg-accent text-accent-foreground'
+      : 'text-muted-foreground hover:bg-hover active:bg-accent hover:text-foreground';
+    return `${size} ${state}`;
   }
 
   protected isExpanded(id: string): boolean {
@@ -466,11 +604,15 @@ export class ArcSidebarNav {
       });
       return;
     }
-    this.selectLeaf(item);
+    this.activeId.set(item.id);
+    this.itemSelect.emit(item);
+    this.mobileOpen.set(false);
   }
 
-  protected selectLeaf(item: SidebarNavItem): void {
-    this.activeId.set(item.id);
+  /** The new page selects the item, so a page that refuses to open is never shown as the current one. */
+  protected onLinkClick(item: SidebarNavItem, event: MouseEvent): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (item.id === this.routedId()) this.activeId.set(item.id);
     this.itemSelect.emit(item);
     this.mobileOpen.set(false);
   }

@@ -1,7 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  TemplateRef,
   computed,
+  contentChild,
   input,
   model,
   output,
@@ -31,6 +34,8 @@ export interface AuthProvider {
   readonly id: string;
   /** Button label. */
   readonly label: string;
+  /** Optional name of an icon your app gives to `provideIcons`, shown before the label. */
+  readonly icon?: string;
 }
 
 export interface AuthSubmitPayload {
@@ -46,6 +51,126 @@ export interface AuthSubmitPayload {
   readonly rememberMe?: boolean;
 }
 
+/** Every text of the block. Pass the ones you want to change to `labels`. */
+export interface AuthLabels {
+  /** Name of the switch above the form, for screen readers. */
+  readonly modes: string;
+  /** First choice of the switch. */
+  readonly signInMode: string;
+  /** Second choice of the switch. */
+  readonly signUpMode: string;
+  /** Third choice of the switch. */
+  readonly resetMode: string;
+  /** Heading when signing in. Without one, "Sign in to" and the brand name. */
+  readonly signInTitle: string;
+  /** Line below the heading when signing in. */
+  readonly signInText: string;
+  /** Heading when creating an account. */
+  readonly signUpTitle: string;
+  /** Line below the heading when creating an account. */
+  readonly signUpText: string;
+  /** Heading when resetting the password. */
+  readonly resetTitle: string;
+  /** Line below the heading when resetting the password. */
+  readonly resetText: string;
+  /** Between the provider buttons and the form. */
+  readonly divider: string;
+  /** Label of the name field. */
+  readonly name: string;
+  /** Example in the empty name field. */
+  readonly namePlaceholder: string;
+  /** Shown when the name is missing. */
+  readonly nameError: string;
+  /** Label of the email field. */
+  readonly email: string;
+  /** Example in the empty email field. */
+  readonly emailPlaceholder: string;
+  /** Shown when the email address is missing or wrong. */
+  readonly emailError: string;
+  /** Label of the password field. */
+  readonly password: string;
+  /** Shown when the password is missing. */
+  readonly passwordError: string;
+  /** Shown when a new password is too short. */
+  readonly newPasswordError: string;
+  /** Name of the eye button while the password is hidden. */
+  readonly showPassword: string;
+  /** Name of the eye button while the password shows. */
+  readonly hidePassword: string;
+  /** Strength of a new password, from weak to strong. */
+  readonly strength: readonly [string, string, string, string];
+  /** Link to the reset form. */
+  readonly forgotPassword: string;
+  /** Label of the checkbox. */
+  readonly rememberMe: string;
+  /** Button that signs in. */
+  readonly signIn: string;
+  /** The same button while `submitting`. */
+  readonly signingIn: string;
+  /** Button that creates the account. */
+  readonly signUp: string;
+  /** The same button while `submitting`. */
+  readonly signingUp: string;
+  /** Button that sends the link. */
+  readonly reset: string;
+  /** The same button while `submitting`. */
+  readonly resetting: string;
+  /** Question below the sign-in form. */
+  readonly noAccount: string;
+  /** Link after that question. */
+  readonly goToSignUp: string;
+  /** Question below the form for a new account. */
+  readonly haveAccount: string;
+  /** Link after that question. */
+  readonly goToSignIn: string;
+  /** Question below the reset form. */
+  readonly remembered: string;
+  /** Link after that question. */
+  readonly backToSignIn: string;
+  /** Read out while `loading`. */
+  readonly loading: string;
+}
+
+const LABELS: Omit<AuthLabels, 'signInTitle'> = {
+  modes: 'Authentication mode',
+  signInMode: 'Sign in',
+  signUpMode: 'Sign up',
+  resetMode: 'Reset',
+  signInText: 'Enter your email and password.',
+  signUpTitle: 'Create your account',
+  signUpText: 'Use your work email so teammates can find you.',
+  resetTitle: 'Reset your password',
+  resetText: 'Enter your email and we will send a reset link.',
+  divider: 'or continue with email',
+  name: 'Full name',
+  namePlaceholder: 'Maya Patel',
+  nameError: 'Enter your full name.',
+  email: 'Email address',
+  emailPlaceholder: 'you@company.com',
+  emailError: 'Enter a valid email address.',
+  password: 'Password',
+  passwordError: 'Enter your password.',
+  newPasswordError: 'Use at least 8 characters.',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
+  strength: ['Weak', 'Fair', 'Good', 'Strong'],
+  forgotPassword: 'Forgot password?',
+  rememberMe: 'Remember me on this device',
+  signIn: 'Sign in',
+  signingIn: 'Signing in…',
+  signUp: 'Create account',
+  signingUp: 'Creating account…',
+  reset: 'Send reset link',
+  resetting: 'Sending link…',
+  noAccount: "Don't have an account?",
+  goToSignUp: 'Create one',
+  haveAccount: 'Already have an account?',
+  goToSignIn: 'Sign in',
+  remembered: 'Remembered your password?',
+  backToSignIn: 'Back to sign in',
+  loading: 'Loading authentication form',
+};
+
 let nextId = 0;
 
 /**
@@ -58,7 +183,9 @@ let nextId = 0;
  *   brandName="Arc-NG"
  *   [(mode)]="authMode"
  *   (authSubmit)="onAuthSubmit($event)"
- *   (providerSelect)="onSso($event)" />
+ *   (providerSelect)="onSso($event)">
+ *   <ng-template #terms>You agree to our <a href="/terms">terms</a>.</ng-template>
+ * </arc-auth-screens>
  */
 @Component({
   selector: 'arc-auth-screens',
@@ -70,6 +197,7 @@ let nextId = 0;
     HlmInputImports,
     HlmSkeletonImports,
     NgIcon,
+    NgTemplateOutlet,
   ],
   providers: [
     provideIcons({ lucideEye, lucideEyeOff, lucideAlertCircle, lucideCheckCircle2, lucideMail }),
@@ -78,12 +206,12 @@ let nextId = 0;
   template: `
     <div class="mx-auto w-full max-w-md">
       <div class="mb-5 flex justify-center">
-        <arc-segmented [options]="modeOptions" [value]="mode()" (valueChange)="switchMode($event ?? 'sign-in')" label="Authentication mode" />
+        <arc-segmented [options]="modeOptions()" [value]="mode()" (valueChange)="switchMode($event ?? 'sign-in')" [label]="text().modes" />
       </div>
 
       <article class="rounded-lg shadow-panel border border-border bg-card p-5 text-card-foreground sm:p-6">
         @if (loading()) {
-          <div class="grid gap-4" role="status" aria-busy="true" aria-label="Loading authentication form">
+          <div class="grid gap-4" role="status" aria-busy="true" [attr.aria-label]="text().loading">
             <hlm-skeleton class="mx-auto size-9 rounded-md" />
             <hlm-skeleton class="mx-auto h-5 w-40" />
             <hlm-skeleton class="h-9 w-full" />
@@ -139,13 +267,16 @@ let nextId = 0;
                   type="button"
                   (click)="providerSelect.emit(provider)"
                 >
+                  @if (provider.icon) {
+                    <ng-icon [name]="provider.icon" aria-hidden="true" />
+                  }
                   {{ provider.label }}
                 </button>
               }
             </div>
             <div class="my-5 flex items-center gap-3 text-sm text-muted-foreground">
               <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
-              <span>or continue with email</span>
+              <span>{{ text().divider }}</span>
               <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
             </div>
           }
@@ -154,14 +285,14 @@ let nextId = 0;
             @if (mode() === 'sign-up') {
               <div class="grid gap-1.5">
                 <label [for]="uid + '-name'" class="text-sm font-medium text-foreground"
-                  >Full name</label
+                  >{{ text().name }}</label
                 >
                 <input
                   hlmInput
                   [id]="uid + '-name'"
                   type="text"
                   autocomplete="name"
-                  placeholder="Maya Patel"
+                  [placeholder]="text().namePlaceholder"
                   [value]="name()"
                   [forceInvalid]="!!errors()['name']" [aria-describedby]="errors()['name'] ? uid + '-name-error' : null"
                   (input)="onFieldInput('name', $event)"
@@ -172,14 +303,14 @@ let nextId = 0;
 
             <div class="grid gap-1.5">
               <label [for]="uid + '-email'" class="text-sm font-medium text-foreground"
-                >Email address</label
+                >{{ text().email }}</label
               >
               <input
                 hlmInput
                 [id]="uid + '-email'"
                 type="email"
                 autocomplete="email"
-                placeholder="you@company.com"
+                [placeholder]="text().emailPlaceholder"
                 [value]="email()"
                 [forceInvalid]="!!errors()['email']" [aria-describedby]="errors()['email'] ? uid + '-email-error' : null"
                 (input)="onFieldInput('email', $event)"
@@ -191,7 +322,7 @@ let nextId = 0;
               <div class="grid gap-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <label [for]="uid + '-password'" class="text-sm font-medium text-foreground"
-                    >Password</label
+                    >{{ text().password }}</label
                   >
                   @if (mode() === 'sign-in') {
                     <button
@@ -199,7 +330,7 @@ let nextId = 0;
                       (click)="switchMode('reset')"
                       class="cursor-pointer rounded-sm text-sm font-medium text-primary outline-none underline decoration-input underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                     >
-                      Forgot password?
+                      {{ text().forgotPassword }}
                     </button>
                   }
                 </div>
@@ -218,7 +349,7 @@ let nextId = 0;
                   <button
                     type="button"
                     (click)="showPassword.set(!showPassword())"
-                    [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                    [attr.aria-label]="showPassword() ? text().hidePassword : text().showPassword"
                     class="cursor-pointer absolute end-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:end-0 pointer-coarse:size-11"
                   >
                     <ng-icon
@@ -242,9 +373,13 @@ let nextId = 0;
                         ></span>
                       }
                     </div>
-                    <span class="min-h-5 w-12 text-end text-sm text-muted-foreground" aria-live="polite">{{
-                      password() ? strengthLabel() : ''
-                    }}</span>
+                    <!-- As wide as the longest word, so the bars stay still. -->
+                    <span class="grid min-w-12 text-end text-sm text-muted-foreground *:col-start-1 *:row-start-1">
+                      @for (word of text().strength; track $index) {
+                        <span class="invisible" aria-hidden="true">{{ word }}</span>
+                      }
+                      <span aria-live="polite">{{ password() ? strengthLabel() : '' }}</span>
+                    </span>
                   </div>
                 }
                 <p [id]="uid + '-password-error'" class="min-h-5 text-sm text-danger" role="alert">{{ errors()['password'] }}</p>
@@ -254,7 +389,7 @@ let nextId = 0;
             @if (mode() === 'sign-in') {
               <label class="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground">
                 <hlm-checkbox [checked]="rememberMe()" (checkedChange)="rememberMe.set($event)" />
-                <span>Remember me on this device</span>
+                <span>{{ text().rememberMe }}</span>
               </label>
             }
 
@@ -264,35 +399,41 @@ let nextId = 0;
               }
               {{ submitLabel() }}
             </button>
+
+            @if (mode() === 'sign-up' && terms(); as template) {
+              <div class="mt-3 text-center text-sm text-muted-foreground">
+                <ng-container [ngTemplateOutlet]="template" />
+              </div>
+            }
           </form>
 
           <p class="mt-5 text-center text-sm text-muted-foreground">
             @if (mode() === 'sign-in') {
-              Don't have an account?
+              {{ text().noAccount }}
               <button
                 type="button"
                 (click)="switchMode('sign-up')"
                 class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
               >
-                Create one
+                {{ text().goToSignUp }}
               </button>
             } @else if (mode() === 'sign-up') {
-              Already have an account?
+              {{ text().haveAccount }}
               <button
                 type="button"
                 (click)="switchMode('sign-in')"
                 class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
               >
-                Sign in
+                {{ text().goToSignIn }}
               </button>
             } @else {
-              Remembered your password?
+              {{ text().remembered }}
               <button
                 type="button"
                 (click)="switchMode('sign-in')"
                 class="cursor-pointer font-medium text-primary underline decoration-input underline-offset-4 hover:decoration-current rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
               >
-                Back to sign in
+                {{ text().backToSignIn }}
               </button>
             }
           </p>
@@ -318,6 +459,8 @@ export class ArcAuthScreens {
   readonly errorMessage = input<string>();
   /** Optional success alert message (e.g. reset link sent). */
   readonly successMessage = input<string>();
+  /** Your own texts, for example in another language. The ones you leave out stay in English. */
+  readonly labels = input<Partial<AuthLabels>>({});
   /** Displays skeleton placeholders when `true`. */
   readonly loading = input(false);
 
@@ -329,11 +472,20 @@ export class ArcAuthScreens {
   /** Emitted when a provider SSO button is clicked. */
   readonly providerSelect = output<AuthProvider>();
 
-  protected readonly modeOptions: SegmentOption<AuthMode>[] = [
-    { value: 'sign-in', label: 'Sign in' },
-    { value: 'sign-up', label: 'Sign up' },
-    { value: 'reset', label: 'Reset' },
-  ];
+  /** Optional `<ng-template #terms>`, shown below the button that creates an account. */
+  protected readonly terms = contentChild<TemplateRef<unknown>>('terms');
+
+  protected readonly text = computed<AuthLabels>(() => ({
+    ...LABELS,
+    signInTitle: `Sign in to ${this.brandName()}`,
+    ...this.labels(),
+  }));
+
+  protected readonly modeOptions = computed<SegmentOption<AuthMode>[]>(() => [
+    { value: 'sign-in', label: this.text().signInMode },
+    { value: 'sign-up', label: this.text().signUpMode },
+    { value: 'reset', label: this.text().resetMode },
+  ]);
 
   protected readonly name = signal('');
   protected readonly email = signal('');
@@ -349,39 +501,34 @@ export class ArcAuthScreens {
   protected readonly heading = computed(() => {
     switch (this.mode()) {
       case 'sign-up':
-        return 'Create your account';
+        return this.text().signUpTitle;
       case 'reset':
-        return 'Reset your password';
+        return this.text().resetTitle;
       default:
-        return `Sign in to ${this.brandName()}`;
+        return this.text().signInTitle;
     }
   });
 
   protected readonly subheading = computed(() => {
     switch (this.mode()) {
       case 'sign-up':
-        return 'Use your work email so teammates can find you.';
+        return this.text().signUpText;
       case 'reset':
-        return 'Enter your email and we will send a reset link.';
+        return this.text().resetText;
       default:
-        return 'Enter your email and password.';
+        return this.text().signInText;
     }
   });
 
   protected readonly submitLabel = computed(() => {
-    if (this.submitting())
-      return this.mode() === 'reset'
-        ? 'Sending link…'
-        : this.mode() === 'sign-up'
-          ? 'Creating account…'
-          : 'Signing in…';
+    const text = this.text();
     switch (this.mode()) {
       case 'sign-up':
-        return 'Create account';
+        return this.submitting() ? text.signingUp : text.signUp;
       case 'reset':
-        return 'Send reset link';
+        return this.submitting() ? text.resetting : text.reset;
       default:
-        return 'Sign in';
+        return this.submitting() ? text.signingIn : text.signIn;
     }
   });
 
@@ -402,13 +549,9 @@ export class ArcAuthScreens {
     return 'bg-success';
   });
 
-  protected readonly strengthLabel = computed(() => {
-    const s = this.passwordStrength();
-    if (s <= 1) return 'Weak';
-    if (s <= 2) return 'Fair';
-    if (s === 3) return 'Good';
-    return 'Strong';
-  });
+  protected readonly strengthLabel = computed(
+    () => this.text().strength[Math.max(0, this.passwordStrength() - 1)],
+  );
 
   protected switchMode(next: AuthMode): void {
     this.errors.set({});
@@ -435,16 +578,16 @@ export class ArcAuthScreens {
     const mode = this.mode();
 
     if (mode === 'sign-up' && this.name().trim().length < 2) {
-      errs['name'] = 'Enter your full name.';
+      errs['name'] = this.text().nameError;
     }
     if (!emailRe.test(this.email().trim())) {
-      errs['email'] = 'Enter a valid email address.';
+      errs['email'] = this.text().emailError;
     }
     // Only a new password has rules. An existing one may be older than them.
     if (mode === 'sign-up' && this.password().length < 8) {
-      errs['password'] = 'Use at least 8 characters.';
+      errs['password'] = this.text().newPasswordError;
     } else if (mode === 'sign-in' && !this.password()) {
-      errs['password'] = 'Enter your password.';
+      errs['password'] = this.text().passwordError;
     }
 
     this.errors.set(errs);

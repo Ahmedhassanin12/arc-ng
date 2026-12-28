@@ -8,7 +8,8 @@
         { "name": "muted", "use": "A filled area on any surface" },
         { "name": "popover", "use": "Menus, popovers and dialogs" },
         { "name": "accent", "use": "Selected items" },
-        { "name": "hover", "use": "Under the pointer, on any surface" }
+        { "name": "hover", "use": "Under the pointer, on any surface" },
+        { "name": "overlay", "use": "Dims the page behind a dialog or a drawer" }
       ]
     },
     {

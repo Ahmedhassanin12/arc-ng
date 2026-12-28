@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   forwardRef,
+  inject,
   input,
   linkedSignal,
   model,
@@ -15,6 +16,7 @@ import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideMinus } from '@ng-icons/lucide';
 import { BrnCheckbox } from '@spartan-ng/brain/checkbox';
+import { BrnFieldA11yService } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 import { hlm } from '@arc-ng/ui/utils';
 import type { ClassValue } from 'cn';
@@ -61,7 +63,7 @@ export const HLM_CHECKBOX_VALUE_ACCESSOR = {
       [required]="required()"
       [aria-label]="ariaLabel()"
       [aria-labelledby]="ariaLabelledby()"
-      [aria-describedby]="ariaDescribedby()"
+      [aria-describedby]="_describedBy()"
       [forceInvalid]="forceInvalid()"
       (checkedChange)="_handleChange($event)"
       (touched)="_onTouched?.()"
@@ -102,6 +104,12 @@ export class HlmCheckbox implements ControlValueAccessor {
 
   /** Used to set the aria-describedby attribute on the underlying brn element. */
   public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+
+  /** Help and error text of the `hlm-field` around it are read out too. */
+  private readonly _field = inject(BrnFieldA11yService, { optional: true });
+  protected readonly _describedBy = computed(
+    () => [this.ariaDescribedby(), this._field?.describedBy()].filter(Boolean).join(' ') || null,
+  );
 
   /** The checked state of the checkbox. */
   public readonly checkedInput = input<boolean, BooleanInput>(false, {

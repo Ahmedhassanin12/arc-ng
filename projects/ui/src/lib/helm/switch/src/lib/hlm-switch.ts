@@ -5,11 +5,13 @@ import {
   Component,
   computed,
   forwardRef,
+  inject,
   input,
   linkedSignal,
   output,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { BrnFieldA11yService } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 import { BrnSwitch, type BrnSwitchSize } from '@spartan-ng/brain/switch';
 import { hlm } from '@arc-ng/ui/utils';
@@ -54,7 +56,7 @@ export const HLM_SWITCH_VALUE_ACCESSOR = {
       [forceInvalid]="forceInvalid()"
       [aria-label]="ariaLabel()"
       [aria-labelledby]="ariaLabelledby()"
-      [aria-describedby]="ariaDescribedby()"
+      [aria-describedby]="_describedBy()"
       (checkedChange)="handleChange($event)"
       (touched)="_onTouched?.()"
     >
@@ -109,6 +111,12 @@ export class HlmSwitch implements ControlValueAccessor {
 
   /** Used to set the aria-describedby attribute on the underlying brn element. */
   public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+
+  /** Help and error text of the `hlm-field` around it are read out too. */
+  private readonly _field = inject(BrnFieldA11yService, { optional: true });
+  protected readonly _describedBy = computed(
+    () => [this.ariaDescribedby(), this._field?.describedBy()].filter(Boolean).join(' ') || null,
+  );
 
   protected readonly _disabled = linkedSignal(this.disabled);
 

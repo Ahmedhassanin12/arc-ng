@@ -11,7 +11,8 @@
     ],
     "accessibility": [
       "Works on native <button> and <a> elements, so screen readers announce the right role.",
-      "Give icon-only buttons an aria-label."
+      "Give icon-only buttons an aria-label.",
+      "A loading button keeps its name and the focus, and is announced as busy."
     ],
     "related": [
       "copy-button",
@@ -82,7 +83,7 @@
       {
         "id": "loading",
         "title": "Loading",
-        "text": "Keeps its width while it works, so nothing around it moves.",
+        "text": "Set loading while it works. It keeps its width, so nothing around it moves, and a second press does nothing.",
         "group": "States"
       },
       {
@@ -300,10 +301,11 @@
     ],
     "accessibility": [
       "A directive on a native <input>, so types, autocomplete and validation keep working.",
-      "The field edge has at least 3:1 contrast. Pair every field with a label."
+      "The field edge has at least 3:1 contrast. Pair every field with a label.",
+      "Works with reactive forms, ngModel and signal forms."
     ],
     "related": [
-      "label",
+      "field",
       "input-group",
       "textarea"
     ],
@@ -419,9 +421,9 @@
       "A directive on a native <label>. Connect it with for and id, or wrap the control."
     ],
     "related": [
+      "field",
       "input",
-      "checkbox",
-      "switch"
+      "checkbox"
     ],
     "examples": [
       {
@@ -444,6 +446,66 @@
       }
     ]
   },
+  "field": {
+    "title": "Field",
+    "category": "Forms",
+    "description": "Puts a label, a control, its help and its error together, and connects them for you.",
+    "keyboard": [],
+    "accessibility": [
+      "The label, the help and the error that shows are connected to the control without ids of your own.",
+      "Errors are announced when they appear.",
+      "Works with reactive forms, ngModel and signal forms. Errors wait until the person has used the field."
+    ],
+    "related": [
+      "label",
+      "input",
+      "radio-group"
+    ],
+    "examples": [
+      {
+        "id": "with-help",
+        "title": "With help",
+        "text": "A label, a control and one line of help.",
+        "group": "Variants"
+      },
+      {
+        "id": "side-by-side",
+        "title": "Side by side",
+        "text": "For switches and short controls, with the text in front.",
+        "group": "Variants"
+      },
+      {
+        "id": "group",
+        "title": "Address",
+        "text": "Fields that belong together, under one name.",
+        "group": "In use"
+      },
+      {
+        "id": "reactive-form",
+        "title": "Reactive form",
+        "text": "Set formControlName or formControl on any control. Call markAllAsTouched when the form is sent, so that every error shows.",
+        "group": "In use"
+      },
+      {
+        "id": "template-form",
+        "title": "Form with ngModel",
+        "text": "Give each control a name and ngModel, and use the rules of HTML such as required.",
+        "group": "In use"
+      },
+      {
+        "id": "signal-form",
+        "title": "Signal form",
+        "text": "Set formField on each control. The rules are next to the data.",
+        "group": "In use"
+      },
+      {
+        "id": "error",
+        "title": "Error",
+        "text": "Only the message that applies is shown.",
+        "group": "States"
+      }
+    ]
+  },
   "textarea": {
     "title": "Textarea",
     "category": "Forms",
@@ -459,12 +521,14 @@
       ]
     ],
     "accessibility": [
-      "A directive on a native <textarea>. Pair it with a label."
+      "A directive on a native <textarea>. Pair it with a label.",
+      "Works with reactive forms, ngModel and signal forms."
     ],
     "related": [
       "input",
       "label",
-      "input-group"
+      "input-group",
+      "field"
     ],
     "examples": [
       {
@@ -505,11 +569,13 @@
     ],
     "accessibility": [
       "Announced as a checkbox, including the partly selected state, which shows a dash.",
-      "The edge has at least 3:1 contrast."
+      "The edge has at least 3:1 contrast.",
+      "Works with reactive forms, ngModel and signal forms."
     ],
     "related": [
+      "radio-group",
       "switch",
-      "label"
+      "field"
     ],
     "examples": [
       {
@@ -556,6 +622,57 @@
       }
     ]
   },
+  "radio-group": {
+    "title": "Radio group",
+    "category": "Forms",
+    "description": "Lets people choose one of a few options that are all visible.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the chosen option"
+      ],
+      [
+        "Arrow keys",
+        "Choose the next or previous option"
+      ]
+    ],
+    "accessibility": [
+      "Uses native radio buttons, so arrow keys and forms work as people expect.",
+      "Name the group with aria-label or aria-labelledby, and wrap each option in a label.",
+      "Works with reactive forms, ngModel and signal forms."
+    ],
+    "related": [
+      "checkbox",
+      "select",
+      "field"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "Two to five options. For more, use a select.",
+        "group": "Variants"
+      },
+      {
+        "id": "cards",
+        "title": "Cards",
+        "text": "Each option is a card that can be clicked anywhere.",
+        "group": "Variants"
+      },
+      {
+        "id": "in-a-form",
+        "title": "In a form",
+        "text": "The form asks for a choice before it is sent.",
+        "group": "In use"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Say why an option is not available.",
+        "group": "States"
+      }
+    ]
+  },
   "switch": {
     "title": "Switch",
     "category": "Forms",
@@ -568,11 +685,13 @@
     ],
     "accessibility": [
       "Announced as a switch with its on or off state.",
-      "Use a checkbox instead when the change needs saving."
+      "Use a checkbox instead when the change needs saving.",
+      "Works with reactive forms, ngModel and signal forms."
     ],
     "related": [
       "checkbox",
-      "label"
+      "label",
+      "field"
     ],
     "examples": [
       {
@@ -645,12 +764,13 @@
     ],
     "accessibility": [
       "Uses the combobox and listbox pattern.",
-      "Works with Angular forms, including invalid states."
+      "Works with reactive forms, ngModel and signal forms."
     ],
     "related": [
       "segmented",
       "dropdown-menu",
-      "command"
+      "command",
+      "field"
     ],
     "examples": [
       {
@@ -729,11 +849,13 @@
     ],
     "accessibility": [
       "Each handle is announced as a slider with its current, lowest and highest value.",
-      "Set aria-label or aria-labelledby. Show the value as text next to the slider."
+      "Set aria-label or aria-labelledby. Show the value as text next to the slider.",
+      "Works with reactive forms, ngModel and signal forms."
     ],
     "related": [
       "input",
-      "segmented"
+      "segmented",
+      "field"
     ],
     "examples": [
       {
@@ -781,11 +903,13 @@
       ]
     ],
     "accessibility": [
-      "Announced as a radio group. Set label to name it."
+      "Announced as a radio group. Set label to name it.",
+      "Works with reactive forms, ngModel and signal forms."
     ],
     "related": [
       "tabs",
-      "select"
+      "select",
+      "field"
     ],
     "examples": [
       {
@@ -913,12 +1037,13 @@
     ],
     "accessibility": [
       "Focus returns to the button when the calendar closes.",
-      "Works with Angular forms."
+      "Works with reactive forms, ngModel and signal forms."
     ],
     "related": [
       "calendar",
       "select",
-      "popover"
+      "popover",
+      "field"
     ],
     "examples": [
       {
@@ -978,9 +1103,9 @@
       "Always include hlmDialogTitle, which names the dialog."
     ],
     "related": [
+      "sheet",
       "popover",
-      "command",
-      "button"
+      "command"
     ],
     "examples": [
       {
@@ -1006,6 +1131,50 @@
         "title": "Saving",
         "text": "The buttons lock and the dialog stays open until the work is done.",
         "group": "States"
+      }
+    ]
+  },
+  "sheet": {
+    "title": "Sheet",
+    "category": "Overlays",
+    "description": "A panel that slides in from an edge, for details and forms that need room.",
+    "keyboard": [
+      [
+        "Tab / Shift + Tab",
+        "Moves within the sheet"
+      ],
+      [
+        "Escape",
+        "Closes the sheet"
+      ]
+    ],
+    "accessibility": [
+      "Focus is kept inside the sheet and returns to the button that opened it.",
+      "Always include hlmSheetTitle, which names the sheet."
+    ],
+    "related": [
+      "dialog",
+      "popover",
+      "button"
+    ],
+    "examples": [
+      {
+        "id": "details",
+        "title": "Details",
+        "text": "Read more about one item without leaving the list.",
+        "group": "Variants"
+      },
+      {
+        "id": "filters",
+        "title": "From the left",
+        "text": "The side input is left, right, top or bottom.",
+        "group": "Variants"
+      },
+      {
+        "id": "bottom",
+        "title": "From the bottom",
+        "text": "A few actions within reach of the thumb on a phone.",
+        "group": "Variants"
       }
     ]
   },
@@ -1116,6 +1285,7 @@
       "To keep messages above an open dialog, add provideSpartanHlm() to the providers of your app. The installation guide shows how."
     ],
     "related": [
+      "alert",
       "dialog",
       "copy-button"
     ],
@@ -1254,6 +1424,85 @@
       }
     ]
   },
+  "table": {
+    "title": "Table",
+    "category": "Data display",
+    "description": "Rows and columns that you fill in yourself, such as a short list of invoices.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to a table that is too wide for its place"
+      ],
+      [
+        "Arrow keys",
+        "Scroll that table"
+      ]
+    ],
+    "accessibility": [
+      "Uses the table elements of HTML, so screen readers say the column with each value.",
+      "Give the table a caption or an aria-label. Add scope=\"row\" to the cell that names the row."
+    ],
+    "related": [
+      "card",
+      "badge",
+      "progress"
+    ],
+    "examples": [
+      {
+        "id": "totals",
+        "title": "Totals and a caption",
+        "text": "A last row for the sum, and a line that says what the table shows.",
+        "group": "Variants"
+      },
+      {
+        "id": "in-a-card",
+        "title": "In a card",
+        "text": "The card gives the border, and rows can hold buttons. The table shows rows as they are: it has no sorting, filters or pages.",
+        "group": "In use"
+      },
+      {
+        "id": "wide",
+        "title": "Many columns",
+        "text": "The table scrolls on its own, and the page stays still.",
+        "group": "In use"
+      }
+    ]
+  },
+  "alert": {
+    "title": "Alert",
+    "category": "Data display",
+    "description": "A message that stays on the page until it no longer applies.",
+    "keyboard": [],
+    "accessibility": [
+      "Warnings and errors that appear are announced at once, other messages when the screen reader is ready. Set role to change that.",
+      "Give each alert an icon, so its meaning does not depend on colour."
+    ],
+    "related": [
+      "sonner",
+      "badge",
+      "dialog"
+    ],
+    "examples": [
+      {
+        "id": "kinds",
+        "title": "Kinds",
+        "text": "Information, success, warning and error.",
+        "group": "Variants"
+      },
+      {
+        "id": "with-action",
+        "title": "With an action",
+        "text": "Put the way to fix it next to the problem.",
+        "group": "Variants"
+      },
+      {
+        "id": "one-line",
+        "title": "One line",
+        "text": "A title alone is enough for a short message.",
+        "group": "Variants"
+      }
+    ]
+  },
   "badge": {
     "title": "Badge",
     "category": "Data display",
@@ -1263,6 +1512,7 @@
       "Always contains words, so status never depends on colour alone."
     ],
     "related": [
+      "table",
       "avatar",
       "metric-delta"
     ],
@@ -1300,7 +1550,7 @@
       {
         "id": "tones",
         "title": "Status tones",
-        "text": "Pick the tone for the meaning. The word and icon carry it too, so colour is never the only sign.",
+        "text": "Use success, warning or destructive for a status. The word and icon carry the meaning too, so colour is never the only sign.",
         "group": "Variants"
       },
       {
@@ -1462,6 +1712,48 @@
       }
     ]
   },
+  "progress": {
+    "title": "Progress",
+    "category": "Data display",
+    "description": "Shows how much of a task or a limit is done.",
+    "keyboard": [],
+    "accessibility": [
+      "Always name it, with aria-label or aria-labelledby.",
+      "Screen readers say a percentage. Give getValueLabel a function to say \"3 of 5 steps\" instead.",
+      "The value must be between 0 and max."
+    ],
+    "related": [
+      "skeleton",
+      "sparkline",
+      "badge"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Default",
+        "text": "The value goes from 0 to 100, or to a max of your own.",
+        "group": "Variants"
+      },
+      {
+        "id": "steps",
+        "title": "Steps",
+        "text": "Count steps instead of percent.",
+        "group": "Variants"
+      },
+      {
+        "id": "limits",
+        "title": "Limits",
+        "text": "A status colour near the limit, and the same in words.",
+        "group": "Variants"
+      },
+      {
+        "id": "unknown",
+        "title": "Unknown amount",
+        "text": "Leave out the value while you do not know how long it takes.",
+        "group": "States"
+      }
+    ]
+  },
   "separator": {
     "title": "Separator",
     "category": "Data display",
@@ -1491,6 +1783,46 @@
         "title": "With text",
         "text": "Between two ways to do the same thing.",
         "group": "Variants"
+      }
+    ]
+  },
+  "collapsible": {
+    "title": "Collapsible",
+    "category": "Data display",
+    "description": "Hides extra content behind a button until someone wants it.",
+    "keyboard": [
+      [
+        "Enter / Space",
+        "Shows or hides the content"
+      ]
+    ],
+    "accessibility": [
+      "The button says whether the content is open.",
+      "Closed content cannot be reached with the keyboard or a screen reader."
+    ],
+    "related": [
+      "tabs",
+      "dropdown-menu",
+      "card"
+    ],
+    "examples": [
+      {
+        "id": "settings",
+        "title": "Advanced settings",
+        "text": "Keep a form short for most people.",
+        "group": "In use"
+      },
+      {
+        "id": "more-items",
+        "title": "Show more",
+        "text": "The first items stay, the rest open below them.",
+        "group": "In use"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "For when there is nothing to show.",
+        "group": "States"
       }
     ]
   },

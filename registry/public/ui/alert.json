@@ -1,0 +1,32 @@
+{
+  "name": "alert",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmAlert } from './lib/hlm-alert';\nimport { HlmAlertAction } from './lib/hlm-alert-action';\nimport { HlmAlertDescription } from './lib/hlm-alert-description';\nimport { HlmAlertTitle } from './lib/hlm-alert-title';\n\nexport * from './lib/hlm-alert';\nexport * from './lib/hlm-alert-action';\nexport * from './lib/hlm-alert-description';\nexport * from './lib/hlm-alert-title';\n\nexport const HlmAlertImports = [HlmAlert, HlmAlertAction, HlmAlertDescription, HlmAlertTitle] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-action.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAlertAction]',\n  exportAs: 'hlmAlertAction',\n  host: {\n    'data-slot': 'alert-action',\n  },\n})\nexport class HlmAlertAction {\n  constructor() {\n    classes(() => 'col-start-2 row-span-2 row-start-1 flex items-center gap-2 self-center group-has-[>ng-icon]/alert:col-start-3');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-description.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAlertDescription]',\n  exportAs: 'hlmAlertDescription',\n  host: {\n    'data-slot': 'alert-description',\n  },\n})\nexport class HlmAlertDescription {\n  constructor() {\n    classes(() => 'text-muted-foreground group-has-[>ng-icon]/alert:col-start-2 [&_a]:hover:text-foreground [&_a]:underline [&_a]:underline-offset-3 [&_p:not(:last-child)]:mb-2');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-title.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAlertTitle]',\n  exportAs: 'hlmAlertTitle',\n  host: {\n    'data-slot': 'alert-title',\n  },\n})\nexport class HlmAlertTitle {\n  constructor() {\n    classes(() => 'font-medium group-has-[>ng-icon]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert.ts",
+      "content": "import { computed, Directive, input } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\nimport { cva, type VariantProps } from 'class-variance-authority';\n\nconst alertVariants = cva(\n  [\n    'bg-card text-card-foreground group/alert grid w-full grid-cols-[minmax(0,1fr)] gap-x-3 gap-y-0.5 rounded-lg border border-border px-4 py-3 text-start text-sm shadow-panel',\n    'has-[>ng-icon]:grid-cols-[auto_minmax(0,1fr)] has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-[>ng-icon]:has-data-[slot=alert-action]:grid-cols-[auto_minmax(0,1fr)_auto]',\n    '[&>ng-icon]:icon-4 [&>ng-icon]:row-span-2 [&>ng-icon]:translate-y-0.5',\n  ],\n  {\n    variants: {\n      variant: {\n        default: '[&>ng-icon]:icon-muted-foreground',\n        success: '[&>ng-icon]:icon-success',\n        warning: '[&>ng-icon]:icon-warning',\n        destructive: '[&>ng-icon]:icon-danger',\n      },\n    },\n    defaultVariants: {\n      variant: 'default',\n    },\n  },\n);\n\nexport type AlertVariants = VariantProps<typeof alertVariants>;\n\n/** A message that stays on the page. Give it an icon, so its meaning does not depend on colour. */\n@Directive({\n  selector: 'hlm-alert,[hlmAlert]',\n  exportAs: 'hlmAlert',\n  host: {\n    'data-slot': 'alert',\n    '[attr.role]': '_role()',\n  },\n})\nexport class HlmAlert {\n  /** What the message is about. It colours the icon. */\n  public readonly variant = input<AlertVariants['variant']>('default');\n\n  /** How screen readers announce it when it appears: `alert` at once, `status` when they are ready. */\n  public readonly role = input<'alert' | 'status' | 'note' | undefined>();\n  protected readonly _role = computed(\n    () => this.role() ?? (this.variant() === 'destructive' || this.variant() === 'warning' ? 'alert' : 'status'),\n  );\n\n  constructor() {\n    classes(() => alertVariants({ variant: this.variant() }));\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "class-variance-authority"
+  ]
+}

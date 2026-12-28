@@ -5,7 +5,7 @@ import { hlm } from '@arc-ng/ui/utils';
 import type { ClassValue } from 'cn';
 
 export const hlmDialogOverlayClass = hlm(
-  'data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 isolate bg-black/50 duration-(--duration-base)',
+  'data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 isolate bg-overlay duration-(--duration-base)',
 );
 
 @Directive({

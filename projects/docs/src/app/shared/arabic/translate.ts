@@ -7,7 +7,7 @@ const NUMBER = /\d[\d,.:]*\d|\d/g;
 const BETWEEN = /(, | and |: | – | - |\. )/;
 
 /** Codes and amounts such as INV-2041, $42K, 20% and +3. Without this, Arabic letters before them move the sign. */
-const AMOUNT = /[A-Z]+-\d+|(?<![\w-])[+\u2212-]?[$€]?\d[\d,.:]*[KM%]?/g;
+const AMOUNT = /[A-Z]+-\d+|(?<![\w-])[+\u2212-]?[$€]?\d(?:[\d,.:]*\d)?[KM%]?/g;
 const isolate = (text: string) => text.replace(AMOUNT, (amount) => (/^\d+$/.test(amount) ? amount : `\u2066${amount}\u2069`));
 
 const words = new Map(

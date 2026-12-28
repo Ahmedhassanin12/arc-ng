@@ -24,6 +24,8 @@ describe('Arabic sample text', () => {
     expect(toArabic('Save changes')).toBe('حفظ التغييرات');
     expect(toArabic('28 more seats on the Business plan.')).toBe('28 مقعدًا إضافيًا في باقة الأعمال.');
     expect(toArabic('Invoice INV-2041')).toBe('الفاتورة \u2066INV-2041\u2069');
+    // The full stop belongs to the sentence, not to the time.
+    expect(toArabic('Every Monday at 09:00.')).toBe('كل يوم اثنين الساعة \u206609:00\u2069.');
     expect(toArabic('Remove pricing-2027.pdf')).toBe('إزالة pricing-2027.pdf');
     expect(toArabic('Dec 21, 2026')).toBe('21 ديسمبر 2026');
     expect(toArabic('Actions for Maya Patel')).toBe('إجراءات مايا باتيل');

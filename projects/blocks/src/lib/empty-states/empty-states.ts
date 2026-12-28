@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  TemplateRef,
+  computed,
+  contentChild,
+  input,
+  output,
+} from '@angular/core';
 import { HlmButtonImports, HlmSkeletonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -70,11 +79,16 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
  *   variant="no-results"
  *   primaryActionLabel="Reset filters"
  *   (primaryAction)="resetFilters()" />
+ *
+ * <arc-empty-state title="No invoices yet" description="Invoices you send show up here.">
+ *   <ng-template #icon><ng-icon name="lucideReceipt" class="block icon-5" /></ng-template>
+ *   <ng-template #actions><a hlmBtn size="sm" routerLink="/invoices/new">New invoice</a></ng-template>
+ * </arc-empty-state>
  */
 @Component({
   selector: 'arc-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, HlmSkeletonImports, NgIcon],
+  imports: [HlmButtonImports, HlmSkeletonImports, NgIcon, NgTemplateOutlet],
   providers: [
     provideIcons({
       lucideInbox,
@@ -96,7 +110,7 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
           class="flex flex-col items-center gap-3"
           role="status"
           aria-busy="true"
-          aria-label="Loading empty state"
+          [attr.aria-label]="loadingLabel()"
         >
           <hlm-skeleton class="size-5" />
           <hlm-skeleton class="h-4 w-36" />
@@ -104,13 +118,17 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
         </div>
       } @else {
         <span [class]="preset().toneClass" aria-hidden="true">
-          <ng-icon [name]="preset().icon" class="block icon-5" />
+          @if (icon(); as template) {
+            <ng-container [ngTemplateOutlet]="template" />
+          } @else {
+            <ng-icon [name]="preset().icon" class="block icon-5" />
+          }
         </span>
 
         <h3 class="mt-3 text-sm font-semibold text-foreground">{{ resolvedTitle() }}</h3>
         <p class="mt-1 max-w-xs text-sm text-muted-foreground">{{ resolvedDescription() }}</p>
 
-        @if (primaryActionLabel() || secondaryActionLabel()) {
+        @if (primaryActionLabel() || secondaryActionLabel() || actions()) {
           <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
             @if (primaryActionLabel()) {
               <button hlmBtn size="sm" type="button" (click)="primaryAction.emit()">
@@ -127,6 +145,9 @@ const PRESETS: Readonly<Record<EmptyStateVariant, VariantPreset>> = {
               >
                 {{ secondaryActionLabel() }}
               </button>
+            }
+            @if (actions(); as template) {
+              <ng-container [ngTemplateOutlet]="template" />
             }
           </div>
         }
@@ -149,11 +170,18 @@ export class ArcEmptyState {
   readonly compact = input(false);
   /** Displays skeleton placeholders when `true`. */
   readonly loading = input(false);
+  /** Read out while `loading`. */
+  readonly loadingLabel = input('Loading');
 
   /** Emitted when the primary button is clicked. */
   readonly primaryAction = output<void>();
   /** Emitted when the secondary button is clicked. */
   readonly secondaryAction = output<void>();
+
+  /** Optional `<ng-template #icon>`, shown in place of the icon of the preset. It keeps the colour. */
+  protected readonly icon = contentChild<TemplateRef<unknown>>('icon');
+  /** Optional `<ng-template #actions>` for links and other controls, shown after the buttons. */
+  protected readonly actions = contentChild<TemplateRef<unknown>>('actions');
 
   protected readonly preset = computed(() => PRESETS[this.variant()]);
   protected readonly resolvedTitle = computed(() => this.title() ?? this.preset().title);

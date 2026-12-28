@@ -1,0 +1,28 @@
+{
+  "name": "collapsible",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmCollapsible } from './lib/hlm-collapsible';\nimport { HlmCollapsibleContent } from './lib/hlm-collapsible-content';\nimport { HlmCollapsibleTrigger } from './lib/hlm-collapsible-trigger';\n\nexport * from './lib/hlm-collapsible';\nexport * from './lib/hlm-collapsible-content';\nexport * from './lib/hlm-collapsible-trigger';\n\nexport const HlmCollapsibleImports = [HlmCollapsible, HlmCollapsibleContent, HlmCollapsibleTrigger] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-collapsible-content.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnCollapsibleContent } from '@spartan-ng/brain/collapsible';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmCollapsibleContent],hlm-collapsible-content',\n  exportAs: 'hlmCollapsibleContent',\n  hostDirectives: [{ directive: BrnCollapsibleContent, inputs: ['id'] }],\n  host: { 'data-slot': 'collapsible-content' },\n})\nexport class HlmCollapsibleContent {\n  constructor() {\n    classes(() => 'data-[state=closed]:hidden');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-collapsible-trigger.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible';\n\n@Directive({\n  selector: 'button[hlmCollapsibleTrigger]',\n  exportAs: 'hlmCollapsibleTrigger',\n  hostDirectives: [{ directive: BrnCollapsibleTrigger, inputs: ['type'] }],\n  host: { 'data-slot': 'collapsible-trigger' },\n})\nexport class HlmCollapsibleTrigger {}\n"
+    },
+    {
+      "path": "src/lib/hlm-collapsible.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnCollapsible } from '@spartan-ng/brain/collapsible';\n\n/** Shows or hides one part of the page. Bind `[(expanded)]` to open it from code. */\n@Directive({\n  selector: '[hlmCollapsible],hlm-collapsible',\n  exportAs: 'hlmCollapsible',\n  hostDirectives: [\n    {\n      directive: BrnCollapsible,\n      inputs: ['expanded', 'disabled'],\n      outputs: ['expandedChange'],\n    },\n  ],\n  host: { 'data-slot': 'collapsible' },\n})\nexport class HlmCollapsible {}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "@spartan-ng/brain"
+  ]
+}

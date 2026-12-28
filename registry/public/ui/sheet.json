@@ -1,0 +1,61 @@
+{
+  "name": "sheet",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmSheet } from './lib/hlm-sheet';\nimport { HlmSheetClose } from './lib/hlm-sheet-close';\nimport { HlmSheetContent } from './lib/hlm-sheet-content';\nimport { HlmSheetDescription } from './lib/hlm-sheet-description';\nimport { HlmSheetFooter } from './lib/hlm-sheet-footer';\nimport { HlmSheetHeader } from './lib/hlm-sheet-header';\nimport { HlmSheetOverlay } from './lib/hlm-sheet-overlay';\nimport { HlmSheetPortal } from './lib/hlm-sheet-portal';\nimport { HlmSheetTitle } from './lib/hlm-sheet-title';\nimport { HlmSheetTrigger } from './lib/hlm-sheet-trigger';\n\nexport * from './lib/hlm-sheet';\nexport * from './lib/hlm-sheet-close';\nexport * from './lib/hlm-sheet-content';\nexport * from './lib/hlm-sheet-description';\nexport * from './lib/hlm-sheet-footer';\nexport * from './lib/hlm-sheet-header';\nexport * from './lib/hlm-sheet-overlay';\nexport * from './lib/hlm-sheet-portal';\nexport * from './lib/hlm-sheet-title';\nexport * from './lib/hlm-sheet-trigger';\n\nexport const HlmSheetImports = [\n  HlmSheet,\n  HlmSheetClose,\n  HlmSheetContent,\n  HlmSheetDescription,\n  HlmSheetFooter,\n  HlmSheetHeader,\n  HlmSheetOverlay,\n  HlmSheetPortal,\n  HlmSheetTitle,\n  HlmSheetTrigger,\n] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet-close.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnSheetClose } from '@spartan-ng/brain/sheet';\n\n@Directive({\n  selector: 'button[hlmSheetClose]',\n  exportAs: 'hlmSheetClose',\n  hostDirectives: [BrnSheetClose],\n  host: { 'data-slot': 'sheet-close' },\n})\nexport class HlmSheetClose {}\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet-content.ts",
+      "content": "import type { BooleanInput } from '@angular/cdk/coercion';\nimport { booleanAttribute, ChangeDetectionStrategy, Component, inject, input } from '@angular/core';\nimport { NgIcon, provideIcons } from '@ng-icons/core';\nimport { lucideX } from '@ng-icons/lucide';\nimport { BrnDialogRef } from '@spartan-ng/brain/dialog';\nimport { BrnSheet } from '@spartan-ng/brain/sheet';\nimport { HlmButton } from '@arc-ng/ui/button';\n\nimport { classes } from '@arc-ng/ui/utils';\nimport { HlmSheetClose } from './hlm-sheet-close';\n\n@Component({\n  selector: 'hlm-sheet-content',\n  exportAs: 'hlmSheetContent',\n  imports: [HlmButton, HlmSheetClose, NgIcon],\n  providers: [provideIcons({ lucideX })],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    'data-slot': 'sheet-content',\n    '[attr.data-side]': '_sheet.sideState()',\n    '[attr.data-state]': 'state()',\n  },\n  template: `\n    <ng-content />\n\n    @if (showCloseButton()) {\n      <button hlmBtn variant=\"ghost\" size=\"icon-sm\" class=\"absolute end-3 top-3\" hlmSheetClose>\n        <span class=\"sr-only\">{{ closeLabel() }}</span>\n        <ng-icon name=\"lucideX\" />\n      </button>\n    }\n  `,\n})\nexport class HlmSheetContent {\n  private readonly _dialogRef = inject(BrnDialogRef);\n  protected readonly _sheet = inject(BrnSheet);\n\n  public readonly state = this._dialogRef.state;\n\n  public readonly showCloseButton = input<boolean, BooleanInput>(true, { transform: booleanAttribute });\n  public readonly closeLabel = input<string>('Close');\n\n  constructor() {\n    classes(() => [\n      'bg-popover text-popover-foreground fixed flex flex-col gap-4 border-border text-sm shadow-dialog outline-none duration-(--duration-slow)',\n      'data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:sm:max-w-sm',\n      'data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:sm:max-w-sm',\n      'data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:max-h-dvh data-[side=top]:border-b',\n      'data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:max-h-dvh data-[side=bottom]:border-t',\n      'data-open:animate-in data-closed:animate-out',\n      'data-[side=top]:data-closed:slide-out-to-top data-[side=top]:data-open:slide-in-from-top',\n      'data-[side=bottom]:data-closed:slide-out-to-bottom data-[side=bottom]:data-open:slide-in-from-bottom',\n      'data-[side=left]:data-closed:slide-out-to-left data-[side=left]:data-open:slide-in-from-left',\n      'data-[side=right]:data-closed:slide-out-to-right data-[side=right]:data-open:slide-in-from-right',\n    ]);\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet-description.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnSheetDescription } from '@spartan-ng/brain/sheet';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmSheetDescription]',\n  exportAs: 'hlmSheetDescription',\n  hostDirectives: [BrnSheetDescription],\n  host: { 'data-slot': 'sheet-description' },\n})\nexport class HlmSheetDescription {\n  constructor() {\n    classes(() => 'text-muted-foreground text-sm');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet-footer.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmSheetFooter],hlm-sheet-footer',\n  exportAs: 'hlmSheetFooter',\n  host: { 'data-slot': 'sheet-footer' },\n})\nexport class HlmSheetFooter {\n  constructor() {\n    classes(() => 'mt-auto flex flex-col gap-2 p-4');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet-header.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmSheetHeader],hlm-sheet-header',\n  exportAs: 'hlmSheetHeader',\n  host: { 'data-slot': 'sheet-header' },\n})\nexport class HlmSheetHeader {\n  constructor() {\n    classes(() => 'flex flex-col gap-1.5 p-4 pe-14');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet-overlay.ts",
+      "content": "import { Directive, computed, effect, input, untracked } from '@angular/core';\nimport { injectCustomClassSettable } from '@spartan-ng/brain/core';\nimport { BrnSheetOverlay } from '@spartan-ng/brain/sheet';\nimport { hlm } from '@arc-ng/ui/utils';\nimport type { ClassValue } from 'cn';\n\n@Directive({\n  selector: '[hlmSheetOverlay],hlm-sheet-overlay',\n  exportAs: 'hlmSheetOverlay',\n  hostDirectives: [BrnSheetOverlay],\n})\nexport class HlmSheetOverlay {\n  private readonly _classSettable = injectCustomClassSettable({ optional: true, host: true });\n  public readonly userClass = input<ClassValue>('', { alias: 'class' });\n  protected readonly _computedClass = computed(() => hlm('data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 isolate bg-overlay duration-(--duration-slow)', this.userClass()));\n\n  constructor() {\n    effect(() => {\n      const classValue = this._computedClass();\n      untracked(() => this._classSettable?.setClassToCustomElement(classValue));\n    });\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet-portal.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnSheetContent } from '@spartan-ng/brain/sheet';\n\n@Directive({\n  selector: '[hlmSheetPortal]',\n  exportAs: 'hlmSheetPortal',\n  hostDirectives: [{ directive: BrnSheetContent, inputs: ['context', 'class'] }],\n})\nexport class HlmSheetPortal {}\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet-title.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnSheetTitle } from '@spartan-ng/brain/sheet';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmSheetTitle]',\n  exportAs: 'hlmSheetTitle',\n  hostDirectives: [BrnSheetTitle],\n  host: { 'data-slot': 'sheet-title' },\n})\nexport class HlmSheetTitle {\n  constructor() {\n    classes(() => 'text-foreground font-medium');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet-trigger.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnSheetTrigger } from '@spartan-ng/brain/sheet';\n\n@Directive({\n  selector: 'button[hlmSheetTrigger]',\n  exportAs: 'hlmSheetTrigger',\n  hostDirectives: [{ directive: BrnSheetTrigger, inputs: ['id', 'side', 'type'] }],\n  host: { 'data-slot': 'sheet-trigger' },\n})\nexport class HlmSheetTrigger {}\n"
+    },
+    {
+      "path": "src/lib/hlm-sheet.ts",
+      "content": "import { ChangeDetectionStrategy, Component, forwardRef } from '@angular/core';\nimport { BrnDialog, provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';\nimport { BrnSheet } from '@spartan-ng/brain/sheet';\nimport { HlmSheetOverlay } from './hlm-sheet-overlay';\n\n/** A panel that slides in from an edge: `side` is `left`, `right`, `top` or `bottom`. */\n@Component({\n  selector: 'hlm-sheet',\n  exportAs: 'hlmSheet',\n  imports: [HlmSheetOverlay],\n  providers: [\n    {\n      provide: BrnDialog,\n      useExisting: forwardRef(() => BrnSheet),\n    },\n    {\n      provide: BrnSheet,\n      useExisting: forwardRef(() => HlmSheet),\n    },\n    provideBrnDialogDefaultOptions({\n      // add custom options here\n    }),\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  template: `\n    <hlm-sheet-overlay />\n    <ng-content />\n  `,\n})\nexport class HlmSheet extends BrnSheet {}\n"
+    }
+  ],
+  "uiDependencies": [
+    "button",
+    "utils"
+  ],
+  "npmDependencies": [
+    "@angular/cdk",
+    "@ng-icons/core",
+    "@ng-icons/lucide",
+    "@spartan-ng/brain",
+    "cn"
+  ]
+}

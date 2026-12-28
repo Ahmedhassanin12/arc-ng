@@ -15,6 +15,8 @@ describe('Examples', () => {
   // jsdom has no layout, and the command list scrolls to the active item.
   beforeEach(() => {
     Element.prototype.scrollIntoView ??= () => {};
+    // Examples may link to pages of this website.
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
   });
 
   it.each([...Object.keys(components), ...Object.keys(blocks)])('%s shows each case on its own, with its code', async (name) => {

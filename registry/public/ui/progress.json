@@ -1,0 +1,24 @@
+{
+  "name": "progress",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmProgress } from './lib/hlm-progress';\nimport { HlmProgressIndicator } from './lib/hlm-progress-indicator';\n\nexport * from './lib/hlm-progress';\nexport * from './lib/hlm-progress-indicator';\n\nexport const HlmProgressImports = [HlmProgress, HlmProgressIndicator] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-progress-indicator.ts",
+      "content": "import { Directive, computed, input } from '@angular/core';\nimport { BrnProgressIndicator, injectBrnProgress } from '@spartan-ng/brain/progress';\nimport { classes } from '@arc-ng/ui/utils';\n\nexport type ProgressTone = 'primary' | 'success' | 'warning' | 'danger';\n\nconst TONES: Readonly<Record<ProgressTone, string>> = {\n  primary: 'bg-primary',\n  success: 'bg-success',\n  warning: 'bg-warning',\n  danger: 'bg-danger',\n};\n\n@Directive({\n  selector: '[hlmProgressIndicator],hlm-progress-indicator',\n  exportAs: 'hlmProgressIndicator',\n  hostDirectives: [BrnProgressIndicator],\n  host: {\n    'data-slot': 'progress-indicator',\n    '[class.animate-indeterminate]': '_indeterminate()',\n  },\n})\nexport class HlmProgressIndicator {\n  /** Colour of the bar. Use a status colour only when the amount has that meaning, and say it in words too. */\n  public readonly tone = input<ProgressTone>('primary');\n\n  private readonly _progress = injectBrnProgress();\n  protected readonly _indeterminate = computed(() => this._progress.percentage() === null);\n\n  constructor() {\n    classes(() => [\n      'h-full rounded-full transition-[width] duration-(--duration-slow) ease-standard motion-reduce:animate-none',\n      this._indeterminate() ? 'rtl:[animation-direction:reverse] motion-reduce:opacity-40' : '',\n      TONES[this.tone()],\n    ]);\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-progress.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnProgress } from '@spartan-ng/brain/progress';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** How much is done. Name it with `aria-label`, and leave out `value` while the amount is unknown. */\n@Directive({\n  selector: 'hlm-progress,[hlmProgress]',\n  exportAs: 'hlmProgress',\n  hostDirectives: [{ directive: BrnProgress, inputs: ['value', 'max', 'getValueLabel'] }],\n  host: { 'data-slot': 'progress' },\n})\nexport class HlmProgress {\n  constructor() {\n    classes(() => 'bg-accent relative flex h-1.5 w-full overflow-hidden rounded-full');\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "@spartan-ng/brain"
+  ]
+}

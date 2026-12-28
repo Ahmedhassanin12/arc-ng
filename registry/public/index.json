@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T22:37:42.771Z",
+  "generatedAt": "2026-12-28T13:07:32.160Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -373,7 +373,7 @@
     {
       "name": "sidebar-nav",
       "title": "Sidebar Navigation",
-      "description": "Collapsible sidebar navigation with nested submenus, tooltips when collapsed, badge counts, mobile slide-over drawer with focus trap, skeleton loading, and empty state.",
+      "description": "Collapsible sidebar navigation with router links, nested submenus, tooltips when collapsed, badge counts, a place for an account menu, mobile slide-over drawer with focus trap, skeleton loading, and empty state.",
       "tier": "free",
       "category": "navigation",
       "preview": "previews/sidebar-nav.png",
@@ -386,6 +386,7 @@
         ],
         "ui": [
           "button",
+          "sheet",
           "skeleton",
           "tooltip",
           "utils"
@@ -503,6 +504,13 @@
   ],
   "ui": [
     {
+      "name": "alert",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
       "name": "avatar",
       "kind": "helm",
       "uiDependencies": [
@@ -541,6 +549,13 @@
     },
     {
       "name": "checkbox",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "collapsible",
       "kind": "helm",
       "uiDependencies": [
         "utils"
@@ -594,6 +609,15 @@
       ]
     },
     {
+      "name": "field",
+      "kind": "helm",
+      "uiDependencies": [
+        "label",
+        "separator",
+        "utils"
+      ]
+    },
+    {
       "name": "input",
       "kind": "helm",
       "uiDependencies": [
@@ -630,6 +654,20 @@
       ]
     },
     {
+      "name": "progress",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
       "name": "segmented",
       "kind": "primitive",
       "uiDependencies": []
@@ -645,6 +683,14 @@
       "name": "separator",
       "kind": "helm",
       "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "sheet",
+      "kind": "helm",
+      "uiDependencies": [
+        "button",
         "utils"
       ]
     },
@@ -683,6 +729,13 @@
       ]
     },
     {
+      "name": "table",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
       "name": "tabs",
       "kind": "helm",
       "uiDependencies": [
@@ -711,6 +764,12 @@
     }
   ],
   "components": [
+    {
+      "name": "alert",
+      "title": "Alert",
+      "description": "A message that stays on the page until it no longer applies.",
+      "category": "Data display"
+    },
     {
       "name": "avatar",
       "title": "Avatar",
@@ -746,6 +805,12 @@
       "title": "Checkbox",
       "description": "Turns an option on or off, with a partly selected state for groups.",
       "category": "Forms"
+    },
+    {
+      "name": "collapsible",
+      "title": "Collapsible",
+      "description": "Hides extra content behind a button until someone wants it.",
+      "category": "Data display"
     },
     {
       "name": "command",
@@ -784,6 +849,12 @@
       "category": "Actions"
     },
     {
+      "name": "field",
+      "title": "Field",
+      "description": "Puts a label, a control, its help and its error together, and connects them for you.",
+      "category": "Forms"
+    },
+    {
       "name": "input",
       "title": "Input",
       "description": "A single-line text field with styles for invalid and disabled states.",
@@ -814,6 +885,18 @@
       "category": "Overlays"
     },
     {
+      "name": "progress",
+      "title": "Progress",
+      "description": "Shows how much of a task or a limit is done.",
+      "category": "Data display"
+    },
+    {
+      "name": "radio-group",
+      "title": "Radio group",
+      "description": "Lets people choose one of a few options that are all visible.",
+      "category": "Forms"
+    },
+    {
       "name": "segmented",
       "title": "Segmented control",
       "description": "Switches between a few options that are always visible.",
@@ -830,6 +913,12 @@
       "title": "Separator",
       "description": "A thin line between groups, horizontal or vertical.",
       "category": "Data display"
+    },
+    {
+      "name": "sheet",
+      "title": "Sheet",
+      "description": "A panel that slides in from an edge, for details and forms that need room.",
+      "category": "Overlays"
     },
     {
       "name": "skeleton",
@@ -860,6 +949,12 @@
       "title": "Switch",
       "description": "Turns a setting on or off with immediate effect.",
       "category": "Forms"
+    },
+    {
+      "name": "table",
+      "title": "Table",
+      "description": "Rows and columns that you fill in yourself, such as a short list of invoices.",
+      "category": "Data display"
     },
     {
       "name": "tabs",

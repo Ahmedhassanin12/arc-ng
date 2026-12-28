@@ -854,6 +854,28 @@ Next invoice on # ~|الفاتورة القادمة في # ~
 Continue with email|المتابعة بالبريد الإلكتروني
 or|أو
 Continue with GitHub|المتابعة باستخدام GitHub
+Usage in ~|الاستخدام في ~
+Service|الخدمة
+Cost|التكلفة
+Bandwidth|نقل البيانات
+API keys|مفاتيح API
+Remove the ones you no longer use.|احذف المفاتيح التي لم تعد تستخدمها.
+Last used|آخر استخدام
+Production|الإنتاج
+Staging|الاختبار
+# days ago|قبل # أيام
+Remove Production|حذف مفتاح الإنتاج
+Remove Staging|حذف مفتاح الاختبار
+No keys left|لم يبق أي مفتاح
+Visits by month|الزيارات حسب الشهر
+Loading|جارٍ التحميل
+By creating an account you agree to the|بإنشاء حساب فإنك توافق على
+Terms of service|شروط الخدمة
+The first one shows up here when a customer pays.|ستظهر أول فاتورة هنا عندما يدفع أحد العملاء.
+See the plans|عرض الباقات
+Read the guide|قراءة الدليل
+Custom|حسب الطلب
+Contact sales|التواصل مع المبيعات
 Continue with Google|المتابعة باستخدام Google
 Continue with single sign-on|المتابعة بالدخول الموحّد
 Change the period|تغيير الفترة
@@ -1174,6 +1196,130 @@ Saved. We email you at $#.|تم الحفظ. سنراسلك عند $#.
 Revenue report|تقرير الإيرادات
 Report period|فترة التقرير
 Three of five seats are in use.|ثلاثة من خمسة مقاعد مستخدمة.
+Enter the name of the person you invite|أدخل اسم الشخص الذي تدعوه
+Work email|بريد العمل
+We send the invitation to this address.|نرسل الدعوة إلى هذا العنوان.
+Enter an email address|أدخل عنوان بريد إلكتروني
+Add the @, as in maya@northstar.example|أضف علامة @، مثل maya@northstar.example
+Enter a number|أدخل رقمًا
+Your plan has # seats|باقتك فيها # مقعدًا
+Billing address|عنوان الفوترة
+Printed on every invoice.|يُطبع على كل فاتورة.
+Street and number|الشارع والرقم
+City|المدينة
+Berlin|برلين
+Postal code|الرمز البريدي
+Ship to this address too|الشحن إلى هذا العنوان أيضًا
+Weekly report|التقرير الأسبوعي
+Every Monday at #.|كل يوم اثنين الساعة #.
+Who can see this project|من يمكنه رؤية هذا المشروع
+Only you|أنت فقط
+Nobody else finds it in search.|لا يجده أحد غيرك في البحث.
+Design team|فريق التصميم
+# people can open and edit it.|يمكن لـ # أشخاص فتحه وتعديله.
+Everyone|الجميع
+Everyone at Northstar Labs|الجميع في مختبرات نورثستار
+# people can open it.|يمكن لـ # شخصًا فتحه.
+Server region|منطقة الخادم
+Data stays in the EU.|تبقى البيانات في الاتحاد الأوروبي.
+Closest to most of your customers.|الأقرب إلى معظم عملائك.
+Every month|كل شهر
+Every year|كل سنة
+Starter, needs fewer than # members|البداية، تتطلب أقل من # أعضاء
+Paid twice|دُفع مرتين
+Order cancelled|أُلغي الطلب
+Something else|سبب آخر
+Choose a reason|اختر سببًا
+Refund $#|ردّ $#
+Edit customer|تعديل العميل
+since ~ #|منذ ~ #
+Invoices go here.|نرسل الفواتير إلى هنا.
+Share report|مشاركة التقرير
+Share “~ revenue”|مشاركة «إيرادات ~»
+Only people at Northstar Labs can open the link.|لا يفتح الرابط إلا العاملون في مختبرات نورثستار.
+Copy link|نسخ الرابط
+Send by email|إرسال بالبريد
+Open order #|فتح الطلب #
+Order #|الطلب #
+Placed on # ~ by Lena Cho|قدّمته لينا تشو في # ~
+Items|العناصر
+Total|الإجمالي
+Paid with|طريقة الدفع
+Card ending in #|بطاقة تنتهي بـ #
+Delivery|التوصيل
+Filter orders|تصفية الطلبات
+Waiting for payment|بانتظار الدفع
+Refunded|رُدّ المبلغ
+Cancelled|ملغى
+Show # orders|عرض # طلبًا
+Your card expires this month|تنتهي صلاحية بطاقتك هذا الشهر
+Add a new one before # ~ to keep your plan.|أضف بطاقة جديدة قبل # ~ للحفاظ على باقتك.
+Update card|تحديث البطاقة
+Exports now include archived projects|تشمل الصادرات الآن المشاريع المؤرشفة
+Turn this off in the export settings.|يمكنك إيقاف ذلك من إعدادات التصدير.
+Maintenance on Sunday|صيانة يوم الأحد
+Reports are read only from # to #.|التقارير للقراءة فقط من # إلى #.
+Domain verified|تم التحقق من النطاق
+Emails are now sent from northstar.example.|تُرسل الرسائل الآن من northstar.example.
+# seats left|بقي # مقاعد
+Add seats before you invite the whole team.|أضف مقاعد قبل دعوة الفريق كله.
+Your bank declined the card ending in #. Try another card.|رفض البنك البطاقة المنتهية بـ #. جرّب بطاقة أخرى.
+Try another card.|جرّب بطاقة أخرى.
+Only owners can change this page.|لا يغيّر هذه الصفحة إلا المالكون.
+Read about roles|اقرأ عن الأدوار
+Sync stopped|توقفت المزامنة
+Connecting to the CRM.|جارٍ الاتصال بنظام العملاء.
+The CRM did not answer.|لم يستجب نظام العملاء.
+Importing customers|استيراد العملاء
+Import # more|استيراد # آخرين
+Start again|البدء من جديد
+Upload|رفع
+# of # GB|# من # غيغابايت
+almost full|يوشك على الامتلاء
+API calls|طلبات الواجهة البرمجية
+limit reached|بلغت الحد
+Set up your workspace|إعداد مساحة عملك
+# of # steps|# من # خطوات
+Looking for duplicates|البحث عن التكرارات
+Deployment #|النشر #
+Finished in # min # s|انتهى خلال # د و# ث
+Hide steps|إخفاء الخطوات
+Show steps|عرض الخطوات
+Install packages|تثبيت الحزم
+Run tests|تشغيل الاختبارات
+# s|# ث
+Show changes|عرض التغييرات
+Nothing has changed since the last version.|لم يتغير شيء منذ آخر إصدار.
+Show # more files|عرض # ملفات أخرى
+Show fewer files|عرض ملفات أقل
+Advanced settings|إعدادات متقدمة
+Seconds to wait|ثواني الانتظار
+After this, we try again.|بعد ذلك نحاول مرة أخرى.
+Library|المكتبة
+Components|المكوّنات
+Blocks|الكتل
+Templates|القوالب
+Ask on GitHub|اسأل على GitHub
+Enter a name for the project|أدخل اسمًا للمشروع
+Choose where the data is stored|اختر مكان حفظ البيانات
+Due date|تاريخ الاستحقاق
+Choose a date|اختر تاريخًا
+Choose when it should be done|اختر موعد الانتهاء
+Project created|تم إنشاء المشروع
+Send the report to|إرسال التقرير إلى
+How often|التكرار
+Every day|كل يوم
+Every week|كل أسبوع
+Include weekends|تضمين عطلة نهاية الأسبوع
+Save settings|حفظ الإعدادات
+Settings saved|تم حفظ الإعدادات
+What is the budget for?|ما الغرض من الميزانية؟
+Describe it in a few words|صِفه في كلمات قليلة
+Choose at least $#|اختر $# على الأقل
+My manager agreed|وافق مديري
+Ask your manager first, then tick this box|اسأل مديرك أولًا، ثم ضع علامة هنا
+Send request|إرسال الطلب
+Request sent|تم إرسال الطلب
 `;
 
 /** Beginnings that go with any name: `Actions for Maya Patel`. */

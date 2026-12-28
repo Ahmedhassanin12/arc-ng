@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  booleanAttribute,
   computed,
   input,
   model,
@@ -35,6 +37,8 @@ export interface ActivityItem {
   readonly actor: string;
   /** 1–2 letter initials shown in the avatar marker. */
   readonly actorInitials: string;
+  /** Optional address of a photo. The initials show until it has loaded, and when it is missing. */
+  readonly actorPhoto?: string;
   /** Verb phrase describing what happened (e.g. `'upgraded'`, `'deployed'`). */
   readonly action: string;
   /** Optional subject or entity affected (e.g. `'Northstar Labs'`, `'v2.4.0'`). */
@@ -48,6 +52,28 @@ export interface ActivityItem {
   /** Adds a status icon to the avatar for `success`, `warning` and `danger`. */
   readonly tone?: ActivityTone;
 }
+
+/** The texts without an input of their own. Pass the ones you want to change to `labels`. */
+export interface ActivityLabels {
+  /** Name of the filter, for screen readers. */
+  readonly filter: string;
+  /** Button below the list. */
+  readonly loadMore: string;
+  /** Heading when the chosen category has no events. */
+  readonly noMatchTitle: string;
+  /** Line below that heading. */
+  readonly noMatchDescription: string;
+  /** Read out while `loading`. */
+  readonly loading: string;
+}
+
+const LABELS: ActivityLabels = {
+  filter: 'Activity category',
+  loadMore: 'Load more activity',
+  noMatchTitle: 'No events in this category',
+  noMatchDescription: 'Choose another category to see more.',
+  loading: 'Loading activity feed',
+};
 
 /**
  * Block: Recent Activity Feed (free)
@@ -74,6 +100,7 @@ export interface ActivityItem {
     HlmSeparatorImports,
     HlmSkeletonImports,
     NgIcon,
+    NgTemplateOutlet,
   ],
   providers: [
     provideIcons({ lucideActivity, lucideCircleAlert, lucideCircleCheck, lucideTriangleAlert }),
@@ -93,14 +120,14 @@ export interface ActivityItem {
             [options]="categories()"
             [value]="category()"
             (valueChange)="setCategory($event ?? 'all')"
-            label="Activity category"
+            [label]="text().filter"
           />
         }
       </header>
 
       <div #list hlmCardContent class="px-4 sm:px-5" [style.min-height.px]="keptHeight()">
         @if (loading()) {
-          <div class="grid gap-4" role="status" aria-busy="true" aria-label="Loading activity feed">
+          <div class="grid gap-4" role="status" aria-busy="true" [attr.aria-label]="text().loading">
             @for (sk of skeletonIndices(); track sk) {
               <div class="flex items-start gap-3.5">
                 <hlm-skeleton class="size-8 shrink-0 rounded-full" />
@@ -119,6 +146,9 @@ export interface ActivityItem {
                 <div class="flex flex-col items-center" aria-hidden="true">
                   <span class="relative">
                     <hlm-avatar>
+                      @if (item.actorPhoto) {
+                        <img hlmAvatarImage [src]="item.actorPhoto" alt="" />
+                      }
                       <span hlmAvatarFallback class="text-xs font-medium">{{
                         item.actorInitials
                       }}</span>
@@ -140,11 +170,7 @@ export interface ActivityItem {
                   }
                 </div>
 
-                <button
-                  type="button"
-                  (click)="itemSelect.emit(item)"
-                  class="cursor-pointer mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-start outline-none transition-colors duration-(--duration-fast) hover:bg-hover active:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-start sm:justify-between"
-                >
+                <ng-template #event>
                   <span class="min-w-0">
                     <span class="block text-sm text-foreground">
                       <span class="font-semibold">{{ item.actor }}</span>
@@ -162,7 +188,22 @@ export interface ActivityItem {
                   <span class="shrink-0 text-xs text-muted-foreground tabular-nums sm:pt-0.5">
                     {{ item.timestamp }}
                   </span>
-                </button>
+                </ng-template>
+                @if (clickableItems()) {
+                  <button
+                    type="button"
+                    (click)="itemSelect.emit(item)"
+                    class="cursor-pointer mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-start outline-none transition-colors duration-(--duration-fast) hover:bg-hover active:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-start sm:justify-between"
+                  >
+                    <ng-container [ngTemplateOutlet]="event" />
+                  </button>
+                } @else {
+                  <div
+                    class="mb-2 flex min-w-0 flex-1 flex-col gap-1 px-2 py-1.5 sm:flex-row sm:items-start sm:justify-between"
+                  >
+                    <ng-container [ngTemplateOutlet]="event" />
+                  </div>
+                }
               </li>
             }
           </ol>
@@ -177,8 +218,8 @@ export interface ActivityItem {
               <p class="mt-3 text-sm font-semibold text-foreground">{{ emptyTitle() }}</p>
               <p class="mt-1 text-sm text-muted-foreground">{{ emptyDescription() }}</p>
             } @else {
-              <p class="mt-3 text-sm font-semibold text-foreground">No events in this category</p>
-              <p class="mt-1 text-sm text-muted-foreground">Choose another category to see more.</p>
+              <p class="mt-3 text-sm font-semibold text-foreground">{{ text().noMatchTitle }}</p>
+              <p class="mt-1 text-sm text-muted-foreground">{{ text().noMatchDescription }}</p>
             }
           </div>
         }
@@ -187,7 +228,7 @@ export interface ActivityItem {
       @if (hasMore() && !loading() && items().length > 0) {
         <footer hlmCardFooter class="justify-center border-t border-border px-4 pt-4 sm:px-5 sm:pt-5">
           <button hlmBtn variant="outline" size="sm" type="button" (click)="loadMore.emit()">
-            Load more activity
+            {{ text().loadMore }}
           </button>
         </footer>
       }
@@ -203,6 +244,8 @@ export class ArcActivityFeed {
   readonly items = input.required<readonly ActivityItem[]>();
   /** Optional category filter options (`'all'` shows every item). */
   readonly categories = input<SegmentOption<string>[]>([]);
+  /** Events are buttons that emit `itemSelect`. Set it to `false` when they do not open anything. */
+  readonly clickableItems = input(true, { transform: booleanAttribute });
   /** Shows the "Load more activity" button when `true`. */
   readonly hasMore = input(false);
   /** Displays skeleton loading items when `true`. */
@@ -213,6 +256,8 @@ export class ArcActivityFeed {
   readonly emptyTitle = input('No activity yet');
   /** Supporting message shown when `items` is empty. */
   readonly emptyDescription = input('Team events will show up here as they happen.');
+  /** Your own words for the other texts, for example in another language. */
+  readonly labels = input<Partial<ActivityLabels>>({});
 
   /** Active category filter (two-way bindable). */
   readonly category = model('all');
@@ -225,6 +270,8 @@ export class ArcActivityFeed {
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   /** Height of the unfiltered list, kept while a filter is on so the page below stays still. */
   protected readonly keptHeight = signal<number | null>(null);
+
+  protected readonly text = computed<ActivityLabels>(() => ({ ...LABELS, ...this.labels() }));
 
   protected readonly filteredItems = computed(() => {
     const cat = this.category();

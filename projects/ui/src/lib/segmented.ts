@@ -2,11 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  booleanAttribute,
   computed,
+  inject,
   input,
   model,
+  output,
   viewChildren,
 } from '@angular/core';
+import { BrnFieldA11yService, BrnFieldControl } from '@spartan-ng/brain/field';
 
 export interface SegmentOption<T extends string = string> {
   value: T;
@@ -16,18 +20,24 @@ export interface SegmentOption<T extends string = string> {
 /**
  * Accessible segmented control (radio group) with a sliding indicator.
  * Arrow keys move the selection, Home/End jump to the ends.
+ * Works with `formControl`, `ngModel` and `formField`.
  *
  * @example <arc-segmented [options]="periods" [(value)]="period" label="Period" />
  */
 @Component({
   selector: 'arc-segmented',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [BrnFieldControl],
   host: {
     role: 'radiogroup',
     '[attr.aria-label]': 'label()',
+    '[attr.aria-disabled]': 'disabled() || null',
+    '[attr.aria-invalid]': 'invalid() || null',
+    '[attr.aria-describedby]': 'field?.describedBy()',
     class:
-      'relative inline-grid auto-cols-fr grid-flow-col rounded-md border border-outline bg-card p-0.5 text-sm select-none',
+      'relative inline-grid auto-cols-fr grid-flow-col rounded-md border border-outline bg-card p-0.5 text-sm select-none aria-disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-danger/20',
     '(keydown)': 'onKeydown($event)',
+    '(focusout)': 'onFocusout($event)',
   },
   template: `
     <span
@@ -43,9 +53,10 @@ export interface SegmentOption<T extends string = string> {
         type="button"
         role="radio"
         [attr.aria-checked]="opt.value === value()"
+        [disabled]="disabled()"
         [tabIndex]="i === selectedIndex() ? 0 : -1"
         (click)="value.set(opt.value)"
-        class="cursor-pointer relative z-10 rounded-sm px-3 py-1 font-medium active:bg-hover pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="cursor-pointer relative z-10 rounded-sm px-3 py-1 font-medium active:bg-hover disabled:cursor-not-allowed disabled:active:bg-transparent pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
         [class.text-foreground]="opt.value === value()"
         [class.text-muted-foreground]="opt.value !== value()"
       >
@@ -61,6 +72,15 @@ export class ArcSegmented<T extends string = string> {
   readonly value = model<T>();
   /** Accessible name for the group. */
   readonly label = input('Options');
+  /** Shows the choice without letting it change. A form sets this for you. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /** Emits when focus leaves the control. A form then counts it as touched. */
+  readonly touch = output<void>();
+
+  /** Help and error text of the `hlm-field` around it are read out too. */
+  protected readonly field = inject(BrnFieldA11yService, { optional: true });
+  /** True once the form should show the error, which is after the control was used. */
+  protected readonly invalid = inject(BrnFieldControl).spartanInvalid;
 
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('btn');
 
@@ -73,7 +93,13 @@ export class ArcSegmented<T extends string = string> {
     Math.max(0, this.options().findIndex((o) => o.value === this.value())),
   );
 
+  protected onFocusout(e: FocusEvent) {
+    // Moving from one option to the next stays inside.
+    if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) this.touch.emit();
+  }
+
   protected onKeydown(e: KeyboardEvent) {
+    if (this.disabled()) return;
     // Alt with an arrow goes back in the browser.
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const n = this.options().length;

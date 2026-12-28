@@ -1,6 +1,16 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { expect, it } from 'vitest';
-import { ArcSidebarNav, type SidebarNavGroup } from './sidebar-nav';
+import { Router, provideRouter } from '@angular/router';
+import { provideIcons } from '@ng-icons/core';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { ArcSidebarNav, type SidebarNavGroup, type SidebarNavItem } from './sidebar-nav';
+
+/** The width of the window, as the drawer sees it. */
+const screen = Object.assign(new EventTarget(), { matches: false });
+beforeEach(() => {
+  screen.matches = false;
+  window.matchMedia = () => screen as unknown as MediaQueryList;
+});
 
 it('joins the edge of the app when flush, and is a card otherwise', async () => {
   const fixture = TestBed.createComponent(ArcSidebarNav);
@@ -32,7 +42,7 @@ async function render(inputs: Record<string, unknown> = {}) {
   for (const [name, value] of Object.entries({ groups: GROUPS, ...inputs })) fixture.componentRef.setInput(name, value);
   await fixture.whenStable();
   const el = fixture.nativeElement as HTMLElement;
-  const items = (within = 'aside') => [...el.querySelectorAll<HTMLButtonElement>(`${within} li button`)];
+  const items = (within = 'aside') => [...(within === 'aside' ? el : document).querySelectorAll<HTMLButtonElement>(`${within} li button`)];
   return {
     nav: fixture.componentInstance,
     current: () => items().filter((item) => item.hasAttribute('aria-current')).map((item) => item.getAttribute('aria-label') ?? item.textContent!.trim()),
@@ -71,4 +81,201 @@ it('keeps the desktop rail collapsed when a group opens in the phone drawer', as
   await click(items('[role=dialog]')[2]);
   expect(nav.collapsed()).toBe(true);
   expect(items('[role=dialog]').length).toBe(4);
+});
+
+const ROCKET = '<svg data-icon="rocket"></svg>';
+const LINKS: readonly SidebarNavGroup[] = [
+  {
+    id: 'main',
+    items: [
+      { id: 'home', label: 'Home', icon: 'dashboard', link: '/' },
+      { id: 'projects', label: 'Projects', icon: 'lucideRocket', link: '/projects' },
+      { id: 'archive', label: 'Archive', icon: 'lucideMissing', link: ['/projects', 'archive'] },
+      { id: 'reports', label: 'Reports', children: [{ id: 'revenue', label: 'Revenue', link: '/reports/revenue' }] },
+      { id: 'help', label: 'Help', href: 'https://example.com/help' },
+      { id: 'secret', label: 'Secret', link: '/secret', disabled: true },
+      { id: 'feedback', label: 'Give feedback' },
+    ],
+  },
+];
+
+@Component({
+  imports: [ArcSidebarNav],
+  providers: [provideIcons({ lucideRocket: ROCKET })],
+  template: `
+    <arc-sidebar-nav
+      footerTitle="Maya Patel"
+      [groups]="groups"
+      [(activeId)]="activeId"
+      [(collapsed)]="collapsed"
+      [(mobileOpen)]="mobileOpen"
+      (itemSelect)="selected($event)"
+    >
+      @if (account()) {
+        <ng-template #footer let-collapsed="collapsed">
+          <button id="account" type="button">{{ collapsed ? 'MP' : 'Account of Maya' }}</button>
+        </ng-template>
+      }
+    </arc-sidebar-nav>
+  `,
+})
+class RoutedApp {
+  readonly groups = LINKS;
+  readonly activeId = signal<string | undefined>(undefined);
+  readonly collapsed = signal(false);
+  readonly mobileOpen = signal(false);
+  readonly account = signal(false);
+  readonly selected = vi.fn<(item: SidebarNavItem) => void>();
+}
+
+async function renderRouted(url = '/') {
+  @Component({ template: '' })
+  class Page {}
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([
+        { path: 'secret', component: Page, canActivate: [() => false] },
+        { path: '**', component: Page },
+      ]),
+    ],
+  });
+  const router = TestBed.inject(Router);
+  await router.navigateByUrl(url);
+  const fixture = TestBed.createComponent(RoutedApp);
+  await fixture.whenStable();
+  const el = fixture.nativeElement as HTMLElement;
+  const row = (label: string, within = 'aside') =>
+    [...(within === 'aside' ? el : document).querySelectorAll<HTMLElement>(`${within} li a, ${within} li button`)].find((item) => item.textContent!.trim() === label)!;
+  return {
+    app: fixture.componentInstance,
+    el,
+    router,
+    row,
+    settle: () => fixture.whenStable(),
+    current: () => [...el.querySelectorAll('aside [aria-current=page]')].map((item) => item.textContent!.trim()),
+    async click(item: HTMLElement, init: MouseEventInit = {}) {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+      // What the page itself did with the click. Nothing may leave the test page.
+      let handled = false;
+      const stop = (e: Event) => {
+        handled = e.defaultPrevented;
+        e.preventDefault();
+      };
+      document.addEventListener('click', stop, { once: true });
+      document.body.append(el);
+      item.dispatchEvent(event);
+      document.removeEventListener('click', stop);
+      await fixture.whenStable();
+      return handled;
+    },
+  };
+}
+
+it('gives items with an address a real link, and keeps the others buttons', async () => {
+  const { row } = await renderRouted('/reports/revenue');
+  const address = (label: string) => `${row(label).tagName} ${row(label).getAttribute('href')}`;
+  expect(address('Projects')).toBe('A /projects');
+  expect(address('Archive')).toBe('A /projects/archive');
+  expect(address('Revenue')).toBe('A /reports/revenue');
+  expect(address('Help')).toBe('A https://example.com/help');
+  for (const label of ['Reports', 'Secret', 'Give feedback']) expect(address(label)).toBe('BUTTON null');
+  expect((row('Secret') as HTMLButtonElement).disabled).toBe(true);
+});
+
+it('selects the item of the open page, also after going back', async () => {
+  const { app, current, click, row, router, settle } = await renderRouted('/projects/42?tab=files#top');
+  expect(current()).toEqual(['Projects']);
+  expect(app.activeId()).toBe('projects');
+
+  expect(await click(row('Archive'))).toBe(true);
+  expect(router.url).toBe('/projects/archive');
+  expect(current()).toEqual(['Archive']);
+  expect(app.selected).toHaveBeenCalledTimes(1);
+
+  await router.navigateByUrl('/projects');
+  await settle();
+  expect(current()).toEqual(['Projects']);
+
+  // Home is only the start page, not every page. A page without an item selects nothing.
+  await router.navigateByUrl('/projects-old');
+  await settle();
+  expect(current()).toEqual([]);
+  await router.navigateByUrl('/');
+  await settle();
+  expect(current()).toEqual(['Home']);
+});
+
+it('leaves a click for a new tab to the browser', async () => {
+  const { app, click, row, router, settle } = await renderRouted('/');
+  app.mobileOpen.set(true);
+  await settle();
+  for (const key of ['ctrlKey', 'metaKey', 'shiftKey']) {
+    expect(await click(row('Projects', '[role=dialog]'), { [key]: true })).toBe(false);
+    expect(await click(row('Help', '[role=dialog]'), { [key]: true })).toBe(false);
+  }
+  expect(router.url).toBe('/');
+  expect(app.activeId()).toBe('home');
+  expect(app.mobileOpen()).toBe(true);
+  expect(app.selected).not.toHaveBeenCalled();
+});
+
+it('closes the phone drawer when a link is opened', async () => {
+  const { app, click, row, settle } = await renderRouted('/');
+  app.mobileOpen.set(true);
+  await settle();
+  await click(row('Projects', '[role=dialog]'));
+  expect(app.mobileOpen()).toBe(false);
+  expect(app.activeId()).toBe('projects');
+});
+
+it('does not select a page that refuses to open', async () => {
+  const { app, router, settle } = await renderRouted('/');
+  await router.navigateByUrl('/secret');
+  await settle();
+  expect(app.activeId()).toBe('home');
+});
+
+it('selects the open page again after an item without a page', async () => {
+  const { app, click, row } = await renderRouted('/projects');
+  await click(row('Give feedback'));
+  expect(app.activeId()).toBe('feedback');
+  await click(row('Projects'));
+  expect(app.activeId()).toBe('projects');
+});
+
+it('shows icons of the app, and a circle for names nobody provides', async () => {
+  const { row } = await renderRouted('/');
+  expect(row('Projects').querySelector('ng-icon')!.innerHTML).toContain('data-icon="rocket"');
+  expect(row('Archive').querySelector('ng-icon')!.innerHTML).toContain('<circle');
+});
+
+it('shows the footer of the app in place of the name', async () => {
+  const { app, el, settle } = await renderRouted('/');
+  expect(el.textContent).toContain('Maya Patel');
+  app.account.set(true);
+  await settle();
+  expect(el.textContent).not.toContain('Maya Patel');
+  expect(el.querySelector('#account')!.textContent).toBe('Account of Maya');
+  app.collapsed.set(true);
+  await settle();
+  expect(el.querySelector('#account')!.textContent).toBe('MP');
+});
+
+it('works without a router when no item has a link', async () => {
+  const { items, click, nav } = await render();
+  await click(items()[1]);
+  expect(nav.activeId()).toBe('inbox');
+});
+
+it('closes the drawer when the window becomes wide enough for the rail', async () => {
+  const { app, settle } = await renderRouted('/');
+  const drawer = () => document.querySelector<HTMLElement>('[role=dialog]');
+  app.mobileOpen.set(true);
+  await settle();
+  expect(drawer()!.getAttribute('aria-label')).toBe('Arc-NG navigation');
+  screen.matches = true;
+  screen.dispatchEvent(new Event('change'));
+  await settle();
+  await vi.waitFor(() => expect(drawer()).toBeNull());
+  expect(app.mobileOpen()).toBe(false);
 });

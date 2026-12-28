@@ -768,7 +768,7 @@
     "keyboard": [
       [
         "Tab",
-        "Moves to the filter, through the events, then to Load more"
+        "Moves to the filter, through events that open something, then to Load more"
       ],
       [
         "Arrow keys",
@@ -777,7 +777,8 @@
     ],
     "accessibility": [
       "Events read as full sentences.",
-      "Loading is announced, and decorative icons are hidden."
+      "Loading is announced, and decorative icons are hidden.",
+      "Events that do not open anything are plain text, so the keyboard skips them."
     ],
     "related": [
       "data-table",
@@ -794,6 +795,12 @@
         "id": "tones",
         "title": "Without filters",
         "text": "A status has its own icon, so the meaning does not rest on colour.",
+        "group": "Variants"
+      },
+      {
+        "id": "photos",
+        "title": "Photos, and events that open",
+        "text": "Initials show until a photo has loaded. Choose an event to see its detail below the list.",
         "group": "Variants"
       },
       {
@@ -1031,7 +1038,19 @@
       {
         "id": "providers",
         "title": "Your own providers",
-        "text": "Offer the accounts your customers have. An empty list hides the buttons.",
+        "text": "Offer the accounts your customers have, with an icon if you like. An empty list hides the buttons.",
+        "group": "Variants"
+      },
+      {
+        "id": "terms",
+        "title": "Terms",
+        "text": "Your own text and links, shown when someone creates an account.",
+        "group": "Variants"
+      },
+      {
+        "id": "language",
+        "title": "Another language",
+        "text": "Every text can be changed. Pass only the ones you need.",
         "group": "Variants"
       },
       {
@@ -1218,6 +1237,12 @@
         "group": "Variants"
       },
       {
+        "id": "custom-price",
+        "title": "A price on request",
+        "text": "Show a word in place of the price. It stays the same when people switch to yearly.",
+        "group": "Variants"
+      },
+      {
         "id": "currency",
         "title": "Another currency",
         "text": "Pass a currency and a locale. Prices follow the rules of that language.",
@@ -1247,8 +1272,12 @@
         "Moves through the links"
       ],
       [
-        "Enter or Space",
+        "Enter",
         "Opens the page, or shows its sub-pages"
+      ],
+      [
+        "Space",
+        "Shows or hides sub-pages"
       ],
       [
         "Escape",
@@ -1256,7 +1285,7 @@
       ]
     ],
     "accessibility": [
-      "The current page is announced, and groups say whether they are open.",
+      "The current page is announced, and items with sub-pages say whether they are open.",
       "Collapsed links keep their names and show a tooltip."
     ],
     "related": [
@@ -1268,6 +1297,18 @@
         "id": "groups",
         "title": "Groups, counts and sub-pages",
         "text": "Groups have a heading. A page with sub-pages opens in place.",
+        "group": "Variants"
+      },
+      {
+        "id": "links",
+        "title": "Links and your own icons",
+        "text": "Items with an address are real links, so they also open in a new tab. The item of the open page is selected for you. The links here open pages of this website.",
+        "group": "Variants"
+      },
+      {
+        "id": "account",
+        "title": "Account menu",
+        "text": "Put a menu, or anything else, at the bottom. Your template knows when the sidebar is collapsed.",
         "group": "Variants"
       },
       {
@@ -1381,7 +1422,7 @@
     ],
     "accessibility": [
       "The icon is hidden, because the heading and text say the same.",
-      "Give each state a next step. Its button shows when you pass a label."
+      "Give each state a next step: a button with a label, or your own links."
     ],
     "related": [
       "data-table",
@@ -1404,6 +1445,12 @@
         "id": "no-access",
         "title": "No access",
         "text": "Say who can help.",
+        "group": "Variants"
+      },
+      {
+        "id": "your-own",
+        "title": "Your own icon and links",
+        "text": "Use any icon, and links that open a page. The links here open pages of this website.",
         "group": "Variants"
       },
       {

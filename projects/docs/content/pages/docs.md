@@ -40,6 +40,23 @@ Import components from `src/app/ui`. The examples on this website say `@arc-ng/u
 
 Components go to `src/app/ui` and blocks to `src/app/blocks`. A file that already exists and differs is kept, and the command lists it. Pass `--overwrite` to replace it.
 
+## Use in a form
+Every form control works with the three kinds of Angular forms: input, textarea, checkbox, switch, radio group, select, slider, segmented control and date picker. Put each one in a `field`, which connects the label and shows the error at the right moment.
+
+```html
+<hlm-field>
+  <label hlmFieldLabel>Email</label>
+  <input hlmInput type="email" formControlName="email" />
+  <hlm-field-error>Enter your email address</hlm-field-error>
+</hlm-field>
+```
+
+- **Reactive forms:** set `formControlName` or `[formControl]`. Call `form.markAllAsTouched()` when the form is sent, so that fields nobody has used show their error too. The other two do this for you.
+- **`ngModel`:** set `name` and `[(ngModel)]`.
+- **Signal forms:** set `[formField]`.
+
+The [field](/components/field) page has a complete form of each kind.
+
 ## Get updates
 `update` refreshes the files you have not edited. It keeps the ones you have, and lists those that have a newer version. To take the new version of one, delete it and run `update` again. Add `--dry-run` to see what would change.
 

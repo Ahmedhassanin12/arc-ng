@@ -23,7 +23,12 @@ export interface PricingPlan {
   readonly monthlyPrice: number;
   /** Price per month (or period equivalent) when billed annually. */
   readonly annualPrice: number;
-  /** Optional suffix label (defaults to `'/mo'`). */
+  /**
+   * Optional text in place of the price, such as `'Custom'`. It does not change with the billing
+   * cycle, and the plan is left out of the savings note. Set both prices to `0`.
+   */
+  readonly priceLabel?: string;
+  /** Optional suffix label (defaults to `'/mo'`, and to nothing beside a `priceLabel`). */
   readonly priceSuffix?: string;
   /** Optional badge text (e.g. `'Most popular'`). */
   readonly badge?: string;
@@ -36,6 +41,40 @@ export interface PricingPlan {
   /** CTA button label. */
   readonly ctaLabel: string;
 }
+
+/** The texts without an input of their own. Pass the ones you want to change to `labels`. */
+export interface PricingLabels {
+  /** Name of the billing switch, for screen readers. */
+  readonly billingCycle: string;
+  /** First choice of the switch. */
+  readonly monthly: string;
+  /** Second choice of the switch. */
+  readonly annual: string;
+  /** After a price, unless the plan has a `priceSuffix`. */
+  readonly priceSuffix: string;
+  /** Savings note when every plan saves the same, in whole percent. */
+  readonly save: (percent: number) => string;
+  /** Savings note when some plans save less. */
+  readonly saveUpTo: (percent: number) => string;
+  /** Read out for the crossed-out price. */
+  readonly insteadOf: (price: string) => string;
+  /** Button of the chosen plan. */
+  readonly selected: (plan: string) => string;
+  /** Read out while `loading`. */
+  readonly loading: string;
+}
+
+const LABELS: PricingLabels = {
+  billingCycle: 'Billing cycle',
+  monthly: 'Monthly',
+  annual: 'Annual',
+  priceSuffix: '/mo',
+  save: (percent) => `Save ${percent}% when billed yearly`,
+  saveUpTo: (percent) => `Save up to ${percent}% when billed yearly`,
+  insteadOf: (price) => `Instead of ${price}`,
+  selected: (plan) => `${plan} selected`,
+  loading: 'Loading pricing plans',
+};
 
 /**
  * Block: Pricing / Plan Picker (free)
@@ -76,13 +115,13 @@ export interface PricingPlan {
             @if (savingsNote()) {
               <span class="text-sm text-muted-foreground">{{ savingsNote() }}</span>
             }
-            <arc-segmented [options]="cycleOptions" [(value)]="cycle" label="Billing cycle" />
+            <arc-segmented [options]="cycleOptions()" [(value)]="cycle" [label]="text().billingCycle" />
           </div>
         }
       </header>
 
       @if (loading()) {
-        <span class="sr-only" role="status" aria-busy="true">Loading pricing plans</span>
+        <span class="sr-only" role="status" aria-busy="true">{{ text().loading }}</span>
       }
       <!-- The recommended plan is taller than the panel, so the panel leaves room for it. -->
       <div
@@ -131,23 +170,30 @@ export interface PricingPlan {
               <!-- The price and button line up across plans, whatever the length of the text above. -->
               <div class="mt-auto pt-6">
                 <p class="flex flex-wrap items-baseline gap-x-1.5">
-                  <arc-count-up
-                    class="text-display font-semibold"
-                    [value]="price"
-                    format="currency"
-                    [currency]="currency()"
-                    [locale]="locale()"
-                    [fractionDigits]="priceDigits(price)"
-                  />
-                  @if (price > 0) {
-                    <span class="text-sm text-muted-foreground">{{ plan.priceSuffix ?? '/mo' }}</span>
+                  @if (plan.priceLabel) {
+                    <span class="text-display font-semibold">{{ plan.priceLabel }}</span>
+                    @if (plan.priceSuffix) {
+                      <span class="text-sm text-muted-foreground">{{ plan.priceSuffix }}</span>
+                    }
+                  } @else {
+                    <arc-count-up
+                      class="text-display font-semibold"
+                      [value]="price"
+                      format="currency"
+                      [currency]="currency()"
+                      [locale]="locale()"
+                      [fractionDigits]="priceDigits(price)"
+                    />
+                    @if (price > 0) {
+                      <span class="text-sm text-muted-foreground">{{ plan.priceSuffix ?? text().priceSuffix }}</span>
+                    }
                   }
-                  @if (showBillingToggle() && plan.monthlyPrice > plan.annualPrice) {
+                  @if (!plan.priceLabel && showBillingToggle() && plan.monthlyPrice > plan.annualPrice) {
                     <!-- Keeps its place while monthly prices show. -->
                     <s
                       class="ms-1 text-sm text-muted-foreground"
                       [class.invisible]="!annual"
-                      [attr.aria-label]="'Instead of ' + money(plan.monthlyPrice)"
+                      [attr.aria-label]="text().insteadOf(money(plan.monthlyPrice))"
                       >{{ money(plan.monthlyPrice) }}</s
                     >
                   }
@@ -162,7 +208,7 @@ export interface PricingPlan {
                 >
                   @if (isSelected) {
                     <ng-icon name="lucideCheck" aria-hidden="true" />
-                    {{ plan.name }} selected
+                    {{ text().selected(plan.name) }}
                   } @else {
                     {{ plan.ctaLabel }}
                   }
@@ -223,6 +269,8 @@ export class ArcPricingPicker {
   readonly emptyTitle = input('No plans available');
   /** Supporting message shown when `plans` is empty. */
   readonly emptyDescription = input('Contact us and we will set one up for you.');
+  /** Your own words for the other texts, for example in another language. */
+  readonly labels = input<Partial<PricingLabels>>({});
 
   /** Active billing cycle (two-way bindable). */
   readonly cycle = model<BillingCycle>('annual');
@@ -232,20 +280,23 @@ export class ArcPricingPicker {
   /** Emitted when a user clicks a plan CTA button. */
   readonly planSelect = output<{ readonly plan: PricingPlan; readonly cycle: BillingCycle }>();
 
-  protected readonly cycleOptions: SegmentOption<BillingCycle>[] = [
-    { value: 'monthly', label: 'Monthly' },
-    { value: 'annual', label: 'Annual' },
-  ];
+  protected readonly text = computed<PricingLabels>(() => ({ ...LABELS, ...this.labels() }));
+
+  protected readonly cycleOptions = computed<SegmentOption<BillingCycle>[]>(() => [
+    { value: 'monthly', label: this.text().monthly },
+    { value: 'annual', label: this.text().annual },
+  ]);
 
   protected readonly savingsNote = computed(() => {
     const label = this.annualSavingsLabel();
     if (label !== undefined) return label;
     const savings = this.plans()
-      .filter((plan) => plan.monthlyPrice > 0)
+      .filter((plan) => !plan.priceLabel && plan.monthlyPrice > 0)
       .map((plan) => Math.floor(((plan.monthlyPrice - plan.annualPrice) * 100) / plan.monthlyPrice));
     const most = Math.max(0, ...savings);
     if (most === 0) return '';
-    return `Save ${savings.every((saving) => saving === most) ? '' : 'up to '}${most}% when billed yearly`;
+    const { save, saveUpTo } = this.text();
+    return savings.every((saving) => saving === most) ? save(most) : saveUpTo(most);
   });
 
   /** Longest feature list, so every list starts at the same height. */

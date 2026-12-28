@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, untracked } from '@angular/core';
+import type { FieldTree } from '@angular/forms/signals';
 import { BrnSlider, BrnSliderImports, injectBrnSlider } from '@spartan-ng/brain/slider';
 import { classes } from '@arc-ng/ui/utils';
 
@@ -76,7 +77,22 @@ import { classes } from '@arc-ng/ui/utils';
 export class HlmSlider {
   protected readonly _slider = injectBrnSlider();
 
+  /**
+   * Field of a signal form. Import `FormField` too, so that errors show.
+   * The slider reads it itself, because Angular expects `min` and `max` to have the type of the value, here a list.
+   */
+  public readonly formField = input<FieldTree<number[]>>();
+
   constructor() {
+    effect(() => {
+      const field = this.formField()?.();
+      if (!field) return;
+      this._slider.registerOnChange((value: number[]) => field.controlValue.set(value));
+      this._slider.registerOnTouched(() => field.markAsTouched());
+      this._slider.setDisabledState(field.disabled());
+      const value = field.value();
+      untracked(() => this._slider.writeValue(value));
+    });
     classes(() => [
       'group flex w-full touch-none flex-col select-none data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-row data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
     ]);

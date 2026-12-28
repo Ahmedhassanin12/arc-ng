@@ -4,6 +4,35 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Dialogs and drawers use a new design token, `--overlay`. Run `npx arc-ng@latest update` to get it. If you edited your tokens file, `update` leaves it alone and prints two lines to add at the end of it. Without them, the page behind a dialog is not dimmed.
+
+### Added
+- **Design tokens**: `bg-overlay`, which dims the page behind a dialog or a drawer.
+- **`table`**: plain styled rows and columns, with a caption, totals and a container that scrolls when the table is too wide. It has no sorting, filters or pages.
+- **`button`**: `loading` shows a spinner. The button keeps its width, its name and the focus, and cannot be pressed twice.
+- **`badge`**: `success` and `warning` variants.
+- **Six components**: `field`, `radio-group`, `alert`, `progress`, `sheet` and `collapsible`. `field` connects a label, help and errors to a control without ids of your own.
+- **`sidebar-nav`**: items can be real links. Set `link` for a page of your app, or `href` for any other address, and people can open them in a new tab. The item of the open page is selected for you, also after the Back button.
+- **`sidebar-nav`**: `icon` takes the name of any icon your app provides, and a `#footer` template puts an account menu at the bottom.
+- **`auth-screens`**: `labels` changes any text, for example to another language. Providers can have an `icon`, and a `#terms` template shows your terms when someone creates an account.
+- **`activity-feed`**: `actorPhoto` shows a photo, `[clickableItems]="false"` makes the events plain text, and `labels` changes the other texts.
+- **`empty-states`**: `#icon` and `#actions` templates for your own icon and links.
+- **`pricing-picker`**: `priceLabel` shows a word such as "Custom" in place of a price, and `labels` changes the other texts.
+- **Forms**: a complete example with reactive forms, `ngModel` and signal forms on the page of `field`, and a section in the installation guide.
+- **`segmented`**: a `disabled` input. In a form it now follows the disabled state, counts as touched when focus leaves it, and shows its error.
+
+### Fixed
+- **`slider`** can be used in signal forms. Before, `[formField]` did not compile, because Angular expects `min` and `max` to have the type of the value.
+- **`select`** and **`date-picker`** count as touched when someone tabs past them, so the error of a required field shows. Before, they had to be opened first.
+
+### Changed
+- **`dropdown-menu`** fades out when it closes, about as fast as it opens. The focus goes back to the button at once. With reduced motion, the menu closes at once too.
+- **`checkbox`** and **`switch`** read out the help and error of the `field` around them.
+- **`sidebar-nav`** uses the new `sheet` as its drawer on phones. The page behind it no longer scrolls, and the drawer slides out when it closes.
+- **`sidebar-nav`** imports `@angular/router`, which every app made with `ng new` has.
+
 ## [0.3.1] - 2026-12-28
 
 ### Changed

@@ -1,29 +1,36 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { AlertDemo } from './demos/ui/alert';
 import { AvatarDemo } from './demos/ui/avatar';
 import { BadgeDemo } from './demos/ui/badge';
 import { ButtonDemo } from './demos/ui/button';
 import { CalendarDemo } from './demos/ui/calendar';
 import { CardDemo } from './demos/ui/card';
 import { CheckboxDemo } from './demos/ui/checkbox';
+import { CollapsibleDemo } from './demos/ui/collapsible';
 import { CommandDemo } from './demos/ui/command';
 import { CopyButtonDemo } from './demos/ui/copy-button';
 import { CountUpDemo } from './demos/ui/count-up';
 import { DatePickerDemo } from './demos/ui/date-picker';
 import { DialogDemo } from './demos/ui/dialog';
 import { DropdownMenuDemo } from './demos/ui/dropdown-menu';
+import { FieldDemo } from './demos/ui/field';
 import { InputDemo } from './demos/ui/input';
 import { InputGroupDemo } from './demos/ui/input-group';
 import { LabelDemo } from './demos/ui/label';
 import { MetricDeltaDemo } from './demos/ui/metric-delta';
 import { PopoverDemo } from './demos/ui/popover';
+import { ProgressDemo } from './demos/ui/progress';
+import { RadioGroupDemo } from './demos/ui/radio-group';
 import { SegmentedDemo } from './demos/ui/segmented';
 import { SelectDemo } from './demos/ui/select';
 import { SeparatorDemo } from './demos/ui/separator';
+import { SheetDemo } from './demos/ui/sheet';
 import { SkeletonDemo } from './demos/ui/skeleton';
 import { SliderDemo } from './demos/ui/slider';
 import { SonnerDemo } from './demos/ui/sonner';
 import { SparklineDemo } from './demos/ui/sparkline';
 import { SwitchDemo } from './demos/ui/switch';
+import { TableDemo } from './demos/ui/table';
 import { TabsDemo } from './demos/ui/tabs';
 import { TextareaDemo } from './demos/ui/textarea';
 import { TooltipDemo } from './demos/ui/tooltip';
@@ -33,31 +40,38 @@ import { TooltipDemo } from './demos/ui/tooltip';
   selector: 'app-component-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertDemo,
     AvatarDemo,
     BadgeDemo,
     ButtonDemo,
     CalendarDemo,
     CardDemo,
     CheckboxDemo,
+    CollapsibleDemo,
     CommandDemo,
     CopyButtonDemo,
     CountUpDemo,
     DatePickerDemo,
     DialogDemo,
     DropdownMenuDemo,
+    FieldDemo,
     InputDemo,
     InputGroupDemo,
     LabelDemo,
     MetricDeltaDemo,
     PopoverDemo,
+    ProgressDemo,
+    RadioGroupDemo,
     SegmentedDemo,
     SelectDemo,
     SeparatorDemo,
+    SheetDemo,
     SkeletonDemo,
     SliderDemo,
     SonnerDemo,
     SparklineDemo,
     SwitchDemo,
+    TableDemo,
     TabsDemo,
     TextareaDemo,
     TooltipDemo,
@@ -100,6 +114,11 @@ import { TooltipDemo } from './demos/ui/tooltip';
           <app-label-demo class="flex w-full justify-center" />
         }
       }
+      @case ('field') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-field-demo class="flex w-full justify-center" />
+        }
+      }
       @case ('textarea') {
         @defer (on immediate; hydrate on immediate) {
           <app-textarea-demo class="flex w-full justify-center" />
@@ -108,6 +127,11 @@ import { TooltipDemo } from './demos/ui/tooltip';
       @case ('checkbox') {
         @defer (on immediate; hydrate on immediate) {
           <app-checkbox-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('radio-group') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-radio-group-demo class="flex w-full justify-center" />
         }
       }
       @case ('switch') {
@@ -145,6 +169,11 @@ import { TooltipDemo } from './demos/ui/tooltip';
           <app-dialog-demo class="flex w-full justify-center" />
         }
       }
+      @case ('sheet') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-sheet-demo class="flex w-full justify-center" />
+        }
+      }
       @case ('popover') {
         @defer (on immediate; hydrate on immediate) {
           <app-popover-demo class="flex w-full justify-center" />
@@ -168,6 +197,16 @@ import { TooltipDemo } from './demos/ui/tooltip';
       @case ('card') {
         @defer (on immediate; hydrate on immediate) {
           <app-card-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('table') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-table-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('alert') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-alert-demo class="flex w-full justify-center" />
         }
       }
       @case ('badge') {
@@ -195,9 +234,19 @@ import { TooltipDemo } from './demos/ui/tooltip';
           <app-sparkline-demo class="flex w-full justify-center" />
         }
       }
+      @case ('progress') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-progress-demo class="flex w-full justify-center" />
+        }
+      }
       @case ('separator') {
         @defer (on immediate; hydrate on immediate) {
           <app-separator-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('collapsible') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-collapsible-demo class="flex w-full justify-center" />
         }
       }
       @case ('skeleton') {

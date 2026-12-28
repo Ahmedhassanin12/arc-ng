@@ -54,6 +54,8 @@
     /* Under the pointer. See-through, so it is as strong on every surface.
        Text behind it would show, so do not use it on something that floats. */
     --hover: oklch(0 0 0 / 0.06);
+    /* Dims the page behind a dialog or a drawer, in both themes. */
+    --overlay: oklch(0 0 0 / 0.5);
 
     /* Text */
     --foreground: oklch(0.16 0 0);
@@ -189,6 +191,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-hover: var(--hover);
+  --color-overlay: var(--overlay);
   --color-border: var(--border);
   --color-outline: var(--outline);
   --color-input: var(--input);

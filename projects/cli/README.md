@@ -65,7 +65,7 @@ export class App {
 | [`activity-feed`](https://arc-ng.pages.dev/blocks/activity-feed/) | What happened, who did it and when |
 | [`empty-states`](https://arc-ng.pages.dev/blocks/empty-states/) | Six messages for when there is nothing to show |
 
-**[28 components](https://arc-ng.pages.dev/components)**: `avatar` `badge` `button` `calendar` `card` `checkbox` `command` `copy-button` `count-up` `date-picker` `dialog` `dropdown-menu` `input` `input-group` `label` `metric-delta` `popover` `segmented` `select` `separator` `skeleton` `slider` `sonner` `sparkline` `switch` `tabs` `textarea` `tooltip`
+**[35 components](https://arc-ng.pages.dev/components)**: `alert` `avatar` `badge` `button` `calendar` `card` `checkbox` `collapsible` `command` `copy-button` `count-up` `date-picker` `dialog` `dropdown-menu` `field` `input` `input-group` `label` `metric-delta` `popover` `progress` `radio-group` `segmented` `select` `separator` `sheet` `skeleton` `slider` `sonner` `sparkline` `switch` `table` `tabs` `textarea` `tooltip`
 
 ## Commands
 

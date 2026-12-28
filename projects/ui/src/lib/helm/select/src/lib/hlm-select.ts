@@ -1,4 +1,4 @@
-import { Directive } from '@angular/core';
+import { Directive, inject } from '@angular/core';
 import {
   BrnPopover,
   provideBrnPopoverConfig,
@@ -36,10 +36,17 @@ import { classes } from '@arc-ng/ui/utils';
       outputs: ['stateChanged', 'closed'],
     },
   ],
-  host: { 'data-slot': 'select' },
+  host: { 'data-slot': 'select', '(focusout)': '_onFocusout()' },
 })
 export class HlmSelect {
+  private readonly _select = inject(BrnSelect);
+
   constructor() {
     classes(() => 'block');
+  }
+
+  /** Tabbing past the button counts as touched. Opening the list does not: that ends when it closes. */
+  protected _onFocusout(): void {
+    if (!this._select.isExpanded()) this._select['_onTouched']?.();
   }
 }

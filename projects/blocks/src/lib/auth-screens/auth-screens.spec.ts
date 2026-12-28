@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
-import { ArcAuthScreens, type AuthSubmitPayload } from './auth-screens';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { By } from '@angular/platform-browser';
+import { ArcAuthScreens, type AuthLabels, type AuthSubmitPayload } from './auth-screens';
 
 @Component({ imports: [ArcAuthScreens], template: '<arc-auth-screens mode="sign-up" /><arc-auth-screens mode="sign-up" />' })
 class TwoForms {}
@@ -76,4 +78,102 @@ it('clears the errors when the switch above the form changes the mode', async ()
   await click('Sign up');
   expect(el.textContent).toContain('Create your account');
   expect(el.textContent).not.toContain('Enter a valid email address.');
+});
+
+/** Every text, so the compiler finds one that is missing here. */
+const GERMAN: AuthLabels = {
+  modes: 'Art der Anmeldung',
+  signInMode: 'Anmelden',
+  signUpMode: 'Registrieren',
+  resetMode: 'Zurücksetzen',
+  signInTitle: 'Bei Northstar anmelden',
+  signInText: 'Gib deine E-Mail-Adresse und dein Passwort ein.',
+  signUpTitle: 'Konto erstellen',
+  signUpText: 'Mit deiner Arbeitsadresse findet dich dein Team.',
+  resetTitle: 'Passwort zurücksetzen',
+  resetText: 'Wir schicken dir einen Link.',
+  divider: 'oder mit E-Mail',
+  name: 'Vollständiger Name',
+  namePlaceholder: 'Mia Berger',
+  nameError: 'Gib deinen vollständigen Namen ein.',
+  email: 'E-Mail-Adresse',
+  emailPlaceholder: 'du@firma.de',
+  emailError: 'Gib eine gültige E-Mail-Adresse ein.',
+  password: 'Passwort',
+  passwordError: 'Gib dein Passwort ein.',
+  newPasswordError: 'Nimm mindestens 8 Zeichen.',
+  showPassword: 'Passwort zeigen',
+  hidePassword: 'Passwort verbergen',
+  strength: ['Schwach', 'Mittel', 'Gut', 'Stark'],
+  forgotPassword: 'Passwort vergessen?',
+  rememberMe: 'Angemeldet bleiben',
+  signIn: 'Jetzt anmelden',
+  signingIn: 'Wird angemeldet…',
+  signUp: 'Jetzt registrieren',
+  signingUp: 'Konto wird erstellt…',
+  reset: 'Link senden',
+  resetting: 'Link wird gesendet…',
+  noAccount: 'Noch kein Konto?',
+  goToSignUp: 'Neu anlegen',
+  haveAccount: 'Schon ein Konto?',
+  goToSignIn: 'Zur Anmeldung',
+  remembered: 'Passwort wieder da?',
+  backToSignIn: 'Zurück',
+  loading: 'Formular wird geladen',
+};
+
+/** Everything a person can read or hear. */
+function words(el: HTMLElement): string {
+  const attributes = [...el.querySelectorAll('*')].flatMap((node) => ['aria-label', 'placeholder'].map((name) => node.getAttribute(name) ?? ''));
+  return [el.textContent, ...attributes].join(' ').replace(/\s+/g, ' ');
+}
+
+it('shows every text in another language', () => {
+  const english = /\b(the|your|you|sign|password|email address|account|enter|remember|create|loading|link reset|weak|strong)\b/i;
+  const seen: string[] = [];
+  for (const mode of ['sign-in', 'sign-up', 'reset']) {
+    for (const state of [{}, { submitting: true }, { loading: true }]) {
+      const { el, submit, type } = render({ mode, brandName: 'Northstar', labels: GERMAN, ...state });
+      if (!('loading' in state)) {
+        if (mode === 'sign-up') type('[type=password]', 'kurz');
+        seen.push(words(el));
+        el.querySelector<HTMLButtonElement>('[aria-label="Passwort zeigen"]')?.click();
+        submit();
+      }
+      seen.push(words(el));
+      expect(words(el)).not.toMatch(english);
+    }
+  }
+  const all = seen.join(' ');
+  for (const text of Object.values(GERMAN).flat()) expect(all).toContain(text);
+});
+
+it('keeps English for the texts you leave out', () => {
+  const { el } = render({ brandName: 'Northstar', labels: { signIn: 'Continue' } });
+  expect(el.querySelector('[type=submit]')!.textContent!.trim()).toBe('Continue');
+  expect(el.querySelector('h2')!.textContent).toBe('Sign in to Northstar');
+});
+
+@Component({
+  imports: [ArcAuthScreens, NgIcon],
+  providers: [provideIcons({ badge: '<svg id="badge"></svg>' })],
+  template: `<arc-auth-screens [(mode)]="mode" [providers]="[{ id: 'sso', label: 'Single sign-on', icon: 'badge' }]">
+    <ng-template #terms>You agree to our <a href="/terms">terms</a>.</ng-template>
+  </arc-auth-screens>`,
+})
+class WithTerms {
+  mode = 'sign-in' as const;
+}
+
+it('shows the icon of a provider, and the terms only when creating an account', async () => {
+  const fixture = TestBed.createComponent(WithTerms);
+  await fixture.whenStable();
+  const el: HTMLElement = fixture.nativeElement;
+  const provider = [...el.querySelectorAll('button')].find((button) => button.textContent!.includes('Single sign-on'))!;
+  expect(provider.querySelector('ng-icon[aria-hidden=true] #badge')).not.toBeNull();
+  expect(el.querySelector('a[href="/terms"]')).toBeNull();
+  const block: ArcAuthScreens = fixture.debugElement.query(By.directive(ArcAuthScreens)).componentInstance;
+  block.mode.set('sign-up');
+  await fixture.whenStable();
+  expect(el.querySelector('form a[href="/terms"]')).not.toBeNull();
 });

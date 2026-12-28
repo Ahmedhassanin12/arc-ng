@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { HlmButtonImports, HlmDropdownMenuImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCheck, lucideEllipsis, lucideLoaderCircle, lucideSend } from '@ng-icons/lucide';
+import { lucideCheck, lucideEllipsis, lucideSend } from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-button-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmButtonImports, HlmDropdownMenuImports, NgIcon],
-  providers: [provideIcons({ lucideCheck, lucideEllipsis, lucideLoaderCircle, lucideSend })],
+  providers: [provideIcons({ lucideCheck, lucideEllipsis, lucideSend })],
   template: `
     <div class="w-full max-w-md rounded-lg border border-border bg-card p-5 shadow-panel">
       <div class="flex items-start justify-between gap-4">
@@ -21,9 +21,9 @@ import { lucideCheck, lucideEllipsis, lucideLoaderCircle, lucideSend } from '@ng
       </div>
 
       <div class="mt-6 flex flex-wrap gap-2">
-        <button hlmBtn type="button" class="min-w-36" [disabled]="state() === 'sending'" (click)="send()">
-          <ng-icon [name]="icons[state()]" [class.motion-safe:animate-spin]="state() === 'sending'" aria-hidden="true" />
-          {{ labels[state()] }}
+        <button hlmBtn type="button" class="min-w-36" [loading]="sending()" (click)="send()">
+          <ng-icon [name]="sent() ? 'lucideCheck' : 'lucideSend'" aria-hidden="true" />
+          {{ sent() ? 'Send again' : 'Send invoice' }}
         </button>
         <button hlmBtn variant="outline" type="button">Preview</button>
         <button hlmBtn variant="destructive" type="button">Void</button>
@@ -40,12 +40,14 @@ import { lucideCheck, lucideEllipsis, lucideLoaderCircle, lucideSend } from '@ng
   host: { class: 'flex w-full justify-center' },
 })
 export class ButtonDemo {
-  protected readonly state = signal<'ready' | 'sending' | 'sent'>('ready');
-  protected readonly labels = { ready: 'Send invoice', sending: 'Sending', sent: 'Send again' };
-  protected readonly icons = { ready: 'lucideSend', sending: 'lucideLoaderCircle', sent: 'lucideCheck' };
+  protected readonly sending = signal(false);
+  protected readonly sent = signal(false);
 
   protected send(): void {
-    this.state.set('sending');
-    setTimeout(() => this.state.set('sent'), 1500);
+    this.sending.set(true);
+    setTimeout(() => {
+      this.sending.set(false);
+      this.sent.set(true);
+    }, 1500);
   }
 }

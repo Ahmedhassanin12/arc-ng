@@ -14,7 +14,7 @@ const ITEMS: readonly ActivityItem[] = [
   imports: [ArcActivityFeed],
   host: { class: 'block min-w-0' },
   template: `
-    <arc-activity-feed title="Activity" [items]="shown()" [hasMore]="shown().length < 4" (loadMore)="count.set(4)" />
+    <arc-activity-feed [clickableItems]="false" title="Activity" [items]="shown()" [hasMore]="shown().length < 4" (loadMore)="count.set(4)" />
   `,
 })
 export class ActivityFeedLoadMoreExample {

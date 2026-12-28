@@ -30,7 +30,7 @@ type InputGroupAddonVariants = VariantProps<typeof inputGroupAddonVariants>;
   hostDirectives: [
     {
       directive: HlmButton,
-      inputs: ['variant'],
+      inputs: ['variant', 'loading'],
     },
   ],
   host: {

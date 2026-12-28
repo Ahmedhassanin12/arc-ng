@@ -50,6 +50,7 @@ import { ClassValue } from 'cn';
       [aria-describedby]="ariaDescribedby()"
       [attr.aria-label]="ariaLabel()"
       [attr.data-placeholder]="_isPlaceholder() ? '' : null"
+      (focusout)="_onFocusout()"
     >
       <span class="truncate">
         @if (_formattedDate(); as formattedDate) {
@@ -109,4 +110,9 @@ export class HlmDatePickerTrigger implements BrnDatePickerTriggerBase {
   protected readonly _popover = this._datePicker.popover;
   protected readonly _disabled = this._datePicker.disabledState;
   protected readonly _formattedDate = this._datePicker.formattedDate;
+
+  /** Tabbing past the button counts as touched. Opening the calendar does not: that ends when it closes. */
+  protected _onFocusout(): void {
+    if (this._popover().stateComputed() !== 'open') this._datePicker.touched?.();
+  }
 }

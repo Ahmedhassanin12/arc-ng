@@ -4,18 +4,23 @@ import {
   ArcMetricDelta,
   ArcSegmented,
   ArcSparkline,
+  HlmAlertImports,
   HlmAvatarImports,
   HlmBadgeImports,
   HlmButtonImports,
   HlmCalendarImports,
   HlmCardImports,
   HlmCheckboxImports,
+  HlmFieldImports,
   HlmInputGroupImports,
   HlmInputImports,
   HlmLabelImports,
+  HlmProgressImports,
+  HlmRadioGroupImports,
   HlmSeparatorImports,
   HlmSkeletonImports,
   HlmSwitchImports,
+  HlmTableImports,
   HlmTabsImports,
   HlmTextareaImports,
 } from '@arc-ng/ui';
@@ -25,6 +30,7 @@ import {
   lucideCalendar,
   lucideCheck,
   lucideChevronDown,
+  lucideCircleAlert,
   lucideCircleCheck,
   lucideDownload,
   lucideFileText,
@@ -52,18 +58,23 @@ import {
     ArcMetricDelta,
     ArcSegmented,
     ArcSparkline,
+    HlmAlertImports,
     HlmAvatarImports,
     HlmBadgeImports,
     HlmButtonImports,
     HlmCalendarImports,
     HlmCardImports,
     HlmCheckboxImports,
+    HlmFieldImports,
     HlmInputGroupImports,
     HlmInputImports,
     HlmLabelImports,
+    HlmProgressImports,
+    HlmRadioGroupImports,
     HlmSeparatorImports,
     HlmSkeletonImports,
     HlmSwitchImports,
+    HlmTableImports,
     HlmTabsImports,
     HlmTextareaImports,
     NgIcon,
@@ -74,6 +85,7 @@ import {
       lucideCalendar,
       lucideCheck,
       lucideChevronDown,
+      lucideCircleAlert,
       lucideCircleCheck,
       lucideDownload,
       lucideFileText,
@@ -173,6 +185,19 @@ import {
           <p class="text-muted-foreground">Shown on your invoices.</p>
         </div>
       }
+      @case ('field') {
+        <div class="grid gap-4">
+          <hlm-field>
+            <span hlmFieldLabel>Full name</span>
+            <input hlmInput type="text" value="Maya Patel" />
+          </hlm-field>
+          <hlm-field>
+            <span hlmFieldLabel>Work email</span>
+            <input hlmInput class="border-danger" type="text" value="maya@northstar" />
+            <span class="text-danger">Add the ending, such as .com</span>
+          </hlm-field>
+        </div>
+      }
       @case ('textarea') {
         <div class="grid gap-2">
           <span hlmLabel>Release notes</span>
@@ -189,6 +214,13 @@ Reports load twice as fast.</textarea>
           <p class="flex items-center gap-2.5 ps-6"><hlm-checkbox [checked]="true" /> Failed payments</p>
           <p class="flex items-center gap-2.5 ps-6"><hlm-checkbox /> Product news</p>
         </div>
+      }
+      @case ('radio-group') {
+        <hlm-radio-group class="gap-0 divide-y divide-border rounded-lg border border-border bg-card px-4 shadow-panel" value="team">
+          <div class="flex items-center gap-3 py-3"><hlm-radio value="me" /> Only you</div>
+          <div class="flex items-center gap-3 py-3 font-medium"><hlm-radio value="team" /> Design team</div>
+          <div class="flex items-center gap-3 py-3"><hlm-radio value="all" /> Everyone</div>
+        </hlm-radio-group>
       }
       @case ('switch') {
         <div class="divide-y divide-border rounded-lg shadow-panel border border-border bg-card px-4">
@@ -269,6 +301,16 @@ Reports load twice as fast.</textarea>
           </div>
         </div>
       }
+      @case ('sheet') {
+        <div class="flex h-56 justify-end overflow-hidden rounded-lg border border-border bg-muted">
+          <div class="flex w-3/5 flex-col gap-3 border-s border-border bg-popover p-4 shadow-dialog">
+            <p class="font-medium">Order 2041</p>
+            <p class="flex justify-between"><span class="text-muted-foreground">Items</span> 3</p>
+            <p class="flex justify-between tabular-nums"><span class="text-muted-foreground">Total</span> $412.00</p>
+            <button hlmBtn size="sm" class="mt-auto" type="button">Send invoice</button>
+          </div>
+        </div>
+      }
       @case ('popover') {
         <div class="mx-auto grid w-72 justify-items-center gap-1.5">
           <button hlmBtn variant="outline" class="bg-card" type="button">Set spending limit</button>
@@ -334,6 +376,31 @@ Reports load twice as fast.</textarea>
           <div hlmCardFooter><button hlmBtn variant="outline" size="sm" type="button">Back up now</button></div>
         </div>
       }
+      @case ('table') {
+        <div hlmTableContainer class="rounded-lg border border-border bg-card shadow-panel">
+          <table hlmTable>
+            <thead hlmTHead><tr hlmTr><th hlmTh>Invoice</th><th hlmTh class="text-end">Total</th></tr></thead>
+            <tbody hlmTBody>
+              <tr hlmTr><td hlmTd>INV-2041</td><td hlmTd class="text-end tabular-nums">$4,820</td></tr>
+              <tr hlmTr><td hlmTd>INV-2040</td><td hlmTd class="text-end tabular-nums">$1,280</td></tr>
+              <tr hlmTr><td hlmTd>INV-2039</td><td hlmTd class="text-end tabular-nums">$640</td></tr>
+            </tbody>
+          </table>
+        </div>
+      }
+      @case ('alert') {
+        <div class="grid gap-3">
+          <div hlmAlert variant="success" role="note">
+            <ng-icon name="lucideCircleCheck" />
+            <p hlmAlertTitle>Domain verified</p>
+          </div>
+          <div hlmAlert variant="destructive" role="note">
+            <ng-icon name="lucideCircleAlert" />
+            <p hlmAlertTitle>Payment failed</p>
+            <p hlmAlertDescription>Try another card.</p>
+          </div>
+        </div>
+      }
       @case ('badge') {
         <div class="divide-y divide-border rounded-lg shadow-panel border border-border bg-card px-4">
           <p class="flex items-center justify-between py-3">Growth plan <span hlmBadge>Current plan</span></p>
@@ -377,6 +444,18 @@ Reports load twice as fast.</textarea>
           <arc-sparkline class="mt-4 h-16 pe-1" [points]="users" />
         </div>
       }
+      @case ('progress') {
+        <div class="grid gap-5 rounded-lg border border-border bg-card p-4 shadow-panel">
+          <div class="grid gap-2">
+            <p class="flex justify-between"><span class="font-medium">Import</span> <span class="tabular-nums">312 of 480</span></p>
+            <hlm-progress aria-label="Import" [value]="65"><hlm-progress-indicator /></hlm-progress>
+          </div>
+          <div class="grid gap-2">
+            <p class="flex justify-between"><span class="font-medium">Storage</span> <span class="tabular-nums">86 of 100 GB</span></p>
+            <hlm-progress aria-label="Storage" [value]="86"><hlm-progress-indicator tone="warning" /></hlm-progress>
+          </div>
+        </div>
+      }
       @case ('separator') {
         <div class="grid gap-4 rounded-lg shadow-panel border border-border bg-card p-4">
           <div>
@@ -390,6 +469,15 @@ Reports load twice as fast.</textarea>
             3 projects
             <hlm-separator orientation="vertical" />
             Frankfurt
+          </div>
+        </div>
+      }
+      @case ('collapsible') {
+        <div class="rounded-lg border border-border bg-card shadow-panel">
+          <p class="flex items-center justify-between p-4 font-medium">Deployment 318 <ng-icon name="lucideChevronDown" class="rotate-180 icon-4 icon-muted-foreground" /></p>
+          <div class="divide-y divide-border border-t border-border px-4">
+            <p class="flex justify-between py-2.5">Run tests <span class="text-muted-foreground tabular-nums">41 s</span></p>
+            <p class="flex justify-between py-2.5">Publish <span class="text-muted-foreground tabular-nums">23 s</span></p>
           </div>
         </div>
       }

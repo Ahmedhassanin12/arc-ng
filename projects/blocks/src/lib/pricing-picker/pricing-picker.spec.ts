@@ -1,7 +1,7 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ArcPricingPicker, type PricingPlan } from './pricing-picker';
+import { ArcPricingPicker, type PricingLabels, type PricingPlan } from './pricing-picker';
 
 const PLANS: readonly PricingPlan[] = [
   {
@@ -123,6 +123,46 @@ describe('ArcPricingPicker', () => {
     const { el } = render({ plans: PLANS, showBillingToggle: false });
     expect(el.querySelector('arc-segmented')).toBeNull();
     expect(el.textContent).not.toContain('Save');
+  });
+
+  it('shows a text in place of a price', () => {
+    const custom: PricingPlan = { ...PLANS[1], id: 'custom', monthlyPrice: 0, annualPrice: 0, priceLabel: 'Custom' };
+    const { fixture, el } = render({ plans: [PLANS[0], PLANS[1], custom] });
+    const card = () => cards(el)[2];
+    expect(card().textContent).toContain('Custom');
+    expect(card().querySelector('arc-count-up, s')).toBeNull();
+    expect(card().textContent).not.toMatch(/\$|\/mo/);
+    expect(prices(el)).toEqual(['$0', '$9.99']);
+
+    // Leftover prices stay out of sight and out of the savings note.
+    fixture.componentRef.setInput('plans', [{ ...custom, monthlyPrice: 100, annualPrice: 10, priceSuffix: 'per year' }]);
+    fixture.detectChanges();
+    expect(el.textContent).not.toMatch(/\$|Save/);
+    expect(el.textContent).toContain('per year');
+  });
+
+  it('shows every text in another language', () => {
+    const labels: PricingLabels = {
+      billingCycle: 'Abrechnung',
+      monthly: 'Monatlich',
+      annual: 'Jährlich',
+      priceSuffix: 'im Monat',
+      save: (percent) => `${percent} % sparen`,
+      saveUpTo: (percent) => `Bis zu ${percent} % sparen`,
+      insteadOf: (price) => `Statt ${price}`,
+      selected: (plan) => `${plan} gewählt`,
+      loading: 'Preise werden geladen',
+    };
+    const plans = [...PLANS, { ...PLANS[1], id: 'team', monthlyPrice: 20, annualPrice: 18 }];
+    const inputs = { title: 'Preise', plans, labels, currency: 'EUR', locale: 'de-DE', selectedPlanId: 'pro' };
+    const { el } = render(inputs);
+    expect(el.querySelector('[role=radiogroup]')!.getAttribute('aria-label')).toBe('Abrechnung');
+    expect([...el.querySelectorAll('[role=radio]')].map((radio) => radio.textContent!.trim())).toEqual(['Monatlich', 'Jährlich']);
+    for (const text of ['im Monat', 'Bis zu 33 % sparen', 'Pro gewählt']) expect(el.textContent).toContain(text);
+    expect(el.querySelector('s')!.getAttribute('aria-label')).toMatch(/^Statt 15\s€$/);
+    expect(el.textContent).not.toMatch(/\/mo|Save|selected|Monthly|Annual/);
+    expect(render({ ...inputs, plans: [PLANS[1]] }).el.textContent).toContain('33 % sparen');
+    expect(render({ ...inputs, loading: true }).el.textContent).toContain('Preise werden geladen');
   });
 
   it('renders cleanly under SSR (PLATFORM_ID = server)', () => {

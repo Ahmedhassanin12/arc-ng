@@ -1,23 +1,16 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { HlmButtonImports } from '@arc-ng/ui';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLoaderCircle } from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-button-loading-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButtonImports, NgIcon],
-  providers: [provideIcons({ lucideLoaderCircle })],
+  imports: [HlmButtonImports],
   host: { class: 'flex w-full justify-center' },
   template: `
-    <button hlmBtn type="button" class="relative" [disabled]="saving()" [attr.aria-busy]="saving()" (click)="save()">
-      <span [class.invisible]="saving()">Save changes</span>
-      @if (saving()) {
-        <span class="absolute inset-0 grid place-items-center">
-          <ng-icon name="lucideLoaderCircle" class="motion-safe:animate-spin" aria-label="Saving" />
-        </span>
-      }
-    </button>
+    <div class="flex flex-wrap items-center gap-3">
+      <button hlmBtn type="button" [loading]="saving()" (click)="save()">Save changes</button>
+      <button hlmBtn variant="outline" type="button" loading>Loading</button>
+    </div>
   `,
 })
 export class ButtonLoadingExample {

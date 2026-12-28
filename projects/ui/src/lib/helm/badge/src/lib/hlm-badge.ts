@@ -9,6 +9,8 @@ const badgeVariants = cva(
       variant: {
         default: 'bg-primary text-primary-foreground [a]:hover:bg-primary-hover',
         secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]',
+        success: 'bg-success-soft text-success [a]:hover:border-current',
+        warning: 'bg-warning-soft text-warning [a]:hover:border-current',
         destructive:
           'border-outline text-danger [a]:hover:bg-danger-soft',
         outline: 'border-outline text-foreground [a]:hover:bg-hover',
@@ -33,6 +35,7 @@ export type BadgeVariants = VariantProps<typeof badgeVariants>;
   },
 })
 export class HlmBadge {
+  /** Look of the badge. Give `success`, `warning` and `destructive` an icon too, so they do not depend on colour. */
   public readonly variant = input<BadgeVariants['variant']>('default');
 
   constructor() {

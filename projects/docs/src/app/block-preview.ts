@@ -188,6 +188,7 @@ const PRICING_PLANS: readonly PricingPlan[] = [
             description="Live audit stream across billing, deploys, and security."
             [items]="activities"
             [categories]="activityCategories"
+            [clickableItems]="false"
             [(category)]="activityCategory"
           />
         }

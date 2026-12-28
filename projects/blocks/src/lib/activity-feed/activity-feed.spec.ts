@@ -1,7 +1,7 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ArcActivityFeed, type ActivityItem } from './activity-feed';
+import { ArcActivityFeed, type ActivityItem, type ActivityLabels } from './activity-feed';
 
 const ITEMS: readonly ActivityItem[] = [
   {
@@ -109,6 +109,45 @@ describe('ArcActivityFeed', () => {
     fixture.componentInstance.loadMore.subscribe(() => count++);
     loadMoreButton(el)?.click();
     expect(count).toBe(1);
+  });
+
+  it('shows plain rows when they do not open anything', () => {
+    const { fixture, el } = render({ items: ITEMS, clickableItems: false });
+    expect(el.querySelector('li button')).toBeNull();
+    expect(el.querySelector('li')!.textContent!.replace(/\s+/g, ' ')).toContain('Maya Patel upgraded Aether Energy');
+    fixture.componentRef.setInput('clickableItems', true);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('li button').length).toBe(2);
+  });
+
+  it('shows a photo once it has loaded, and the initials until then', () => {
+    const { fixture, el } = render({ items: [{ ...ITEMS[0], actorPhoto: '/maya.jpg' }, ITEMS[1]] });
+    const photos = el.querySelectorAll<HTMLImageElement>('img');
+    expect(photos.length).toBe(1);
+    expect(photos[0].getAttribute('alt')).toBe('');
+    const initials = el.querySelector<HTMLElement>('[data-slot="avatar-fallback"]')!;
+    expect(initials.style.visibility).toBe('');
+    photos[0].dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(initials.style.visibility).toBe('hidden');
+    photos[0].dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(initials.style.visibility).toBe('');
+  });
+
+  it('shows every text in another language', () => {
+    const labels: ActivityLabels = {
+      filter: 'Art der Aktivität',
+      loadMore: 'Mehr laden',
+      noMatchTitle: 'Nichts in dieser Kategorie',
+      noMatchDescription: 'Wähle eine andere.',
+      loading: 'Aktivität wird geladen',
+    };
+    const inputs = { items: ITEMS, categories: CATEGORIES, hasMore: true, title: 'Aktivität', labels };
+    const { el } = render({ ...inputs, category: 'security' });
+    const seen = el.textContent! + el.querySelector('[role=radiogroup]')!.getAttribute('aria-label') + render({ ...inputs, loading: true }).el.querySelector('[role=status]')!.getAttribute('aria-label');
+    for (const text of Object.values(labels)) expect(seen).toContain(text);
+    expect(seen).not.toMatch(/activity|category|load more/i);
   });
 
   it('renders cleanly under SSR (PLATFORM_ID = server)', () => {
