@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { collectFingerprints, findLeaks } from '../check-pro-leaks.mjs';
+import { collectFingerprints, collectProText, findCopies, findLeakedText, findLeaks } from '../check-pro-leaks.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'arc-ng-leaks-'));
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -36,6 +36,32 @@ test('reports Pro members and source maps, and accepts clean files', () => {
   const map = write('main.js.map', '{}');
   assert.deepEqual(findLeaks([clean], fingerprints), []);
   assert.equal(findLeaks([clean, leaky, map], fingerprints).length, 2);
+});
+
+test('finds a copied template and block when every name is different', () => {
+  const template = (name) => `/** The back office of a small bakery with two ovens. */
+export class ${name} {
+  // Shows the bread that is ready first, then the rest.
+  template = '<main class="grid min-w-0 flex-1 gap-3 p-7">Nobody has ordered any bread today.</main>';
+}
+`;
+  mkdirSync(join(dir, 'templates', 'bakery'), { recursive: true });
+  writeFileSync(join(dir, 'templates', 'bakery', 'bakery.ts'), template('ArcBakery'));
+  const write = (name, text) => {
+    writeFileSync(join(dir, name), text);
+    return join(dir, name);
+  };
+  const proText = collectProText(dir).filter((pro) => pro.phrases.length > 0);
+  const copy = write('copy.ts', template('Shop'));
+  const packed = write('packed.json', JSON.stringify({ content: template('Shop') }));
+  const own = write('own.ts', '/** The back office of a small bakery with two ovens. */ export class Own {}');
+
+  assert.deepEqual(proText.map((pro) => pro.file), ['bakery.ts']);
+  assert.deepEqual(findCopies([own], proText), []);
+  assert.equal(findCopies([copy, packed], proText).length, 2);
+  assert.equal(findLeakedText([copy, packed, own], proText, '').length, 2);
+  assert.deepEqual(findLeakedText([packed], proText, template('Shop')), [], 'text that is public already is not a secret');
+  assert.deepEqual(findLeakedText([packed], proText, '', () => true), [], 'live previews may show a template');
 });
 
 /** Runs the check as a script, in a computer without the private folder. */

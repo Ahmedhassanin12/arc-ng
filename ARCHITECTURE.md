@@ -57,9 +57,10 @@ dist/docs/browser ──site:prepare──► ready to upload
 - **Pro source never reaches this repository or anything published.** Its names, descriptions and inputs
   may (`projects/registry/src/public-pro-metadata.json`, written by hand). The website shows Pro blocks with
   separate demo components in `projects/docs/src/app/demos/demo-*.ts`. Pro templates are compiled into the
-  live previews on purpose. `check:pro-leaks` checks the build when the private folder is there. CI has no
-  private folder, so it skips this check. `npm publish` and `site:upload` never skip it: they stop when the
-  folder is missing.
+  live previews on purpose. `check:pro-leaks` checks the build when the private folder is there: names of Pro
+  code, and copied text in the build or in the source here, also when the names were changed. CI of this repository
+  has no private folder, so it skips this check, and CI of the private repository runs it. `npm publish` and
+  `site:upload` never skip it: they stop when the folder is missing.
 - **`projects/cli/src/license.ts` and `projects/mcp/src/license.ts` stay identical.** While
   `LICENSE_PRODUCT_IDS` is empty, Pro is not on sale and no key is accepted.
 - **`projects/mcp/guide.md` is shipped to users** as the MCP server's conventions. It is for people who use
