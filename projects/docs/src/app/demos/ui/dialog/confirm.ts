@@ -16,7 +16,7 @@ import { HlmButtonImports, HlmDialogImports } from '@arc-ng/ui';
         </hlm-dialog-header>
         <hlm-dialog-footer>
           <button hlmBtn variant="outline" type="button" hlmDialogClose>Keep project</button>
-          <button hlmBtn variant="destructive" type="button" (click)="ctx.close()">Delete project</button>
+          <button hlmBtn variant="destructive-soft" type="button" (click)="ctx.close()">Delete project</button>
         </hlm-dialog-footer>
       </hlm-dialog-content>
     </hlm-dialog>

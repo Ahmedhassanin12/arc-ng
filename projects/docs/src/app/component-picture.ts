@@ -300,6 +300,18 @@ Reports load twice as fast.</textarea>
           <hlm-calendar-range class="rounded-lg bg-popover shadow-popover ring-1 ring-foreground/10" [startDate]="from" [endDate]="day" />
         </div>
       }
+      @case ('alert-dialog') {
+        <div class="grid gap-5 rounded-xl border border-border bg-popover p-5 shadow-dialog">
+          <div class="grid gap-2">
+            <p class="font-medium">Delete project?</p>
+            <p class="text-muted-foreground">You cannot undo this.</p>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button hlmBtn variant="outline" type="button">Cancel</button>
+            <button hlmBtn variant="destructive-soft" type="button">Delete</button>
+          </div>
+        </div>
+      }
       @case ('dialog') {
         <div class="grid gap-5 rounded-xl border border-border bg-popover p-5 shadow-dialog">
           <div class="grid gap-2">

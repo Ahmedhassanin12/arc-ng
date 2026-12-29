@@ -1166,6 +1166,55 @@
       }
     ]
   },
+  "alert-dialog": {
+    "title": "Alert dialog",
+    "category": "Overlays",
+    "description": "Asks before something that cannot be undone.",
+    "keyboard": [
+      [
+        "Tab / Shift + Tab",
+        "Moves between the buttons"
+      ],
+      [
+        "Enter or Space",
+        "Presses the focused button"
+      ],
+      [
+        "Escape",
+        "Closes it, the same as Cancel"
+      ]
+    ],
+    "accessibility": [
+      "It is announced as an alert dialog, named by its title and described by its text.",
+      "Put Cancel first: the focus starts there, so Enter does not delete by mistake.",
+      "A press outside does not close it."
+    ],
+    "related": [
+      "dialog",
+      "button",
+      "sheet"
+    ],
+    "examples": [
+      {
+        "id": "delete",
+        "title": "Delete",
+        "text": "Name what is deleted, and say that it cannot be undone.",
+        "group": "Variants"
+      },
+      {
+        "id": "typed",
+        "title": "Type to confirm",
+        "text": "For the rare action that deletes a great deal.",
+        "group": "Variants"
+      },
+      {
+        "id": "pending",
+        "title": "While it works",
+        "text": "The dialog stays open and cannot be closed until the work is done.",
+        "group": "States"
+      }
+    ]
+  },
   "dialog": {
     "title": "Dialog",
     "category": "Overlays",
@@ -1578,6 +1627,12 @@
     ],
     "examples": [
       {
+        "id": "soft",
+        "title": "Filled background",
+        "text": "appearance=\"soft\" tints the whole message in the colour of its kind.",
+        "group": "Variants"
+      },
+      {
         "id": "kinds",
         "title": "Kinds",
         "text": "Information, success, warning and error.",
@@ -1611,6 +1666,12 @@
       "metric-delta"
     ],
     "examples": [
+      {
+        "id": "rounded",
+        "title": "Small corners",
+        "text": "shape=\"rounded\", for status in tables and lists.",
+        "group": "Variants"
+      },
       {
         "id": "default",
         "title": "Default",

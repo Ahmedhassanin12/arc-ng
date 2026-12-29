@@ -20,6 +20,9 @@ export const buttonVariants = cva(
           'hover:bg-hover hover:text-foreground active:bg-accent aria-expanded:bg-accent aria-expanded:text-foreground',
         destructive:
           'border-outline bg-card text-destructive hover:bg-danger-soft active:border-danger active:bg-danger-soft',
+        // The filled one, for the confirm button of a question about deleting.
+        'destructive-soft':
+          'bg-danger-soft text-danger hover:bg-[color-mix(in_oklch,var(--danger-soft),var(--danger)_8%)] active:bg-[color-mix(in_oklch,var(--danger-soft),var(--danger)_14%)]',
         link: 'text-primary underline decoration-input underline-offset-4 hover:decoration-current active:text-muted-foreground',
       },
       size: {
@@ -52,7 +55,7 @@ const loadingClasses = (variant: ButtonVariants['variant'], size: ButtonVariants
   size === 'xs' || size === 'icon-xs' ? 'after:size-3' : 'after:size-4',
   variant === 'default'
     ? 'after:text-primary-foreground'
-    : variant === 'destructive'
+    : variant === 'destructive' || variant === 'destructive-soft'
       ? 'after:text-destructive'
       : 'after:text-foreground',
 ];

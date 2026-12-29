@@ -157,8 +157,8 @@ const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
 /** Other names people use for a component. */
 const COMPONENT_NAMES: Readonly<Record<string, readonly string[]>> = {
   modal: ['dialog'],
-  confirm: ['dialog'],
-  confirmation: ['dialog'],
+  confirm: ['alert-dialog', 'dialog'],
+  confirmation: ['alert-dialog', 'dialog'],
   lightbox: ['dialog'],
   toast: ['sonner'],
   snackbar: ['sonner'],

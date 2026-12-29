@@ -1,0 +1,53 @@
+{
+  "name": "alert-dialog",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmAlertDialog } from './lib/hlm-alert-dialog';\nimport { HlmAlertDialogCancel } from './lib/hlm-alert-dialog-cancel';\nimport { HlmAlertDialogContent } from './lib/hlm-alert-dialog-content';\nimport { HlmAlertDialogDescription } from './lib/hlm-alert-dialog-description';\nimport { HlmAlertDialogFooter } from './lib/hlm-alert-dialog-footer';\nimport { HlmAlertDialogHeader } from './lib/hlm-alert-dialog-header';\nimport { HlmAlertDialogPortal } from './lib/hlm-alert-dialog-portal';\nimport { HlmAlertDialogTitle } from './lib/hlm-alert-dialog-title';\nimport { HlmAlertDialogTrigger } from './lib/hlm-alert-dialog-trigger';\n\nexport * from './lib/hlm-alert-dialog';\nexport * from './lib/hlm-alert-dialog-cancel';\nexport * from './lib/hlm-alert-dialog-content';\nexport * from './lib/hlm-alert-dialog-description';\nexport * from './lib/hlm-alert-dialog-footer';\nexport * from './lib/hlm-alert-dialog-header';\nexport * from './lib/hlm-alert-dialog-portal';\nexport * from './lib/hlm-alert-dialog-title';\nexport * from './lib/hlm-alert-dialog-trigger';\n\nexport const HlmAlertDialogImports = [\n  HlmAlertDialog,\n  HlmAlertDialogCancel,\n  HlmAlertDialogContent,\n  HlmAlertDialogDescription,\n  HlmAlertDialogFooter,\n  HlmAlertDialogHeader,\n  HlmAlertDialogPortal,\n  HlmAlertDialogTitle,\n  HlmAlertDialogTrigger,\n] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-dialog-cancel.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnDialogClose } from '@spartan-ng/brain/dialog';\n\n@Directive({\n  selector: 'button[hlmAlertDialogCancel]',\n  exportAs: 'hlmAlertDialogCancel',\n  hostDirectives: [BrnDialogClose],\n  host: { 'data-slot': 'alert-dialog-cancel' },\n})\nexport class HlmAlertDialogCancel {}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-dialog-content.ts",
+      "content": "import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';\nimport { BrnDialogRef } from '@spartan-ng/brain/dialog';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** The box of an alert dialog. It has no close button: the person answers with one of its buttons. */\n@Component({\n  selector: 'hlm-alert-dialog-content',\n  exportAs: 'hlmAlertDialogContent',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    'data-slot': 'alert-dialog-content',\n    '[attr.data-state]': 'state()',\n  },\n  template: `<ng-content />`,\n})\nexport class HlmAlertDialogContent {\n  private readonly _dialogRef = inject(BrnDialogRef);\n  public readonly state = computed(() => this._dialogRef.state());\n\n  constructor() {\n    classes(\n      () =>\n        'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 border border-border shadow-dialog grid max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] gap-5 overflow-y-auto rounded-xl p-5 text-sm duration-(--duration-base) sm:max-w-md relative mx-auto w-[calc(100vw-2rem)] outline-none sm:mx-0',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-dialog-description.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnDialogDescription } from '@spartan-ng/brain/dialog';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAlertDialogDescription]',\n  exportAs: 'hlmAlertDialogDescription',\n  hostDirectives: [BrnDialogDescription],\n  host: { 'data-slot': 'alert-dialog-description' },\n})\nexport class HlmAlertDialogDescription {\n  constructor() {\n    classes(() => 'text-muted-foreground text-sm');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-dialog-footer.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAlertDialogFooter],hlm-alert-dialog-footer',\n  exportAs: 'hlmAlertDialogFooter',\n  host: { 'data-slot': 'alert-dialog-footer' },\n})\nexport class HlmAlertDialogFooter {\n  constructor() {\n    classes(() => 'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-dialog-header.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAlertDialogHeader],hlm-alert-dialog-header',\n  exportAs: 'hlmAlertDialogHeader',\n  host: { 'data-slot': 'alert-dialog-header' },\n})\nexport class HlmAlertDialogHeader {\n  constructor() {\n    classes(() => 'flex flex-col gap-2');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-dialog-portal.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnAlertDialogContent } from '@spartan-ng/brain/alert-dialog';\n\n@Directive({\n  selector: '[hlmAlertDialogPortal]',\n  exportAs: 'hlmAlertDialogPortal',\n  hostDirectives: [{ directive: BrnAlertDialogContent, inputs: ['context', 'class'] }],\n})\nexport class HlmAlertDialogPortal {}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-dialog-title.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnDialogTitle } from '@spartan-ng/brain/dialog';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAlertDialogTitle]',\n  exportAs: 'hlmAlertDialogTitle',\n  hostDirectives: [BrnDialogTitle],\n  host: { 'data-slot': 'alert-dialog-title' },\n})\nexport class HlmAlertDialogTitle {\n  constructor() {\n    classes(() => 'leading-none font-medium');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-dialog-trigger.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnDialogTrigger } from '@spartan-ng/brain/dialog';\n\n@Directive({\n  selector: 'button[hlmAlertDialogTrigger]',\n  exportAs: 'hlmAlertDialogTrigger',\n  hostDirectives: [{ directive: BrnDialogTrigger, inputs: ['id', 'type'] }],\n  host: { 'data-slot': 'alert-dialog-trigger' },\n})\nexport class HlmAlertDialogTrigger {}\n"
+    },
+    {
+      "path": "src/lib/hlm-alert-dialog.ts",
+      "content": "import { ChangeDetectionStrategy, Component, effect, forwardRef } from '@angular/core';\nimport { BrnAlertDialog } from '@spartan-ng/brain/alert-dialog';\nimport { BrnDialog, provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';\nimport { HlmDialogOverlay } from '@arc-ng/ui/dialog';\n\n/**\n * Asks before something that cannot be undone. Screen readers announce it as an alert, the focus\n * starts on the first button (put Cancel first), and a press outside does not close it. Escape does,\n * unless `disableClose` is set while the work runs.\n *\n * @example\n * <hlm-alert-dialog>\n *   <button hlmBtn variant=\"destructive\" type=\"button\" hlmAlertDialogTrigger>Delete project</button>\n *   <hlm-alert-dialog-content *hlmAlertDialogPortal=\"let ctx\">\n *     <hlm-alert-dialog-header>\n *       <h2 hlmAlertDialogTitle>Delete this project?</h2>\n *       <p hlmAlertDialogDescription>You cannot undo this.</p>\n *     </hlm-alert-dialog-header>\n *     <hlm-alert-dialog-footer>\n *       <button hlmBtn variant=\"outline\" type=\"button\" hlmAlertDialogCancel>Keep project</button>\n *       <button hlmBtn variant=\"destructive-soft\" type=\"button\" (click)=\"ctx.close()\">Delete project</button>\n *     </hlm-alert-dialog-footer>\n *   </hlm-alert-dialog-content>\n * </hlm-alert-dialog>\n */\n@Component({\n  selector: 'hlm-alert-dialog',\n  exportAs: 'hlmAlertDialog',\n  imports: [HlmDialogOverlay],\n  providers: [\n    { provide: BrnDialog, useExisting: forwardRef(() => HlmAlertDialog) },\n    provideBrnDialogDefaultOptions({ role: 'alertdialog', closeOnOutsidePointerEvents: false }),\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  template: `\n    <hlm-dialog-overlay />\n    <ng-content />\n  `,\n})\nexport class HlmAlertDialog extends BrnAlertDialog {\n  constructor() {\n    super();\n    // Spartan reads `disableClose` only as the dialog opens. It is set while the work runs, so pass it on.\n    effect(() => {\n      const open = this['_dialogRef']();\n      if (open) open['initialOptions'].disableClose = this.disableClose();\n    });\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "dialog",
+    "utils"
+  ],
+  "npmDependencies": [
+    "@spartan-ng/brain"
+  ]
+}

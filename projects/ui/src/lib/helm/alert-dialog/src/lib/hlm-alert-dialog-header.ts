@@ -1,0 +1,13 @@
+import { Directive } from '@angular/core';
+import { classes } from '@arc-ng/ui/utils';
+
+@Directive({
+  selector: '[hlmAlertDialogHeader],hlm-alert-dialog-header',
+  exportAs: 'hlmAlertDialogHeader',
+  host: { 'data-slot': 'alert-dialog-header' },
+})
+export class HlmAlertDialogHeader {
+  constructor() {
+    classes(() => 'flex flex-col gap-2');
+  }
+}

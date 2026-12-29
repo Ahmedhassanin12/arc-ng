@@ -78,7 +78,7 @@ test('puts the right component or block first for the names people use', async (
   for (const [query, expected] of [
     ['button', 'button'],
     ['modal', 'dialog'],
-    ['confirm before deleting', 'dialog'],
+    ['confirm before deleting', 'alert-dialog'],
     ['toast', 'sonner'],
     ['snackbar', 'sonner'],
     ['tooltip', 'tooltip'],
@@ -125,7 +125,7 @@ test('puts the right component or block first for the names people use', async (
 test('every free block and component can be read, and Pro ones say they are not available yet', async () => {
   const all = await json('list_blocks', {});
   const free = all.filter((item) => item.tier === 'free');
-  assert.equal(free.filter((item) => item.kind === 'component').length, 36);
+  assert.equal(free.filter((item) => item.kind === 'component').length, 37);
   assert.deepEqual(await json('list_blocks', { kind: 'component' }), all.filter((item) => item.kind === 'component'));
   for (const { name } of free) {
     const result = await call('get_block', { name });

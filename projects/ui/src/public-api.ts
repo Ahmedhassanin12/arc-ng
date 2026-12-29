@@ -6,6 +6,7 @@ export * from './lib/sparkline';
 
 export * from '@arc-ng/ui/utils';
 export * from '@arc-ng/ui/alert';
+export * from '@arc-ng/ui/alert-dialog';
 export * from '@arc-ng/ui/avatar';
 export * from '@arc-ng/ui/badge';
 export * from '@arc-ng/ui/button';

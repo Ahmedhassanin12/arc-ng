@@ -3,7 +3,7 @@ import { classes } from '@arc-ng/ui/utils';
 import { type VariantProps, cva } from 'class-variance-authority';
 
 const badgeVariants = cva(
-  'h-5 gap-1 rounded-full border border-transparent px-2 py-0.5 text-xs font-medium transition-colors has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge outline-none focus-visible:ring-ring aria-invalid:border-destructive inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-2 [&>ng-icon]:pointer-events-none duration-(--duration-fast)',
+  'h-5 gap-1 border border-transparent px-2 py-0.5 text-xs font-medium transition-colors has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge outline-none focus-visible:ring-ring aria-invalid:border-destructive inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-2 [&>ng-icon]:pointer-events-none duration-(--duration-fast)',
   {
     variants: {
       variant: {
@@ -13,13 +13,19 @@ const badgeVariants = cva(
         warning: 'bg-warning-soft text-warning [a]:hover:border-current',
         destructive:
           'border-outline text-danger [a]:hover:bg-danger-soft',
+        'destructive-soft': 'bg-danger-soft text-danger [a]:hover:border-current',
         outline: 'border-outline text-foreground [a]:hover:bg-hover [a]:active:bg-accent',
         ghost: '[a]:hover:bg-hover [a]:active:bg-accent',
         link: 'text-primary underline decoration-input underline-offset-4 hover:decoration-current',
       },
+      shape: {
+        pill: 'rounded-full',
+        rounded: 'rounded-sm',
+      },
     },
     defaultVariants: {
       variant: 'default',
+      shape: 'pill',
     },
   },
 );
@@ -38,7 +44,10 @@ export class HlmBadge {
   /** Look of the badge. Give `success`, `warning` and `destructive` an icon too, so they do not depend on colour. */
   public readonly variant = input<BadgeVariants['variant']>('default');
 
+  /** `pill` has round ends, `rounded` has small corners. */
+  public readonly shape = input<BadgeVariants['shape']>('pill');
+
   constructor() {
-    classes(() => badgeVariants({ variant: this.variant() }));
+    classes(() => badgeVariants({ variant: this.variant(), shape: this.shape() }));
   }
 }

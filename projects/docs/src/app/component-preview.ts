@@ -6,6 +6,7 @@ import { ButtonDemo } from './demos/ui/button';
 import { CalendarDemo } from './demos/ui/calendar';
 import { CardDemo } from './demos/ui/card';
 import { CheckboxDemo } from './demos/ui/checkbox';
+import { AlertDialogDemo } from './demos/ui/alert-dialog';
 import { CollapsibleDemo } from './demos/ui/collapsible';
 import { ComboboxDemo } from './demos/ui/combobox';
 import { CommandDemo } from './demos/ui/command';
@@ -49,6 +50,7 @@ import { TooltipDemo } from './demos/ui/tooltip';
     CardDemo,
     CheckboxDemo,
     CollapsibleDemo,
+    AlertDialogDemo,
     ComboboxDemo,
     CommandDemo,
     CopyButtonDemo,
@@ -169,6 +171,11 @@ import { TooltipDemo } from './demos/ui/tooltip';
       @case ('date-picker') {
         @defer (on immediate; hydrate on immediate) {
           <app-date-picker-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('alert-dialog') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-alert-dialog-demo class="flex w-full justify-center" />
         }
       }
       @case ('dialog') {

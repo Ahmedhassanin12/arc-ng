@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **`alert`**: `appearance="soft"` fills the background with the colour of the variant.
+- **`badge`**: `shape="rounded"` for small corners, and a `destructive-soft` variant.
+- **`button`**: a `destructive-soft` variant, the filled one for confirming a delete.
+- **`dialog`** and **`alert-dialog`**: a little less padding and space inside.
+- **`alert-dialog`**: a new component for actions that cannot be undone. It is announced as an alert, starts on Cancel, stays open on a press outside, and can be held open while the work runs (`disableClose`).
 - **`tabs`**: an example with many tabs and arrow buttons (`hlm-paginated-tabs-list`).
 - **`sonner` (toast)**: nine positions, with `middle-left`, `middle-center` and `middle-right` added to Sonner's six. `toastPosition()` places a single toast. A new example shows them.
 - **`combobox`**: a new component. A text field that filters a list, with one value or several as chips, groups, forms, and examples for server results.

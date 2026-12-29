@@ -16,9 +16,20 @@ const alertVariants = cva(
         warning: '[&>ng-icon]:icon-warning',
         destructive: '[&>ng-icon]:icon-danger',
       },
+      appearance: {
+        outline: '',
+        soft: 'border-transparent shadow-none',
+      },
     },
+    compoundVariants: [
+      { appearance: 'soft', variant: 'default', class: 'bg-muted' },
+      { appearance: 'soft', variant: 'success', class: 'bg-success-soft *:data-[slot=alert-title]:text-success' },
+      { appearance: 'soft', variant: 'warning', class: 'bg-warning-soft *:data-[slot=alert-title]:text-warning' },
+      { appearance: 'soft', variant: 'destructive', class: 'bg-danger-soft *:data-[slot=alert-title]:text-danger' },
+    ],
     defaultVariants: {
       variant: 'default',
+      appearance: 'outline',
     },
   },
 );
@@ -38,6 +49,9 @@ export class HlmAlert {
   /** What the message is about. It colours the icon. */
   public readonly variant = input<AlertVariants['variant']>('default');
 
+  /** `soft` fills the background with the colour of the variant. */
+  public readonly appearance = input<AlertVariants['appearance']>('outline');
+
   /** How screen readers announce it when it appears: `alert` at once, `status` when they are ready. */
   public readonly role = input<'alert' | 'status' | 'note' | undefined>();
   protected readonly _role = computed(
@@ -45,6 +59,6 @@ export class HlmAlert {
   );
 
   constructor() {
-    classes(() => alertVariants({ variant: this.variant() }));
+    classes(() => alertVariants({ variant: this.variant(), appearance: this.appearance() }));
   }
 }

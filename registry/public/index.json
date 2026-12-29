@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:17:41.611Z",
+  "generatedAt": "2026-12-29T13:47:24.810Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -510,6 +510,14 @@
       ]
     },
     {
+      "name": "alert-dialog",
+      "kind": "helm",
+      "uiDependencies": [
+        "dialog",
+        "utils"
+      ]
+    },
+    {
       "name": "avatar",
       "kind": "helm",
       "uiDependencies": [
@@ -775,6 +783,12 @@
       "title": "Alert",
       "description": "A message that stays on the page until it no longer applies.",
       "category": "Data display"
+    },
+    {
+      "name": "alert-dialog",
+      "title": "Alert dialog",
+      "description": "Asks before something that cannot be undone.",
+      "category": "Overlays"
     },
     {
       "name": "avatar",

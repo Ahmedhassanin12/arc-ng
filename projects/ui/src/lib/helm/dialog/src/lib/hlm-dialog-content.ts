@@ -49,7 +49,7 @@ type HlmDialogContentContext = {
         hlmBtn
         variant="ghost"
         size="icon-sm"
-        class="bg-popover absolute end-4 top-4"
+        class="bg-popover absolute end-3 top-3"
         [style.translate]="'0 ' + _scrolled() + 'px'"
         hlmDialogClose
       >
@@ -82,7 +82,7 @@ export class HlmDialogContent {
 
   constructor() {
     classes(() => [
-      'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 border border-border shadow-dialog grid max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] gap-6 overflow-y-auto rounded-xl p-6 text-sm duration-(--duration-base) sm:max-w-md relative mx-auto w-[calc(100vw-2rem)] outline-none sm:mx-0',
+      'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 border border-border shadow-dialog grid max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] gap-5 overflow-y-auto rounded-xl p-5 text-sm duration-(--duration-base) sm:max-w-md relative mx-auto w-[calc(100vw-2rem)] outline-none sm:mx-0',
       this._dynamicComponentClass,
     ]);
   }
