@@ -139,6 +139,75 @@
       }
     ]
   },
+  "combobox": {
+    "title": "Combobox",
+    "category": "Forms",
+    "description": "A text field that filters a list: one value or several, with groups, forms and server results.",
+    "keyboard": [
+      [
+        "Type",
+        "Filters the list"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Opens the list and moves through it"
+      ],
+      [
+        "Enter",
+        "Chooses the highlighted option"
+      ],
+      [
+        "Backspace",
+        "With several values, removes the last one when the field is empty"
+      ],
+      [
+        "Escape",
+        "Closes the list"
+      ]
+    ],
+    "accessibility": [
+      "Uses the combobox and listbox pattern: focus stays in the field while the highlighted option is announced.",
+      "Give the field a label, or an aria-label. Each chip button needs a name that says what it removes.",
+      "Keep the status in place and change its text, so that loading and errors are read out."
+    ],
+    "related": [
+      "select",
+      "command",
+      "input-group"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "One value",
+        "text": "Type to narrow the list, then choose.",
+        "group": "Variants"
+      },
+      {
+        "id": "groups",
+        "title": "Groups",
+        "text": "Headings stay with the options that match.",
+        "group": "Variants"
+      },
+      {
+        "id": "multiple",
+        "title": "Several values",
+        "text": "Chosen options become chips that can be removed.",
+        "group": "Variants"
+      },
+      {
+        "id": "async",
+        "title": "Server results",
+        "text": "Loading, a failure with a way to try again, and late answers dropped. The request is yours.",
+        "group": "In use"
+      },
+      {
+        "id": "form",
+        "title": "In a form",
+        "text": "Works with forms, and says what is missing.",
+        "group": "In use"
+      }
+    ]
+  },
   "command": {
     "title": "Command palette",
     "category": "Actions",
@@ -1082,6 +1151,18 @@
         "title": "Error",
         "text": "The border and the text change together, and the text says how to fix it.",
         "group": "States"
+      },
+      {
+        "id": "typed",
+        "title": "Typed, with an error",
+        "text": "Say which forms are accepted when the text is not a date.",
+        "group": "Variants"
+      },
+      {
+        "id": "multiple",
+        "title": "Several days",
+        "text": "Up to three working days.",
+        "group": "Variants"
       }
     ]
   },

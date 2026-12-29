@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T09:19:24.983Z",
+  "generatedAt": "2026-12-29T11:22:55.671Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -562,6 +562,14 @@
       ]
     },
     {
+      "name": "combobox",
+      "kind": "helm",
+      "uiDependencies": [
+        "input-group",
+        "utils"
+      ]
+    },
+    {
       "name": "command",
       "kind": "helm",
       "uiDependencies": [
@@ -811,6 +819,12 @@
       "title": "Collapsible",
       "description": "Hides extra content behind a button until someone wants it.",
       "category": "Data display"
+    },
+    {
+      "name": "combobox",
+      "title": "Combobox",
+      "description": "A text field that filters a list: one value or several, with groups, forms and server results.",
+      "category": "Forms"
     },
     {
       "name": "command",

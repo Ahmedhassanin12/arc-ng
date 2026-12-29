@@ -74,6 +74,19 @@ describe('Date picker text inputs', () => {
     }
   });
 
+  it('read a typed date as that day, and never as another one', async () => {
+    for (const text of ['2026-01-14', '2026/1/14', '01/14/2026', '14 January 2026', 'Wed Jan 14 2026']) {
+      await type('single', text);
+      expect(pickers.single.value, text).toEqual(day(14));
+    }
+    for (const text of ['Jan 32 2026', '2026-02-30', '14/01/2026', 'Jan 2026', '14 Jan', '14']) {
+      expect(await type('single', text)).toBe(text);
+      expect(pickers.single.value, text).toBeNull();
+    }
+    await type('range', '2026-01-12 - 2026-01-18');
+    expect(pickers.range.value).toEqual([day(12), day(18)]);
+  });
+
   it('leave the value alone when nobody typed', async () => {
     const afternoon = new Date(2026, 0, 15, 14, 30);
     pickers.single.setValue(afternoon);

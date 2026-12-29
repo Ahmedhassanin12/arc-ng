@@ -1,4 +1,5 @@
 import { inject, InjectionToken, type ValueProvider } from '@angular/core';
+import { parseTypedDate } from './hlm-parse-date';
 
 export interface HlmDatePickerConfig<T> {
   /**
@@ -45,10 +46,7 @@ function getDefaultConfig<T>(): HlmDatePickerConfig<T> {
     formatDate: (date) => (date instanceof Date ? date.toDateString() : `${date}`),
     formatInputDate: (date) => (date instanceof Date ? date.toDateString() : `${date}`),
     transformDate: (date) => date,
-    parseDate: (value) => {
-      const date = new Date(value);
-      return isNaN(date.getTime()) ? null : (date as T);
-    },
+    parseDate: (value) => parseTypedDate(value) as T | null,
     autoCloseOnSelect: false,
   };
 }

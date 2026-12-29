@@ -26,6 +26,8 @@ import { BrnPopover, type BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmCalendar } from '@arc-ng/ui/calendar';
 import { HlmPopoverImports } from '@arc-ng/ui/popover';
 import { isWithinBounds } from './hlm-date-bounds';
+import { formatLocaleDate } from './hlm-date-locale';
+import { HlmDatePopup } from './hlm-date-popup';
 import { injectHlmDatePickerConfig } from './hlm-date-picker.token';
 
 export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
@@ -37,7 +39,7 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
 @Component({
   selector: 'hlm-date-picker',
   exportAs: 'hlmDatePicker',
-  imports: [HlmPopoverImports, HlmCalendar],
+  imports: [HlmPopoverImports, HlmCalendar, HlmDatePopup],
   providers: [
     HLM_DATE_PICKER_VALUE_ACCESSOR,
     provideBrnDatePicker(HlmDatePicker),
@@ -52,10 +54,15 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
       sideOffset="5"
       [state]="_popoverState()"
       (stateChanged)="_onStateChange($event)"
+      [autoFocus]="false"
     >
       <ng-content />
 
-      <hlm-popover-content class="w-fit p-0" *hlmPopoverPortal="let ctx">
+      <hlm-popover-content
+        class="w-fit max-h-[calc(100dvh-1rem)] overflow-y-auto p-0"
+        [hlmDatePopup]="popupLabel()"
+        *hlmPopoverPortal="let ctx"
+      >
         <ng-content select="[hlmDatePickerHeader]" />
         <hlm-calendar
           class="rounded-none border-0"
@@ -64,6 +71,10 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
           [defaultFocusedDate]="_mutableDate() ?? defaultFocusedDate()"
           [min]="minDate()"
           [max]="maxDate()"
+          [locale]="locale()"
+          [dateDisabled]="dateDisabled()"
+          [weekStartsOn]="weekStartsOn()"
+          [highlightDays]="highlightDays()"
           [disabled]="_disabled()"
           (dateChange)="_handleChange($event)"
         />
@@ -82,16 +93,31 @@ export class HlmDatePicker<T> implements BrnDatePickerBase<T>, ControlValueAcces
 
   public readonly align = input<BrnPopoverAlign>('center');
 
-  /** Show dropdowns to navigate between months or years. */
+  /** The header of the calendar: buttons that open grids (`drilldown`), menus, or only text. */
   public readonly captionLayout = input<
-    'dropdown' | 'label' | 'dropdown-months' | 'dropdown-years'
-  >('label');
+    'drilldown' | 'dropdown' | 'label' | 'dropdown-months' | 'dropdown-years'
+  >('drilldown');
 
   /** The minimum date that can be selected. */
   public readonly minDate = input<T>();
 
   /** The maximum date that can be selected. */
   public readonly maxDate = input<T>();
+
+  /** Language of the calendar and of the shown date, such as `de` or `ar-EG`. */
+  public readonly locale = input<string>();
+
+  /** The accessible name of the popover. */
+  public readonly popupLabel = input('Choose date');
+
+  /** Days that cannot be chosen, by click or by typing. */
+  public readonly dateDisabled = input<(date: T) => boolean>(() => false);
+
+  /** The first day of the week, from 0 for Sunday. */
+  public readonly weekStartsOn = input<number | undefined>();
+
+  /** Days that carry a dot. */
+  public readonly highlightDays = input<T[]>([]);
 
   /** Determine if the date picker is disabled. */
   public readonly disabled = input<boolean, BooleanInput>(false, {
@@ -126,7 +152,12 @@ export class HlmDatePicker<T> implements BrnDatePickerBase<T>, ControlValueAcces
 
   public readonly formattedDate = computed(() => {
     const date = this._mutableDate();
-    return date ? this.formatDate()(date) : undefined;
+    if (!date) return undefined;
+    const locale = this.locale();
+    // A format given by the app wins over the locale.
+    return locale && this.formatDate() === this._config.formatDate
+      ? formatLocaleDate(this._dateAdapter, locale, date)
+      : this.formatDate()(date);
   });
 
   public readonly dateChange = output<T | null>();
@@ -165,7 +196,9 @@ export class HlmDatePicker<T> implements BrnDatePickerBase<T>, ControlValueAcces
   public updateDate(value: T | null) {
     if (this._disabled()) return;
     const isAllowed =
-      value != null && isWithinBounds(this._dateAdapter, value, this.minDate(), this.maxDate());
+      value != null &&
+      isWithinBounds(this._dateAdapter, value, this.minDate(), this.maxDate()) &&
+      !this.dateDisabled()(value);
     const transformedDate = isAllowed ? this.transformDate()(value) : undefined;
 
     this._mutableDate.set(transformedDate);

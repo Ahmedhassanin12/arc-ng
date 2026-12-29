@@ -1,6 +1,7 @@
-import { Directive, ElementRef, inject } from '@angular/core';
+import { DestroyRef, Directive, effect, ElementRef, inject, input, untracked } from '@angular/core';
 import { BrnCommandItem } from '@spartan-ng/brain/command';
 import { classes } from '@arc-ng/ui/utils';
+import { HlmCommandKeywords } from './hlm-command-filter';
 
 @Directive({
   selector: 'button[hlmCommandItem],button[hlm-command-item]',
@@ -17,7 +18,21 @@ import { classes } from '@arc-ng/ui/utils';
   },
 })
 export class HlmCommandItem {
+  /** Other words that find this item, such as `['sign out']` for "Log out". */
+  public readonly keywords = input<readonly string[]>([]);
+
   constructor() {
+    const words = inject(HlmCommandKeywords, { optional: true });
+    const brain = inject(BrnCommandItem);
+    effect(() => {
+      // An item without keywords adds nothing, and its value may not be set yet.
+      const keywords = this.keywords();
+      if (!keywords.length) return;
+      const value = brain.value();
+      untracked(() => words?.set(this, value, keywords.join(' ')));
+    });
+    inject(DestroyRef).onDestroy(() => words?.remove(this));
+
     // The brain calls this for the first item as soon as the page loads, which would scroll the
     // whole page to the command list. Only the list itself has to scroll.
     const item = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

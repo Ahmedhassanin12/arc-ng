@@ -26,6 +26,8 @@ import { BrnPopover, type BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmCalendarImports } from '@arc-ng/ui/calendar';
 import { HlmPopoverImports } from '@arc-ng/ui/popover';
 import { isWithinBounds } from './hlm-date-bounds';
+import { formatLocaleDate } from './hlm-date-locale';
+import { HlmDatePopup } from './hlm-date-popup';
 import { injectHlmMonthYearPickerConfig } from './hlm-month-year-picker.token';
 
 export const HLM_MONTH_YEAR_PICKER_VALUE_ACCESSOR = {
@@ -36,7 +38,7 @@ export const HLM_MONTH_YEAR_PICKER_VALUE_ACCESSOR = {
 @Component({
   selector: 'hlm-month-year-picker',
   exportAs: 'hlmMonthYearPicker',
-  imports: [HlmPopoverImports, HlmCalendarImports],
+  imports: [HlmPopoverImports, HlmCalendarImports, HlmDatePopup],
   providers: [
     HLM_MONTH_YEAR_PICKER_VALUE_ACCESSOR,
     provideBrnDatePicker(HlmMonthYearPicker),
@@ -51,10 +53,15 @@ export const HLM_MONTH_YEAR_PICKER_VALUE_ACCESSOR = {
       sideOffset="5"
       [state]="_popoverState()"
       (stateChanged)="_onStateChange($event)"
+      [autoFocus]="false"
     >
       <ng-content />
 
-      <hlm-popover-content class="w-fit p-0" *hlmPopoverPortal="let ctx">
+      <hlm-popover-content
+        class="w-fit max-h-[calc(100dvh-1rem)] overflow-y-auto p-0"
+        [hlmDatePopup]="popupLabel()"
+        *hlmPopoverPortal="let ctx"
+      >
         <ng-content select="[hlmDatePickerHeader]" />
         <hlm-month-year-calendar
           class="rounded-none border-0"
@@ -62,6 +69,7 @@ export const HLM_MONTH_YEAR_PICKER_VALUE_ACCESSOR = {
           [defaultFocusedDate]="_mutableDate() ?? defaultFocusedDate()"
           [min]="minDate()"
           [max]="maxDate()"
+          [locale]="locale()"
           [disabled]="_disabled()"
           (dateChange)="_handleChange($event)"
         />
@@ -85,6 +93,12 @@ export class HlmMonthYearPicker<T> implements BrnDatePickerBase<T>, ControlValue
 
   /** The maximum date that can be selected. */
   public readonly maxDate = input<T>();
+
+  /** Language of the calendar and of the shown date, such as `de` or `ar-EG`. */
+  public readonly locale = input<string>();
+
+  /** The accessible name of the popover. */
+  public readonly popupLabel = input('Choose month');
 
   /** Determine if the date picker is disabled. */
   public readonly disabled = input<boolean, BooleanInput>(false, {
@@ -119,7 +133,12 @@ export class HlmMonthYearPicker<T> implements BrnDatePickerBase<T>, ControlValue
 
   public readonly formattedDate = computed(() => {
     const date = this._mutableDate();
-    return date ? this.formatDate()(date) : undefined;
+    if (!date) return undefined;
+    const locale = this.locale();
+    // A format given by the app wins over the locale.
+    return locale && this.formatDate() === this._config.formatDate
+      ? formatLocaleDate(this._dateAdapter, locale, date, { month: 'long', year: 'numeric' })
+      : this.formatDate()(date);
   });
 
   public readonly dateChange = output<T | null>();

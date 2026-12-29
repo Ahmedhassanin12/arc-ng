@@ -33,6 +33,7 @@
     "./card": "./src/lib/helm/card/src/index.ts",
     "./checkbox": "./src/lib/helm/checkbox/src/index.ts",
     "./collapsible": "./src/lib/helm/collapsible/src/index.ts",
+    "./combobox": "./src/lib/helm/combobox/src/index.ts",
     "./command": "./src/lib/helm/command/src/index.ts",
     "./date-picker": "./src/lib/helm/date-picker/src/index.ts",
     "./dialog": "./src/lib/helm/dialog/src/index.ts",

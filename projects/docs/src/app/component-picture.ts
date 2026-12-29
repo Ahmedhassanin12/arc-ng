@@ -125,6 +125,18 @@ import {
           </div>
         </div>
       }
+      @case ('combobox') {
+        <div class="mx-auto grid w-60 gap-1">
+          <p class="flex h-9 items-center justify-between rounded-md border border-ring bg-card ps-2.5 pe-2 ring-1 ring-ring">
+            ber <ng-icon name="lucideChevronDown" class="icon-4 icon-muted-foreground" />
+          </p>
+          <div class="rounded-lg bg-popover p-1 shadow-popover ring-1 ring-foreground/10">
+            <p class="rounded-sm bg-accent px-2 py-1.5">Berlin</p>
+            <p class="px-2 py-1.5">Bern</p>
+            <p class="px-2 py-1.5">Canberra</p>
+          </div>
+        </div>
+      }
       @case ('command') {
         <div class="overflow-hidden rounded-xl border border-border bg-popover shadow-dialog">
           <p class="flex items-center gap-2 border-b border-border px-3 py-3"><ng-icon name="lucideSearch" class="icon-4 icon-muted-foreground" /> cust</p>

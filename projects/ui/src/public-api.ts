@@ -13,6 +13,7 @@ export * from '@arc-ng/ui/calendar';
 export * from '@arc-ng/ui/card';
 export * from '@arc-ng/ui/checkbox';
 export * from '@arc-ng/ui/collapsible';
+export * from '@arc-ng/ui/combobox';
 export * from '@arc-ng/ui/command';
 export * from '@arc-ng/ui/date-picker';
 export * from '@arc-ng/ui/dialog';

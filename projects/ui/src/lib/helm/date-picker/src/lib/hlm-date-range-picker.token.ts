@@ -1,4 +1,5 @@
 import { inject, InjectionToken, type ValueProvider } from '@angular/core';
+import { parseTypedDate } from './hlm-parse-date';
 
 export interface HlmDateRangePickerConfig<T> {
   /**
@@ -66,12 +67,12 @@ function getDefaultConfig<T>(): HlmDateRangePickerConfig<T> {
       const parts = value.split(' - ').map((part) => part.trim());
       if (parts.length === 0 || parts.length > 2) return null;
 
-      const start = new Date(parts[0]);
-      if (isNaN(start.getTime())) return null;
+      const start = parseTypedDate(parts[0]);
+      if (!start) return null;
 
-      const end = parts.length === 2 ? new Date(parts[1]) : start;
+      const end = parts.length === 2 ? parseTypedDate(parts[1]) : start;
 
-      return isNaN(end.getTime()) ? null : ([start, end] as [T, T]);
+      return end ? ([start, end] as [T, T]) : null;
     },
   };
 }

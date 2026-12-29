@@ -95,6 +95,24 @@ class CalendarRangeHost {
 }
 
 @Component({
+  imports: [HlmCalendarImports],
+  template: `<hlm-calendar captionLayout="dropdown" [date]="date" [defaultFocusedDate]="date" [min]="min" [max]="max" />`,
+})
+class CalendarMenusHost {
+  readonly date = new Date(2000, 4, 20);
+  readonly min = new Date(1940, 0, 1);
+  readonly max = new Date(2005, 11, 31);
+}
+
+@Component({
+  imports: [HlmCalendarImports],
+  template: `<hlm-calendar-range captionLayout="dropdown" [numberOfMonths]="2" [defaultFocusedDate]="anchor" />`,
+})
+class RangeMenusHost {
+  readonly anchor = new Date(2026, 11, 15);
+}
+
+@Component({
   imports: [HlmSelectImports],
   template: `
     <hlm-select-multiple [value]="chosen()" (valueChange)="chosen.set($event)">
@@ -203,12 +221,49 @@ describe('Untested Helm primitives', () => {
     expect(app.end()?.getDate()).toBe(12);
   });
 
+  it('names every day of HlmCalendar in full, and its weekdays', async () => {
+    const { el } = await show(CalendarHost);
+    const day = el.querySelector('[role="gridcell"][aria-label*=" 10 "]:not([data-outside])')!;
+    expect(day.getAttribute('aria-label')).toMatch(/^Thursday, 10 .*2026/);
+    expect(el.querySelector('thead')!.hasAttribute('aria-hidden')).toBe(false);
+    const grid = el.querySelector('[role="grid"]')!;
+    expect(grid.getAttribute('aria-label')).toContain('2026');
+  });
+
+  it('keeps names, the month announcement and the limits with month and year menus', async () => {
+    const { el, fixture } = await show(CalendarMenusHost);
+    const menus = [...el.querySelectorAll<HTMLButtonElement>('[role="combobox"]')];
+    expect(menus.map((menu) => menu.getAttribute('aria-label'))).toEqual(['Month', 'Year']);
+
+    expect(el.querySelector('[role="grid"]')!.getAttribute('aria-label')).toContain('2000');
+    const heading = el.querySelector('[aria-live]')!;
+    expect(heading.getAttribute('aria-live')).toBe('polite');
+    expect(heading.textContent).toContain('2000');
+
+    menus[1].click();
+    await fixture.whenStable();
+    const years = [...document.querySelectorAll('[role="option"]')].map((option) => option.textContent!.trim());
+    expect([years[0], years.at(-1), years.length]).toEqual(['1940', '2005', 66]);
+  });
+
+  it('names each grid of HlmCalendarRange with month and year menus', async () => {
+    const { el } = await show(RangeMenusHost);
+    const names = [...el.querySelectorAll('[role="grid"]')].map(
+      (grid) => document.getElementById(grid.getAttribute('aria-labelledby')!)!.textContent,
+    );
+    expect(names).toEqual([expect.stringContaining('2026'), expect.stringContaining('2027')]);
+    expect(el.querySelector('[role="gridcell"]')!.getAttribute('aria-label')).toMatch(/^Sunday, /);
+  });
+
   it('selects multiple options in HlmSelectMultiple', async () => {
     const { app, el, fixture } = await show(SelectMultipleHost);
     el.querySelector<HTMLButtonElement>('[data-slot="select-trigger"]')!.click();
     await fixture.whenStable();
 
     const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+    const list = document.querySelector('[role="listbox"]')!;
+    expect(list.getAttribute('aria-multiselectable')).toBe('true');
+    expect(list.getAttribute('aria-labelledby')).toBe(el.querySelector('[data-slot="select-trigger"]')!.id);
     expect(options.length).toBe(2);
     options[0].click();
     await fixture.whenStable();

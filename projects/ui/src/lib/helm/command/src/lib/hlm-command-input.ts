@@ -13,6 +13,8 @@ import { classes } from '@arc-ng/ui/utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'data-slot': 'command-input-wrapper',
+    // The text field inside carries it.
+    '[attr.aria-label]': 'null',
   },
   template: `
     <hlm-input-group
@@ -24,6 +26,7 @@ import { classes } from '@arc-ng/ui/utils';
         class="h-full w-full bg-transparent pe-3 text-base outline-none placeholder:text-muted-foreground md:text-sm disabled:cursor-not-allowed disabled:opacity-50"
         [id]="inputId()"
         [placeholder]="placeholder()"
+        [attr.aria-label]="ariaLabel() || placeholder() || 'Search'"
       />
 
       <hlm-input-group-addon>
@@ -37,6 +40,8 @@ export class HlmCommandInput {
   public readonly inputId = input<string | undefined>();
   /** Hint shown while the field is empty. */
   public readonly placeholder = input<string>('');
+  /** Name of the text field. Without it, the placeholder names it. */
+  public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   constructor() {
     classes(() => 'block border-b border-border');

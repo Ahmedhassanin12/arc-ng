@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **`combobox`**: a new component. A text field that filters a list, with one value or several as chips, groups, forms, and examples for server results.
+- **Calendars and date pickers**: the month and year in the header open grids, so a far date takes a few clicks (`captionLayout="drilldown"`, now the default; `label` gives the old header). Shift with Page Up or Page Down moves by a year. A `locale` input sets the language, the first day of the week and how a picker shows its date. The pickers pass `dateDisabled`, `weekStartsOn` and `highlightDays` on, and typed days obey `dateDisabled`. A picker opens on the chosen day, or today, and its popover has a name (`popupLabel`).
+- **`command`**: search finds every typed word in any order, ignores accents, and an item can have more words (`keywords`). The number of results, or that there are none, is read out. The field and the list have names.
+- **Date picker examples**: typed input with an error message, and several days.
 - **Pro blocks**: `top-bar` breadcrumbs support optional Angular `link` (`routerLink`) taking precedence over `href`. `file-upload` and `usage-meter` accept an optional `locale` input for `Intl` formatting (defaulting to `'en'`).
 - **Tests**: added unit tests for `dialog`, `tooltip`, `tabs`, `calendar`, `calendar-range`, `select-multiple`, and `input-group`, plus the three `field` form demos (`reactive-form`, `template-form`, `signal-form`). Added shared `projects/test-setup.ts` polyfills for `ResizeObserver` and `IntersectionObserver` in jsdom.
 
@@ -16,6 +20,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Pro blocks**: `data-table` highlights selected rows with `bg-accent` and drops blank filler rows while searching or filtering (keeping stable height across pages). `team-members` caps its reserved minimum height for large teams and enlarges the clear-search button on touch screens. `message-actions` enlarges its copy button touch target to 44px on coarse pointers.
 
 ### Fixed
+- **Fields**: the focus outline of `input`, `textarea`, `select`, `input-group` and `combobox` is thinner, a single 1px border in the `ring` colour.
+- **Calendar grids**: the focused day, month or year has one outline instead of two, and years and months spread over the whole calendar.
+- **Date range picker on phones**: it scrolls within the screen, and days are larger on touch screens.
+- **`calendar`**: screen readers hear each day in full, such as "Thursday, 14 January 2027", and the weekday names. The day grid is named after its month. Today is marked with `aria-current`. With month and year menus, the menus have names (`monthLabel`, `yearLabel`), the grid keeps its name, a new month is announced, and the year menu ends at `min` and `max`.
+- **`date-picker`**: a typed `2027-01-14` is that day in every time zone, and a day that does not exist, such as `Feb 30 2027`, is refused and no longer becomes another one. Text without a four-digit year and a day, such as `14 Jan` or `Jan 2027`, is no longer guessed. A custom `parseDate` is not affected.
+- **`select`**: the list is named after its button, and a list with several values says that it takes several.
 - **Free blocks (`@container` & submitting)**: migrated `activity-feed`, `auth-screens`, `message-list`, and `stats-overview` from viewport `sm:` classes to `@container` / `@sm:`. `auth-screens` now disables SSO provider buttons while `submitting` is `true`.
 - **`segmented`**: pressing arrow, `Home` or `End` keys when `options` is empty no longer throws, and unselected segments respond to hover.
 - **UI focus & state polish**: `checkbox` keeps the 3:1 `ring-ring` focus indicator when invalid; `month-year-calendar` matches the standard `ring-2 ring-ring` focus ring; `calendar`, `calendar-range` and `calendar-multi` keep selected days readable under hover (and remove stale `bg-muted` range styling); `badge` adds `outline-none`, scopes `ghost` hover to links, and adds link pressed states; `dropdown-menu` destructive items show a pressed state; `dropdown-menu` disabled-item listeners clean up on destroy; `select` trigger answers to hover and press; `tooltip` adds `shadow-popover`; `button` aligns `outline` hover to `in oklch` and no longer removes a static `aria-disabled="true"` when `[loading]` returns to `false`.

@@ -27,6 +27,8 @@ import { BrnPopover, type BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmCalendarMulti } from '@arc-ng/ui/calendar';
 import { HlmPopoverImports } from '@arc-ng/ui/popover';
 import { isWithinBounds } from './hlm-date-bounds';
+import { formatLocaleDate } from './hlm-date-locale';
+import { HlmDatePopup } from './hlm-date-popup';
 import { injectHlmDatePickerMultiConfig } from './hlm-date-picker-multi.token';
 
 export const HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR = {
@@ -38,7 +40,7 @@ export const HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR = {
 @Component({
   selector: 'hlm-date-picker-multi',
   exportAs: 'hlmDatePickerMulti',
-  imports: [HlmPopoverImports, HlmCalendarMulti],
+  imports: [HlmPopoverImports, HlmCalendarMulti, HlmDatePopup],
   providers: [
     HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR,
     provideBrnDatePicker(HlmDatePickerMulti),
@@ -53,10 +55,15 @@ export const HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR = {
       sideOffset="5"
       [state]="_popoverState()"
       (stateChanged)="_onStateChange($event)"
+      [autoFocus]="false"
     >
       <ng-content />
 
-      <hlm-popover-content class="w-fit p-0" *hlmPopoverPortal="let ctx">
+      <hlm-popover-content
+        class="w-fit max-h-[calc(100dvh-1rem)] overflow-y-auto p-0"
+        [hlmDatePopup]="popupLabel()"
+        *hlmPopoverPortal="let ctx"
+      >
         <ng-content select="[hlmDatePickerHeader]" />
         <hlm-calendar-multi
           class="rounded-none border-0"
@@ -66,6 +73,10 @@ export const HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR = {
           [max]="maxDate()"
           [minSelection]="minSelection()"
           [maxSelection]="maxSelection()"
+          [locale]="locale()"
+          [dateDisabled]="dateDisabled()"
+          [weekStartsOn]="weekStartsOn()"
+          [highlightDays]="highlightDays()"
           [disabled]="_disabled()"
           (dateChange)="_handleChange($event)"
         />
@@ -84,10 +95,10 @@ export class HlmDatePickerMulti<T> implements BrnDatePickerBase<T[]>, ControlVal
 
   public readonly align = input<BrnPopoverAlign>('center');
 
-  /** Show dropdowns to navigate between months or years. */
+  /** The header of the calendar: buttons that open grids (`drilldown`), menus, or only text. */
   public readonly captionLayout = input<
-    'dropdown' | 'label' | 'dropdown-months' | 'dropdown-years'
-  >('label');
+    'drilldown' | 'dropdown' | 'label' | 'dropdown-months' | 'dropdown-years'
+  >('drilldown');
 
   /** The minimum date that can be selected.*/
   public readonly minDate = input<T>();
@@ -104,6 +115,21 @@ export class HlmDatePickerMulti<T> implements BrnDatePickerBase<T[]>, ControlVal
   public readonly maxSelection = input<number, NumberInput>(undefined, {
     transform: numberAttribute,
   });
+
+  /** Language of the calendar and of the shown date, such as `de` or `ar-EG`. */
+  public readonly locale = input<string>();
+
+  /** The accessible name of the popover. */
+  public readonly popupLabel = input('Choose dates');
+
+  /** Days that cannot be chosen, by click or by typing. */
+  public readonly dateDisabled = input<(date: T) => boolean>(() => false);
+
+  /** The first day of the week, from 0 for Sunday. */
+  public readonly weekStartsOn = input<number | undefined>();
+
+  /** Days that carry a dot. */
+  public readonly highlightDays = input<T[]>([]);
 
   /** Determine if the date picker is disabled. */
   public readonly disabled = input<boolean, BooleanInput>(false, {
@@ -138,7 +164,12 @@ export class HlmDatePickerMulti<T> implements BrnDatePickerBase<T[]>, ControlVal
 
   public readonly formattedDate = computed(() => {
     const dates = this._mutableDate();
-    return dates ? this.formatDates()(dates) : undefined;
+    if (!dates) return undefined;
+    const locale = this.locale();
+    // A format given by the app wins over the locale.
+    return locale && this.formatDates() === this._config.formatDates
+      ? dates.map((date) => formatLocaleDate(this._dateAdapter, locale, date)).join(', ')
+      : this.formatDates()(dates);
   });
 
   public readonly dateChange = output<T[]>();
@@ -191,8 +222,10 @@ export class HlmDatePickerMulti<T> implements BrnDatePickerBase<T[]>, ControlVal
 
   private _isAllowed(value: readonly T[]): boolean {
     if (value.length > (this.maxSelection() ?? Infinity)) return false;
-    return value.every((date) =>
-      isWithinBounds(this._dateAdapter, date, this.minDate(), this.maxDate()),
+    return value.every(
+      (date) =>
+        isWithinBounds(this._dateAdapter, date, this.minDate(), this.maxDate()) &&
+        !this.dateDisabled()(date),
     );
   }
 

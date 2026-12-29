@@ -7,6 +7,7 @@ import { CalendarDemo } from './demos/ui/calendar';
 import { CardDemo } from './demos/ui/card';
 import { CheckboxDemo } from './demos/ui/checkbox';
 import { CollapsibleDemo } from './demos/ui/collapsible';
+import { ComboboxDemo } from './demos/ui/combobox';
 import { CommandDemo } from './demos/ui/command';
 import { CopyButtonDemo } from './demos/ui/copy-button';
 import { CountUpDemo } from './demos/ui/count-up';
@@ -48,6 +49,7 @@ import { TooltipDemo } from './demos/ui/tooltip';
     CardDemo,
     CheckboxDemo,
     CollapsibleDemo,
+    ComboboxDemo,
     CommandDemo,
     CopyButtonDemo,
     CountUpDemo,
@@ -87,6 +89,11 @@ import { TooltipDemo } from './demos/ui/tooltip';
       @case ('copy-button') {
         @defer (on immediate; hydrate on immediate) {
           <app-copy-button-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('combobox') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-combobox-demo class="flex w-full justify-center" />
         }
       }
       @case ('command') {
