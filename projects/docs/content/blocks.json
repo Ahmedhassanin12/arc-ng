@@ -26,7 +26,8 @@
       "prompt-input",
       "message-actions",
       "agent-steps",
-      "suggested-prompts"
+      "suggested-prompts",
+      "agent-run"
     ],
     "examples": [
       {
@@ -34,6 +35,12 @@
         "title": "A conversation",
         "text": "Code gets its own box with a copy button. Put your question field in the last slot.",
         "group": "Variants"
+      },
+      {
+        "id": "agent",
+        "title": "A chat with an agent",
+        "text": "Switch agents, show what a prompt is about, and ask before anything is sent.",
+        "group": "In use"
       },
       {
         "id": "with-actions",
@@ -1489,6 +1496,243 @@
         "title": "Compact",
         "text": "For cards, menus and side panels.",
         "group": "Sizes"
+      }
+    ]
+  },
+  "agent-run": {
+    "title": "Agent run",
+    "category": "AI",
+    "summary": "Follows a task while an agent works on it, step by step.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through steps and buttons"
+      ],
+      [
+        "Enter or Space",
+        "Opens the output of a step, or presses a button"
+      ]
+    ],
+    "accessibility": [
+      "Every state has an icon and words, not only a colour.",
+      "The state of the run is announced when it changes.",
+      "An answer is sent once, even when the button is pressed twice."
+    ],
+    "related": [
+      "run-checkpoints",
+      "approval-queue",
+      "chat-panel"
+    ],
+    "examples": [
+      {
+        "id": "approval",
+        "title": "Waiting for you",
+        "text": "The run stops before a step that needs your answer.",
+        "group": "Variants"
+      },
+      {
+        "id": "failed",
+        "title": "A failed step",
+        "text": "See what went wrong and run that step again.",
+        "group": "States"
+      },
+      {
+        "id": "compact",
+        "title": "A status pill",
+        "text": "Only the current step, for a corner of the screen.",
+        "group": "Variants"
+      },
+      {
+        "id": "empty",
+        "title": "Before the first step",
+        "text": "Say what to do next.",
+        "group": "States"
+      }
+    ]
+  },
+  "run-checkpoints": {
+    "title": "Run checkpoints",
+    "category": "AI",
+    "summary": "The saved points of a run, including the tries that were dropped.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through the points that can be restored"
+      ],
+      [
+        "Enter or Space",
+        "Goes back to that point"
+      ]
+    ],
+    "accessibility": [
+      "A dropped try is struck through and also says why in words.",
+      "Every restore button names its point."
+    ],
+    "related": [
+      "agent-run",
+      "activity-feed",
+      "approval-queue"
+    ],
+    "examples": [
+      {
+        "id": "history",
+        "title": "A run with a dropped try",
+        "text": "Go back to any saved point.",
+        "group": "In use"
+      },
+      {
+        "id": "clean",
+        "title": "A run without retries",
+        "text": "No dropped tries, so there is nothing to compare.",
+        "group": "Variants"
+      },
+      {
+        "id": "empty",
+        "title": "No points yet",
+        "text": "Shown before the agent saves anything.",
+        "group": "States"
+      }
+    ]
+  },
+  "approval-queue": {
+    "title": "Approval queue",
+    "category": "AI",
+    "summary": "Everything your agents wait for, answered in one place.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves through requests and buttons"
+      ],
+      [
+        "J and K",
+        "Opens the next or previous request"
+      ],
+      [
+        "A",
+        "Approves the opened request"
+      ],
+      [
+        "D",
+        "Denies the opened request"
+      ]
+    ],
+    "accessibility": [
+      "Risk is written in words next to its icon and colour.",
+      "Shortcuts work only while focus is inside the queue, and leave browser shortcuts alone.",
+      "An answer is sent once per request."
+    ],
+    "related": [
+      "agent-steps",
+      "agent-run",
+      "run-checkpoints"
+    ],
+    "examples": [
+      {
+        "id": "queue",
+        "title": "Three requests",
+        "text": "Check the command and facts, then answer.",
+        "group": "In use"
+      },
+      {
+        "id": "one",
+        "title": "A single request",
+        "text": "One small request, ready to answer.",
+        "group": "Variants"
+      },
+      {
+        "id": "empty",
+        "title": "Nothing waiting",
+        "text": "Shown when every request is answered.",
+        "group": "States"
+      }
+    ]
+  },
+  "tool-usage": {
+    "title": "Tool usage",
+    "category": "AI",
+    "summary": "How often an agent calls each tool, how often it works and how long it takes.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the table, which scrolls with the arrow keys on small screens"
+      ]
+    ],
+    "accessibility": [
+      "A low success rate has an icon and words, not only red.",
+      "The ring is decoration: every number is also in the table."
+    ],
+    "related": [
+      "usage-meter",
+      "bar-chart-card",
+      "data-table"
+    ],
+    "examples": [
+      {
+        "id": "week",
+        "title": "A week of calls",
+        "text": "The weakest tool is named above the table.",
+        "group": "In use"
+      },
+      {
+        "id": "healthy",
+        "title": "All tools working",
+        "text": "No warning when every tool is above the limit.",
+        "group": "Variants"
+      },
+      {
+        "id": "empty",
+        "title": "No calls yet",
+        "text": "Shown before the agent calls a tool.",
+        "group": "States"
+      }
+    ]
+  },
+  "model-picker": {
+    "title": "Model picker",
+    "category": "AI",
+    "summary": "Chooses an AI model, grouped by maker, each with its logo.",
+    "keyboard": [
+      [
+        "Enter or Space",
+        "Opens the list, and chooses a model"
+      ],
+      [
+        "Arrow up / Arrow down",
+        "Moves through the models"
+      ],
+      [
+        "Escape",
+        "Closes the list"
+      ]
+    ],
+    "accessibility": [
+      "The button says which model is chosen.",
+      "The chosen model has a tick, not only a colour.",
+      "Logos are decoration: every model is named in words."
+    ],
+    "related": [
+      "prompt-input",
+      "chat-panel",
+      "usage-meter"
+    ],
+    "examples": [
+      {
+        "id": "famous",
+        "title": "Models by maker",
+        "text": "Pass each model its logo. Logos belong to their owners.",
+        "group": "In use"
+      },
+      {
+        "id": "short",
+        "title": "A short list",
+        "text": "Without makers there are no headings.",
+        "group": "Variants"
+      },
+      {
+        "id": "disabled",
+        "title": "Turned off",
+        "text": "While a reply is being written, for example.",
+        "group": "States"
       }
     ]
   }

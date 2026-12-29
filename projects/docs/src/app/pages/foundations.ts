@@ -16,6 +16,7 @@ const COLOR_TEXT: Readonly<Record<string, string>> = {
   text: 'Two strengths are enough. Use size and weight for the rest.',
   lines: 'Lines are quiet where they separate, and strong enough to find where you can type.',
   current: 'Near-black, or off-white in the dark. It marks only what is current. Set these three for your brand.',
+  ai: 'One hue for the assistant, in AI blocks only. Change these three to give your AI its own colour.',
   status: 'Hues mean something here, so always add an icon or a word. Red always means danger.',
   charts: 'Use them in order. Neighbours stay apart for people with colour blindness.',
 };

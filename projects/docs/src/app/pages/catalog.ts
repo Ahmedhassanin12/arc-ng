@@ -26,7 +26,9 @@ import { SITE_COUNTS, groupItems, itemPath, itemsOf } from '../site-data';
 /** Width that shows each block at its best, in rem. */
 const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
   'activity-feed': 36,
+  'agent-run': 36,
   'agent-steps': 34,
+  'approval-queue': 36,
   'area-chart-card': 38,
   'auth-screens': 28,
   'bar-chart-card': 38,
@@ -38,14 +40,17 @@ const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
   'kanban-board': 50,
   'message-actions': 34,
   'message-list': 34,
+  'model-picker': 24,
   'multi-step-form': 36,
   'pricing-picker': 54,
   'prompt-input': 34,
+  'run-checkpoints': 36,
   'settings-sections': 36,
   'sidebar-nav': 42,
   'stats-overview': 44,
   'suggested-prompts': 38,
   'team-members': 38,
+  'tool-usage': 40,
   'top-bar': 42,
   'usage-meter': 26,
 };

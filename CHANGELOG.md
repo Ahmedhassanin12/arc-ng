@@ -7,10 +7,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **Four Pro AI blocks**: `agent-run` (follow a task step by step, or as a small status pill), `run-checkpoints` (saved points and dropped tries), `approval-queue` (what agents wait for, with keyboard shortcuts) and `tool-usage` (calls, success rate and time of each tool).
+- **`model-picker`** (Pro): choose an AI model, grouped by maker, each with its logo.
+- **`prompt-input`**: models can have a logo (`icon`).
+- **AI colour**: `ai`, `ai-soft` and `ai-foreground` tokens, used only by AI blocks. Change them to give your AI its own colour.
+- **`chat-panel`** (Pro): switch agents in the header (`agents`, `agentId`), and show what a prompt is about (`context`).
+- **`agent-steps`** (Pro): `appearance="plain"` for inside a chat, and your own button texts (`approveLabel`, `rejectLabel`).
+- **`prompt-input`**: `quote` shows the passage the prompt is about, and sends it along.
 - **`input`** examples: show or hide a password, and a clear button.
 - **`field`** example: required and optional fields, in words.
 
+### Changed
+- **`message-list`**, **`prompt-input`**, **`chat-panel`** and **`agent-steps`**: the assistant's mark, your messages, send and approve use the AI colour instead of the brand colour.
+
 ### Fixed
+- **Menus**: the name and the description of an item line up. Before, the name was centred.
 - **`table`**: the scrolling box of a wide table is named after the table, for screen readers.
 - **Form examples**: sending a form with errors moves the keyboard to the first one.
 - **`sheet`**: content taller than the screen scrolls, with the close button kept in view. Before, it was cut off.

@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, TemplateRef, computed, contentChild, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, TemplateRef, computed, contentChild, inject, input, model, output, signal } from '@angular/core';
 import { ArcMessageList, ArcPromptInput, type ListMessage } from '@arc-ng/blocks';
 import { ArcCopyButton, HlmButtonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -12,6 +12,7 @@ export interface ChatMessage {
   readonly status?: 'complete' | 'streaming' | 'error';
   readonly error?: string;
   readonly attachments?: readonly string[];
+  readonly context?: readonly { readonly label: string; readonly meta?: string }[];
   readonly timestamp?: string;
 }
 
@@ -27,11 +28,19 @@ export interface ChatMessage {
   host: { class: 'flex h-full min-h-0 min-w-0 flex-col rounded-lg border border-border bg-card shadow-panel' },
   template: `
     <header class="flex min-h-14 items-center justify-between gap-4 border-b border-border py-2.5 ps-5 pe-3">
-      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklch,var(--primary)_14%,var(--card))] text-primary" aria-hidden="true">
+      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-ai-soft text-ai" aria-hidden="true">
         <ng-icon name="lucideSparkles" class="icon-4" />
       </span>
       <div class="me-auto min-w-0">
-        <h2 class="truncate text-sm font-semibold">{{ title() }}</h2>
+        @if (agents().length) {
+          <select class="h-8 max-w-full cursor-pointer rounded-md bg-card text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11" aria-label="Agent" (change)="agentId.set($any($event.target).value)">
+            @for (agent of agents(); track agent.id) {
+              <option [value]="agent.id" [selected]="agent.id === agentId()">{{ agent.name }}</option>
+            }
+          </select>
+        } @else {
+          <h2 class="truncate text-sm font-semibold">{{ title() }}</h2>
+        }
         @if (description()) {
           <p class="truncate text-sm text-muted-foreground">{{ description() }}</p>
         }
@@ -50,6 +59,11 @@ export interface ChatMessage {
         <ng-template let-item>
           @let message = find(item.id);
           @if (message) {
+            @for (about of message.context; track $index) {
+              <p class="mb-2 flex w-fit max-w-full gap-2 rounded-md border border-border bg-card px-2.5 py-1 text-sm">
+                <span class="truncate">{{ about.label }}</span><span class="shrink-0 text-muted-foreground">{{ about.meta }}</span>
+              </p>
+            }
             @for (part of message.content.split(fence); track $index; let code = $odd) {
               @if (code) {
                 <div class="my-3 overflow-hidden rounded-lg border border-border bg-background" dir="ltr">
@@ -103,6 +117,11 @@ export class DemoChatPanel {
   readonly emptyTitle = input('How can I help?');
   /** Text shown before the first message. */
   readonly emptyDescription = input('Ask a question about your workspace.');
+
+  /** Assistants to switch between in the header. */
+  readonly agents = input<readonly { readonly id: string; readonly name: string; readonly description?: string }[]>([]);
+  /** Id of the chosen assistant. */
+  readonly agentId = model<string | null>(null);
 
   /** Emits the failed reply to ask for again. */
   readonly retry = output<ChatMessage>();

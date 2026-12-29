@@ -12,6 +12,8 @@ export interface AgentStep {
   readonly input?: string;
   readonly output?: string;
   readonly durationMs?: number;
+  readonly approveLabel?: string;
+  readonly rejectLabel?: string;
 }
 
 const LOOKS: Readonly<Record<AgentStep['status'], { readonly icon: string; readonly tint: string; readonly word: string }>> = {
@@ -35,7 +37,8 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
   host: { class: 'block min-w-0' },
   template: `
     @if (steps().length) {
-      <section class="overflow-hidden rounded-lg border border-border bg-card text-sm shadow-panel" aria-label="Steps of the assistant">
+      <section class="text-sm" [class]="bare() ? 'border-s-2 border-border' : 'overflow-hidden rounded-lg border border-border bg-card shadow-panel'" aria-label="Steps of the assistant">
+        @if (!bare()) {
         <button
           type="button"
           class="flex w-full cursor-pointer items-center gap-3 px-4 pt-3 pb-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default pointer-coarse:min-h-11"
@@ -52,12 +55,13 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
             <span class="h-1 flex-1 rounded-full transition-colors duration-(--duration-base)" [class]="i < ended() ? 'bg-primary' : 'bg-accent'"></span>
           }
         </div>
-        @if (open()) {
+        }
+        @if (bare() || open()) {
           <ol class="px-4 pb-2">
             @for (step of steps(); track step.id; let last = $last) {
               @let look = looks[step.status];
               <li class="relative flex gap-3 pb-1">
-                @if (!last) {
+                @if (!last && !bare()) {
                   <span class="absolute start-2 top-8 bottom-0 w-px bg-border" aria-hidden="true"></span>
                 }
                 <ng-icon [name]="look.icon" class="mt-2.5 icon-4 shrink-0" [class]="look.tint" aria-hidden="true" />
@@ -95,10 +99,12 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
                     </div>
                   }
                   @if (step.status === 'approval') {
-                    <div class="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-border bg-background p-3">
-                      <p class="w-full sm:w-auto sm:flex-1">The assistant waits for you.</p>
-                      <button hlmBtn size="sm" variant="outline" type="button" (click)="reply(step, false)">Do not allow</button>
-                      <button hlmBtn size="sm" type="button" (click)="reply(step, true)">Allow</button>
+                    <div class="mb-2 flex flex-wrap items-center gap-2" [class]="bare() ? '' : 'rounded-md border border-border bg-background p-3'">
+                      @if (!bare()) {
+                        <p class="w-full sm:w-auto sm:flex-1">The assistant waits for you.</p>
+                      }
+                      <button hlmBtn size="sm" variant="outline" type="button" (click)="reply(step, false)">{{ step.rejectLabel || 'Do not allow' }}</button>
+                      <button hlmBtn size="sm" type="button" class="bg-ai text-ai-foreground hover:bg-ai/90" (click)="reply(step, true)">{{ step.approveLabel || 'Allow' }}</button>
                     </div>
                   } @else if (step.status === 'failed' && canRetry()) {
                     <button hlmBtn size="sm" variant="outline" type="button" class="mb-2" (click)="retry.emit(step)">Try again</button>
@@ -117,6 +123,8 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
 export class DemoAgentSteps {
   /** Steps in the order they run. */
   readonly steps = input.required<readonly AgentStep[]>();
+  /** 'plain' is a bare list for inside a chat. */
+  readonly appearance = input<'card' | 'plain'>('card');
   /** Shows "Try again" on failed steps. */
   readonly canRetry = input(true);
   /** Text shown when there are no steps. */
@@ -131,6 +139,7 @@ export class DemoAgentSteps {
   /** Emits the failed step to run again. */
   readonly retry = output<AgentStep>();
 
+  protected readonly bare = computed(() => this.appearance() === 'plain');
   protected readonly looks = LOOKS;
   /** Steps that were answered here. What they send stays in view. */
   protected readonly asked = new Set<string>();

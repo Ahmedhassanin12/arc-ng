@@ -23,7 +23,7 @@ reference block: match its structure, naming and level of polish.
 ## Design direction
 Calm, neutral surfaces with quiet borders. **`primary` (near-black, off-white in dark
 mode) marks only what is current**: the next action, the selected item, the focused field. If `primary` does not answer "where am I?" or "what is now?", use a
-quieter neutral. Hues appear only in status and charts. Red always means danger, and never
+quieter neutral. Hues appear only in status and charts, and `ai` in AI blocks. Red always means danger, and never
 fills the area behind text. The website has one exception, its brand red `--site-red` (#c10007): the logo and
 a soft light in two corners of the homepage's first screen and one of the footer (`site-glow`), never on a control. The homepage also shows
 components in brand accents (`site-tone-*`) on stages made of the arc of the logo (`site-arcs`). Links in text have no colour of their own, so always underline them. Links in menus, lists,
@@ -39,6 +39,7 @@ each one names its own border colour, icon size and pointer. `/docs/foundations`
 | States | `hover:bg-hover` under the pointer, on any surface. It is see-through, so buttons that float above content mix it into `card` instead. `bg-accent` selected, and `active:` pressed. Every button answers to all three |
 | Text | `text-foreground` `text-muted-foreground` `text-card-foreground` |
 | Accent | `bg-primary` `hover:bg-primary-hover` `text-primary` |
+| AI | `text-ai` `bg-ai` `bg-ai-soft` `text-ai-foreground`, only in AI blocks: the assistant's mark, its running work, your message to it and send |
 | Status | `text-success` `bg-success-soft` `text-warning` `bg-warning-soft` `text-danger` `bg-danger-soft` |
 | Charts | `--chart-1` .. `--chart-6` in order (use via `var(--chart-N)`), starting with blue and teal; `--chart-past` for earlier periods beside a current one in `--chart-1`. Name lines where they end instead of in a legend, and keep the scale when a line is hidden |
 | Lines | `border border-border` and `divide-y divide-border` separate (faint, and never without the colour); `border-outline` for buttons; `border-input` for fields and checkboxes (3:1); `ring-ring` for focus |

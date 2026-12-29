@@ -19,6 +19,11 @@ import { DemoReminderRun } from './demos/demo-agent-steps';
 import { DemoMessageList, DemoPromptInput } from './demos/demo-ai-free';
 import { DEMO_RANGES, DemoAreaChartCard } from './demos/demo-area-chart-card';
 import { DemoBarChartCard } from './demos/demo-bar-chart-card';
+import { AgentRunApprovalExample } from './demos/blocks/agent-run/approval';
+import { RunCheckpointsHistoryExample } from './demos/blocks/run-checkpoints/history';
+import { ApprovalQueueQueueExample } from './demos/blocks/approval-queue/queue';
+import { ToolUsageWeekExample } from './demos/blocks/tool-usage/week';
+import { ModelPickerFamousExample } from './demos/blocks/model-picker/famous';
 import { DemoDataChat } from './demos/demo-chat-panel';
 import { DemoCustomersTable } from './demos/demo-data-table';
 import { DemoDateRangePicker } from './demos/demo-date-range-picker';
@@ -143,6 +148,11 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     DemoTeamMembers,
     DemoPromptInput,
     DemoMessageList,
+    AgentRunApprovalExample,
+    RunCheckpointsHistoryExample,
+    ApprovalQueueQueueExample,
+    ToolUsageWeekExample,
+    ModelPickerFamousExample,
     DemoDataChat,
     DemoReminderRun,
     DemoReply,
@@ -301,6 +311,31 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       @case ('agent-steps') {
         @defer (on immediate; hydrate on immediate) {
           <app-demo-reminder-run />
+        }
+      }
+      @case ('agent-run') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-agent-run-approval-example />
+        }
+      }
+      @case ('run-checkpoints') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-run-checkpoints-history-example />
+        }
+      }
+      @case ('approval-queue') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-approval-queue-queue-example />
+        }
+      }
+      @case ('tool-usage') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-tool-usage-week-example />
+        }
+      }
+      @case ('model-picker') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-model-picker-famous-example />
         }
       }
       @case ('chat-panel') {

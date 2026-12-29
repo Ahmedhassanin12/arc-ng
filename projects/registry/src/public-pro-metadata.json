@@ -71,6 +71,14 @@
           "required": false,
           "type": "AgentStep",
           "description": "Emitted when the user runs a failed step again."
+        },
+        {
+          "name": "appearance",
+          "kind": "input",
+          "required": false,
+          "type": "'card' | 'plain'",
+          "defaultValue": "'card'",
+          "description": "'plain' is a bare list for inside a chat, without the box and the summary line."
         }
       ]
     },
@@ -361,6 +369,7 @@
         "ui": [
           "button",
           "copy-button",
+          "dropdown-menu",
           "skeleton",
           "utils"
         ]
@@ -427,6 +436,22 @@
           "required": false,
           "type": "ChatMessage",
           "description": "Emitted when the user asks for a failed reply again."
+        },
+        {
+          "name": "agents",
+          "kind": "input",
+          "required": false,
+          "type": "readonly ChatAgent[]",
+          "defaultValue": "[]",
+          "description": "Assistants to switch between in the header. The title shows when empty."
+        },
+        {
+          "name": "agentId",
+          "kind": "model",
+          "required": false,
+          "type": "string | null",
+          "defaultValue": "null",
+          "description": "Id of the chosen assistant (two-way bindable). The first one is used when empty."
         }
       ]
     },
@@ -1884,6 +1909,393 @@
           "required": false,
           "type": "void",
           "description": "Emitted when the button is pressed."
+        }
+      ]
+    },
+    {
+      "name": "agent-run",
+      "title": "AI Agent Run",
+      "description": "Card that follows an agent through a task: progress, each step with its output, approval, retry, stop and a note for the next step.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/agent-run.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "input",
+          "utils"
+        ]
+      },
+      "example": "<arc-agent-run title=\"Add refund webhooks\" agent=\"Billing agent\" [steps]=\"steps()\" elapsed=\"0:42\" (approve)=\"allow($event)\" (stop)=\"cancel()\" />",
+      "api": [
+        {
+          "name": "steps",
+          "kind": "input",
+          "required": true,
+          "type": "readonly RunStep[]",
+          "description": "Steps in order."
+        },
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Task'",
+          "description": "The task."
+        },
+        {
+          "name": "agent",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "''",
+          "description": "Who does it, such as the agent or model name."
+        },
+        {
+          "name": "elapsed",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "''",
+          "description": "Formatted time since the run started."
+        },
+        {
+          "name": "compact",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Shows only the current step in a small pill."
+        },
+        {
+          "name": "steerable",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Lets people send a note for the next step."
+        },
+        {
+          "name": "emptyLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'No steps yet. Give the agent a task.'",
+          "description": "Text shown when there are no steps."
+        },
+        {
+          "name": "approve",
+          "kind": "output",
+          "required": false,
+          "type": "RunStep",
+          "description": "Emitted once when a waiting step is approved."
+        },
+        {
+          "name": "reject",
+          "kind": "output",
+          "required": false,
+          "type": "RunStep",
+          "description": "Emitted once when a waiting step is rejected."
+        },
+        {
+          "name": "retry",
+          "kind": "output",
+          "required": false,
+          "type": "RunStep",
+          "description": "Emitted to run a failed step again."
+        },
+        {
+          "name": "stop",
+          "kind": "output",
+          "required": false,
+          "type": "void",
+          "description": "Emitted to stop the run."
+        },
+        {
+          "name": "rerun",
+          "kind": "output",
+          "required": false,
+          "type": "void",
+          "description": "Emitted to run a finished task again."
+        },
+        {
+          "name": "steer",
+          "kind": "output",
+          "required": false,
+          "type": "string",
+          "description": "Emitted with the note for the next step."
+        }
+      ]
+    },
+    {
+      "name": "run-checkpoints",
+      "title": "AI Run Checkpoints",
+      "description": "The saved points of an agent run, with dropped tries struck through, and going back to any point.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/run-checkpoints.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "utils"
+        ]
+      },
+      "example": "<arc-run-checkpoints title=\"Add payment webhooks\" [checkpoints]=\"points\" summary=\"5 minutes, $1.13\" (restore)=\"goBack($event)\" />",
+      "api": [
+        {
+          "name": "checkpoints",
+          "kind": "input",
+          "required": true,
+          "type": "readonly Checkpoint[]",
+          "description": "Saved points, oldest first."
+        },
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Run history'",
+          "description": "The task."
+        },
+        {
+          "name": "description",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "''",
+          "description": "A line under the title, such as the run number."
+        },
+        {
+          "name": "summary",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "''",
+          "description": "Totals of the run, such as time and cost."
+        },
+        {
+          "name": "emptyLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'No checkpoints yet. They appear while the agent works.'",
+          "description": "Text shown when there are no checkpoints."
+        },
+        {
+          "name": "restore",
+          "kind": "output",
+          "required": false,
+          "type": "Checkpoint",
+          "description": "Emitted to go back to a checkpoint."
+        },
+        {
+          "name": "compare",
+          "kind": "output",
+          "required": false,
+          "type": "void",
+          "description": "Emitted to compare the tries."
+        }
+      ]
+    },
+    {
+      "name": "approval-queue",
+      "title": "AI Approval Queue",
+      "description": "Everything agents wait for, with the command and facts to check, risk in words, and keyboard shortcuts.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/approval-queue.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "utils"
+        ]
+      },
+      "example": "<arc-approval-queue [requests]=\"waiting()\" [(selectedId)]=\"openId\" [resolved]=\"6\" (approve)=\"allow($event)\" (deny)=\"refuse($event)\" />",
+      "api": [
+        {
+          "name": "requests",
+          "kind": "input",
+          "required": true,
+          "type": "readonly ApprovalRequest[]",
+          "description": "Requests that wait, most urgent first."
+        },
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Approvals'",
+          "description": "Heading."
+        },
+        {
+          "name": "resolved",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "defaultValue": "0",
+          "description": "How many were answered already."
+        },
+        {
+          "name": "emptyLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Nothing is waiting for you.'",
+          "description": "Text shown when nothing waits."
+        },
+        {
+          "name": "selectedId",
+          "kind": "model",
+          "required": false,
+          "type": "string | null",
+          "defaultValue": "null",
+          "description": "Id of the opened request. The first one is opened when empty."
+        },
+        {
+          "name": "approve",
+          "kind": "output",
+          "required": false,
+          "type": "ApprovalRequest",
+          "description": "Emitted once when a request is approved."
+        },
+        {
+          "name": "deny",
+          "kind": "output",
+          "required": false,
+          "type": "ApprovalRequest",
+          "description": "Emitted once when a request is denied."
+        }
+      ]
+    },
+    {
+      "name": "tool-usage",
+      "title": "AI Tool Usage",
+      "description": "How often an agent calls each tool, how often it works and how long it takes, with the weakest one named.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/tool-usage.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "utils"
+        ]
+      },
+      "example": "<arc-tool-usage [tools]=\"tools()\" period=\"this week\" />",
+      "api": [
+        {
+          "name": "tools",
+          "kind": "input",
+          "required": true,
+          "type": "readonly ToolStat[]",
+          "description": "One row per tool. Up to six keep their own colour."
+        },
+        {
+          "name": "title",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Tool calls'",
+          "description": "Heading."
+        },
+        {
+          "name": "period",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'this week'",
+          "description": "The time covered."
+        },
+        {
+          "name": "warnBelow",
+          "kind": "input",
+          "required": false,
+          "type": "number",
+          "defaultValue": "95",
+          "description": "Success percentage below which a tool is marked."
+        },
+        {
+          "name": "emptyLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'No tool was called yet.'",
+          "description": "Text shown when no tool was called."
+        }
+      ]
+    },
+    {
+      "name": "model-picker",
+      "title": "AI Model Picker",
+      "description": "Chooses an AI model from a menu grouped by maker, with each model's logo and when to use it.",
+      "tier": "pro",
+      "category": "ai",
+      "preview": "previews/model-picker.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "dropdown-menu",
+          "utils"
+        ]
+      },
+      "example": "<arc-model-picker [models]=\"models\" [(modelId)]=\"modelId\" />",
+      "api": [
+        {
+          "name": "models",
+          "kind": "input",
+          "required": true,
+          "type": "readonly ModelOption[]",
+          "description": "Models to choose from."
+        },
+        {
+          "name": "label",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Model'",
+          "description": "What is chosen, read out before the name of the model."
+        },
+        {
+          "name": "disabled",
+          "kind": "input",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Turns the picker off."
+        },
+        {
+          "name": "emptyLabel",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'No models available.'",
+          "description": "Text shown when there are no models."
+        },
+        {
+          "name": "modelId",
+          "kind": "model",
+          "required": false,
+          "type": "string | null",
+          "defaultValue": "null",
+          "description": "Id of the chosen model (two-way bindable). The first one is used when empty."
         }
       ]
     }

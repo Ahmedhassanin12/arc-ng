@@ -101,11 +101,11 @@ const FOLLOW_DISTANCE = 32;
         <ol class="mx-auto grid max-w-3xl gap-8 p-4 @sm:p-6">
           @for (message of messages(); track message.id) {
             <li class="min-w-0" [attr.data-role]="message.role">
-              <div [class]="message.role === 'user' ? 'ms-auto w-fit max-w-[85%] rounded-xl bg-[color-mix(in_oklch,var(--primary)_12%,var(--card))] px-4 py-2.5' : ''">
+              <div [class]="message.role === 'user' ? 'ms-auto w-fit max-w-[85%] rounded-xl bg-ai-soft px-4 py-2.5' : ''">
                 <span class="sr-only">{{ message.role === 'user' ? 'You' : assistantName() }}:</span>
                 @if (message.role === 'assistant') {
                   <div class="mb-3 flex items-center gap-2 text-sm font-semibold" aria-hidden="true">
-                    <span class="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
+                    <span class="grid size-6 place-items-center rounded-full bg-ai text-ai-foreground">
                       <ng-icon name="lucideSparkles" class="icon-3.5" />
                     </span>
                     {{ assistantName() }}
@@ -129,7 +129,7 @@ const FOLLOW_DISTANCE = 32;
                 @if (body(); as template) {
                   <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: message }" />
                 } @else {
-                  <p class="text-base/7 wrap-break-word whitespace-pre-wrap">{{ message.text }}@if (message.status === 'streaming') {<span class="ms-0.5 inline-block h-4 w-0.5 translate-y-0.5 motion-safe:animate-pulse bg-primary" aria-hidden="true"></span>}</p>
+                  <p class="text-base/7 wrap-break-word whitespace-pre-wrap">{{ message.text }}@if (message.status === 'streaming') {<span class="ms-0.5 inline-block h-4 w-0.5 translate-y-0.5 motion-safe:animate-pulse bg-ai" aria-hidden="true"></span>}</p>
                 }
               </div>
               @if (message.sources?.length) {
@@ -176,7 +176,7 @@ const FOLLOW_DISTANCE = 32;
             <li class="flex h-7 items-center gap-3 text-sm text-muted-foreground">
               <span class="flex gap-1" aria-hidden="true">
                 @for (dot of [0, 200, 400]; track dot) {
-                  <span class="size-1.5 motion-safe:animate-pulse rounded-full bg-primary" [style.animation-delay.ms]="dot"></span>
+                  <span class="size-1.5 motion-safe:animate-pulse rounded-full bg-ai" [style.animation-delay.ms]="dot"></span>
                 }
               </span>
               {{ pendingLabel() }}

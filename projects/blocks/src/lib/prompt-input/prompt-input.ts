@@ -17,6 +17,7 @@ import {
   lucideCircleAlert,
   lucideFile,
   lucidePlus,
+  lucideQuote,
   lucideSquare,
   lucideX,
 } from '@ng-icons/lucide';
@@ -28,6 +29,8 @@ export interface PromptModel {
   readonly name: string;
   /** Short explanation of when to choose it. */
   readonly description?: string;
+  /** Logo as SVG, such as `simpleClaude` from `@ng-icons/simple-icons`. */
+  readonly icon?: string;
 }
 
 export interface PromptTool {
@@ -59,6 +62,8 @@ export interface PromptSubmission {
   readonly modelId: string | null;
   /** Ids of the tools that are on. */
   readonly toolIds: readonly string[];
+  /** The passage of a reply that this prompt is about. Left out when nothing is quoted. */
+  readonly quote?: string;
 }
 
 let nextId = 0;
@@ -90,6 +95,7 @@ let nextId = 0;
       lucideCircleAlert,
       lucideFile,
       lucidePlus,
+      lucideQuote,
       lucideSquare,
       lucideX,
     }),
@@ -97,13 +103,22 @@ let nextId = 0;
   host: { class: '@container block min-w-0' },
   template: `
     <form
-      class="rounded-xl bg-card text-card-foreground transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring"
+      class="rounded-xl bg-card text-card-foreground transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-ai has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ai"
       [class]="dragging() ? 'border border-primary bg-muted' : 'border border-input'"
       (submit)="onSubmit($event)"
       (dragover)="onDragOver($event)"
       (dragleave)="dragging.set(false)"
       (drop)="onDrop($event)"
     >
+      @if (quote(); as passage) {
+        <div class="m-2 mb-0 flex items-center gap-2 rounded-lg bg-ai-soft py-1 ps-3 pe-1 text-sm">
+          <ng-icon name="lucideQuote" class="icon-4 shrink-0 text-ai" aria-hidden="true" />
+          <span class="min-w-0 flex-1 truncate"><span class="sr-only">About: </span>{{ passage }}</span>
+          <button hlmBtn variant="ghost" size="icon-xs" type="button" class="pointer-coarse:size-11" aria-label="Remove the quote" [disabled]="disabled()" (click)="removeQuote()">
+            <ng-icon name="lucideX" aria-hidden="true" />
+          </button>
+        </div>
+      }
       @if (attachments().length > 0) {
         <ul class="flex flex-wrap gap-2 px-3 pt-3" aria-label="Attached files">
           @for (file of attachments(); track file.id) {
@@ -202,6 +217,9 @@ let nextId = 0;
             [attr.aria-label]="'Model: ' + modelName()"
             [hlmDropdownMenuTrigger]="modelMenu"
           >
+            @if (activeModel()?.icon; as logo) {
+              <ng-icon [svg]="logo" aria-hidden="true" />
+            }
             <span class="truncate">{{ modelName() }}</span>
             <ng-icon name="lucideChevronDown" aria-hidden="true" />
           </button>
@@ -217,6 +235,9 @@ let nextId = 0;
                     (triggered)="modelId.set(option.id)"
                   >
                     <hlm-dropdown-menu-radio-indicator />
+                    @if (option.icon) {
+                      <ng-icon [svg]="option.icon" class="icon-4 shrink-0" aria-hidden="true" />
+                    }
                     <span class="grid">
                       {{ option.name }}
                       @if (option.description) {
@@ -234,7 +255,7 @@ let nextId = 0;
         <button
           hlmBtn
           size="icon-sm"
-          class="ms-1 rounded-full pointer-coarse:size-11"
+          class="ms-1 rounded-full bg-ai text-ai-foreground hover:bg-ai/90 pointer-coarse:size-11"
           [type]="streaming() ? 'button' : 'submit'"
           [disabled]="disabled() || (!streaming() && !canSend())"
           [attr.aria-label]="streaming() ? 'Stop the reply' : 'Send'"
@@ -298,6 +319,8 @@ export class ArcPromptInput {
 
   /** Prompt text (two-way bindable). Cleared after sending. */
   readonly value = model('');
+  /** A passage the prompt is about, such as text selected in a reply (two-way bindable). Cleared after sending. */
+  readonly quote = model<string | null>(null);
   /** Attached files (two-way bindable). Cleared after sending. */
   readonly attachments = model<readonly PromptAttachment[]>([]);
   /** Id of the chosen model (two-way bindable). The first model is used when empty. */
@@ -348,6 +371,11 @@ export class ArcPromptInput {
     // The button turns back into a submit button, which must not send the draft.
     event.preventDefault();
     this.stop.emit();
+  }
+
+  protected removeQuote(): void {
+    this.quote.set(null);
+    this.focus();
   }
 
   protected toggleTool(id: string): void {
@@ -401,7 +429,9 @@ export class ArcPromptInput {
       attachments: this.attachments(),
       modelId: this.activeModel()?.id ?? null,
       toolIds: this.activeTools(),
+      ...(this.quote() ? { quote: this.quote()! } : {}),
     });
+    this.quote.set(null);
     this.value.set('');
     this.attachments.set([]);
     this.problem.set(null);
