@@ -39,10 +39,12 @@ export class HlmDropdownMenuRadioCdk extends CdkMenuItemRadio {
     'data-slot': 'dropdown-menu-radio-item',
     '[attr.data-disabled]': '_cdkMenuItem.disabled ? "" : null',
     '[attr.data-checked]': '_cdkMenuItem.checked ? "" : null',
+    '[attr.data-inset]': 'inset() ? "" : null',
   },
 })
 export class HlmDropdownMenuRadio {
   protected readonly _cdkMenuItem = inject(HlmDropdownMenuRadioCdk);
+  public readonly inset = input<boolean, BooleanInput>(false, { transform: booleanAttribute });
 
   constructor() {
     classes(

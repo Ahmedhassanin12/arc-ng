@@ -80,12 +80,22 @@ export class HlmButton {
   constructor() {
     const button = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const renderer = inject(Renderer2);
+    const brn = inject(BrnButton);
+    const isLink = button.tagName === 'A';
     // Not `disabled`, which would take the focus away from someone who uses the keyboard.
+    // A link has no `disabled` of its own, so screen readers are told here too.
+    effect((onCleanup) => {
+      const loading = this.loading();
+      if (!loading && !(isLink && brn.disabled())) return;
+      const hadAriaDisabled = button.hasAttribute('aria-disabled');
+      renderer.setAttribute(button, 'aria-disabled', 'true');
+      onCleanup(() => {
+        if (!hadAriaDisabled) renderer.removeAttribute(button, 'aria-disabled');
+      });
+    });
     effect((onCleanup) => {
       if (!this.loading()) return;
-      const hadAriaDisabled = button.hasAttribute('aria-disabled');
       renderer.setAttribute(button, 'aria-busy', 'true');
-      renderer.setAttribute(button, 'aria-disabled', 'true');
       const allowPresses = renderer.listen(
         button,
         'click',
@@ -98,10 +108,8 @@ export class HlmButton {
       onCleanup(() => {
         allowPresses();
         renderer.removeAttribute(button, 'aria-busy');
-        if (!hadAriaDisabled) renderer.removeAttribute(button, 'aria-disabled');
       });
     });
-
     classes(() => [
       buttonVariants({ variant: this.variant(), size: this.size() }),
       this.loading() && loadingClasses(this.variant(), this.size()),

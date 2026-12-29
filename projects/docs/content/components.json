@@ -1464,6 +1464,12 @@
         "title": "Disabled tab",
         "text": "Stays visible, so people know the section exists.",
         "group": "States"
+      },
+      {
+        "id": "scrolling",
+        "title": "Many tabs",
+        "text": "Arrow buttons show the tabs that do not fit, as on a phone.",
+        "group": "Variants"
       }
     ]
   },

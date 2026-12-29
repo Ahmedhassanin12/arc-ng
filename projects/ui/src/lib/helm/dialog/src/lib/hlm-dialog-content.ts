@@ -8,6 +8,7 @@ import {
   computed,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
@@ -33,6 +34,8 @@ type HlmDialogContentContext = {
   host: {
     'data-slot': 'dialog-content',
     '[attr.data-state]': 'state()',
+    // The close button moves down with long content, so it stays in view.
+    '(scroll)': '_scrolled.set($any($event.target).scrollTop)',
   },
   template: `
     @if (component) {
@@ -42,7 +45,14 @@ type HlmDialogContentContext = {
     }
 
     @if (showCloseButton()) {
-      <button hlmBtn variant="ghost" size="icon-sm" class="absolute end-4 top-4" hlmDialogClose>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        class="bg-popover absolute end-4 top-4"
+        [style.translate]="'0 ' + _scrolled() + 'px'"
+        hlmDialogClose
+      >
         <span class="sr-only">{{ closeLabel() }}</span>
         <ng-icon name="lucideX" />
       </button>
@@ -62,6 +72,8 @@ export class HlmDialogContent {
     },
   );
   public readonly closeLabel = input<string>(this._dialogContext?.$closeLabel ?? 'Close');
+
+  protected readonly _scrolled = signal(0);
 
   public readonly state = computed(() => this._dialogRef?.state() ?? 'closed');
 

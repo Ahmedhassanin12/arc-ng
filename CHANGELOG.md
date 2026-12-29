@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **`tabs`**: an example with many tabs and arrow buttons (`hlm-paginated-tabs-list`).
 - **`sonner` (toast)**: nine positions, with `middle-left`, `middle-center` and `middle-right` added to Sonner's six. `toastPosition()` places a single toast. A new example shows them.
 - **`combobox`**: a new component. A text field that filters a list, with one value or several as chips, groups, forms, and examples for server results.
 - **Calendars and date pickers**: the month and year in the header open grids, so a far date takes a few clicks (`captionLayout="drilldown"`, now the default; `label` gives the old header). Shift with Page Up or Page Down moves by a year. A `locale` input sets the language, the first day of the week and how a picker shows its date. The pickers pass `dateDisabled`, `weekStartsOn` and `highlightDays` on, and typed days obey `dateDisabled`. A picker opens on the chosen day, or today, and its popover has a name (`popupLabel`).
@@ -16,11 +17,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Tests**: added unit tests for `dialog`, `tooltip`, `tabs`, `calendar`, `calendar-range`, `select-multiple`, and `input-group`, plus the three `field` form demos (`reactive-form`, `template-form`, `signal-form`). Added shared `projects/test-setup.ts` polyfills for `ResizeObserver` and `IntersectionObserver` in jsdom.
 
 ### Changed
+- **`tabs` (`hlm-paginated-tabs-list`)**: rebuilt on native scrolling, so it scrolls smoothly and under a finger. The arrows sit inside the list over a fade, and each shows only when there are more tabs on its side. It no longer extends `BrnTabsPaginatedList`, so `disablePagination`, `selectFocusedIndex` and `indexFocused` are gone.
 - **MCP server (`get_block`)**: returns a concise summary by default (install command, imports, parts, API, example, docs link and npm packages, under 2,500 tokens). Pass `include: "source"` to read the item's own source files, or `include: "all"` to also include dependent UI component files. Clients that expected `files` without passing `include` should update their call.
 - **Security & packaging**: `projects/cli` and `projects/mcp` now run `check-pro-leaks.mjs --required` in `prepublishOnly` so publishing fails closed under any package manager when `arc-ng-pro` is missing. `projects/ui/package.json` is now marked `"private": true`.
 - **Pro blocks**: `data-table` highlights selected rows with `bg-accent` and drops blank filler rows while searching or filtering (keeping stable height across pages). `team-members` caps its reserved minimum height for large teams and enlarges the clear-search button on touch screens. `message-actions` enlarges its copy button touch target to 44px on coarse pointers.
 
 ### Fixed
+- **`button`**: a disabled link (`a[hlmBtn]`) is announced as disabled.
+- **`dialog`**: the close button stays in view while long content scrolls.
+- **`dropdown-menu`**: radio items take `inset`, like the other items.
 - **`dropdown-menu`**: a long menu or submenu has a maximum height and scrolls instead of running off the screen, and a menu is named after its button unless it has a name of its own.
 - **`tabs`**: the focused tab panel has a visible outline.
 - **`sonner` (toast)**: with more than one `hlm-toaster` on a page, toasts were drawn once per toaster and spread apart under the pointer. Only the first toaster draws now.
