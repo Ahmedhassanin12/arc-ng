@@ -44,7 +44,8 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/ui/tsconfig.spec.json",
-            "runner": "vitest"
+            "runner": "vitest",
+            "setupFiles": ["projects/test-setup.ts"]
           }
         }
       }
@@ -74,7 +75,8 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/blocks/tsconfig.spec.json",
-            "runner": "vitest"
+            "runner": "vitest",
+            "setupFiles": ["projects/test-setup.ts"]
           }
         }
       }
@@ -204,7 +206,8 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/docs/tsconfig.spec.json",
-            "runner": "vitest"
+            "runner": "vitest",
+            "setupFiles": ["projects/test-setup.ts"]
           }
         }
       }

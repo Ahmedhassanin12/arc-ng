@@ -105,10 +105,10 @@ const LABELS: ActivityLabels = {
   providers: [
     provideIcons({ lucideActivity, lucideCircleAlert, lucideCircleCheck, lucideTriangleAlert }),
   ],
-  host: { class: 'block min-w-0' },
+  host: { class: '@container block min-w-0' },
   template: `
-    <article hlmCard class="gap-4 py-4 sm:py-5">
-      <header hlmCardHeader class="flex flex-wrap items-start justify-between gap-4 px-4 sm:px-5">
+    <article hlmCard class="gap-4 py-4 @sm:py-5">
+      <header hlmCardHeader class="flex flex-wrap items-start justify-between gap-4 px-4 @sm:px-5">
         <div class="min-w-0">
           <h2 hlmCardTitle class="text-sm font-semibold">{{ title() }}</h2>
           @if (description()) {
@@ -125,7 +125,7 @@ const LABELS: ActivityLabels = {
         }
       </header>
 
-      <div #list hlmCardContent class="px-4 sm:px-5" [style.min-height.px]="keptHeight()">
+      <div #list hlmCardContent class="px-4 @sm:px-5" [style.min-height.px]="keptHeight()">
         @if (loading()) {
           <div class="grid gap-4" role="status" aria-busy="true" [attr.aria-label]="text().loading">
             @for (sk of skeletonIndices(); track sk) {
@@ -185,7 +185,7 @@ const LABELS: ActivityLabels = {
                       }}</span>
                     }
                   </span>
-                  <span class="shrink-0 text-xs text-muted-foreground tabular-nums sm:pt-0.5">
+                  <span class="shrink-0 text-xs text-muted-foreground tabular-nums @sm:pt-0.5">
                     {{ item.timestamp }}
                   </span>
                 </ng-template>
@@ -193,13 +193,13 @@ const LABELS: ActivityLabels = {
                   <button
                     type="button"
                     (click)="itemSelect.emit(item)"
-                    class="cursor-pointer mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-start outline-none transition-colors duration-(--duration-fast) hover:bg-hover active:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-start sm:justify-between"
+                    class="cursor-pointer mb-2 flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-start outline-none transition-colors duration-(--duration-fast) hover:bg-hover active:bg-accent focus-visible:ring-2 focus-visible:ring-ring @sm:flex-row @sm:items-start @sm:justify-between"
                   >
                     <ng-container [ngTemplateOutlet]="event" />
                   </button>
                 } @else {
                   <div
-                    class="mb-2 flex min-w-0 flex-1 flex-col gap-1 px-2 py-1.5 sm:flex-row sm:items-start sm:justify-between"
+                    class="mb-2 flex min-w-0 flex-1 flex-col gap-1 px-2 py-1.5 @sm:flex-row @sm:items-start @sm:justify-between"
                   >
                     <ng-container [ngTemplateOutlet]="event" />
                   </div>
@@ -226,7 +226,7 @@ const LABELS: ActivityLabels = {
       </div>
 
       @if (hasMore() && !loading() && items().length > 0) {
-        <footer hlmCardFooter class="justify-center border-t border-border px-4 pt-4 sm:px-5 sm:pt-5">
+        <footer hlmCardFooter class="justify-center border-t border-border px-4 pt-4 @sm:px-5 @sm:pt-5">
           <button hlmBtn variant="outline" size="sm" type="button" (click)="loadMore.emit()">
             {{ text().loadMore }}
           </button>

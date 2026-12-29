@@ -824,6 +824,14 @@
           "description": "Displays skeleton placeholders when `true`."
         },
         {
+          "name": "locale",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'en'",
+          "description": "Locale used to list accepted file types."
+        },
+        {
           "name": "emptyHint",
           "kind": "input",
           "required": false,
@@ -1861,6 +1869,14 @@
           "type": "boolean",
           "defaultValue": "false",
           "description": "Shows placeholders while usage loads."
+        },
+        {
+          "name": "locale",
+          "kind": "input",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'en'",
+          "description": "Locale used to format numbers."
         },
         {
           "name": "action",

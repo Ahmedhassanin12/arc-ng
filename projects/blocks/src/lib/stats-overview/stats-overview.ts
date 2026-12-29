@@ -72,7 +72,7 @@ export interface StatItem {
       >
         @if (loading()) {
           @for (sk of skeletonIndices(); track sk) {
-            <article class="flex grow flex-col bg-card p-4 sm:p-5" [class]="tileWidth()">
+            <article class="flex grow flex-col bg-card p-4 @sm:p-5" [class]="tileWidth()">
               <hlm-skeleton class="h-5 w-24" />
               <!-- As tall as the figure, so nothing moves when it arrives. -->
               <hlm-skeleton class="mt-1 w-28 text-figure">&nbsp;</hlm-skeleton>
@@ -82,7 +82,7 @@ export interface StatItem {
           }
         } @else {
           @for (stat of stats(); track stat.id) {
-            <article class="flex grow flex-col bg-card p-4 sm:p-5" [class]="tileWidth()">
+            <article class="flex grow flex-col bg-card p-4 @sm:p-5" [class]="tileWidth()">
               <h3 class="text-sm font-medium text-muted-foreground">{{ stat.label }}</h3>
               <p class="mt-1 text-figure font-semibold">
                 <arc-count-up

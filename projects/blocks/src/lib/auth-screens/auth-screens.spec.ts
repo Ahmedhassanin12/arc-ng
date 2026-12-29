@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
-import { NgIcon, provideIcons } from '@ng-icons/core';
+import { provideIcons } from '@ng-icons/core';
 import { By } from '@angular/platform-browser';
 import { ArcAuthScreens, type AuthLabels, type AuthSubmitPayload } from './auth-screens';
 
@@ -155,7 +155,7 @@ it('keeps English for the texts you leave out', () => {
 });
 
 @Component({
-  imports: [ArcAuthScreens, NgIcon],
+  imports: [ArcAuthScreens],
   providers: [provideIcons({ badge: '<svg id="badge"></svg>' })],
   template: `<arc-auth-screens [(mode)]="mode" [providers]="[{ id: 'sso', label: 'Single sign-on', icon: 'badge' }]">
     <ng-template #terms>You agree to our <a href="/terms">terms</a>.</ng-template>
@@ -176,4 +176,31 @@ it('shows the icon of a provider, and the terms only when creating an account', 
   block.mode.set('sign-up');
   await fixture.whenStable();
   expect(el.querySelector('form a[href="/terms"]')).not.toBeNull();
+});
+
+it('disables SSO provider buttons while submitting and emits providerSelect otherwise', () => {
+  const fixture = TestBed.createComponent(ArcAuthScreens);
+  fixture.componentRef.setInput('providers', [{ id: 'github', label: 'GitHub' }]);
+  fixture.detectChanges();
+  const el: HTMLElement = fixture.nativeElement;
+  const selected: string[] = [];
+  fixture.componentInstance.providerSelect.subscribe((p) => selected.push(p.id));
+  const btn = () => [...el.querySelectorAll('button')].find((b) => b.textContent!.includes('GitHub'))!;
+  expect(btn().disabled).toBe(false);
+  btn().click();
+  expect(selected).toEqual(['github']);
+
+  fixture.componentRef.setInput('submitting', true);
+  fixture.detectChanges();
+  expect(btn().disabled).toBe(true);
+  btn().click();
+  expect(selected).toEqual(['github']);
+});
+
+it('renders errorMessage as alert and successMessage as status', () => {
+  const { el } = render({ errorMessage: 'Invalid credentials.', successMessage: 'Reset link sent.' });
+  const alert = el.querySelector('p[role="alert"]');
+  const status = el.querySelector('p[role="status"]');
+  expect(alert?.textContent).toContain('Invalid credentials.');
+  expect(status?.textContent).toContain('Reset link sent.');
 });

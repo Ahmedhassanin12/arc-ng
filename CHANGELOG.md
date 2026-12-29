@@ -6,12 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Pro blocks**: `top-bar` breadcrumbs support optional Angular `link` (`routerLink`) taking precedence over `href`. `file-upload` and `usage-meter` accept an optional `locale` input for `Intl` formatting (defaulting to `'en'`).
+- **Tests**: added unit tests for `dialog`, `tooltip`, `tabs`, `calendar`, `calendar-range`, `select-multiple`, and `input-group`, plus the three `field` form demos (`reactive-form`, `template-form`, `signal-form`). Added shared `projects/test-setup.ts` polyfills for `ResizeObserver` and `IntersectionObserver` in jsdom.
+
 ### Changed
 - **MCP server (`get_block`)**: returns a concise summary by default (install command, imports, parts, API, example, docs link and npm packages, under 2,500 tokens). Pass `include: "source"` to read the item's own source files, or `include: "all"` to also include dependent UI component files. Clients that expected `files` without passing `include` should update their call.
 - **Security & packaging**: `projects/cli` and `projects/mcp` now run `check-pro-leaks.mjs --required` in `prepublishOnly` so publishing fails closed under any package manager when `arc-ng-pro` is missing. `projects/ui/package.json` is now marked `"private": true`.
-- **Pro blocks**: `data-table` highlights selected rows with `bg-accent` and drops blank filler rows while searching or filtering (keeping stable height across pages). `team-members` caps its reserved minimum height for large teams and enlarges the clear-search button on touch screens.
+- **Pro blocks**: `data-table` highlights selected rows with `bg-accent` and drops blank filler rows while searching or filtering (keeping stable height across pages). `team-members` caps its reserved minimum height for large teams and enlarges the clear-search button on touch screens. `message-actions` enlarges its copy button touch target to 44px on coarse pointers.
 
 ### Fixed
+- **Free blocks (`@container` & submitting)**: migrated `activity-feed`, `auth-screens`, `message-list`, and `stats-overview` from viewport `sm:` classes to `@container` / `@sm:`. `auth-screens` now disables SSO provider buttons while `submitting` is `true`.
 - **`segmented`**: pressing arrow, `Home` or `End` keys when `options` is empty no longer throws, and unselected segments respond to hover.
 - **UI focus & state polish**: `checkbox` keeps the 3:1 `ring-ring` focus indicator when invalid; `month-year-calendar` matches the standard `ring-2 ring-ring` focus ring; `calendar`, `calendar-range` and `calendar-multi` keep selected days readable under hover (and remove stale `bg-muted` range styling); `badge` adds `outline-none`, scopes `ghost` hover to links, and adds link pressed states; `dropdown-menu` destructive items show a pressed state; `dropdown-menu` disabled-item listeners clean up on destroy; `select` trigger answers to hover and press; `tooltip` adds `shadow-popover`; `button` aligns `outline` hover to `in oklch` and no longer removes a static `aria-disabled="true"` when `[loading]` returns to `false`.
 - **`sidebar-nav`** & **`message-list`**: collapsed rail tooltips open inward in right-to-left apps, and closed chevrons mirror properly in right-to-left.

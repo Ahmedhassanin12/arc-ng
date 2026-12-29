@@ -202,14 +202,14 @@ let nextId = 0;
   providers: [
     provideIcons({ lucideEye, lucideEyeOff, lucideAlertCircle, lucideCheckCircle2, lucideMail }),
   ],
-  host: { class: 'block min-w-0' },
+  host: { class: '@container block min-w-0' },
   template: `
     <div class="mx-auto w-full max-w-md">
       <div class="mb-5 flex justify-center">
         <arc-segmented [options]="modeOptions()" [value]="mode()" (valueChange)="switchMode($event ?? 'sign-in')" [label]="text().modes" />
       </div>
 
-      <article class="rounded-lg shadow-panel border border-border bg-card p-5 text-card-foreground sm:p-6">
+      <article class="rounded-lg shadow-panel border border-border bg-card p-5 text-card-foreground @sm:p-6">
         @if (loading()) {
           <div class="grid gap-4" role="status" aria-busy="true" [attr.aria-label]="text().loading">
             <hlm-skeleton class="mx-auto size-9 rounded-md" />
@@ -259,12 +259,13 @@ let nextId = 0;
           }
 
           @if (mode() !== 'reset' && providers().length > 0) {
-            <div class="grid gap-2.5 sm:grid-cols-2">
+            <div class="grid gap-2.5 @sm:grid-cols-2">
               @for (provider of providers(); track provider.id) {
                 <button
                   hlmBtn
                   variant="outline"
                   type="button"
+                  [disabled]="submitting()"
                   (click)="providerSelect.emit(provider)"
                 >
                   @if (provider.icon) {

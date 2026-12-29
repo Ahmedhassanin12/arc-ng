@@ -70,7 +70,7 @@ const FOLLOW_DISTANCE = 32;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmButtonImports, HlmSkeletonImports, NgIcon, NgTemplateOutlet],
   providers: [provideIcons({ lucideArrowDown, lucideChevronRight, lucideCircleAlert, lucideFileText, lucideMessageSquare })],
-  host: { class: 'relative flex min-h-0 min-w-0 flex-col' },
+  host: { class: '@container relative flex min-h-0 min-w-0 flex-col' },
   template: `
     <div
       #scroller
@@ -82,7 +82,7 @@ const FOLLOW_DISTANCE = 32;
       (scroll)="onScroll()"
     >
       @if (loading()) {
-        <div class="mx-auto grid max-w-3xl gap-8 p-4 sm:p-6">
+        <div class="mx-auto grid max-w-3xl gap-8 p-4 @sm:p-6">
           <span class="sr-only">Loading messages</span>
           <hlm-skeleton class="ms-auto h-12 w-1/2 rounded-xl" />
           <div class="grid gap-2">
@@ -98,7 +98,7 @@ const FOLLOW_DISTANCE = 32;
           <p class="mt-1 max-w-xs text-sm text-muted-foreground">{{ emptyDescription() }}</p>
         </div>
       } @else {
-        <ol class="mx-auto grid max-w-3xl gap-8 p-4 sm:p-6">
+        <ol class="mx-auto grid max-w-3xl gap-8 p-4 @sm:p-6">
           @for (message of messages(); track message.id) {
             <li class="min-w-0" [attr.data-role]="message.role">
               <div [class]="message.role === 'user' ? 'ms-auto w-fit max-w-[85%] rounded-xl bg-accent px-4 py-2.5' : ''">
