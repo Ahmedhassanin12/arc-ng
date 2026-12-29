@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, TemplateRef, computed, 
 import { ArcMessageList, ArcPromptInput, type ListMessage } from '@arc-ng/blocks';
 import { ArcCopyButton, HlmButtonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideFile, lucideGlobe, lucideLightbulb, lucideSquarePen } from '@ng-icons/lucide';
+import { lucideFile, lucideGlobe, lucideLightbulb, lucideSparkles, lucideSquarePen } from '@ng-icons/lucide';
 
 export interface ChatMessage {
   readonly id: string;
@@ -23,11 +23,14 @@ export interface ChatMessage {
   selector: 'app-demo-chat-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ArcCopyButton, ArcMessageList, NgIcon, NgTemplateOutlet],
-  providers: [provideIcons({ lucideFile })],
+  providers: [provideIcons({ lucideFile, lucideSparkles })],
   host: { class: 'flex h-full min-h-0 min-w-0 flex-col rounded-lg border border-border bg-card shadow-panel' },
   template: `
     <header class="flex min-h-14 items-center justify-between gap-4 border-b border-border py-2.5 ps-5 pe-3">
-      <div class="min-w-0">
+      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklch,var(--primary)_14%,var(--card))] text-primary" aria-hidden="true">
+        <ng-icon name="lucideSparkles" class="icon-4" />
+      </span>
+      <div class="me-auto min-w-0">
         <h2 class="truncate text-sm font-semibold">{{ title() }}</h2>
         @if (description()) {
           <p class="truncate text-sm text-muted-foreground">{{ description() }}</p>
@@ -49,8 +52,8 @@ export interface ChatMessage {
           @if (message) {
             @for (part of message.content.split(fence); track $index; let code = $odd) {
               @if (code) {
-                <div class="my-3 rounded-md border border-border bg-background" dir="ltr">
-                  <div class="flex items-center justify-between border-b border-border py-1 ps-4 pe-1.5 text-sm text-muted-foreground">
+                <div class="my-3 overflow-hidden rounded-lg border border-border bg-background" dir="ltr">
+                  <div class="flex items-center justify-between border-b border-border bg-muted py-1 ps-4 pe-1.5 text-sm text-muted-foreground">
                     {{ part.split(breakLine)[0] }}
                     <arc-copy-button [value]="body(part)" variant="ghost" ariaLabel="Copy the code" />
                   </div>
@@ -79,7 +82,10 @@ export interface ChatMessage {
         </ng-template>
       </arc-message-list>
     }
-    <div class="mx-auto w-full max-w-3xl px-4 pb-3 empty:hidden sm:px-6"><ng-content select="[chatComposer]" /></div>
+    <div class="mx-auto w-full max-w-3xl px-4 pb-3 empty:hidden sm:px-6">
+      <ng-content select="[chatSuggestions]" />
+      <ng-content select="[chatComposer]" />
+    </div>
   `,
 })
 export class DemoChatPanel {
@@ -161,6 +167,14 @@ const START: readonly ChatMessage[] = [
         <ng-icon name="lucideSquarePen" aria-hidden="true" />
         New chat
       </button>
+      <!-- Kept in place while a reply is written, so the composer does not move. -->
+      <div chatSuggestions class="mb-2 flex gap-2 overflow-x-auto p-0.5">
+        @for (question of questions; track question) {
+          <button hlmBtn variant="outline" size="sm" type="button" class="shrink-0 rounded-full font-normal" [disabled]="answering()" (click)="ask(question)">
+            {{ question }}
+          </button>
+        }
+      </div>
       <arc-prompt-input
         chatComposer
         placeholder="Ask about revenue"
@@ -185,6 +199,7 @@ export class DemoDataChat {
     { id: 'web', label: 'Search the web', icon: lucideGlobe },
     { id: 'think', label: 'Think longer', icon: lucideLightbulb },
   ];
+  protected readonly questions = ['Show November too', 'Which plan grew most?', 'Draft a short summary'];
   protected readonly activeTools = signal<readonly string[]>([]);
   protected readonly talk = signal(START);
   protected readonly answering = computed(() => this.talk().at(-1)?.status === 'streaming');

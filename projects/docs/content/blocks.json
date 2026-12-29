@@ -472,6 +472,12 @@
     ],
     "examples": [
       {
+        "id": "rich",
+        "title": "Cards, charts and limits",
+        "text": "appearance=\"cards\" gives each figure its own card, and featured draws one large with its range. icon, note, bars and limit add detail.",
+        "group": "Variants"
+      },
+      {
         "id": "periods",
         "title": "With periods",
         "text": "The switch changes the figures in place. Cards keep their size.",
@@ -1300,6 +1306,12 @@
       "stats-overview"
     ],
     "examples": [
+      {
+        "id": "projects",
+        "title": "Search, projects and a summary",
+        "text": "searchable filters the items. An item with a color shows a coloured dot, and #summary holds a short card above the footer.",
+        "group": "Variants"
+      },
       {
         "id": "groups",
         "title": "Groups, counts and sub-pages",

@@ -300,3 +300,24 @@ it('mirrors collapsed group chevrons and flips rail tooltips in right-to-left', 
   const expand = fixture.debugElement.query(By.css('button[aria-label="Expand sidebar"]'));
   expect(expand.injector.get(BrnTooltip).position()).toBe('left');
 });
+
+it('filters the items by their label, and says when nothing matches', async () => {
+  const fixture = TestBed.createComponent(ArcSidebarNav);
+  fixture.componentRef.setInput('groups', GROUPS);
+  fixture.componentRef.setInput('searchable', true);
+  await fixture.whenStable();
+  const panel: HTMLElement = fixture.nativeElement.querySelector('aside');
+  const field = panel.querySelector('input')!;
+  const type = async (word: string) => {
+    field.value = word;
+    field.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    return [...panel.querySelectorAll('nav li')].map((item) => item.textContent!.trim());
+  };
+
+  // A match below a parent keeps the parent, opened.
+  expect((await type('reve')).some((text) => text.includes('Revenue'))).toBe(true);
+  expect(panel.querySelector('nav')!.textContent).not.toContain('Home');
+  await type('zzz');
+  expect(panel.querySelector('nav')!.textContent).toContain('Nothing matches');
+});

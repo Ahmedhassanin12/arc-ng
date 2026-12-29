@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { HlmButtonImports, HlmSkeletonImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowDown, lucideChevronRight, lucideCircleAlert, lucideFileText, lucideMessageSquare } from '@ng-icons/lucide';
+import { lucideArrowDown, lucideChevronRight, lucideCircleAlert, lucideFileText, lucideMessageSquare, lucideSparkles } from '@ng-icons/lucide';
 
 export interface MessageSource {
   /** Name of the page, file or report. */
@@ -69,7 +69,7 @@ const FOLLOW_DISTANCE = 32;
   selector: 'arc-message-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmButtonImports, HlmSkeletonImports, NgIcon, NgTemplateOutlet],
-  providers: [provideIcons({ lucideArrowDown, lucideChevronRight, lucideCircleAlert, lucideFileText, lucideMessageSquare })],
+  providers: [provideIcons({ lucideArrowDown, lucideChevronRight, lucideCircleAlert, lucideFileText, lucideMessageSquare, lucideSparkles })],
   host: { class: '@container relative flex min-h-0 min-w-0 flex-col' },
   template: `
     <div
@@ -101,8 +101,16 @@ const FOLLOW_DISTANCE = 32;
         <ol class="mx-auto grid max-w-3xl gap-8 p-4 @sm:p-6">
           @for (message of messages(); track message.id) {
             <li class="min-w-0" [attr.data-role]="message.role">
-              <div [class]="message.role === 'user' ? 'ms-auto w-fit max-w-[85%] rounded-xl bg-accent px-4 py-2.5' : ''">
+              <div [class]="message.role === 'user' ? 'ms-auto w-fit max-w-[85%] rounded-xl bg-[color-mix(in_oklch,var(--primary)_12%,var(--card))] px-4 py-2.5' : ''">
                 <span class="sr-only">{{ message.role === 'user' ? 'You' : assistantName() }}:</span>
+                @if (message.role === 'assistant') {
+                  <div class="mb-3 flex items-center gap-2 text-sm font-semibold" aria-hidden="true">
+                    <span class="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <ng-icon name="lucideSparkles" class="icon-3.5" />
+                    </span>
+                    {{ assistantName() }}
+                  </div>
+                }
                 @if (message.reasoning; as reasoning) {
                   <details class="group mb-3 text-sm">
                     <summary

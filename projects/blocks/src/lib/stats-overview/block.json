@@ -13,5 +13,5 @@
     "sparkline",
     "utils"
   ],
-  "npmDependencies": []
+  "npmDependencies": ["@ng-icons/core"]
 }

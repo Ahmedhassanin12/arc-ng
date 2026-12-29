@@ -4,9 +4,16 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-29
 
 ### Added
+- **Templates** (Pro): the three apps have a searchable sidebar with a summary card, and their figures are cards with one large chart.
+- **`stats-overview`**: `appearance="cards"` gives each figure its own card, and a `featured` figure has a large chart with its highest, lowest and average.
+- **`stats-overview`**: a figure can have an `icon` and a `note`, draw its trend as bars (`chart`, `color`), or show how much of a `limit` is used.
+- **Website**: the homepage team app opens on a new Overview screen.
+- **`sidebar-nav`**: `searchable` filters the items, an item with `color` shows a coloured dot in place of its icon, `#summary` holds a short card above the footer, and counts sit in a small pill.
+- **`message-list`** and **`chat-panel`** (Pro): replies start with the assistant's mark and name, and your own messages are tinted with the brand colour.
+- **Website**: a richer homepage app. The board has the whole width, and Kanban columns no longer squeeze their cards.
 - **`alert`**: `appearance="soft"` fills the background with the colour of the variant.
 - **`badge`**: `shape="rounded"` for small corners, and a `destructive-soft` variant.
 - **`button`**: a `destructive-soft` variant, the filled one for confirming a delete.

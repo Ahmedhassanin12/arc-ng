@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ArcSidebarNav, type SidebarNavGroup } from '@arc-ng/blocks';
+import { ArcSidebarNav, ArcStatsOverview, type SidebarNavGroup, type StatItem } from '@arc-ng/blocks';
+import { provideIcons } from '@ng-icons/core';
+import { lucideCircleCheck, lucideClock, lucideFolderKanban, lucideUsers } from '@ng-icons/lucide';
 import { BlockPreview } from '../block-preview';
 import { DemoDataTable, type DataTableColumn, type DataTableFilter } from '../demos/demo-data-table';
 import { DemoDateRangePicker, type DateRangePreset } from '../demos/demo-date-range-picker';
@@ -8,6 +10,7 @@ import { DemoMultiStepForm, type MultiStepConfig } from '../demos/demo-multi-ste
 import { InstallCommand } from '../shared/install-command';
 import { TierBadge } from '../shared/tier-badge';
 import { findItem, itemPath } from '../site-data';
+import { HlmBadgeImports } from '@arc-ng/ui';
 
 interface AppView {
   readonly id: string;
@@ -18,6 +21,16 @@ interface AppView {
   readonly blocks: readonly string[];
   /** Widest the content gets. */
   readonly width?: string;
+  /** Count beside the item in the sidebar. */
+  readonly count?: number;
+}
+
+/** A pinned thing of the app. It opens the screen it belongs to. */
+interface Pin {
+  readonly id: string;
+  readonly label: string;
+  readonly view: string;
+  readonly color: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 interface SampleApp {
@@ -30,6 +43,10 @@ interface SampleApp {
   /** Accent colour, as a class from styles.css. */
   readonly tone: string;
   readonly views: readonly [AppView, ...AppView[]];
+  readonly pinsLabel: string;
+  readonly pins: readonly Pin[];
+  /** The card at the foot of the sidebar: a figure and how far along it is. */
+  readonly summary: { readonly label: string; readonly value: string; readonly note: string; readonly done: number; readonly of: number };
 }
 
 /** Four kinds of app, so it is clear that this is not only for dashboards. */
@@ -42,10 +59,18 @@ const APPS: readonly [SampleApp, ...SampleApp[]] = [
     person: 'Maya Patel',
     role: 'Owner',
     tone: 'site-tone-indigo',
+    pinsLabel: 'Projects',
+    pins: [
+      { id: 'pin-web', label: 'Website relaunch', view: 'board', color: 1 },
+      { id: 'pin-mobile', label: 'Mobile app', view: 'board', color: 2 },
+      { id: 'pin-brand', label: 'Brand files', view: 'files', color: 3 },
+    ],
+    summary: { label: 'Sprint 14', value: '38', note: 'of 45 cards', done: 8, of: 10 },
     views: [
-      { id: 'board', label: 'Roadmap', icon: 'projects', blocks: ['kanban-board', 'team-members', 'chat-panel'] },
+      { id: 'overview', label: 'Overview', icon: 'dashboard', blocks: ['stats-overview', 'area-chart-card'] },
+      { id: 'board', label: 'Roadmap', count: 7, icon: 'projects', blocks: ['kanban-board', 'team-members'] },
       { id: 'files', label: 'Files', icon: 'docs', blocks: ['file-upload'], width: 'max-w-2xl' },
-      { id: 'activity', label: 'Activity', icon: 'inbox', blocks: ['activity-feed'], width: 'max-w-2xl' },
+      { id: 'activity', label: 'Activity', count: 3, icon: 'inbox', blocks: ['activity-feed'], width: 'max-w-2xl' },
     ],
   },
   {
@@ -56,6 +81,13 @@ const APPS: readonly [SampleApp, ...SampleApp[]] = [
     person: 'Maya Patel',
     role: 'Member',
     tone: 'site-tone-violet',
+    pinsLabel: 'Saved questions',
+    pins: [
+      { id: 'pin-revenue', label: 'Revenue this month', view: 'chat', color: 1 },
+      { id: 'pin-churn', label: 'Who left, and why', view: 'chat', color: 4 },
+      { id: 'pin-report', label: 'Weekly report', view: 'tasks', color: 2 },
+    ],
+    summary: { label: 'Credits', value: '6,200', note: 'credits left', done: 6, of: 10 },
     views: [
       { id: 'chat', label: 'Chat', icon: 'inbox', blocks: ['chat-panel'], width: 'max-w-4xl' },
       { id: 'ideas', label: 'New question', icon: 'docs', blocks: ['suggested-prompts', 'prompt-input'], width: 'max-w-2xl' },
@@ -71,8 +103,15 @@ const APPS: readonly [SampleApp, ...SampleApp[]] = [
     person: 'Hannah Brooks',
     role: 'Reception',
     tone: 'site-tone-green',
+    pinsLabel: 'Rooms',
+    pins: [
+      { id: 'pin-room1', label: 'Room 1', view: 'visits', color: 1 },
+      { id: 'pin-room2', label: 'Room 2', view: 'visits', color: 2 },
+      { id: 'pin-lab', label: 'Blood lab', view: 'visits', color: 5 },
+    ],
+    summary: { label: 'Today', value: '5', note: 'of 7 confirmed', done: 5, of: 7 },
     views: [
-      { id: 'visits', label: 'Appointments', icon: 'dashboard', blocks: ['data-table'] },
+      { id: 'visits', label: 'Appointments', count: 7, icon: 'dashboard', blocks: ['data-table'] },
       { id: 'book', label: 'New appointment', icon: 'docs', blocks: ['multi-step-form'], width: 'max-w-2xl' },
       { id: 'closed', label: 'Closed days', icon: 'settings', blocks: ['date-range-picker'], width: 'max-w-3xl' },
     ],
@@ -85,6 +124,12 @@ const APPS: readonly [SampleApp, ...SampleApp[]] = [
     person: 'Maya Patel',
     role: 'Customer',
     tone: 'site-tone-ember',
+    pinsLabel: 'Workspaces',
+    pins: [
+      { id: 'pin-studio', label: 'Studio team', view: 'plan', color: 3 },
+      { id: 'pin-personal', label: 'Personal', view: 'settings', color: 2 },
+    ],
+    summary: { label: 'Storage', value: '34 GB', note: 'of 50 GB', done: 7, of: 10 },
     views: [
       { id: 'plan', label: 'Plan', icon: 'billing', blocks: ['pricing-picker'], width: 'max-w-5xl' },
       { id: 'settings', label: 'Settings', icon: 'settings', blocks: ['settings-sections'], width: 'max-w-3xl' },
@@ -160,11 +205,19 @@ const CLOSED_PRESETS: readonly DateRangePreset[] = [
   { id: 'training', label: 'Training days', resolve: () => ({ start: day(10), end: day(11) }) },
 ];
 
+const SPRINT: StatItem[] = [
+  { id: 'done', label: 'Cards done', icon: 'lucideCircleCheck', value: 38, delta: 0.152, note: 'from last sprint', featured: true, color: 2, trend: [12, 14, 13, 17, 19, 18, 22, 21, 25, 24, 29, 27, 31, 30, 34, 33, 38] },
+  { id: 'open', label: 'In progress', icon: 'lucideFolderKanban', value: 12, delta: -0.077, lowerIsBetter: true, note: 'from last week', chart: 'bars', color: 3, trend: [19, 18, 17, 19, 18, 16, 15, 17, 16, 15, 16, 14, 15, 13, 14, 13, 12] },
+  { id: 'days', label: 'Days to finish a card', icon: 'lucideClock', value: 3.4, fractionDigits: 1, delta: -0.105, lowerIsBetter: true, note: 'from last sprint', chart: 'bars', color: 2, trend: [4.9, 4.8, 4.6, 4.7, 4.4, 4.5, 4.3, 4.5, 4.2, 4.1, 4.2, 3.9, 4, 3.8, 3.6, 3.7, 3.4] },
+  { id: 'seats', label: 'Seats used', icon: 'lucideUsers', value: 4, note: 'of 5 seats', limit: 5 },
+];
+
 /** One window with a whole app in it, made from blocks. Every item of its sidebar opens a working screen. */
 @Component({
   selector: 'app-live-apps',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcSidebarNav, BlockPreview, DemoDataTable, DemoDateRangePicker, DemoMultiStepForm, InstallCommand, RouterLink, TierBadge],
+  providers: [provideIcons({ lucideCircleCheck, lucideClock, lucideFolderKanban, lucideUsers })],
+  imports: [ArcSidebarNav, ArcStatsOverview, BlockPreview, HlmBadgeImports, DemoDataTable, DemoDateRangePicker, DemoMultiStepForm, InstallCommand, RouterLink, TierBadge],
   host: { class: 'block min-w-0' },
   template: `
     <ul class="site-tabs -mx-3 flex overflow-x-auto" aria-label="Kinds of apps">
@@ -195,21 +248,46 @@ const CLOSED_PRESETS: readonly DateRangePreset[] = [
         [footerTitle]="app().person"
         [footerSubtitle]="app().role"
         [activeId]="view().id"
+        [searchable]="true"
+        searchPlaceholder="Search the menu"
         (activeIdChange)="open($event)"
-      />
+      >
+        <ng-template #summary>
+          @let card = app().summary;
+          <div class="rounded-lg border border-border bg-background p-3 max-md:hidden">
+            <div class="flex items-center justify-between gap-2">
+              <p class="truncate text-sm text-muted-foreground">{{ card.label }}</p>
+              <span hlmBadge shape="rounded" variant="secondary" class="tabular-nums">{{ card.done * 10 }}%</span>
+            </div>
+            <p class="mt-1.5 flex items-baseline gap-1.5">
+              <span class="text-title font-semibold tabular-nums">{{ card.value }}</span>
+              <span class="truncate text-sm text-muted-foreground">{{ card.note }}</span>
+            </p>
+            <div class="mt-2.5 flex gap-0.5" aria-hidden="true">
+              @for (part of steps(card.of * 2); track part) {
+                <span class="h-3 flex-1 rounded-full" [class]="part < card.done * 2 ? 'bg-primary' : 'bg-accent'"></span>
+              }
+            </div>
+          </div>
+        </ng-template>
+      </arc-sidebar-nav>
       <div #screen class="min-h-0 min-w-0 flex-1 overflow-auto p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-4" tabindex="0" role="region" [attr.aria-label]="app().brand + ', ' + view().label">
         @defer (on viewport; hydrate on viewport) {
           <!-- A new element for each screen, so it fades in and starts at the top. -->
           @for (shown of [view()]; track shown) {
             <div class="site-appear mx-auto" [class]="shown.width ?? ''">
               @switch (shown.id) {
+                @case ('overview') {
+                  <div class="grid min-w-0 gap-4">
+                    <arc-stats-overview title="Sprint 14" description="How the team is doing." appearance="cards" [stats]="sprint" />
+                    <app-block-preview slug="area-chart-card" />
+                  </div>
+                }
                 @case ('board') {
-                  <div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_19.5rem]">
-                    <div class="grid min-w-0 gap-4">
-                      <app-block-preview slug="kanban-board" />
-                      <app-block-preview slug="team-members" />
-                    </div>
-                    <app-block-preview slug="chat-panel" class="max-xl:hidden xl:sticky xl:top-0" />
+                  <!-- The board takes the whole width: a narrow column squeezes its cards. -->
+                  <div class="grid min-w-0 gap-4">
+                    <app-block-preview slug="kanban-board" />
+                    <app-block-preview slug="team-members" />
                   </div>
                 }
                 @case ('visits') {
@@ -249,7 +327,7 @@ const CLOSED_PRESETS: readonly DateRangePreset[] = [
         <p class="text-muted-foreground">Blocks on this screen</p>
         <ul class="flex flex-wrap items-center gap-x-4 gap-y-2">
           @for (item of parts(); track item.name) {
-            <li class="flex items-center gap-2" [class.max-xl:hidden]="view().id === 'board' && item.name === 'chat-panel'">
+            <li class="flex items-center gap-2">
               <a [routerLink]="path(item)" class="site-link">{{ item.title }}</a>
               @if (item.tier === 'pro') {
                 <app-tier-badge [tier]="item.tier" />
@@ -267,21 +345,28 @@ export class LiveApps {
   protected readonly app = signal<SampleApp>(APPS[0]);
   protected readonly view = linkedSignal<AppView>(() => this.app().views[0]);
   protected readonly nav = computed<readonly SidebarNavGroup[]>(() => [
-    { id: this.app().id, items: this.app().views.map(({ id, label, icon }) => ({ id, label, icon })) },
+    { id: this.app().id, items: this.app().views.map(({ id, label, icon, count }) => ({ id, label, icon, badge: count })) },
+    { id: `${this.app().id}-pins`, label: this.app().pinsLabel, items: this.app().pins.map(({ id, label, color }) => ({ id, label, color })) },
   ]);
   protected readonly parts = computed(() =>
     ['sidebar-nav', ...this.view().blocks].flatMap((name) => findItem(name) ?? []),
   );
   protected readonly path = itemPath;
 
+  protected readonly sprint = SPRINT;
   protected readonly visits = VISITS;
   protected readonly visitColumns = VISIT_COLUMNS;
   protected readonly visitFilters = VISIT_FILTERS;
   protected readonly bookingSteps = BOOKING_STEPS;
   protected readonly closedPresets = CLOSED_PRESETS;
 
+  protected steps(count: number): readonly number[] {
+    return Array.from({ length: count }, (_, index) => index);
+  }
+
   protected open(id: string | undefined): void {
-    const view = this.app().views.find((item) => item.id === id);
+    const pin = this.app().pins.find((item) => item.id === id);
+    const view = this.app().views.find((item) => item.id === (pin?.view ?? id));
     if (view) this.view.set(view);
   }
 

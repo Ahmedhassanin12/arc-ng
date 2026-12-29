@@ -10,7 +10,7 @@ import {
   HlmSkeletonImports,
 } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCalendar, lucideChevronUp, lucideEllipsis, lucideGripVertical, lucidePlus, lucideTriangleAlert } from '@ng-icons/lucide';
+import { lucideCalendar, lucideChevronUp, lucideCircleCheck, lucideCircleDashed, lucideCircleDot, lucideEllipsis, lucideGripVertical, lucidePlus, lucideTriangleAlert } from '@ng-icons/lucide';
 
 export interface KanbanCard {
   readonly id: string;
@@ -84,7 +84,7 @@ const DEMO_LANES: readonly KanbanColumn[] = [
     HlmSkeletonImports,
     NgIcon,
   ],
-  providers: [provideIcons({ lucideCalendar, lucideChevronUp, lucideEllipsis, lucideGripVertical, lucidePlus, lucideTriangleAlert })],
+  providers: [provideIcons({ lucideCalendar, lucideChevronUp, lucideCircleCheck, lucideCircleDashed, lucideCircleDot, lucideEllipsis, lucideGripVertical, lucidePlus, lucideTriangleAlert })],
   host: { class: 'block min-w-0' },
   styles: `
     /* The CDK resets these on the element that follows the pointer. */
@@ -154,7 +154,7 @@ const DEMO_LANES: readonly KanbanColumn[] = [
             <p class="mt-1 max-w-[48ch] text-muted-foreground">{{ emptyDescription() }}</p>
           </div>
         } @else {
-          <div class="grid gap-4 md:auto-cols-[minmax(12rem,1fr)] md:grid-flow-col md:overflow-x-auto" cdkDropListGroup>
+          <div class="grid gap-4 md:auto-cols-[minmax(15.5rem,1fr)] md:grid-flow-col md:overflow-x-auto" cdkDropListGroup>
             @for (lane of columns(); track lane.id; let laneIdx = $index) {
               <div
                 class="flex min-h-40 min-w-0 flex-col gap-3 rounded-lg bg-muted p-3"
@@ -164,6 +164,7 @@ const DEMO_LANES: readonly KanbanColumn[] = [
                 (cdkDropListDropped)="dropTask($event)"
               >
                 <h3 class="flex items-center gap-2 text-sm font-semibold">
+                  <ng-icon [name]="laneIcon(lane.id)" class="icon-4" [class]="laneTone(lane.id)" aria-hidden="true" />
                   {{ lane.title }}
                   <span class="font-normal text-muted-foreground tabular-nums">{{ lane.cards.length }}</span>
                 </h3>
@@ -284,6 +285,14 @@ export class DemoKanbanBoard {
 
   protected readonly draftTitle = signal('');
   protected readonly announcement = signal('');
+
+  protected laneIcon(id: string): string {
+    return id === 'done' ? 'lucideCircleCheck' : id === 'progress' ? 'lucideCircleDot' : 'lucideCircleDashed';
+  }
+
+  protected laneTone(id: string): string {
+    return id === 'done' ? 'icon-success' : id === 'progress' ? 'icon-warning' : 'icon-muted-foreground';
+  }
 
   protected dropTask(event: CdkDragDrop<number, number, string>): void {
     this.placeTask(event.previousContainer.data, event.container.data, event.item.data, event.currentIndex);

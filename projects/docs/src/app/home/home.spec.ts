@@ -91,7 +91,9 @@ describe('homepage', () => {
     const el = fixture.nativeElement as HTMLElement;
     const kinds = [...el.querySelectorAll<HTMLButtonElement>('ul[aria-label="Kinds of apps"] button')];
     expect(kinds).toHaveLength(4);
-    const items = () => [...el.querySelectorAll<HTMLButtonElement>('arc-sidebar-nav nav button')];
+    // The first list has the screens, the second the pinned things, which open one of them.
+    const list = (index: number) => [...el.querySelectorAll('arc-sidebar-nav aside nav ul')[index].querySelectorAll('button')];
+    const items = () => list(0);
     const seen = new Set<string>();
     for (const kind of kinds) {
       kind.click();
@@ -103,15 +105,22 @@ describe('homepage', () => {
         fixture.detectChanges();
         expect(items()[i].getAttribute('aria-current')).toBe('page');
         const label = el.querySelector('#live-app [role=region]')?.getAttribute('aria-label') ?? '';
-        expect(label).toContain(items()[i].textContent?.trim());
+        expect(label).toContain(items()[i].querySelector('span.truncate')?.textContent?.trim());
         seen.add(label);
         // The sidebar and at least one block, each with a page of its own.
         const links = [...el.querySelectorAll('a[href^="/blocks/"]')];
         expect(links.length).toBeGreaterThanOrEqual(2);
         expect(links[0].getAttribute('href')).toBe('/blocks/sidebar-nav');
       }
+      for (let i = 0; i < list(1).length; i++) {
+        list(1)[i].click();
+        fixture.detectChanges();
+        // The screen it opens is marked, or the pin itself when that screen was already open.
+        expect(el.querySelectorAll('arc-sidebar-nav aside [aria-current=page]')).toHaveLength(1);
+        expect(seen).toContain(el.querySelector('#live-app [role=region]')?.getAttribute('aria-label'));
+      }
     }
-    expect(seen.size).toBe(13);
+    expect(seen.size).toBe(14);
   });
 
   it('has working components on the stage, and a way into each part of the library', async () => {

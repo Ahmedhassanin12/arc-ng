@@ -32,6 +32,7 @@ import {
   lucideMenu,
   lucidePanelLeftClose,
   lucidePanelLeftOpen,
+  lucideSearch,
   lucideSettings,
   lucideShield,
   lucideUsers,
@@ -55,6 +56,8 @@ export interface SidebarNavItem {
   readonly link?: string | readonly unknown[];
   /** Address outside the router, such as `https://example.com/help`. Makes the item a real link. */
   readonly href?: string;
+  /** A dot of `--chart-1` to `--chart-6` in place of the icon, to tell projects apart. */
+  readonly color?: 1 | 2 | 3 | 4 | 5 | 6;
   /** Optional count or short pill badge. */
   readonly badge?: string | number;
   /** Disables interaction for this item. */
@@ -103,6 +106,9 @@ const ICON_MAP: Readonly<Record<string, string>> = {
  *   [(collapsed)]="sidebarCollapsed"
  *   [(mobileOpen)]="drawerOpen" />
  *
+ * A short card can sit above the footer, and `searchable` adds a field that filters the items:
+ *   <ng-template #summary>...</ng-template>
+ *
  * An account menu, or anything else, can go at the bottom:
  *   <ng-template #footer let-collapsed="collapsed">...</ng-template>
  */
@@ -135,6 +141,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
       lucideMenu,
       lucideX,
       lucideCircle,
+      lucideSearch,
     }),
   ],
   host: {
@@ -203,13 +210,17 @@ const ICON_MAP: Readonly<Record<string, string>> = {
       let-rail="rail"
       let-expanded="expanded"
     >
-      @if (!child) {
+      @if (!child && item.color) {
+        <span class="grid size-4 shrink-0 place-items-center" aria-hidden="true">
+          <span class="size-2.5 rounded-full" [style.background-color]="'var(--chart-' + item.color + ')'"></span>
+        </span>
+      } @else if (!child) {
         <ng-icon [name]="resolveIcon(item.icon)" class="icon-4 shrink-0" aria-hidden="true" />
       }
       @if (!rail) {
         <span class="min-w-0 flex-1 truncate text-start">{{ item.label }}</span>
         @if (item.badge !== undefined) {
-          <span class="shrink-0 text-sm font-normal text-muted-foreground tabular-nums">
+          <span class="shrink-0 rounded-sm bg-muted px-1.5 text-xs/5 font-medium text-muted-foreground tabular-nums">
             {{ item.badge }}
           </span>
         }
@@ -285,6 +296,38 @@ const ICON_MAP: Readonly<Record<string, string>> = {
         }
       </div>
 
+      @if (searchable()) {
+        <div class="px-2.5 pt-2.5">
+          @if (isMobile || !collapsed()) {
+            <label class="flex h-9 items-center gap-2 rounded-md border border-input bg-background px-2.5 pointer-coarse:min-h-11 focus-within:ring-2 focus-within:ring-ring">
+              <ng-icon name="lucideSearch" class="icon-4 shrink-0 icon-muted-foreground" aria-hidden="true" />
+              <input
+                type="search"
+                class="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                [placeholder]="searchPlaceholder()"
+                [attr.aria-label]="searchPlaceholder()"
+                [value]="query()"
+                (input)="search($event)"
+                (keydown.escape)="query.set('')"
+              />
+            </label>
+          } @else {
+            <!-- The rail has no room for a field, so this opens the sidebar. -->
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon"
+              type="button"
+              class="w-full text-muted-foreground"
+              [attr.aria-label]="searchPlaceholder()"
+              (click)="collapsed.set(false)"
+            >
+              <ng-icon name="lucideSearch" aria-hidden="true" />
+            </button>
+          }
+        </div>
+      }
+
       <!-- Scrollable nav groups -->
       <nav
         class="flex-1 overflow-x-hidden overflow-y-auto p-2.5"
@@ -303,7 +346,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
             }
           </div>
         } @else {
-          @for (group of groups(); track group.id) {
+          @for (group of shownGroups(); track group.id) {
             <div class="mb-4 last:mb-0">
               @if (group.label) {
                 <!-- Keeps its space when collapsed, so the items below stay where they are. -->
@@ -357,11 +400,19 @@ const ICON_MAP: Readonly<Record<string, string>> = {
             <p
               class="rounded-md border border-border border-dashed px-3 py-6 text-center text-sm text-muted-foreground"
             >
-              Add a group to show navigation here.
+              {{ query() ? 'Nothing matches. Try another word.' : 'Add a group to show navigation here.' }}
             </p>
           }
         }
       </nav>
+
+      @if (summary(); as template) {
+        @if (isMobile || !collapsed()) {
+          <div class="px-2.5 pb-2.5">
+            <ng-container *ngTemplateOutlet="template" />
+          </div>
+        }
+      }
 
       <!-- Footer -->
       @if (footer(); as template) {
@@ -372,22 +423,22 @@ const ICON_MAP: Readonly<Record<string, string>> = {
         </div>
       } @else if (footerTitle()) {
         <div
-          class="border-t border-border p-3"
+          class="border-t border-border px-3 py-2.5"
           [class.flex]="!isMobile && collapsed()"
           [class.justify-center]="!isMobile && collapsed()"
         >
           <div class="flex items-center gap-2.5">
             <span
-              class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium text-foreground"
+              class="grid size-8 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklch,var(--primary)_16%,var(--card))] text-xs font-semibold text-foreground"
               aria-hidden="true"
             >
               {{ footerInitial() }}
             </span>
             @if (isMobile || !collapsed()) {
               <div class="min-w-0">
-                <p class="truncate text-sm font-medium text-foreground">{{ footerTitle() }}</p>
+                <p class="truncate text-sm/5 font-medium text-foreground">{{ footerTitle() }}</p>
                 @if (footerSubtitle()) {
-                  <p class="truncate text-sm text-muted-foreground">{{ footerSubtitle() }}</p>
+                  <p class="truncate text-xs/4 text-muted-foreground">{{ footerSubtitle() }}</p>
                 }
               </div>
             }
@@ -467,6 +518,10 @@ export class ArcSidebarNav {
   readonly showMobileBar = input(true);
   /** Joins the edge of the app: one dividing line instead of a card. */
   readonly flush = input(false);
+  /** Shows a field that filters the items by their label. */
+  readonly searchable = input(false);
+  /** Placeholder and name of that field. */
+  readonly searchPlaceholder = input('Search');
   /** Displays loading skeletons when `true`. */
   readonly loading = input(false);
 
@@ -482,6 +537,31 @@ export class ArcSidebarNav {
 
   /** Optional `<ng-template #footer>`, shown in place of `footerTitle`. */
   protected readonly footer = contentChild<TemplateRef<SidebarNavFooterContext>>('footer');
+
+  /** Optional `<ng-template #summary>`: a short card above the footer, such as usage or a total. */
+  protected readonly summary = contentChild<TemplateRef<unknown>>('summary');
+
+  protected readonly query = signal('');
+  /** Groups left after the search, with the pages below a matching parent. */
+  protected readonly shownGroups = computed(() => {
+    const word = this.query().trim().toLowerCase();
+    if (!word) return this.groups();
+    const has = (item: SidebarNavItem) => item.label.toLowerCase().includes(word);
+    return this.groups()
+      .map((group) => ({ ...group, items: group.items.filter((item) => has(item) || item.children?.some(has)) }))
+      .filter((group) => group.items.length > 0);
+  });
+
+  protected search(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+    // A match below a closed parent is opened, so it can be seen.
+    const word = this.query().trim().toLowerCase();
+    if (!word) return;
+    const parents = this.groups()
+      .flatMap((group) => group.items)
+      .filter((item) => item.children?.some((child) => child.label.toLowerCase().includes(word)));
+    this.expandedIds.update((ids) => new Set([...ids, ...parents.map((item) => item.id)]));
+  }
 
   protected readonly skeletonRows = [1, 2, 3, 4, 5, 6];
   private readonly expandedIds = signal<ReadonlySet<string>>(new Set());

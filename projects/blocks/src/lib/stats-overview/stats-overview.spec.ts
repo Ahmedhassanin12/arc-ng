@@ -196,3 +196,35 @@ describe('ArcStatsOverview', () => {
     expect(el.querySelector('arc-count-up .sr-only')?.textContent?.trim()).toBe('$48,210');
   });
 });
+
+it('draws bars from zero, and shows how much of a limit is used', async () => {
+  const fixture = TestBed.createComponent(ArcStatsOverview);
+  fixture.componentRef.setInput('stats', [
+    { id: 'orders', label: 'Orders', value: 40, chart: 'bars', trend: [20, 40] },
+    { id: 'seats', label: 'Seats', value: 4, limit: 5, note: 'of 5' },
+  ]);
+  await fixture.whenStable();
+  const [orders, seats] = [...(fixture.nativeElement as HTMLElement).querySelectorAll('article')];
+  expect([...orders.querySelectorAll<HTMLElement>('[style*=height]')].map((bar) => bar.style.height)).toEqual(['50%', '100%']);
+  expect(orders.querySelector('arc-sparkline')).toBeNull();
+  // 4 of 5 fills 16 of the 20 parts.
+  expect(seats.querySelectorAll('[style*=background-color]')).toHaveLength(16);
+  expect(seats.textContent).toContain('of 5');
+});
+
+it('draws a featured figure across its own card, with the range of its trend', async () => {
+  const fixture = TestBed.createComponent(ArcStatsOverview);
+  fixture.componentRef.setInput('appearance', 'cards');
+  fixture.componentRef.setInput('stats', [
+    { id: 'rev', label: 'Revenue', value: 300, format: 'currency', featured: true, trend: [100, 200, 300] },
+  ]);
+  await fixture.whenStable();
+  const card = (fixture.nativeElement as HTMLElement).querySelector('article')!;
+  expect(card.className).toContain('basis-full');
+  expect(card.className).toContain('rounded-lg');
+  expect([...card.querySelectorAll('dl > div')].map((entry) => entry.textContent!.replace(/\s+/g, ''))).toEqual([
+    'highest$300',
+    'lowest$100',
+    'average$200',
+  ]);
+});
