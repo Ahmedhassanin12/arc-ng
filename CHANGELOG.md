@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **`sonner` (toast)**: nine positions, with `middle-left`, `middle-center` and `middle-right` added to Sonner's six. `toastPosition()` places a single toast. A new example shows them.
 - **`combobox`**: a new component. A text field that filters a list, with one value or several as chips, groups, forms, and examples for server results.
 - **Calendars and date pickers**: the month and year in the header open grids, so a far date takes a few clicks (`captionLayout="drilldown"`, now the default; `label` gives the old header). Shift with Page Up or Page Down moves by a year. A `locale` input sets the language, the first day of the week and how a picker shows its date. The pickers pass `dateDisabled`, `weekStartsOn` and `highlightDays` on, and typed days obey `dateDisabled`. A picker opens on the chosen day, or today, and its popover has a name (`popupLabel`).
 - **`command`**: search finds every typed word in any order, ignores accents, and an item can have more words (`keywords`). The number of results, or that there are none, is read out. The field and the list have names.
@@ -20,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Pro blocks**: `data-table` highlights selected rows with `bg-accent` and drops blank filler rows while searching or filtering (keeping stable height across pages). `team-members` caps its reserved minimum height for large teams and enlarges the clear-search button on touch screens. `message-actions` enlarges its copy button touch target to 44px on coarse pointers.
 
 ### Fixed
+- **`sonner` (toast)**: with more than one `hlm-toaster` on a page, toasts were drawn once per toaster and spread apart under the pointer. Only the first toaster draws now.
+- **`sonner` (toast)**: the toaster follows the `.dark` class of the page when `theme` is not set, a focused toast has a visible outline, the close button uses the token colours, and a `style` of your own is added to the token colours instead of replacing them.
 - **Fields**: the focus outline of `input`, `textarea`, `select`, `input-group` and `combobox` is thinner, a single 1px border in the `ring` colour.
 - **Calendar grids**: the focused day, month or year has one outline instead of two, and years and months spread over the whole calendar.
 - **Date range picker on phones**: it scrolls within the screen, and days are larger on touch screens.

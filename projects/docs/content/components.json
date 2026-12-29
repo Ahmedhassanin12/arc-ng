@@ -1391,6 +1391,12 @@
         "group": "Variants"
       },
       {
+        "id": "positions",
+        "title": "Positions",
+        "text": "Nine places. Set one on the toaster for the whole app, or on a single toast.",
+        "group": "Variants"
+      },
+      {
         "id": "promise",
         "title": "While something runs",
         "text": "One message that changes when the work ends.",
