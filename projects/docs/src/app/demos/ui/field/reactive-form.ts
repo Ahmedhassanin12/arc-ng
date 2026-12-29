@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, Injector, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmButtonImports, HlmDatePickerImports, HlmFieldImports, HlmInputImports, HlmSelectImports } from '@arc-ng/ui';
 
@@ -55,5 +55,15 @@ export class FieldReactiveFormExample {
     // Shows the errors of the fields nobody has used yet.
     this.project.markAllAsTouched();
     this.result.set(this.project.valid ? 'Project created' : '');
+    this.focusError();
+  }
+
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /** After the errors are drawn, takes the keyboard to the first field that has one. */
+  private focusError(): void {
+    const first = '[data-slot="field"][data-matches-spartan-invalid="true"] :is(input, textarea, button, [tabindex="0"])';
+    afterNextRender(() => this.element.querySelector<HTMLElement>(first)?.focus(), { injector: this.injector });
   }
 }

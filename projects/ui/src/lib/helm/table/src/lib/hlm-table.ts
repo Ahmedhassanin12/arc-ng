@@ -9,11 +9,15 @@ import { classes } from '@arc-ng/ui/utils';
     'data-slot': 'table-container',
     '[attr.role]': "_scrolls() ? 'group' : null",
     '[attr.tabindex]': '_scrolls() ? 0 : null',
+    '[attr.aria-label]': '_name()',
   },
 })
 export class HlmTableContainer {
   /** Whether columns are out of sight. Then the arrow keys have to reach them too. */
   protected readonly _scrolls = signal(false);
+
+  /** The name of the scrolling box: its own `aria-label`, else the name of the table. */
+  protected readonly _name = signal<string | null>(null);
 
   constructor() {
     classes(() => 'relative w-full overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring');
@@ -22,7 +26,15 @@ export class HlmTableContainer {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
-      const observer = new ResizeObserver(() => this._scrolls.set(container.scrollWidth > container.clientWidth));
+      const own = container.getAttribute('aria-label');
+      this._name.set(own);
+      const observer = new ResizeObserver(() => {
+        const scrolls = container.scrollWidth > container.clientWidth;
+        const table = container.querySelector('table');
+        const named = scrolls && !container.hasAttribute('aria-labelledby');
+        this._scrolls.set(scrolls);
+        this._name.set(own ?? (named ? table?.getAttribute('aria-label') || table?.caption?.textContent?.trim() || null : null));
+      });
       observer.observe(container);
       if (container.firstElementChild) observer.observe(container.firstElementChild);
       destroyRef.onDestroy(() => observer.disconnect());

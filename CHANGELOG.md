@@ -6,7 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **`input`** examples: show or hide a password, and a clear button.
+- **`field`** example: required and optional fields, in words.
+
 ### Fixed
+- **`table`**: the scrolling box of a wide table is named after the table, for screen readers.
+- **Form examples**: sending a form with errors moves the keyboard to the first one.
 - **`sheet`**: content taller than the screen scrolls, with the close button kept in view. Before, it was cut off.
 - **`dialog`** and **`sheet`**: `disableClose` now also works when it is set while the dialog is open, such as while saving. Before, Escape and a press outside still closed it.
 

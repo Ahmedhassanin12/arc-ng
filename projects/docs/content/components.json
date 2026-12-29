@@ -416,6 +416,8 @@
         "text": "One field and its action in a row.",
         "group": "In use"
       },
+      { "id": "password", "title": "Password", "text": "A button shows what was typed, and says whether it does.", "group": "In use" },
+        { "id": "clear", "title": "Clear button", "text": "Empties the field and stays in it.", "group": "In use" },
       {
         "id": "sizes",
         "title": "Sizes",
@@ -538,6 +540,7 @@
         "text": "A label, a control and one line of help.",
         "group": "Variants"
       },
+      { "id": "required", "title": "Required and optional", "text": "Say it in words, and set required on the control so it is read out.", "group": "Variants" },
       {
         "id": "side-by-side",
         "title": "Side by side",

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, Injector, signal } from '@angular/core';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { HlmButtonImports, HlmCheckboxImports, HlmFieldImports, HlmSliderImports, HlmTextareaImports } from '@arc-ng/ui';
 
@@ -51,8 +51,20 @@ export class FieldSignalFormExample {
     {
       submission: {
         action: async () => this.result.set('Request sent'),
-        onInvalid: () => this.result.set(''),
+        onInvalid: () => {
+          this.result.set('');
+          this.focusError();
+        },
       },
     },
   );
+
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /** After the errors are drawn, takes the keyboard to the first field that has one. */
+  private focusError(): void {
+    const first = '[data-slot="field"][data-matches-spartan-invalid="true"] :is(input, textarea, button, [tabindex="0"])';
+    afterNextRender(() => this.element.querySelector<HTMLElement>(first)?.focus(), { injector: this.injector });
+  }
 }

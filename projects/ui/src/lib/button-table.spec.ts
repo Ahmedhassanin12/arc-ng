@@ -134,5 +134,7 @@ it('names columns and rows, and lets the keyboard scroll a table that is too wid
   resized();
   await fixture.whenStable();
   expect([container.getAttribute('tabindex'), container.getAttribute('role')]).toEqual(['0', 'group']);
+  // A focused box with no name says nothing, so it takes the name of its table.
+  expect(container.getAttribute('aria-label')).toBe('Invoices');
   vi.unstubAllGlobals();
 });

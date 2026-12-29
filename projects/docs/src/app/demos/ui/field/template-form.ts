@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, Injector, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ArcSegmented, HlmButtonImports, HlmFieldImports, HlmInputImports, HlmSwitchImports } from '@arc-ng/ui';
 
@@ -8,7 +8,7 @@ import { ArcSegmented, HlmButtonImports, HlmFieldImports, HlmInputImports, HlmSw
   imports: [ArcSegmented, FormsModule, HlmButtonImports, HlmFieldImports, HlmInputImports, HlmSwitchImports],
   host: { class: 'flex w-full justify-center' },
   template: `
-    <form #form="ngForm" class="w-full max-w-sm" (ngSubmit)="result.set(form.valid ? 'Settings saved' : '')">
+    <form #form="ngForm" class="w-full max-w-sm" (ngSubmit)="save(form.valid)">
       <hlm-field-group>
         <hlm-field>
           <label hlmFieldLabel>Send the report to</label>
@@ -41,4 +41,18 @@ export class FieldTemplateFormExample {
   protected readonly rhythm = signal('week');
   protected readonly weekends = signal(false);
   protected readonly result = signal('');
+
+  protected save(valid: boolean | null): void {
+    this.result.set(valid ? 'Settings saved' : '');
+    this.focusError();
+  }
+
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /** After the errors are drawn, takes the keyboard to the first field that has one. */
+  private focusError(): void {
+    const first = '[data-slot="field"][data-matches-spartan-invalid="true"] :is(input, textarea, button, [tabindex="0"])';
+    afterNextRender(() => this.element.querySelector<HTMLElement>(first)?.focus(), { injector: this.injector });
+  }
 }

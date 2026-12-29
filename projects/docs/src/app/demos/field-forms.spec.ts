@@ -16,10 +16,12 @@ describe('Field form demos', () => {
     const submit = el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const status = () => el.querySelector('[role="status"]')?.textContent?.trim() ?? '';
 
+    document.body.append(el);
     submit.click();
     await fixture.whenStable();
     expect(status()).toBe('');
     expect(el.textContent).toContain('Enter a name for the project');
+    await vi.waitFor(() => expect(document.activeElement).toBe(el.querySelector('input')));
 
     const group = fixture.componentInstance['project'];
     group.setValue({ name: 'Atlas', region: 'Frankfurt', due: new Date(2026, 11, 20) });
@@ -27,6 +29,7 @@ describe('Field form demos', () => {
     submit.click();
     await fixture.whenStable();
     expect(status()).toBe('Project created');
+    el.remove();
   });
 
   it('validates and submits FieldTemplateFormExample', async () => {
@@ -60,9 +63,11 @@ describe('Field form demos', () => {
     const submit = el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const status = () => el.querySelector('[role="status"]')?.textContent?.trim() ?? '';
 
+    document.body.append(el);
     submit.click();
     await fixture.whenStable();
     expect(status()).toBe('');
+    await vi.waitFor(() => expect(document.activeElement).toBe(el.querySelector('textarea')));
 
     fixture.componentInstance['request'].set({
       reason: 'New monitors',
@@ -73,5 +78,6 @@ describe('Field form demos', () => {
     submit.click();
     await fixture.whenStable();
     await vi.waitFor(() => expect(status()).toBe('Request sent'));
+    el.remove();
   });
 });
