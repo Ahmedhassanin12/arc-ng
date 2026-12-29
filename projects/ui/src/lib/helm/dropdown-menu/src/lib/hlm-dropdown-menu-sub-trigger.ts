@@ -1,5 +1,5 @@
 import { CdkMenuTrigger } from '@angular/cdk/menu';
-import { computed, Directive, effect, forwardRef, inject, input } from '@angular/core';
+import { computed, Directive, effect, ElementRef, forwardRef, inject, input } from '@angular/core';
 import {
   MENU_SIDE,
   type MenuAlign,
@@ -35,6 +35,8 @@ import { injectHlmDropdownMenuConfig } from './hlm-dropdown-menu-token';
 export class HlmDropdownMenuSubTrigger {
   private readonly _cdkTrigger = inject(CdkMenuTrigger, { host: true });
   private readonly _config = injectHlmDropdownMenuConfig();
+  /** @internal The menu takes its name from this button. */
+  public readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
   public readonly align = input<MenuAlign>(this._config.align);
   /** Side it opens to. Below, it would cover the next items of its own menu. */

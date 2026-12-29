@@ -12,7 +12,7 @@
     },
     {
       "path": "src/lib/hlm-tabs-content.ts",
-      "content": "import { Directive, input } from '@angular/core';\nimport { BrnTabsContent } from '@spartan-ng/brain/tabs';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmTabsContent]',\n  exportAs: 'hlmTabsContent',\n  hostDirectives: [{ directive: BrnTabsContent, inputs: ['brnTabsContent: hlmTabsContent'] }],\n  host: {\n    'data-slot': 'tabs-content',\n  },\n})\nexport class HlmTabsContent {\n  public readonly contentFor = input.required<string>({ alias: 'hlmTabsContent' });\n\n  constructor() {\n    classes(() => 'flex-1 text-sm outline-none');\n  }\n}\n"
+      "content": "import { Directive, input } from '@angular/core';\nimport { BrnTabsContent } from '@spartan-ng/brain/tabs';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmTabsContent]',\n  exportAs: 'hlmTabsContent',\n  hostDirectives: [{ directive: BrnTabsContent, inputs: ['brnTabsContent: hlmTabsContent'] }],\n  host: {\n    'data-slot': 'tabs-content',\n  },\n})\nexport class HlmTabsContent {\n  public readonly contentFor = input.required<string>({ alias: 'hlmTabsContent' });\n\n  constructor() {\n    classes(() => 'flex-1 rounded-sm text-sm outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ring');\n  }\n}\n"
     },
     {
       "path": "src/lib/hlm-tabs-list.ts",

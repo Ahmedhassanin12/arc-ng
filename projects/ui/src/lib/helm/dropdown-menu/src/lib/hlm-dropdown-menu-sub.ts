@@ -6,7 +6,9 @@ import {
   type MenuSide,
 } from '@spartan-ng/brain/core';
 import { classes } from '@arc-ng/ui/utils';
+import { nameMenuAfter } from './hlm-dropdown-menu-label-by';
 import { leaveMenu } from './hlm-dropdown-menu-leave';
+import { HlmDropdownMenuSubTrigger } from './hlm-dropdown-menu-sub-trigger';
 
 @Directive({
   selector: '[hlmDropdownMenuSub],hlm-dropdown-menu-sub',
@@ -28,10 +30,11 @@ export class HlmDropdownMenuSub {
   protected readonly _leave = leaveMenu;
 
   constructor() {
+    nameMenuAfter(inject(HlmDropdownMenuSubTrigger, { optional: true })?.element);
     this.setSideFromTransformOrigin();
     classes(
       () =>
-        'motion-safe:data-open:animate-in motion-safe:data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 bg-popover text-popover-foreground min-w-[96px] rounded-lg p-1 shadow-popover ring-1 duration-(--duration-fast) w-auto',
+        'motion-safe:data-open:animate-in motion-safe:data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 bg-popover text-popover-foreground min-w-[96px] rounded-lg p-1 shadow-popover ring-1 duration-(--duration-fast) w-auto max-h-[clamp(10rem,calc(50dvh-2rem),24rem)] overflow-y-auto',
     );
   }
 

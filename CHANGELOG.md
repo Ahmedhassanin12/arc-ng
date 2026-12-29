@@ -21,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Pro blocks**: `data-table` highlights selected rows with `bg-accent` and drops blank filler rows while searching or filtering (keeping stable height across pages). `team-members` caps its reserved minimum height for large teams and enlarges the clear-search button on touch screens. `message-actions` enlarges its copy button touch target to 44px on coarse pointers.
 
 ### Fixed
+- **`dropdown-menu`**: a long menu or submenu has a maximum height and scrolls instead of running off the screen, and a menu is named after its button unless it has a name of its own.
+- **`tabs`**: the focused tab panel has a visible outline.
 - **`sonner` (toast)**: with more than one `hlm-toaster` on a page, toasts were drawn once per toaster and spread apart under the pointer. Only the first toaster draws now.
 - **`sonner` (toast)**: the toaster follows the `.dark` class of the page when `theme` is not set, a focused toast has a visible outline, the close button uses the token colours, and a `style` of your own is added to the token colours instead of replacing them.
 - **Fields**: the focus outline of `input`, `textarea`, `select`, `input-group` and `combobox` is thinner, a single 1px border in the `ring` colour.
