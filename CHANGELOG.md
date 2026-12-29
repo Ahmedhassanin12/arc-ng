@@ -7,7 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Fixed
-- **`dialog`**: `disableClose` now also works when it is set while the dialog is open, such as while saving. Before, Escape and a press outside still closed it.
+- **`sheet`**: content taller than the screen scrolls, with the close button kept in view. Before, it was cut off.
+- **`dialog`** and **`sheet`**: `disableClose` now also works when it is set while the dialog is open, such as while saving. Before, Escape and a press outside still closed it.
 
 ## [0.4.0] - 2026-12-29
 
