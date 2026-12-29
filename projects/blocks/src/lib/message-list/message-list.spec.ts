@@ -146,4 +146,15 @@ describe('ArcMessageList', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('b').textContent).toBe('Hello');
   });
+
+  it('mirrors the reasoning chevron in right-to-left when closed', () => {
+    const fixture = TestBed.createComponent(ArcMessageList);
+    fixture.componentRef.setInput('messages', [
+      { id: '1', role: 'assistant', text: 'Done', reasoning: { text: 'Checked', seconds: 2 } },
+    ]);
+    fixture.detectChanges();
+    const chevron = fixture.nativeElement.querySelector('details summary ng-icon') as HTMLElement;
+    expect(chevron.classList.contains('rtl:rotate-180')).toBe(true);
+    expect(chevron.classList.contains('group-open:rtl:rotate-90')).toBe(true);
+  });
 });

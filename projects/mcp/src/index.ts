@@ -130,7 +130,7 @@ const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   empty: ['empty-states', 'blank', 'offline', 'error'],
   kanban: ['kanban-board', 'drag', 'pipeline', 'sprint', 'board'],
   drag: ['kanban-board', 'file-upload', 'drop'],
-  calendar: ['date-range-picker', 'date', 'range', 'picker'],
+  calendar: ['date-range-picker'],
   date: ['date-range-picker', 'calendar'],
   upload: ['file-upload', 'dropzone', 'attachment', 'file'],
   file: ['file-upload', 'upload'],
@@ -538,12 +538,17 @@ export function createMcpServer(): McpServer {
     'get_block',
     {
       title: 'Get an Arc-NG block or component',
-      description: 'Read the source, inputs and outputs, and dependencies of one block or component, and the command that adds it to an app. Pro blocks require ARC_NG_LICENSE_KEY.',
+      description: 'Read the install command, imports, API, example and dependencies of one block or component. Returns a concise summary by default; pass include "source" for its source files or "all" to include dependent UI component files. Pro blocks require ARC_NG_LICENSE_KEY.',
       inputSchema: {
         name: z.string().min(1).describe('Name of a block or component (e.g. stats-overview, dialog).'),
+        include: z
+          .enum(['summary', 'source', 'all'])
+          .optional()
+          .describe('What to return: "summary" (default: install command, API, imports, parts and example, under 2,500 tokens), "source" (adds own source files), or "all" (also adds dependent UI component files).'),
       },
     },
-    async ({ name }) => {
+    async ({ name, include }) => {
+      const mode = include ?? 'summary';
       const index = readJsonFile<RegistryIndex>(join(publicRegistryDir, 'index.json'));
       const component = index.components?.find((item) => item.name === name);
       if (component) {
@@ -561,7 +566,9 @@ export function createMcpServer(): McpServer {
           parts: componentParts(entry.files),
           dependencies: { npm: entry.npmDependencies, ui: entry.uiDependencies },
           npmPackages: Object.fromEntries(everything.flatMap((item) => item.npmDependencies).map((pkg) => [pkg, index.npmVersions[pkg] ?? '*'])),
-          files: entry.files,
+          ...(mode === 'source' || mode === 'all'
+            ? { files: entry.files }
+            : { sourceNote: 'Call get_block with include: "source" to read the source files.' }),
         };
         return { content: [{ type: 'text', text: JSON.stringify(details, null, 2) }] };
       }
@@ -634,6 +641,7 @@ export function createMcpServer(): McpServer {
                   command: `npx arc-ng add ${block.name}`,
                   note: INSTALL_NOTE,
                 },
+                docs: `https://arc-ng.pages.dev/blocks/${block.name}.md`,
                 example: block.example,
                 api: block.api,
                 dependencies: block.dependencies,
@@ -641,12 +649,18 @@ export function createMcpServer(): McpServer {
                 npmPackages: Object.fromEntries(
                   npmNames.map((name) => [name, index.npmVersions[name] ?? '*']),
                 ),
-                files: block.files,
-                uiFiles: uiDependencies.map((u) => ({
-                  name: u.name,
-                  kind: u.kind,
-                  files: u.files,
-                })),
+                ...(mode === 'summary'
+                  ? { sourceNote: 'Call get_block with include: "source" for the block source, or include: "all" for its UI component files too.' }
+                  : { files: block.files }),
+                ...(mode === 'all'
+                  ? {
+                      uiFiles: uiDependencies.map((u) => ({
+                        name: u.name,
+                        kind: u.kind,
+                        files: u.files,
+                      })),
+                    }
+                  : {}),
               },
               null,
               2,

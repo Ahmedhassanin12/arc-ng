@@ -72,7 +72,7 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
                         @if (step.durationMs; as ms) {
                           <span class="text-muted-foreground tabular-nums">{{ time(ms) }} s</span>
                         }
-                        <ng-icon name="lucideChevronRight" class="mt-0.5 icon-4 icon-muted-foreground transition-transform duration-(--duration-fast) group-open:rotate-90" aria-hidden="true" />
+                        <ng-icon name="lucideChevronRight" class="mt-0.5 icon-4 icon-muted-foreground transition-transform duration-(--duration-fast) rtl:rotate-180 group-open:rotate-90 group-open:rtl:rotate-90" aria-hidden="true" />
                       </summary>
                       <div class="mb-2 divide-y divide-border rounded-md border border-border bg-background" dir="ltr">
                         <p class="px-3 py-1.5 font-mono text-muted-foreground">{{ step.tool }}</p>

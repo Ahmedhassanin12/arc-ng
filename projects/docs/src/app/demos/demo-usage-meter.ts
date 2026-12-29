@@ -125,8 +125,8 @@ export class DemoUsageMeter {
   readonly action = output<void>();
 
   protected readonly sum = computed(() => this.segments().reduce((total, row) => total + row.value, 0));
-  protected readonly most = computed(() => Math.max(this.limit(), this.sum()));
-  protected readonly percent = computed(() => Math.round((this.sum() / this.limit()) * 100));
+  protected readonly most = computed(() => Math.max(this.limit(), this.sum(), 1));
+  protected readonly percent = computed(() => (this.limit() > 0 ? Math.round((this.sum() / this.limit()) * 100) : 0));
   protected readonly share = computed(() => Math.min(100, this.percent()));
   protected readonly warns = computed(() => this.percent() >= this.warnAt());
   protected readonly over = computed(() => this.sum() > this.limit());

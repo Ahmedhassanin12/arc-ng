@@ -1,7 +1,11 @@
+import { Directionality } from '@angular/cdk/bidi';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
+import { BrnTooltip } from '@spartan-ng/brain/tooltip';
+import { of } from 'rxjs';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ArcSidebarNav, type SidebarNavGroup, type SidebarNavItem } from './sidebar-nav';
 
@@ -278,4 +282,21 @@ it('closes the drawer when the window becomes wide enough for the rail', async (
   await settle();
   await vi.waitFor(() => expect(drawer()).toBeNull());
   expect(app.mobileOpen()).toBe(false);
+});
+
+it('mirrors collapsed group chevrons and flips rail tooltips in right-to-left', async () => {
+  TestBed.configureTestingModule({
+    providers: [{ provide: Directionality, useValue: { value: 'rtl', change: of('rtl'), valueSignal: signal<'ltr' | 'rtl'>('rtl') } }],
+  });
+  const fixture = TestBed.createComponent(ArcSidebarNav);
+  fixture.componentRef.setInput('groups', GROUPS);
+  await fixture.whenStable();
+  const chevron = fixture.nativeElement.querySelector('ng-icon[name="lucideChevronRight"]') as HTMLElement;
+  expect(chevron.classList.contains('rtl:rotate-180')).toBe(true);
+  expect(chevron.classList.contains('rotate-90')).toBe(false);
+
+  fixture.componentRef.setInput('collapsed', true);
+  await fixture.whenStable();
+  const expand = fixture.debugElement.query(By.css('button[aria-label="Expand sidebar"]'));
+  expect(expand.injector.get(BrnTooltip).position()).toBe('left');
 });

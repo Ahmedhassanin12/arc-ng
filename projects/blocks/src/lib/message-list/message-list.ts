@@ -111,7 +111,7 @@ const FOLLOW_DISTANCE = 32;
                       {{ reasoning.seconds === undefined ? 'Thinking' : 'Thought for ' + reasoning.seconds + (reasoning.seconds === 1 ? ' second' : ' seconds') }}
                       <ng-icon
                         name="lucideChevronRight"
-                        class="icon-4 transition-transform duration-(--duration-fast) ease-standard group-open:rotate-90"
+                        class="icon-4 transition-transform duration-(--duration-fast) ease-standard rtl:rotate-180 group-open:rotate-90 group-open:rtl:rotate-90"
                         aria-hidden="true"
                       />
                     </summary>

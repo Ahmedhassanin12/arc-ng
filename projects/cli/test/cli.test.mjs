@@ -377,6 +377,10 @@ test('add and update name the lines an edited tokens file lacks, until they are 
   }
   assert.equal(app.read(TOKENS), before);
 
+  app.write(TOKENS, before + NEW_TOKEN_LINES[0] + '\n' + NEW_TOKEN_LINES[2] + '\n');
+  const darkOnly = app.run('update', '--registry', registry).split(/\r?\n/).filter((line) => line.includes('new-tone'));
+  assert.deepEqual(darkOnly, [`  + ${NEW_TOKEN_LINES[1]}`]);
+
   app.write(TOKENS, before + NEW_TOKEN_LINES.join('\n'));
   for (const command of commands) assert.doesNotMatch(app.run(...command, '--registry', registry), /new-tone|lacks names/);
 });

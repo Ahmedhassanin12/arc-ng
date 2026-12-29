@@ -47,7 +47,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "prepack": "npm run build && node ../../scripts/stage-tool-assets.mjs && node ../../scripts/check-pro-leaks.mjs"
+    "prepack": "npm run build && node ../../scripts/stage-tool-assets.mjs && node ../../scripts/check-pro-leaks.mjs",
+    "prepublishOnly": "node ../../scripts/check-pro-leaks.mjs --required"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

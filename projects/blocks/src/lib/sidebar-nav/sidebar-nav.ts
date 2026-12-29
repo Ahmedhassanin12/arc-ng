@@ -158,7 +158,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
           [attr.aria-label]="rail ? railName(item) : null"
           [attr.aria-current]="current"
           [hlmTooltip]="rail ? item.label : null"
-          position="right"
+          [position]="direction() === 'rtl' ? 'left' : 'right'"
           (click)="onLinkClick(item, $event)"
           class="cursor-pointer flex w-full items-center rounded-md text-sm outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring"
           [class]="look"
@@ -171,7 +171,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
           [attr.aria-label]="rail ? railName(item) : null"
           [attr.aria-current]="current"
           [hlmTooltip]="rail ? item.label : null"
-          position="right"
+          [position]="direction() === 'rtl' ? 'left' : 'right'"
           (click)="onLinkClick(item, $event)"
           class="cursor-pointer flex w-full items-center rounded-md text-sm outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring"
           [class]="look"
@@ -186,7 +186,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
           [attr.aria-label]="rail ? railName(item) : null"
           [attr.aria-current]="current"
           [hlmTooltip]="rail ? item.label : null"
-          position="right"
+          [position]="direction() === 'rtl' ? 'left' : 'right'"
           (click)="onItemClick(item, expanded !== null, !!rail)"
           class="cursor-pointer disabled:cursor-default flex w-full items-center rounded-md text-sm outline-none pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
           [class]="look"
@@ -218,6 +218,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
             name="lucideChevronRight"
             class="icon-3.5 shrink-0 transition-transform duration-(--duration-fast)"
             [class.rotate-90]="expanded"
+            [class.rtl:rotate-180]="!expanded"
             aria-hidden="true"
           />
         }
@@ -276,7 +277,7 @@ const ICON_MAP: Readonly<Record<string, string>> = {
             type="button"
             aria-label="Expand sidebar"
             hlmTooltip="Expand sidebar"
-            position="right"
+            [position]="direction() === 'rtl' ? 'left' : 'right'"
             (click)="collapsed.set(false)"
           >
             <ng-icon name="lucidePanelLeftOpen" aria-hidden="true" />

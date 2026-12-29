@@ -13,7 +13,7 @@ export const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-[color-mix(in_oklch,var(--primary-hover),var(--primary-foreground)_12%)]',
         // Solid under the pointer too: this button may float above text.
         outline:
-          'border-outline bg-card hover:bg-[color-mix(in_srgb,var(--card),var(--foreground)_8%)] hover:text-foreground active:bg-accent aria-expanded:bg-accent aria-expanded:text-foreground',
+          'border-outline bg-card hover:bg-[color-mix(in_oklch,var(--card),var(--foreground)_8%)] hover:text-foreground active:bg-accent aria-expanded:bg-accent aria-expanded:text-foreground',
         secondary:
           'bg-secondary text-secondary-foreground aria-expanded:bg-secondary aria-expanded:text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] active:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_12%)]',
         ghost:
@@ -83,6 +83,7 @@ export class HlmButton {
     // Not `disabled`, which would take the focus away from someone who uses the keyboard.
     effect((onCleanup) => {
       if (!this.loading()) return;
+      const hadAriaDisabled = button.hasAttribute('aria-disabled');
       renderer.setAttribute(button, 'aria-busy', 'true');
       renderer.setAttribute(button, 'aria-disabled', 'true');
       const allowPresses = renderer.listen(
@@ -97,7 +98,7 @@ export class HlmButton {
       onCleanup(() => {
         allowPresses();
         renderer.removeAttribute(button, 'aria-busy');
-        renderer.removeAttribute(button, 'aria-disabled');
+        if (!hadAriaDisabled) renderer.removeAttribute(button, 'aria-disabled');
       });
     });
 

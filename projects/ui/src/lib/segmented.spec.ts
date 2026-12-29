@@ -84,4 +84,16 @@ describe('ArcSegmented', () => {
     expect(fixture.componentInstance.value()).toBe('a');
     expect(event.defaultPrevented).toBe(false);
   });
+
+  it('ignores navigation keys when there are no options', () => {
+    const fixture = TestBed.createComponent(ArcSegmented);
+    fixture.componentRef.setInput('options', []);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) {
+      expect(() => el.dispatchEvent(new KeyboardEvent('keydown', { key }))).not.toThrow();
+    }
+    expect(el.querySelector('[aria-hidden="true"]')?.classList.contains('invisible')).toBe(true);
+    expect((el.querySelector('[aria-hidden="true"]') as HTMLElement).style.width).toBe('');
+  });
 });

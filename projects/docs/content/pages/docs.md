@@ -144,7 +144,7 @@ Set the direction and the language on the page. Components, menus, dialogs and a
 <html lang="ar" dir="rtl">
 ```
 
-Pass your translated text to the inputs, and set `locale` where an input has that name. A few words, such as "Monthly" in the pricing plans, are in the copied file: change them there. The previews on this website show Arabic when you switch them to right to left.
+Pass your translated text to `labels` where a block has that input, and set `locale` for formatted dates and numbers. Any remaining words live in the copied source file and can be edited there. The previews on this website show Arabic when you switch them to right to left.
 
 Hanken Grotesk has no Arabic letters, so add a font that does.
 

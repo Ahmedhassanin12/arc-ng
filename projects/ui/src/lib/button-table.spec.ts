@@ -12,7 +12,7 @@ import { HlmTableImports } from '@arc-ng/ui/table';
       <button hlmBtn type="submit" [loading]="loading()" (click)="pressed = pressed + 1"><i>+</i> Save changes</button>
     </form>
     <a hlmBtn href="#next" [loading]="loading()" (click)="pressed = pressed + 1">Next</a>
-    <button hlmBtn class="absolute" aria-disabled="true" [loading]="false">Own</button>
+    <button hlmBtn class="absolute" aria-disabled="true" [loading]="loading()">Own</button>
     <button hlmBtn class="absolute" loading>Placed</button>
   `,
 })
@@ -67,11 +67,18 @@ describe('a loading button', () => {
   });
 
   it('leaves your own attributes and position alone', async () => {
-    const { all } = await show();
+    const { app, all, settle } = await show();
     expect(all[2].getAttribute('aria-disabled')).toBe('true');
     expect(all[3].getAttribute('aria-busy')).toBe('true');
     expect(all[3].classList.contains('absolute')).toBe(true);
     expect(all[3].classList.contains('relative')).toBe(false);
+
+    app.loading.set(true);
+    await settle();
+    app.loading.set(false);
+    await settle();
+    expect(all[2].getAttribute('aria-busy')).toBeNull();
+    expect(all[2].getAttribute('aria-disabled')).toBe('true');
   });
 });
 

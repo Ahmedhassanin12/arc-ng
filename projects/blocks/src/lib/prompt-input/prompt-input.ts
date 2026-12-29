@@ -97,10 +97,8 @@ let nextId = 0;
   host: { class: '@container block min-w-0' },
   template: `
     <form
-      class="rounded-xl border border-border bg-card text-card-foreground transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring"
-      [class.border-input]="!dragging()"
-      [class.border-primary]="dragging()"
-      [class.bg-muted]="dragging()"
+      class="rounded-xl bg-card text-card-foreground transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring"
+      [class]="dragging() ? 'border border-primary bg-muted' : 'border border-input'"
       (submit)="onSubmit($event)"
       (dragover)="onDragOver($event)"
       (dragleave)="dragging.set(false)"
@@ -181,8 +179,8 @@ let nextId = 0;
             variant="ghost"
             size="sm"
             type="button"
-            class="rounded-full border border-border font-normal pointer-coarse:min-h-11 pointer-coarse:min-w-11"
-            [class]="on ? 'border-input bg-accent text-foreground' : 'border-transparent text-muted-foreground'"
+            class="rounded-full font-normal pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+            [class]="on ? 'border border-input bg-accent text-foreground' : 'border border-transparent text-muted-foreground'"
             [disabled]="disabled()"
             [attr.aria-pressed]="on"
             (click)="toggleTool(tool.id)"

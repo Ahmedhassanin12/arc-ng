@@ -42,9 +42,9 @@ export interface SegmentOption<T extends string = string> {
   template: `
     <span
       aria-hidden="true"
-      [class.invisible]="!hasSelection()"
+      [class.invisible]="!hasSelection() || options().length === 0"
       class="absolute inset-y-0.5 start-0.5 translate-x-(--arc-segment) rounded-sm bg-accent transition-transform duration-(--duration-base) ease-standard rtl:-translate-x-(--arc-segment)"
-      [style.width]="'calc((100% - 0.25rem) / ' + options().length + ')'"
+      [style.width]="options().length ? 'calc((100% - 0.25rem) / ' + options().length + ')' : null"
       [style.--arc-segment]="selectedIndex() * 100 + '%'"
     ></span>
     @for (opt of options(); track opt.value; let i = $index) {
@@ -56,7 +56,7 @@ export interface SegmentOption<T extends string = string> {
         [disabled]="disabled()"
         [tabIndex]="i === selectedIndex() ? 0 : -1"
         (click)="value.set(opt.value)"
-        class="cursor-pointer relative z-10 rounded-sm px-3 py-1 font-medium active:bg-hover disabled:cursor-not-allowed disabled:active:bg-transparent pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="cursor-pointer relative z-10 rounded-sm px-3 py-1 font-medium hover:text-foreground active:bg-hover disabled:cursor-not-allowed disabled:active:bg-transparent pointer-coarse:min-h-11 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-ring"
         [class.text-foreground]="opt.value === value()"
         [class.text-muted-foreground]="opt.value !== value()"
       >
@@ -103,6 +103,7 @@ export class ArcSegmented<T extends string = string> {
     // Alt with an arrow goes back in the browser.
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const n = this.options().length;
+    if (n === 0) return;
     const i = this.selectedIndex();
     const rtl = getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl';
     const [forward, back] = rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];

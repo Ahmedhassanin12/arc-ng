@@ -81,9 +81,12 @@ test('a build may skip the check, but an upload or publish may not', () => {
 });
 
 test('the check comes before the upload, and after the packages are filled', () => {
-  const scripts = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')).scripts;
+  const pkg = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
+  const scripts = (path) => pkg(path).scripts;
   assert.match(scripts('package.json')['site:upload'], /^node scripts\/check-pro-leaks\.mjs --required && /);
   for (const name of ['cli', 'mcp']) {
     assert.match(scripts(`projects/${name}/package.json`).prepack, /stage-tool-assets\.mjs && node \S+check-pro-leaks\.mjs$/);
+    assert.match(scripts(`projects/${name}/package.json`).prepublishOnly, /check-pro-leaks\.mjs --required$/);
   }
+  assert.equal(pkg('projects/ui/package.json').private, true);
 });

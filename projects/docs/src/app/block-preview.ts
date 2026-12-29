@@ -8,6 +8,8 @@ import {
   ArcStatsOverview,
   type ActivityItem,
   type AuthMode,
+  type AuthProvider,
+  type AuthSubmitPayload,
   type BillingCycle,
   type PricingPlan,
   type SidebarNavGroup,
@@ -206,16 +208,24 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       @case ('empty-states') {
         @defer (on immediate; hydrate on immediate) {
           <div class="grid gap-4 sm:grid-cols-2">
-            <arc-empty-state variant="no-data" [compact]="true" primaryActionLabel="Create item" />
-            <arc-empty-state variant="no-results" [compact]="true" primaryActionLabel="Reset filters" />
-            <arc-empty-state variant="error" [compact]="true" primaryActionLabel="Retry" />
-            <arc-empty-state variant="coming-soon" [compact]="true" secondaryActionLabel="Notify me" />
+            <arc-empty-state variant="no-data" [compact]="true" primaryActionLabel="Create item" (primaryAction)="emptyFeedback.set('Opened the form to create your first item.')" />
+            <arc-empty-state variant="no-results" [compact]="true" primaryActionLabel="Reset filters" (primaryAction)="emptyFeedback.set('Filters cleared.')" />
+            <arc-empty-state variant="error" [compact]="true" primaryActionLabel="Retry" (primaryAction)="emptyFeedback.set('Tried loading the data again.')" />
+            <arc-empty-state variant="coming-soon" [compact]="true" secondaryActionLabel="Notify me" (secondaryAction)="emptyFeedback.set('Added to the release notification list.')" />
           </div>
+          <p class="mt-3 min-h-5 text-center text-sm text-muted-foreground" role="status">{{ emptyFeedback() }}</p>
         }
       }
       @case ('auth-screens') {
         @defer (on immediate; hydrate on immediate) {
-          <arc-auth-screens brandName="Northstar" [(mode)]="authMode" />
+          <arc-auth-screens
+            brandName="Northstar"
+            [successMessage]="authFeedback()"
+            [(mode)]="authMode"
+            (modeChange)="authFeedback.set(undefined)"
+            (authSubmit)="onAuthSubmit($event)"
+            (providerSelect)="onAuthProvider($event)"
+          />
         }
       }
       @case ('data-table') {
@@ -350,4 +360,20 @@ export class BlockPreview {
   protected readonly pricingPlans = PRICING_PLANS;
   protected readonly billingCycle = signal<BillingCycle>('annual');
   protected readonly authMode = signal<AuthMode>('sign-in');
+  protected readonly authFeedback = signal<string | undefined>(undefined);
+  protected readonly emptyFeedback = signal('');
+
+  protected onAuthSubmit(payload: AuthSubmitPayload): void {
+    this.authFeedback.set(
+      payload.mode === 'reset'
+        ? `Password reset link sent to ${payload.email}.`
+        : payload.mode === 'sign-up'
+          ? `Account created for ${payload.email}.`
+          : `Signed in as ${payload.email}.`,
+    );
+  }
+
+  protected onAuthProvider(provider: AuthProvider): void {
+    this.authFeedback.set(`Continued with ${provider.label}.`);
+  }
 }

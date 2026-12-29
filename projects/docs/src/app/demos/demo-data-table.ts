@@ -242,7 +242,7 @@ const DOTS = { neutral: 'bg-input', primary: 'bg-primary', success: 'bg-success'
                     <tr class="transition-colors duration-(--duration-fast) hover:bg-hover" [class.bg-muted]="marked().has(key)">
                       @if (picks()) {
                         <td class="px-3 py-2.5">
-                          <hlm-checkbox [checked]="marked().has(key)" [aria-label]="'Select ' + text(row, columns()[0])" (checkedChange)="pick(key, $event)" />
+                          <hlm-checkbox [checked]="marked().has(key)" [aria-label]="'Select ' + text(row, shown()[0] ?? columns()[0])" (checkedChange)="pick(key, $event)" />
                         </td>
                       }
                       @for (column of shown(); track column.id; let first = $first) {
@@ -262,7 +262,7 @@ const DOTS = { neutral: 'bg-input', primary: 'bg-primary', success: 'bg-success'
                       }
                       @if (rowActions().length) {
                         <td class="px-2 text-end">
-                          <button hlmBtn type="button" variant="ghost" size="icon-sm" align="end" [attr.aria-label]="'Actions for ' + text(row, columns()[0])" [hlmDropdownMenuTrigger]="menu">
+                          <button hlmBtn type="button" variant="ghost" size="icon-sm" align="end" [attr.aria-label]="'Actions for ' + text(row, shown()[0] ?? columns()[0])" [hlmDropdownMenuTrigger]="menu">
                             <ng-icon name="lucideEllipsis" aria-hidden="true" />
                           </button>
                           <ng-template #menu>

@@ -99,7 +99,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
     NgIcon,
   ],
   providers: [provideIcons({ lucideBell, lucideChevronRight, lucideMenu, lucideSearch })],
-  host: { class: 'block min-w-0' },
+  host: { class: '@container block min-w-0' },
   template: `
     <div class="flex min-h-14 items-center gap-2 border-border bg-card px-3 py-2 text-card-foreground" [class]="flush() ? 'border-b' : 'rounded-lg border shadow-panel'">
       @if (showMenuButton()) {
@@ -127,7 +127,7 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
             <li
               class="items-center gap-1 truncate"
               [class]="
-                last ? 'flex font-medium text-foreground' : 'hidden text-muted-foreground sm:flex'
+                last ? 'flex font-medium text-foreground' : 'hidden text-muted-foreground @4xl:flex'
               "
               [attr.aria-current]="last ? 'page' : null"
             >
@@ -145,9 +145,9 @@ const DEMO_MENU: readonly TopBarMenuItem[] = [
       </nav>
 
       <hlm-dialog (closed)="term.set('')">
-        <button hlmBtn type="button" variant="outline" size="sm" class="gap-2 text-muted-foreground sm:w-56 sm:justify-start md:w-72 lg:w-96" hlmDialogTrigger>
+        <button hlmBtn type="button" variant="outline" size="sm" class="gap-2 text-muted-foreground @2xl:w-56 @2xl:justify-start @3xl:w-72 @5xl:w-96" hlmDialogTrigger>
           <ng-icon name="lucideSearch" aria-hidden="true" />
-          <span class="sr-only truncate sm:not-sr-only">{{ searchPlaceholder() }}</span>
+          <span class="sr-only truncate @2xl:not-sr-only">{{ searchPlaceholder() }}</span>
         </button>
         <hlm-dialog-content *hlmDialogPortal="let ctx">
           <hlm-dialog-header>

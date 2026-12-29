@@ -1,6 +1,6 @@
 import { Directionality } from '@angular/cdk/bidi';
 import { CdkMenuItem } from '@angular/cdk/menu';
-import { Directive, ElementRef, Renderer2, inject } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, Renderer2, inject } from '@angular/core';
 
 /**
  * @internal
@@ -21,13 +21,14 @@ export class HlmDropdownMenuDisabledItem {
     const direction = inject(Directionality);
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const renderer = inject(Renderer2);
+    const destroyRef = inject(DestroyRef);
     const stop = (event: Event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
     };
-    // Before all other listeners of the item, such as your own `(click)`. They end with the element.
-    renderer.listen(element, 'click', (event: Event) => item.disabled && stop(event), { capture: true });
-    renderer.listen(
+    // Before all other listeners of the item, such as your own `(click)`.
+    const unlistenClick = renderer.listen(element, 'click', (event: Event) => item.disabled && stop(event), { capture: true });
+    const unlistenKeydown = renderer.listen(
       element,
       'keydown',
       (event: KeyboardEvent) => {
@@ -36,5 +37,9 @@ export class HlmDropdownMenuDisabledItem {
       },
       { capture: true },
     );
+    destroyRef.onDestroy(() => {
+      unlistenClick();
+      unlistenKeydown();
+    });
   }
 }

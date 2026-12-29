@@ -4,6 +4,23 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **MCP server (`get_block`)**: returns a concise summary by default (install command, imports, parts, API, example, docs link and npm packages, under 2,500 tokens). Pass `include: "source"` to read the item's own source files, or `include: "all"` to also include dependent UI component files. Clients that expected `files` without passing `include` should update their call.
+- **Security & packaging**: `projects/cli` and `projects/mcp` now run `check-pro-leaks.mjs --required` in `prepublishOnly` so publishing fails closed under any package manager when `arc-ng-pro` is missing. `projects/ui/package.json` is now marked `"private": true`.
+- **Pro blocks**: `data-table` highlights selected rows with `bg-accent` and drops blank filler rows while searching or filtering (keeping stable height across pages). `team-members` caps its reserved minimum height for large teams and enlarges the clear-search button on touch screens.
+
+### Fixed
+- **`segmented`**: pressing arrow, `Home` or `End` keys when `options` is empty no longer throws, and unselected segments respond to hover.
+- **UI focus & state polish**: `checkbox` keeps the 3:1 `ring-ring` focus indicator when invalid; `month-year-calendar` matches the standard `ring-2 ring-ring` focus ring; `calendar`, `calendar-range` and `calendar-multi` keep selected days readable under hover (and remove stale `bg-muted` range styling); `badge` adds `outline-none`, scopes `ghost` hover to links, and adds link pressed states; `dropdown-menu` destructive items show a pressed state; `dropdown-menu` disabled-item listeners clean up on destroy; `select` trigger answers to hover and press; `tooltip` adds `shadow-popover`; `button` aligns `outline` hover to `in oklch` and no longer removes a static `aria-disabled="true"` when `[loading]` returns to `false`.
+- **`sidebar-nav`** & **`message-list`**: collapsed rail tooltips open inward in right-to-left apps, and closed chevrons mirror properly in right-to-left.
+- **`prompt-input`**: removes redundant static border utility classes so state borders never collide.
+- **CLI**: `missingTokens` checks tokens per CSS theme scope (`:root`/`.light`, `.dark`, `@theme inline`), so a missing `.dark` override is now reported even if the token exists in `:root`.
+- **MCP server**: searching `"calendar"` now ranks the free `calendar` component first instead of Pro `date-range-picker`.
+- **Pro blocks & templates**: `bar-chart-card` preserves cents on non-integer currency values and positions tooltips logically in right-to-left; `chat-panel` keeps its scroll-to-end button centered in right-to-left; `data-table` sorts string dates chronologically and guards `rowName()` when `columns` is empty; `top-bar` notifications use `ring-ring` focus and `active:bg-accent`; `multi-step-form`, `area-chart-card` and `suggested-prompts` add `cursor-pointer`; `settings-sections` hides avatar initials from screen readers; all three Pro templates mark `activity-feed` as non-clickable (`[clickableItems]="false"`), and `analytics` uses container padding in the assistant view.
+- **Website demos & docs**: `demo-top-bar` uses `@container` queries instead of window breakpoints; `demo-agent-steps` mirrors its closed chevron in RTL; `demo-data-table` labels row controls from the first visible column; `demo-usage-meter` guards `limit = 0`; `demo-multi-step-form` adds `cursor-pointer`, `forceInvalid`, `role="alert"` and reserved error height; `empty-states` and `auth-screens` previews show interactive status feedback; updated the stale localization note in `/docs`.
+
 ## [0.3.3] - 2026-12-28
 
 Run `npx arc-ng@latest update` to get the repaired `dropdown-menu` in your app.

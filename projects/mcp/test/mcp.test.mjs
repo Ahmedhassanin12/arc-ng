@@ -30,12 +30,23 @@ test('lists all tools', async () => {
   );
 });
 
-test('returns source for a free block', async () => {
-  const result = await call('get_block', { name: 'stats-overview' });
-  assert.ok(!result.isError);
-  const block = JSON.parse(result.content[0].text);
-  assert.match(block.files[0].content, /class ArcStatsOverview/);
-  assert.match(block.npmPackages['@spartan-ng/brain'], /^\^\d/);
+test('returns summary by default and source on request for a free block', async () => {
+  const summaryResult = await call('get_block', { name: 'stats-overview' });
+  assert.ok(!summaryResult.isError);
+  const summary = JSON.parse(summaryResult.content[0].text);
+  assert.equal(summary.files, undefined);
+  assert.equal(summary.uiFiles, undefined);
+  assert.equal(summary.docs, 'https://arc-ng.pages.dev/blocks/stats-overview.md');
+  assert.match(summary.npmPackages['@spartan-ng/brain'], /^\^\d/);
+  assert.match(summary.sourceNote, /include: "source"/);
+
+  const source = await json('get_block', { name: 'stats-overview', include: 'source' });
+  assert.match(source.files[0].content, /class ArcStatsOverview/);
+  assert.equal(source.uiFiles, undefined);
+
+  const all = await json('get_block', { name: 'stats-overview', include: 'all' });
+  assert.match(all.files[0].content, /class ArcStatsOverview/);
+  assert.ok(all.uiFiles.length > 0);
 });
 
 test('refuses Pro block source without a license key', async () => {
@@ -116,10 +127,20 @@ test('every free block and component can be read, and Pro ones say they are not 
   assert.equal(free.filter((item) => item.kind === 'component').length, 35);
   assert.deepEqual(await json('list_blocks', { kind: 'component' }), all.filter((item) => item.kind === 'component'));
   for (const { name } of free) {
-    const item = await json('get_block', { name });
+    const result = await call('get_block', { name });
+    const text = result.content[0].text;
+    const item = JSON.parse(text);
     assert.equal(item.install.command, `npx arc-ng add ${name}`);
-    assert.ok(item.files.length, name);
+    assert.equal(item.files, undefined, `${name} should omit files by default`);
+    assert.ok(text.length < 10_000, `${name} default summary too large: ${text.length} chars`);
   }
+  const components = free.filter((item) => item.kind === 'component');
+  const misranked = [];
+  for (const { name } of components) {
+    const found = (await json('search_blocks', { query: name.replaceAll('-', ' ') })).map((match) => match.name);
+    if (found[0] !== name) misranked.push(`${name}: ${found.slice(0, 3).join(', ')}`);
+  }
+  assert.deepEqual(misranked, []);
   for (const item of all.filter(({ tier }) => tier === 'pro')) assert.equal(item.availability, 'Not available yet', item.name);
 });
 

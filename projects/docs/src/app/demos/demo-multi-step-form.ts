@@ -121,7 +121,7 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
               @for (field of step.fields; track field.id) {
                 @let problem = problems()[field.id];
                 @if (field.type === 'checkbox') {
-                  <label class="flex items-center gap-2 text-sm">
+                  <label class="flex cursor-pointer items-center gap-2 text-sm">
                     <hlm-checkbox
                       [checked]="values()[field.id] === true"
                       (checkedChange)="answer(field.id, $event)"
@@ -158,18 +158,21 @@ const DEMO_STEPS: readonly MultiStepConfig[] = [
                         [type]="field.type"
                         [placeholder]="field.placeholder ?? ''"
                         [value]="words(field.id)"
+                        [forceInvalid]="!!problem"
                         [attr.aria-invalid]="!!problem"
                         [attr.aria-describedby]="problem ? uid + 'problem-' + field.id : field.hint ? uid + 'hint-' + field.id : null"
                         (input)="onInput(field.id, $event)"
                       />
                     }
-                    @if (problem) {
-                      <p class="text-sm text-danger" [id]="uid + 'problem-' + field.id">
-                        {{ problem }}
-                      </p>
-                    } @else if (field.hint) {
-                      <p class="text-sm text-muted-foreground" [id]="uid + 'hint-' + field.id">{{ field.hint }}</p>
-                    }
+                    <div class="min-h-5 text-sm">
+                      @if (problem) {
+                        <p class="text-danger" role="alert" [id]="uid + 'problem-' + field.id">
+                          {{ problem }}
+                        </p>
+                      } @else if (field.hint) {
+                        <p class="text-muted-foreground" [id]="uid + 'hint-' + field.id">{{ field.hint }}</p>
+                      }
+                    </div>
                   </div>
                 }
               }

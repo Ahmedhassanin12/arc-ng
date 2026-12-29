@@ -149,9 +149,7 @@ export class HlmCheckbox implements ControlValueAccessor {
     () => this.forceInvalid() || this._brnCheckbox().spartanInvalid?.(),
   );
   protected readonly _errorStateClass = computed(() =>
-    this._spartanInvalid()
-      ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20 '
-      : '',
+    this._spartanInvalid() ? 'border-destructive focus-visible:border-destructive' : '',
   );
 
   protected _onChange?: ChangeFn<boolean>;
