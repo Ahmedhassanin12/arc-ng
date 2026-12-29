@@ -7,9 +7,10 @@ import { HlmButtonImports, HlmDialogImports } from '@arc-ng/ui';
   imports: [HlmButtonImports, HlmDialogImports],
   host: { class: 'flex w-full justify-center' },
   template: `
-    <hlm-dialog>
+    <!-- While it saves, Escape and a press outside do nothing, and there is no close button. -->
+    <hlm-dialog [disableClose]="saving()">
       <button hlmBtn variant="outline" type="button" hlmDialogTrigger>Archive project</button>
-      <hlm-dialog-content *hlmDialogPortal="let ctx">
+      <hlm-dialog-content *hlmDialogPortal="let ctx" [showCloseButton]="false">
         <hlm-dialog-header>
           <h2 hlmDialogTitle>Archive “Winter launch”?</h2>
           <p hlmDialogDescription>It becomes read only. You can bring it back at any time.</p>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, forwardRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, forwardRef } from '@angular/core';
 import { BrnDialog, provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
 import { HlmDialogOverlay } from './hlm-dialog-overlay';
 
@@ -21,4 +21,13 @@ import { HlmDialogOverlay } from './hlm-dialog-overlay';
     <ng-content />
   `,
 })
-export class HlmDialog extends BrnDialog {}
+export class HlmDialog extends BrnDialog {
+  constructor() {
+    super();
+    // Spartan reads `disableClose` only as the dialog opens. It can be set while it is open, so pass it on.
+    effect(() => {
+      const open = this['_dialogRef']();
+      if (open) open['initialOptions'].disableClose = this.disableClose();
+    });
+  }
+}
