@@ -1,4 +1,4 @@
-import { Directive, input } from '@angular/core';
+import { Directive, ElementRef, inject, input } from '@angular/core';
 import { classes } from '@arc-ng/ui/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 
@@ -30,12 +30,20 @@ type InputGroupAddonVariants = VariantProps<typeof inputGroupAddonVariants>;
     role: 'group',
     'data-slot': 'input-group-addon',
     '[attr.data-align]': 'align()',
+    '(click)': '_focusField($event)',
   },
 })
 export class HlmInputGroupAddon {
   public readonly align = input<InputGroupAddonVariants['align']>('inline-start');
+  private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
     classes(() => inputGroupAddonVariants({ align: this.align() }));
+  }
+
+  /** The pointer shows a text cursor here, so a click starts typing. Controls in the addon keep their own click. */
+  protected _focusField(event: Event): void {
+    if ((event.target as Element).closest('button, a, input, select, textarea, label')) return;
+    this._element.parentElement?.querySelector<HTMLElement>('[data-slot=input-group-control]')?.focus();
   }
 }

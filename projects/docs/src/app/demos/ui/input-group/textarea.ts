@@ -15,10 +15,11 @@ import { HlmInputGroupImports } from '@arc-ng/ui';
         maxlength="280"
         placeholder="Write a note for your team"
         aria-label="Note"
+        aria-describedby="input-group-count"
         (input)="text.set(field.value)"
       ></textarea>
       <hlm-input-group-addon align="block-end">
-        <span class="tabular-nums">{{ text().length }} of 280</span>
+        <span id="input-group-count" class="tabular-nums">{{ text().length }} of 280</span>
         <button hlmInputGroupButton variant="default" size="sm" type="button" class="ms-auto" [disabled]="!text().trim()">
           Post note
         </button>

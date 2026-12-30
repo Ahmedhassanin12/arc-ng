@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HlmAvatarImports } from '@arc-ng/ui/avatar';
 import { HlmBadge } from '@arc-ng/ui/badge';
+import { HlmInputGroupImports } from '@arc-ng/ui/input-group';
 import { HlmPopoverImports } from '@arc-ng/ui/popover';
 import { HlmSliderImports } from '@arc-ng/ui/slider';
 import { HlmTextareaImports } from '@arc-ng/ui/textarea';
@@ -82,6 +83,33 @@ describe('popover, avatar group and badge', () => {
     expect(el.querySelector('a')!.className).toContain('[a]:overflow-visible');
     el.remove();
     vi.restoreAllMocks();
+  });
+});
+
+@Component({
+  imports: [HlmInputGroupImports],
+  template: `
+    <hlm-input-group>
+      <input hlmInputGroupInput aria-label="Amount" />
+      <hlm-input-group-addon><span>USD</span></hlm-input-group-addon>
+      <hlm-input-group-addon align="inline-end"><button type="button">Clear</button></hlm-input-group-addon>
+    </hlm-input-group>
+  `,
+})
+class GroupHost {}
+
+describe('input group', () => {
+  it('focuses the field from its text, and leaves buttons alone', () => {
+    const fixture = TestBed.createComponent(GroupHost);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    fixture.detectChanges();
+    const input = el.querySelector('input')!;
+    el.querySelector('button')!.click();
+    expect(document.activeElement).not.toBe(input);
+    el.querySelector('span')!.click();
+    expect(document.activeElement).toBe(input);
+    el.remove();
   });
 });
 

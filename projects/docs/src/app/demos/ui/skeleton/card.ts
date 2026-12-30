@@ -7,7 +7,8 @@ import { HlmCardImports, HlmSkeletonImports } from '@arc-ng/ui';
   imports: [HlmCardImports, HlmSkeletonImports],
   host: { class: 'flex w-full justify-center' },
   template: `
-    <div hlmCard class="w-full max-w-xs" role="status" aria-label="Loading revenue">
+    <div hlmCard class="w-full max-w-xs" role="status">
+      <span class="sr-only">Loading revenue</span>
       <div hlmCardContent class="grid gap-3">
         <hlm-skeleton class="h-4 w-24" />
         <hlm-skeleton class="h-8 w-32" />

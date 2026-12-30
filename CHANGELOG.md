@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Input group and examples
+- **`input-group`**: a click on the text or icon beside a field focuses the field.
+- **Examples**: fixed text is read with its field, loading examples have words for screen readers, and there are new disabled, invalid and in-a-form examples.
+
 ### Popover, avatar group and badge
 - **`popover`**: Tab past either end closes it and returns to its button, instead of jumping to the top of the page. Its description is read with its title.
 - **`avatar`**: avatars in a group overlap less and use small initials, so no letter is covered.

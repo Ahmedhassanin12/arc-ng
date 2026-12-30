@@ -9,9 +9,8 @@ import { HlmSkeletonImports } from '@arc-ng/ui';
     <div
       class="flex w-full max-w-xs items-center gap-3"
       role="status"
-      aria-busy="true"
-      aria-label="Loading member"
     >
+      <span class="sr-only">Loading member</span>
       <hlm-skeleton class="size-10 shrink-0 rounded-full" />
       <div class="grid flex-1 gap-2">
         <hlm-skeleton class="h-4 w-3/4" />

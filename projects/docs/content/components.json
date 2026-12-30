@@ -450,7 +450,8 @@
     ],
     "accessibility": [
       "The focus ring is drawn around the whole group.",
-      "Addon text is not a label, so the field still needs one."
+      "Addon text is not a label, so the field still needs one.",
+      "Link a unit or prefix to the field with aria-describedby, so it is read with it."
     ],
     "related": [
       "input",
@@ -481,6 +482,18 @@
         "title": "Text area with a footer",
         "text": "Actions under the text, inside the same frame.",
         "group": "Variants"
+      },
+      {
+        "id": "invalid",
+        "title": "Invalid",
+        "text": "The border and the message below say what to fix.",
+        "group": "States"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Set data-disabled on the group too, so the text beside the field dims.",
+        "group": "States"
       }
     ]
   },
@@ -1020,6 +1033,18 @@
         "title": "Range of a chart",
         "text": "Beside a title it changes what is below, which keeps its size.",
         "group": "In use"
+      },
+      {
+        "id": "in-a-form",
+        "title": "In a form",
+        "text": "The error shows when the form is sent without a choice.",
+        "group": "In use"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Shows the choice without letting it change.",
+        "group": "States"
       }
     ]
   },
@@ -1997,7 +2022,7 @@
     "keyboard": [],
     "accessibility": [
       "Stops pulsing when reduced motion is on.",
-      "Put aria-busy on the area that is loading."
+      "Give the loading area role=\"status\" and hidden text, such as \"Loading member\"."
     ],
     "related": [
       "card"
