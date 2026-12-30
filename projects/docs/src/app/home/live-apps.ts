@@ -220,123 +220,136 @@ const SPRINT: StatItem[] = [
   imports: [ArcSidebarNav, ArcStatsOverview, BlockPreview, HlmBadgeImports, DemoDataTable, DemoDateRangePicker, DemoMultiStepForm, InstallCommand, RouterLink, TierBadge],
   host: { class: 'block min-w-0' },
   template: `
-    <ul class="site-tabs -mx-3 flex overflow-x-auto" aria-label="Kinds of apps">
-      @for (sample of apps; track sample.id) {
-        <li class="shrink-0">
-          <button
-            type="button"
-            class="relative flex cursor-pointer items-center px-3 pt-2 pb-3 text-base font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--duration-fast) after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:scale-x-0 after:bg-primary after:transition-transform after:duration-(--duration-slow) after:ease-standard hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:text-foreground aria-pressed:after:scale-x-100 pointer-coarse:min-h-11"
-            aria-controls="live-app"
-            [attr.aria-pressed]="sample === app()"
-            (click)="choose(sample, $event)"
-          >
-            {{ sample.label }}
-          </button>
-        </li>
-      }
-    </ul>
-
-    <!-- One height for every app and screen, so the page below never moves. -->
-    <div id="live-app" class="site-window site-scene mt-2 flex h-156 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-panel md:flex-row lg:h-160.5" [class]="app().tone">
-      <arc-sidebar-nav
-        class="shrink-0 max-md:px-3 max-md:pt-3"
-        [flush]="true"
-        [collapsible]="false"
-        [brandName]="app().brand"
-        [brandSubtitle]="app().subtitle"
-        [groups]="nav()"
-        [footerTitle]="app().person"
-        [footerSubtitle]="app().role"
-        [activeId]="view().id"
-        [searchable]="true"
-        searchPlaceholder="Search the menu"
-        (activeIdChange)="open($event)"
-      >
-        <ng-template #summary>
-          @let card = app().summary;
-          <div class="rounded-lg border border-border bg-background p-3 max-md:hidden">
-            <div class="flex items-center justify-between gap-2">
-              <p class="truncate text-sm text-muted-foreground">{{ card.label }}</p>
-              <span hlmBadge shape="rounded" variant="secondary" class="tabular-nums">{{ card.done * 10 }}%</span>
-            </div>
-            <p class="mt-1.5 flex items-baseline gap-1.5">
-              <span class="text-title font-semibold tabular-nums">{{ card.value }}</span>
-              <span class="truncate text-sm text-muted-foreground">{{ card.note }}</span>
-            </p>
-            <div class="mt-2.5 flex gap-0.5" aria-hidden="true">
-              @for (part of steps(card.of * 2); track part) {
-                <span class="h-3 flex-1 rounded-full" [class]="part < card.done * 2 ? 'bg-primary' : 'bg-accent'"></span>
-              }
-            </div>
-          </div>
-        </ng-template>
-      </arc-sidebar-nav>
-      <div #screen class="min-h-0 min-w-0 flex-1 overflow-auto p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-4" tabindex="0" role="region" [attr.aria-label]="app().brand + ', ' + view().label">
-        @defer (on viewport; hydrate on viewport) {
-          <!-- A new element for each screen, so it fades in and starts at the top. -->
-          @for (shown of [view()]; track shown) {
-            <div class="site-appear mx-auto" [class]="shown.width ?? ''">
-              @switch (shown.id) {
-                @case ('overview') {
-                  <div class="grid min-w-0 gap-4">
-                    <arc-stats-overview title="Sprint 14" description="How the team is doing." appearance="cards" [stats]="sprint" />
-                    <app-block-preview slug="area-chart-card" />
-                  </div>
-                }
-                @case ('board') {
-                  <!-- The board takes the whole width: a narrow column squeezes its cards. -->
-                  <div class="grid min-w-0 gap-4">
-                    <app-block-preview slug="kanban-board" />
-                    <app-block-preview slug="team-members" />
-                  </div>
-                }
-                @case ('visits') {
-                  <app-demo-data-table
-                    title="Appointments"
-                    description="Monday 21 December"
-                    searchPlaceholder="Search patients"
-                    emptyDescription="No appointment matches. Try another name or status."
-                    [rows]="visits"
-                    [columns]="visitColumns"
-                    [filters]="visitFilters"
-                  />
-                }
-                @case ('book') {
-                  <app-demo-multi-step-form title="New appointment" description="Two short steps." submitLabel="Book appointment" [steps]="bookingSteps" />
-                }
-                @case ('closed') {
-                  <app-demo-date-range-picker title="Closed days" description="Nobody can book on the days you choose." [presets]="closedPresets" />
-                }
-                @case ('ideas') {
-                  <app-block-preview slug="suggested-prompts" />
-                }
-                @default {
-                  <app-block-preview [slug]="shown.blocks[0]" />
-                }
-              }
-            </div>
-          }
-        } @placeholder {
-          <div class="h-full"></div>
-        }
-      </div>
-    </div>
-
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-sm">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2" aria-live="polite">
-        <p class="text-muted-foreground">Blocks on this screen</p>
-        <ul class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          @for (item of parts(); track item.name) {
-            <li class="flex items-center gap-2">
-              <a [routerLink]="path(item)" class="site-link">{{ item.title }}</a>
-              @if (item.tier === 'pro') {
-                <app-tier-badge [tier]="item.tier" />
-              }
+    <div class="site-bezel">
+      <div class="overflow-hidden rounded-xl border border-border bg-card">
+      <!-- Integrated workbench bar: app tabs left, current screen breadcrumb right. -->
+      <div class="flex items-center justify-between gap-4 border-b border-border bg-muted/50 px-3 sm:px-4">
+        <ul class="site-tabs flex min-w-0 overflow-x-auto" aria-label="Kinds of apps">
+          @for (sample of apps; track sample.id) {
+            <li class="shrink-0">
+              <button
+                type="button"
+                class="relative flex h-11 cursor-pointer items-center px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--duration-fast) after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:scale-x-0 after:bg-(--site-cobalt) after:transition-transform after:duration-(--duration-base) after:ease-standard hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:text-foreground aria-pressed:after:scale-x-100 pointer-coarse:min-h-11"
+                aria-controls="live-app"
+                [attr.aria-pressed]="sample === app()"
+                (click)="choose(sample, $event)"
+              >
+                {{ sample.label }}
+              </button>
             </li>
           }
         </ul>
+        <p class="hidden shrink-0 items-center gap-1.5 text-sm text-muted-foreground md:flex" aria-hidden="true">
+          <span class="font-medium text-foreground">{{ app().brand }}</span>
+          <span class="text-outline">/</span>
+          <span>{{ view().label }}</span>
+        </p>
       </div>
-      <app-install-command command="npx arc-ng add sidebar-nav" />
+
+      <!-- One height for every app and screen, so the page below never moves. -->
+      <div id="live-app" class="site-window site-scene flex h-156 flex-col overflow-hidden bg-background md:flex-row lg:h-160.5" [class]="app().tone">
+        <arc-sidebar-nav
+          class="shrink-0 max-md:px-3 max-md:pt-3"
+          [flush]="true"
+          [collapsible]="false"
+          [brandName]="app().brand"
+          [brandSubtitle]="app().subtitle"
+          [groups]="nav()"
+          [footerTitle]="app().person"
+          [footerSubtitle]="app().role"
+          [activeId]="view().id"
+          [searchable]="true"
+          searchPlaceholder="Search the menu"
+          (activeIdChange)="open($event)"
+        >
+          <ng-template #summary>
+            @let card = app().summary;
+            <div class="rounded-lg border border-border bg-background p-3 max-md:hidden">
+              <div class="flex items-center justify-between gap-2">
+                <p class="truncate text-sm text-muted-foreground">{{ card.label }}</p>
+                <span hlmBadge shape="rounded" variant="secondary" class="tabular-nums">{{ percent(card.done, card.of) }}%</span>
+              </div>
+              <p class="mt-1.5 flex items-baseline gap-1.5">
+                <span class="text-title font-semibold tabular-nums">{{ card.value }}</span>
+                <span class="truncate text-sm text-muted-foreground">{{ card.note }}</span>
+              </p>
+              <div class="mt-2.5 flex gap-0.5" aria-hidden="true">
+                @for (part of steps(card.of * 2); track part) {
+                  <span class="h-3 flex-1 rounded-full" [class]="part < card.done * 2 ? 'bg-primary' : 'bg-accent'"></span>
+                }
+              </div>
+            </div>
+          </ng-template>
+        </arc-sidebar-nav>
+        <div #screen class="min-h-0 min-w-0 flex-1 overflow-auto p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-4" tabindex="0" role="region" [attr.aria-label]="app().brand + ', ' + view().label">
+          @defer (on viewport; hydrate on viewport) {
+            <!-- A new element for each screen, so it fades in and starts at the top. -->
+            @for (shown of [view()]; track shown) {
+              <div class="site-appear mx-auto" [class]="shown.width ?? ''">
+                @switch (shown.id) {
+                  @case ('overview') {
+                    <div class="grid min-w-0 gap-4">
+                      <arc-stats-overview title="Sprint 14" description="How the team is doing." appearance="cards" [stats]="sprint" />
+                      <app-block-preview slug="area-chart-card" />
+                    </div>
+                  }
+                  @case ('board') {
+                    <!-- The board takes the whole width: a narrow column squeezes its cards. -->
+                    <div class="grid min-w-0 gap-4">
+                      <app-block-preview slug="kanban-board" />
+                      <app-block-preview slug="team-members" />
+                    </div>
+                  }
+                  @case ('visits') {
+                    <app-demo-data-table
+                      title="Appointments"
+                      description="Monday 21 December"
+                      searchPlaceholder="Search patients"
+                      emptyDescription="No appointment matches. Try another name or status."
+                      [rows]="visits"
+                      [columns]="visitColumns"
+                      [filters]="visitFilters"
+                    />
+                  }
+                  @case ('book') {
+                    <app-demo-multi-step-form title="New appointment" description="Two short steps." submitLabel="Book appointment" [steps]="bookingSteps" />
+                  }
+                  @case ('closed') {
+                    <app-demo-date-range-picker title="Closed days" description="Nobody can book on the days you choose." [presets]="closedPresets" />
+                  }
+                  @case ('ideas') {
+                    <app-block-preview slug="suggested-prompts" />
+                  }
+                  @default {
+                    <app-block-preview [slug]="shown.blocks[0]" />
+                  }
+                }
+              </div>
+            }
+          } @placeholder {
+            <div class="h-full"></div>
+          }
+        </div>
+      </div>
+
+      <!-- Integrated provenance footer: clickable block links left, copyable CLI command right. -->
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border bg-card px-4 py-3 text-sm">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2" aria-live="polite">
+          <p class="text-muted-foreground">Blocks on this screen</p>
+          <ul class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            @for (item of parts(); track item.name) {
+              <li class="flex items-center gap-2">
+                <a [routerLink]="path(item)" class="site-link">{{ item.title }}</a>
+                @if (item.tier === 'pro') {
+                  <app-tier-badge [tier]="item.tier" />
+                }
+              </li>
+            }
+          </ul>
+        </div>
+        <app-install-command [command]="installCommand()" />
+      </div>
+      </div>
     </div>
   `,
 })
@@ -351,6 +364,10 @@ export class LiveApps {
   protected readonly parts = computed(() =>
     ['sidebar-nav', ...this.view().blocks].flatMap((name) => findItem(name) ?? []),
   );
+  protected readonly installCommand = computed(() => {
+    const freeBlock = this.parts().find((item) => item.tier === 'free' && item.name !== 'sidebar-nav') ?? this.parts()[0];
+    return `npx arc-ng add ${freeBlock?.name ?? 'sidebar-nav'}`;
+  });
   protected readonly path = itemPath;
 
   protected readonly sprint = SPRINT;
@@ -359,6 +376,10 @@ export class LiveApps {
   protected readonly visitFilters = VISIT_FILTERS;
   protected readonly bookingSteps = BOOKING_STEPS;
   protected readonly closedPresets = CLOSED_PRESETS;
+
+  protected percent(done: number, total: number): number {
+    return total > 0 ? Math.round((done / total) * 100) : 0;
+  }
 
   protected steps(count: number): readonly number[] {
     return Array.from({ length: count }, (_, index) => index);
@@ -372,11 +393,10 @@ export class LiveApps {
 
   protected choose(sample: SampleApp, event: Event): void {
     this.app.set(sample);
-    // On phones the row scrolls sideways, and the chosen tab comes to the middle of it.
+    // On narrow screens the row scrolls sideways; center the chosen tab in both LTR and RTL.
     const tab = (event.currentTarget as HTMLElement).parentElement;
-    const row = tab?.parentElement;
-    if (!tab || !row?.scrollTo) return;
+    if (!tab?.scrollIntoView) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
+    tab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: still ? 'auto' : 'smooth' });
   }
 }

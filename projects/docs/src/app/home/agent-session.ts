@@ -51,27 +51,33 @@ const STEP_MS = 320;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmButtonImports, NgIcon, RouterLink],
   providers: [provideIcons({ lucideCheck })],
-  host: { class: 'block min-w-0 rounded-xl border border-border bg-card shadow-dialog', '[attr.aria-busy]': 'working()' },
+  host: { class: 'site-bezel site-tile-hover flex h-full min-w-0 flex-col', '[attr.aria-busy]': 'working()' },
   template: `
-    <fieldset class="flex flex-wrap items-center gap-1 border-b border-border p-3 sm:px-4">
+    <div class="flex flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card">
+    <fieldset class="flex flex-wrap items-center gap-1 border-b border-border bg-muted/50 px-3 py-2.5 sm:px-4">
       <legend class="sr-only">Request to your agent</legend>
       @for (request of requests; track request.block) {
         <label
-          class="flex cursor-pointer items-center rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground has-checked:bg-accent has-checked:text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:min-h-11"
+          class="flex h-8 cursor-pointer items-center rounded-md border border-transparent px-3 text-sm font-medium text-muted-foreground transition-colors duration-(--duration-fast) hover:bg-hover hover:text-foreground has-checked:border-(--site-cobalt-border) has-checked:bg-card has-checked:text-foreground has-checked:shadow-panel has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:min-h-11"
         >
           <input type="radio" name="agent-request" class="sr-only" [checked]="request === selected()" (change)="choose(request)" />
           {{ request.label }}
         </label>
       }
+      <code class="ms-auto hidden truncate font-mono text-xs text-muted-foreground xl:block">src/app/blocks/{{ selected().block }}/</code>
     </fieldset>
-    <div class="grid gap-6 p-5 text-base/7 sm:p-8" aria-live="polite">
-      <p class="ms-8 min-h-27 content-center rounded-xl rounded-ee-sm bg-accent px-4 py-3 sm:ms-16 sm:min-h-20">{{ selected().text }}</p>
+    <div class="flex flex-1 flex-col gap-6 p-5 text-base/7 sm:p-6">
+      <p class="ms-6 min-h-24 content-center rounded-xl rounded-ee-sm bg-(--site-cobalt-soft) px-4 py-3 text-sm/6 text-foreground sm:ms-12 sm:min-h-18 sm:text-base/6">{{ selected().text }}</p>
       <!-- Lines keep their space while they wait their turn. -->
-      <ol class="grid gap-5" aria-label="What the agent does">
+      <ol class="grid gap-4" aria-label="What the agent does">
         @for (line of lines(); track $index) {
-          <li class="flex gap-3 transition-opacity duration-(--duration-base) ease-standard" [class.opacity-0]="step() <= $index">
+          <li
+            class="flex gap-3 transition-opacity duration-(--duration-base) ease-standard"
+            [class.opacity-0]="step() <= $index"
+            [attr.aria-hidden]="step() <= $index ? 'true' : null"
+          >
             <ng-icon name="lucideCheck" class="mt-1 icon-5 shrink-0 icon-success" aria-hidden="true" />
-            <span class="min-w-0">
+            <span class="min-w-0 text-sm/6 sm:text-base/6">
               {{ line.action }}
               <code class="block font-mono text-sm/6 text-muted-foreground wrap-anywhere">{{ line.detail }}</code>
             </span>
@@ -79,13 +85,14 @@ const STEP_MS = 320;
         }
       </ol>
       <div
-        class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-border pt-6 transition-opacity duration-(--duration-base) ease-standard"
+        class="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-border pt-5 transition-opacity duration-(--duration-base) ease-standard"
         [class.opacity-0]="working()"
         [attr.inert]="working() ? '' : null"
       >
-        <p class="min-h-14 min-w-0 flex-1 basis-56 content-center">{{ selected().reply }}</p>
+        <p class="min-h-12 min-w-0 flex-1 basis-52 content-center text-sm/6 text-muted-foreground sm:text-base/6" aria-live="polite">{{ working() ? '' : selected().reply }}</p>
         <a hlmBtn variant="outline" [routerLink]="'/blocks/' + selected().block">{{ selected().link }}</a>
       </div>
+    </div>
     </div>
   `,
 })

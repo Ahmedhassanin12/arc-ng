@@ -5,8 +5,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AgentSession } from './agent-session';
 import { BRANDS, BrandPlayground } from './brand-playground';
 import { DetailTiles } from './detail-tiles';
+import { HeroBento } from './hero-bento';
 import { LibraryStages } from './library-stages';
 import { LiveApps } from './live-apps';
+import { McpOrbit } from './mcp-orbit';
 import { PRO_GROUPS } from '../shared/pro-groups';
 import { findItem, itemsOf } from '../site-data';
 
@@ -107,6 +109,9 @@ describe('homepage', () => {
         const label = el.querySelector('#live-app [role=region]')?.getAttribute('aria-label') ?? '';
         expect(label).toContain(items()[i].querySelector('span.truncate')?.textContent?.trim());
         seen.add(label);
+        if (kind.textContent?.includes('Booking')) {
+          expect(el.textContent).toContain('71%');
+        }
         // The sidebar and at least one block, each with a page of its own.
         const links = [...el.querySelectorAll('a[href^="/blocks/"]')];
         expect(links.length).toBeGreaterThanOrEqual(2);
@@ -134,6 +139,46 @@ describe('homepage', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('3 of 3 packed');
     expect(button(el, 'Trip saved').getAttribute('aria-pressed')).toBe('true');
+    const links = [...el.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+    expect(links).toEqual(expect.arrayContaining(['/components', '/blocks', '/templates', '/pro']));
+  });
+
+  it('switches between Components, Blocks, and Whole apps panels in place with keyboard support and preserved state', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(LibraryStages);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const tabs = [...el.querySelectorAll<HTMLButtonElement>('[role="tablist"] [role="tab"]')];
+    expect(tabs).toHaveLength(3);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[0].getAttribute('tabindex')).toBe('0');
+    expect(tabs[1].getAttribute('tabindex')).toBe('-1');
+    expect(el.querySelector('#library-panel-components')?.hasAttribute('inert')).toBe(false);
+    expect(el.querySelector('#library-panel-blocks')?.hasAttribute('inert')).toBe(true);
+
+    // Modify state in Components, then switch away and back to ensure state persists.
+    button(el, 'Save trip').click();
+    fixture.detectChanges();
+    expect(button(el, 'Trip saved').getAttribute('aria-pressed')).toBe('true');
+
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].getAttribute('tabindex')).toBe('0');
+    expect(el.querySelector('#library-panel-blocks')?.hasAttribute('inert')).toBe(false);
+    expect(el.querySelector('#library-panel-components')?.hasAttribute('inert')).toBe(true);
+
+    tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+    expect(el.querySelector('#library-panel-templates')?.hasAttribute('inert')).toBe(false);
+    expect(el.querySelectorAll('#library-panel-templates a[href^="/templates/"]').length).toBeGreaterThanOrEqual(3);
+
+    tabs[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(button(el, 'Trip saved').getAttribute('aria-pressed')).toBe('true');
+
     const links = [...el.querySelectorAll('a')].map((link) => link.getAttribute('href'));
     expect(links).toEqual(expect.arrayContaining(['/components', '/blocks', '/templates', '/pro']));
   });
@@ -178,5 +223,48 @@ describe('homepage', () => {
     expect(el.getAttribute('aria-busy')).toBe('false');
     expect(el.querySelector('a')?.closest('[inert]')).toBeNull();
     expect(el.querySelector('a')?.getAttribute('href')).toBe('/blocks/pricing-picker');
+  });
+
+  it('renders interactive HeroBento controls for CLI/MCP, orb, diff, and chart range', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(HeroBento);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent).toContain('Angular interfaces');
+    expect(el.textContent).toContain('npx arc-ng init');
+
+    button(el, 'pnpm').click();
+    button(el, 'MCP').click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('claude mcp add arc-ng -- pnpm dlx -y arc-ng-mcp');
+
+    button(el, 'Interrupt').click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Paused');
+    expect(button(el, 'Resume')).toBeTruthy();
+
+    button(el, 'Technical').click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('@spartan-ng/brain');
+
+    button(el, '90d').click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('194,900');
+
+    button(el, 'MCP').click();
+    expect(el.querySelector('a[href="/blocks"]')).toBeTruthy();
+    expect(el.querySelector('a[href="/components"]')).toBeTruthy();
+  });
+
+  it('renders McpOrbit clients and links to the AI docs', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(McpOrbit);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Claude Code');
+    expect(el.textContent).toContain('Cursor');
+    expect(el.textContent).toContain('VS Code');
+    expect(el.textContent).toContain('Codex');
+    expect(el.querySelector('a[href="/docs/ai"]')).toBeTruthy();
   });
 });

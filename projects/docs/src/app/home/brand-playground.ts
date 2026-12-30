@@ -82,9 +82,10 @@ const REPORTS = {
     NgIcon,
   ],
   providers: [provideIcons({ lucideMail, lucidePlus })],
-  host: { class: 'block overflow-clip rounded-xl border border-border bg-background shadow-panel' },
+  host: { class: 'site-bezel block' },
   template: `
-    <div class="flex flex-wrap items-end gap-x-8 gap-y-4 border-b border-border p-4 sm:px-6">
+    <div class="overflow-clip rounded-xl border border-border bg-card">
+    <div class="flex flex-wrap items-end gap-x-8 gap-y-4 border-b border-border bg-card p-4 sm:px-6">
       <fieldset class="max-sm:w-full lg:me-auto">
         <legend class="mb-2 text-sm font-medium">Brand colour</legend>
         <div class="flex flex-wrap gap-2">
@@ -114,7 +115,7 @@ const REPORTS = {
     </div>
 
     <div
-      class="site-scene site-arcs site-branded p-4 text-foreground transition-colors duration-(--duration-slow) sm:p-8 lg:py-12"
+      class="site-scene bg-muted p-4 text-foreground transition-colors duration-(--duration-slow) sm:p-8 lg:py-12"
       [class]="chosenTheme() ?? ''"
       [dir]="direction() ?? 'ltr'"
       [style.--primary]="shade()[0]"
@@ -195,6 +196,7 @@ const REPORTS = {
     <div class="flex items-center gap-4 border-t border-border py-3 ps-4 pe-3 sm:ps-6">
       <pre tabindex="0" aria-label="The CSS for this look" class="site-tabs min-w-0 flex-1 overflow-x-auto rounded-sm text-sm/6 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"><code>{{ shortCss() }}</code></pre>
       <arc-copy-button [value]="css()" variant="outline" size="sm" ariaLabel="Copy the CSS" />
+    </div>
     </div>
   `,
 })
