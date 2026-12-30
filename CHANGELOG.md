@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Slider, textarea and form examples
+- **`slider`**: the two handles of a range have different names, a disabled slider says so, and `valueText` reads a value with its unit. `thumbLabels` renames the handles.
+- **`textarea`**: grows up to a maximum height, then scrolls. Add `max-h-none` for the old behaviour.
+- **Examples**: stacked checkboxes and radios are 44px high on touch, and a checkbox description is read once.
+
 ### Added
 - **Website**: the sidebar has its own AI section (Chat, Agents, Usage), and the main sections open and close.
 - **Four Pro AI blocks**: `agent-run` (follow a task step by step, or as a small status pill), `run-checkpoints` (saved points and dropped tries), `approval-queue` (what agents wait for, with keyboard shortcuts) and `tool-usage` (calls, success rate and time of each tool).

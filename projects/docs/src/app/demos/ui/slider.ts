@@ -17,10 +17,12 @@ import { HlmSliderImports } from '@arc-ng/ui';
         [min]="1"
         [max]="50"
         aria-labelledby="seats-label"
+        [valueText]="seatsText"
       />
     </div>
   `,
 })
 export class SliderDemo {
   protected readonly seats = signal([12]);
+  protected readonly seatsText = (value: number) => `${value} seats`;
 }

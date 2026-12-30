@@ -8,8 +8,8 @@ import { HlmRadioGroupImports } from '@arc-ng/ui';
   host: { class: 'flex w-full justify-center' },
   template: `
     <hlm-radio-group class="text-sm" aria-label="Billing period" value="month">
-      <label class="flex cursor-pointer items-center gap-2.5"><hlm-radio value="month" /> Every month</label>
-      <label class="flex cursor-pointer items-center gap-2.5"><hlm-radio value="year" /> Every year</label>
+      <label class="flex cursor-pointer items-center gap-2.5 pointer-coarse:min-h-11"><hlm-radio value="month" /> Every month</label>
+      <label class="flex cursor-pointer items-center gap-2.5 pointer-coarse:min-h-11"><hlm-radio value="year" /> Every year</label>
     </hlm-radio-group>
   `,
 })

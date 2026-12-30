@@ -7,7 +7,7 @@ import { HlmCheckboxImports } from '@arc-ng/ui';
   imports: [HlmCheckboxImports],
   host: { class: 'flex w-full justify-center' },
   template: `
-    <label class="flex items-center gap-2 text-sm">
+    <label class="flex items-center gap-2 pointer-coarse:min-h-11 text-sm">
       <hlm-checkbox [checked]="accepted()" (checkedChange)="accepted.set($event)" />
       Send invoices by email
     </label>

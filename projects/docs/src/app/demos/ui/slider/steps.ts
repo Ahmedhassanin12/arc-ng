@@ -8,7 +8,10 @@ import { HlmSliderImports } from '@arc-ng/ui';
   host: { class: 'flex w-full justify-center' },
   template: `
     <div class="grid w-full max-w-xs gap-3 text-sm">
-      <span id="slider-steps" class="font-medium">{{ seats()[0] }} seats</span>
+      <div class="flex justify-between">
+        <span id="slider-steps" class="font-medium">Seats</span>
+        <span class="text-muted-foreground tabular-nums">{{ seats()[0] }}</span>
+      </div>
       <hlm-slider
         [value]="seats()"
         (valueChange)="seats.set($event)"
@@ -17,10 +20,12 @@ import { HlmSliderImports } from '@arc-ng/ui';
         [step]="5"
         showTicks
         aria-labelledby="slider-steps"
+        [valueText]="seatsText"
       />
     </div>
   `,
 })
 export class SliderStepsExample {
   protected readonly seats = signal([15]);
+  protected readonly seatsText = (value: number) => `${value} seats`;
 }

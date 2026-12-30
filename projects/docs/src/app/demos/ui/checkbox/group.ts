@@ -8,12 +8,12 @@ import { HlmCheckboxImports } from '@arc-ng/ui';
   host: { class: 'flex w-full justify-center' },
   template: `
     <div class="grid gap-3 text-sm">
-      <label class="flex items-center gap-2 font-medium">
+      <label class="flex items-center gap-2 pointer-coarse:min-h-11 font-medium">
         <hlm-checkbox [checked]="all()" [indeterminate]="!all() && chosen().length > 0" (checkedChange)="toggleAll()" />
         All notifications
       </label>
       @for (option of options; track option) {
-        <label class="flex items-center gap-2 ps-6">
+        <label class="flex items-center gap-2 pointer-coarse:min-h-11 ps-6">
           <hlm-checkbox [checked]="chosen().includes(option)" (checkedChange)="toggle(option)" />
           {{ option }}
         </label>

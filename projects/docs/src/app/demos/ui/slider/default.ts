@@ -12,10 +12,11 @@ import { HlmSliderImports } from '@arc-ng/ui';
         <span id="slider-default" class="font-medium">Volume</span>
         <span class="text-muted-foreground tabular-nums">{{ volume()[0] }}%</span>
       </div>
-      <hlm-slider [value]="volume()" (valueChange)="volume.set($event)" aria-labelledby="slider-default" />
+      <hlm-slider [value]="volume()" (valueChange)="volume.set($event)" aria-labelledby="slider-default" [valueText]="percent" />
     </div>
   `,
 })
 export class SliderDefaultExample {
   protected readonly volume = signal([40]);
+  protected readonly percent = (value: number) => `${value}%`;
 }

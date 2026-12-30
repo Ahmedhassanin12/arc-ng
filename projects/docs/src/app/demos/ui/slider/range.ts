@@ -19,10 +19,12 @@ import { HlmSliderImports } from '@arc-ng/ui';
         [max]="1000"
         [step]="50"
         aria-labelledby="slider-range"
+        [valueText]="dollars"
       />
     </div>
   `,
 })
 export class SliderRangeExample {
   protected readonly price = signal([200, 750]);
+  protected readonly dollars = (value: number) => `$${value}`;
 }

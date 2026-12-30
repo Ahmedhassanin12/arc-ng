@@ -9,7 +9,7 @@ import { HlmCheckboxImports } from '@arc-ng/ui';
   template: `
     <div class="flex flex-wrap gap-x-8 gap-y-3 text-sm">
       @for (colour of colours; track colour.name) {
-        <label class="flex items-center gap-2" [style.--primary]="colour.value">
+        <label class="flex items-center gap-2 pointer-coarse:min-h-11" [style.--primary]="colour.value">
           <hlm-checkbox [checked]="true" />
           {{ colour.name }}
         </label>

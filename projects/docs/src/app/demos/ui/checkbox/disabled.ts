@@ -8,11 +8,11 @@ import { HlmCheckboxImports } from '@arc-ng/ui';
   host: { class: 'flex w-full justify-center' },
   template: `
     <div class="grid gap-3 text-sm text-muted-foreground">
-      <label class="flex items-center gap-2">
+      <label class="flex items-center gap-2 pointer-coarse:min-h-11">
         <hlm-checkbox [checked]="true" disabled />
         Security alerts (always on)
       </label>
-      <label class="flex items-center gap-2">
+      <label class="flex items-center gap-2 pointer-coarse:min-h-11">
         <hlm-checkbox disabled />
         Text messages (add a phone number first)
       </label>
