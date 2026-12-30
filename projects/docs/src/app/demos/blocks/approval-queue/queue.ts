@@ -7,7 +7,7 @@ import { DemoApprovalQueue, type ApprovalRequest } from '../../demo-approval-que
   imports: [DemoApprovalQueue],
   host: { class: 'mx-auto block max-w-xl min-w-0' },
   template: `
-    <app-demo-approval-queue [requests]="requests()" (approve)="remove($event)" (deny)="remove($event)" />
+    <app-demo-approval-queue [requests]="requests()" [resolved]="answered()" (approve)="remove($event)" (deny)="remove($event)" />
   `,
 })
 export class ApprovalQueueQueueExample {
@@ -21,7 +21,10 @@ export class ApprovalQueueQueueExample {
     { id: 'close', title: 'Close 6 duplicate tickets', agent: 'Triage agent', risk: 'low', time: '20 min ago' },
   ]);
 
+  protected readonly answered = signal(0);
+
   protected remove(request: ApprovalRequest): void {
+    this.answered.update((count) => count + 1);
     this.requests.update((all) => all.filter((other) => other.id !== request.id));
   }
 }

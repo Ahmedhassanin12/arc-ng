@@ -18,7 +18,8 @@ const OPPOSITE = {
 
 /**
  * Places to try, best first: the side you ask for, the opposite side, then both again lined up
- * with the other edge of the button. The menu takes the first one that fits the screen.
+ * with the other edge of the button. Last, above or below the middle of the button, for a wide menu
+ * on a narrow screen. The menu takes the first one that fits the screen.
  */
 export function menuPositions(align: MenuAlign, side: MenuSide): ConnectedPosition[] {
   const positions = createMenuPosition(align, side);
@@ -33,6 +34,7 @@ export function menuPositions(align: MenuAlign, side: MenuSide): ConnectedPositi
         ? { ...position, originX: OPPOSITE[position.originX], overlayX: OPPOSITE[position.overlayX] }
         : { ...position, originY: OPPOSITE[position.originY], overlayY: OPPOSITE[position.overlayY] },
     ),
+    ...(vertical ? createMenuPosition('center', side) : []),
   ];
 }
 

@@ -15,6 +15,8 @@ describe('menuPositions', () => {
       'start top - start bottom',
       'end bottom - end top',
       'end top - end bottom',
+      'center bottom - center top',
+      'center top - center bottom',
     ]);
     expect(places(menuPositions('start', 'right'))).toEqual([
       'end top - start top',

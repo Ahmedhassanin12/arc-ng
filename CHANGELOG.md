@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Pro blocks checked in a browser
+- **`approval-queue`**: after an answer, the next request gets the focus, so the keyboard shortcuts keep working. No more space before the comma after the agent's name.
+- **`dropdown-menu`**: a wide menu on a narrow screen opens under the middle of its button instead of running off the screen. This also fixes `model-picker`.
+- **`kanban-board`**, **`multi-step-form`**: card titles and step buttons are 44px high on touch.
+- **`kanban-board`**: two boards on one page no longer repeat ids.
+- **Examples**: the chat examples show what is sent, and the approval examples count the answers.
+
 ### Copy button and label example
 - **`copy-button`**: it keeps one width, that of its longest label, so nothing moves when it is pressed. A short label such as "Copy" makes a slightly wider button than before.
 - **Example**: the label around a checkbox is 44px high on touch.
