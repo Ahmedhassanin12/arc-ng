@@ -1826,6 +1826,12 @@
         "title": "Other currencies",
         "text": "Follows the number style of the language you set.",
         "group": "Variants"
+      },
+      {
+        "id": "roll",
+        "title": "Rolling digits",
+        "text": "Slides only the digits that changed vertically, up or down.",
+        "group": "Variants"
       }
     ]
   },

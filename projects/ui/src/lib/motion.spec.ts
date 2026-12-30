@@ -238,7 +238,7 @@ describe('Arc-NG motion upgrade', () => {
     sheet.destroy();
   });
 
-  it('renders and glides the HlmTabsList indicator without animating on initial mount', async () => {
+  it('lazily glides the HlmTabsList indicator on first switch with zero mount flash', async () => {
     const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: HTMLElement,
     ) {
@@ -255,21 +255,22 @@ describe('Arc-NG motion upgrade', () => {
     await fixture.whenStable();
 
     const indicator = () => fixture.nativeElement.querySelector('[data-slot="tabs-indicator"]') as HTMLElement | null;
-    expect(indicator()).not.toBeNull();
-    expect(indicator()!.className).toContain('transition-none');
-    expect(indicator()!.style.transform).toBe('translate3d(2px, 2px, 0px)');
-    expect(indicator()!.style.width).toBe('80px');
+    expect(indicator()).toBeNull();
 
     fixture.componentInstance.tab.set('billing');
     await fixture.whenStable();
 
-    expect(indicator()!.className).toContain('ease-spring');
-    expect(indicator()!.style.transform).toBe('translate3d(86px, 2px, 0px)');
-    expect(indicator()!.style.width).toBe('68px');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(indicator()).not.toBeNull();
+      expect(indicator()!.className).toContain('ease-spring');
+      expect(indicator()!.style.transform).toBe('translate3d(86px, 2px, 0px)');
+      expect(indicator()!.style.width).toBe('68px');
+    });
     rectSpy.mockRestore();
   });
 
-  it('renders the HlmCommandList indicator for active items and clears it when search finds nothing', async () => {
+  it('lazily glides the HlmCommandList indicator on move and clears it when search finds nothing', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       const slot = this.getAttribute('data-slot');
       if (slot === 'command-list') return { left: 0, top: 0, width: 240, height: 200, bottom: 200 } as DOMRect;
@@ -291,8 +292,18 @@ describe('Arc-NG motion upgrade', () => {
 
     const indicator = () =>
       fixture.nativeElement.querySelector('[data-slot="command-indicator"]') as HTMLElement | null;
-    expect(indicator()).not.toBeNull();
-    expect(indicator()!.style.transform).toBe('translate3d(4px, 4px, 0px)');
+    expect(indicator()).toBeNull();
+
+    const buttons = fixture.nativeElement.querySelectorAll('button[hlmCommandItem]') as NodeListOf<HTMLButtonElement>;
+    buttons[1].dispatchEvent(new Event('mouseenter'));
+    await fixture.whenStable();
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(indicator()).not.toBeNull();
+      expect(indicator()!.className).toContain('ease-spring');
+      expect(indicator()!.style.transform).toBe('translate3d(4px, 40px, 0px)');
+    });
 
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     input.value = 'zzz';

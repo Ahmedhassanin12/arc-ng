@@ -10,6 +10,7 @@ import {
   input,
   PLATFORM_ID,
   signal,
+  untracked,
 } from '@angular/core';
 import { BrnTabs, BrnTabsList } from '@spartan-ng/brain/tabs';
 import { classes, hlm } from '@arc-ng/ui/utils';
@@ -71,8 +72,10 @@ export class HlmTabsList {
 
   protected readonly _indicator = signal<IndicatorRect | null>(null);
   private readonly _animate = signal(false);
-  private _hasPlaced = false;
+  private _initialized = false;
   private _lastTab: string | undefined;
+  private _lastTrigger: HTMLElement | null = null;
+  private _raf = 0;
 
   protected readonly _indicatorClass = computed(() => {
     const vertical = this._tabs?.$orientation() === 'vertical';
@@ -94,6 +97,12 @@ export class HlmTabsList {
     classes(() => listVariants({ variant: this.variant() }));
 
     const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => {
+      if (this._raf && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this._raf);
+        this._raf = 0;
+      }
+    });
 
     afterRenderEffect(() => {
       const activeTab = this._tabs?.$activeTab();
@@ -102,52 +111,94 @@ export class HlmTabsList {
       this.variant();
 
       if (!this._isBrowser) return;
-      const tabChanged = this._hasPlaced && activeTab !== this._lastTab;
-      this._lastTab = activeTab;
-      this._measure(tabChanged);
+      untracked(() => {
+        const host = this._elementRef.nativeElement;
+        const activeTrigger = host.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+
+        if (!this._initialized) {
+          this._initialized = true;
+          this._lastTab = activeTab;
+          this._lastTrigger = activeTrigger;
+          return;
+        }
+
+        if (activeTab === this._lastTab) {
+          if (this._indicator() !== null) {
+            this._animate.set(false);
+            this._indicator.set(this._rectOf(host, activeTrigger));
+          }
+          this._lastTrigger = activeTrigger;
+          return;
+        }
+
+        if (this._raf && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(this._raf);
+          this._raf = 0;
+        }
+
+        const nextRect = this._rectOf(host, activeTrigger);
+        if (!nextRect) {
+          this._animate.set(false);
+          this._indicator.set(null);
+          this._lastTab = activeTab;
+          this._lastTrigger = activeTrigger;
+          return;
+        }
+
+        if (this._indicator() === null) {
+          const prevRect = this._rectOf(host, this._lastTrigger);
+          const reduce =
+            typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prevRect && !reduce && typeof requestAnimationFrame === 'function') {
+            this._animate.set(false);
+            this._indicator.set(prevRect);
+            this._raf = requestAnimationFrame(() => {
+              this._raf = 0;
+              this._animate.set(true);
+              this._indicator.set(nextRect);
+            });
+          } else {
+            this._animate.set(false);
+            this._indicator.set(nextRect);
+          }
+        } else {
+          this._animate.set(true);
+          this._indicator.set(nextRect);
+        }
+
+        this._lastTab = activeTab;
+        this._lastTrigger = activeTrigger;
+      });
     });
 
     if (this._isBrowser && typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(() => {
-        this._measure(false);
+        if (this._indicator() === null) return;
+        const host = this._elementRef.nativeElement;
+        const trigger = host.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+        this._animate.set(false);
+        this._indicator.set(this._rectOf(host, trigger));
       });
       observer.observe(this._elementRef.nativeElement);
       destroyRef.onDestroy(() => observer.disconnect());
     }
   }
 
-  private _measure(animate: boolean): void {
-    const host = this._elementRef.nativeElement;
-    const trigger = host.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
-    if (!trigger) {
-      this._hasPlaced = false;
-      this._animate.set(false);
-      this._indicator.set(null);
-      return;
-    }
-
+  private _rectOf(host: HTMLElement, trigger: HTMLElement | null): IndicatorRect | null {
+    if (!trigger || !host.contains(trigger)) return null;
     const hostRect = host.getBoundingClientRect();
     const triggerRect = trigger.getBoundingClientRect();
-    if (triggerRect.width === 0 && triggerRect.height === 0) {
-      this._hasPlaced = false;
-      this._animate.set(false);
-      this._indicator.set(null);
-      return;
-    }
+    if (triggerRect.width === 0 && triggerRect.height === 0) return null;
 
     const x = triggerRect.left - hostRect.left - host.clientLeft;
     const y = triggerRect.top - hostRect.top - host.clientTop;
     const vertical = this._tabs?.$orientation() === 'vertical';
     const isLine = this.variant() === 'line';
 
-    this._animate.set(this._hasPlaced && animate);
-    this._indicator.set(
-      isLine
-        ? vertical
-          ? { transform: `translate3d(0, ${y}px, 0)`, width: null, height: triggerRect.height }
-          : { transform: `translate3d(${x}px, 0, 0)`, width: triggerRect.width, height: null }
-        : { transform: `translate3d(${x}px, ${y}px, 0)`, width: triggerRect.width, height: triggerRect.height },
-    );
-    this._hasPlaced = true;
+    return isLine
+      ? vertical
+        ? { transform: `translate3d(0, ${y}px, 0)`, width: null, height: triggerRect.height }
+        : { transform: `translate3d(${x}px, 0, 0)`, width: triggerRect.width, height: null }
+      : { transform: `translate3d(${x}px, ${y}px, 0)`, width: triggerRect.width, height: triggerRect.height };
   }
 }
