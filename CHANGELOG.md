@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Popover, avatar group and badge
+- **`popover`**: Tab past either end closes it and returns to its button, instead of jumping to the top of the page. Its description is read with its title.
+- **`avatar`**: avatars in a group overlap less and use small initials, so no letter is covered.
+- **`badge`**: a badge that is a link has a larger touch area.
+- **Examples**: avatars with pictures, a named explanation popover, and an alert button that keeps focus while it works.
+
 ### Slider, textarea and form examples
 - **`slider`**: the two handles of a range have different names, a disabled slider says so, and `valueText` reads a value with its unit. `thumbLabels` renames the handles.
 - **`textarea`**: grows up to a maximum height, then scrolls. Add `max-h-none` for the old behaviour.

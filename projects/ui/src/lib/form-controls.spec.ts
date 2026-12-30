@@ -1,8 +1,11 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { HlmAvatarImports } from '@arc-ng/ui/avatar';
+import { HlmBadge } from '@arc-ng/ui/badge';
+import { HlmPopoverImports } from '@arc-ng/ui/popover';
 import { HlmSliderImports } from '@arc-ng/ui/slider';
 import { HlmTextareaImports } from '@arc-ng/ui/textarea';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 @Component({
   imports: [HlmSliderImports, HlmTextareaImports],
@@ -17,6 +20,70 @@ import { describe, expect, it } from 'vitest';
 class Host {
   readonly dollars = (value: number) => `$${value}`;
 }
+
+@Component({
+  imports: [HlmPopoverImports, HlmAvatarImports, HlmBadge],
+  template: `
+    <hlm-popover>
+      <button type="button" hlmPopoverTrigger>Limit</button>
+      <hlm-popover-content *hlmPopoverPortal>
+        <h2 hlmPopoverTitle>Spending limit</h2>
+        <p hlmPopoverDescription>We email you.</p>
+        <input />
+        <button type="button">Save</button>
+      </hlm-popover-content>
+    </hlm-popover>
+    <hlm-avatar-group><hlm-avatar><span hlmAvatarFallback>MP</span></hlm-avatar></hlm-avatar-group>
+    <a hlmBadge href="#">Version 2</a>
+  `,
+})
+class OverlayHost {}
+
+describe('popover, avatar group and badge', () => {
+  it('reads the description, and closes when Tab leaves either end', async () => {
+    // jsdom lays nothing out, so every control would count as hidden.
+    vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
+    const fixture = TestBed.createComponent(OverlayHost);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    fixture.detectChanges();
+    const trigger = el.querySelector('button')!;
+    const dialog = () => document.querySelector('[role=dialog]');
+    const open = async () => {
+      trigger.click();
+      await vi.waitFor(() => expect(dialog()?.getAttribute('aria-describedby')).toBeTruthy());
+    };
+    const tab = (from: Element, shiftKey = false) => {
+      (from as HTMLElement).focus();
+      const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+      from.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    await open();
+    expect(document.getElementById(dialog()!.getAttribute('aria-describedby')!)!.textContent).toBe('We email you.');
+    const input = dialog()!.querySelector('input')!;
+    const save = dialog()!.querySelector('button')!;
+    expect(tab(input)).toBe(false);
+    expect(tab(save, true)).toBe(false);
+    expect(tab(save)).toBe(true);
+    await vi.waitFor(() => expect(dialog()).toBeNull());
+
+    await open();
+    expect(tab(dialog()!.querySelector('input')!, true)).toBe(true);
+    await vi.waitFor(() => expect(dialog()).toBeNull());
+
+    // Focus stays on the button when there is nothing inside to take it.
+    await open();
+    tab(trigger);
+    await vi.waitFor(() => expect(dialog()).toBeNull());
+
+    expect(el.querySelector('hlm-avatar-group')!.classList).toContain('-space-x-1.5');
+    expect(el.querySelector('a')!.className).toContain('[a]:overflow-visible');
+    el.remove();
+    vi.restoreAllMocks();
+  });
+});
 
 describe('form controls', () => {
   it('tells the handles of a range apart, with their unit', async () => {

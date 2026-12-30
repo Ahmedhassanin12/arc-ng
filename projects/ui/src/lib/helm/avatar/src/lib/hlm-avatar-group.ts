@@ -12,7 +12,7 @@ export class HlmAvatarGroup {
   constructor() {
     classes(
       () =>
-        '*:data-[slot=avatar]:ring-background group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2',
+        '*:data-[slot=avatar]:ring-background group/avatar-group flex -space-x-1.5 has-data-[size=sm]:-space-x-0.5 [&_[data-slot=avatar-fallback]]:text-xs *:data-[slot=avatar]:ring-2',
     );
   }
 }

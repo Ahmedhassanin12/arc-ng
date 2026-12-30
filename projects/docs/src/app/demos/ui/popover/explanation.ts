@@ -17,6 +17,7 @@ import { lucideInfo } from '@ng-icons/lucide';
           <ng-icon name="lucideInfo" aria-hidden="true" />
         </button>
         <hlm-popover-content *hlmPopoverPortal class="text-sm/6">
+          <h2 hlmPopoverTitle class="sr-only">Net revenue retention</h2>
           <p>Revenue from last year's customers today, divided by their revenue a year ago. Over 100% means they grew.</p>
         </hlm-popover-content>
       </hlm-popover>

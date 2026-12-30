@@ -20,7 +20,7 @@
     },
     {
       "path": "src/lib/hlm-avatar-group.ts",
-      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAvatarGroup],hlm-avatar-group',\n  exportAs: 'hlmAvatarGroup',\n  host: {\n    'data-slot': 'avatar-group',\n  },\n})\nexport class HlmAvatarGroup {\n  constructor() {\n    classes(\n      () =>\n        '*:data-[slot=avatar]:ring-background group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2',\n    );\n  }\n}\n"
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: '[hlmAvatarGroup],hlm-avatar-group',\n  exportAs: 'hlmAvatarGroup',\n  host: {\n    'data-slot': 'avatar-group',\n  },\n})\nexport class HlmAvatarGroup {\n  constructor() {\n    classes(\n      () =>\n        '*:data-[slot=avatar]:ring-background group/avatar-group flex -space-x-1.5 has-data-[size=sm]:-space-x-0.5 [&_[data-slot=avatar-fallback]]:text-xs *:data-[slot=avatar]:ring-2',\n    );\n  }\n}\n"
     },
     {
       "path": "src/lib/hlm-avatar-image.ts",

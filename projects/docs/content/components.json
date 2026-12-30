@@ -1323,7 +1323,7 @@
       ],
       [
         "Tab",
-        "Moves through its content"
+        "Moves through its content, and closes it past either end"
       ],
       [
         "Escape",
@@ -1736,6 +1736,12 @@
         "id": "initials",
         "title": "Initials",
         "text": "Used when there is no picture.",
+        "group": "Variants"
+      },
+      {
+        "id": "picture",
+        "title": "With a picture",
+        "text": "The initials show while the picture loads, and stay if it cannot.",
         "group": "Variants"
       },
       {

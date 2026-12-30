@@ -3,7 +3,7 @@ import { classes } from '@arc-ng/ui/utils';
 import { type VariantProps, cva } from 'class-variance-authority';
 
 const badgeVariants = cva(
-  'h-5 gap-1 border border-transparent px-2 py-0.5 text-xs font-medium transition-colors has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge outline-none focus-visible:ring-ring aria-invalid:border-destructive inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-2 [&>ng-icon]:pointer-events-none duration-(--duration-fast)',
+  'h-5 gap-1 border border-transparent px-2 py-0.5 text-xs font-medium transition-colors has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge outline-none focus-visible:ring-ring aria-invalid:border-destructive inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-2 [&>ng-icon]:pointer-events-none duration-(--duration-fast) [a]:relative [a]:overflow-visible [a]:pointer-coarse:after:absolute [a]:pointer-coarse:after:-inset-x-1 [a]:pointer-coarse:after:-inset-y-3',
   {
     variants: {
       variant: {
