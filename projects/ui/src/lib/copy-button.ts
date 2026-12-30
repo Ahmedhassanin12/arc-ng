@@ -44,15 +44,36 @@ export type CopyButtonSize = 'xs' | 'sm' | 'default' | 'icon';
       [attr.data-copy-status]="status()"
       (click)="copy()"
     >
-      <ng-icon
-        [name]="iconName()"
-        class="icon-3.5 shrink-0"
-        [class.icon-success]="status() === 'copied'"
-        [class.icon-danger]="status() === 'error'"
-        aria-hidden="true"
-      />
       @if (displayLabel()) {
-        <span>{{ displayLabel() }}</span>
+        <!-- As wide as the longest label, so the button and what is beside it stay still. -->
+        <span class="inline-grid justify-items-center">
+          <span class="col-start-1 row-start-1 inline-flex items-center gap-1.5">
+            <ng-icon
+              [name]="iconName()"
+              class="icon-3.5 shrink-0"
+              [class.icon-success]="status() === 'copied'"
+              [class.icon-danger]="status() === 'error'"
+              aria-hidden="true"
+            />
+            {{ displayLabel() }}
+          </span>
+          <!-- Unseen copies of the three labels, each with the room of the icon (ps-5). -->
+          @for (other of [label(), copiedLabel(), errorLabel()]; track $index) {
+            <span
+              aria-hidden="true"
+              class="invisible col-start-1 row-start-1 h-0 overflow-hidden ps-5 before:content-[attr(data-label)]"
+              [attr.data-label]="other"
+            ></span>
+          }
+        </span>
+      } @else {
+        <ng-icon
+          [name]="iconName()"
+          class="icon-3.5 shrink-0"
+          [class.icon-success]="status() === 'copied'"
+          [class.icon-danger]="status() === 'error'"
+          aria-hidden="true"
+        />
       }
     </button>
     <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">

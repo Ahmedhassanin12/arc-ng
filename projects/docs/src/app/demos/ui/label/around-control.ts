@@ -7,7 +7,7 @@ import { HlmCheckboxImports, HlmLabelImports } from '@arc-ng/ui';
   imports: [HlmCheckboxImports, HlmLabelImports],
   host: { class: 'flex w-full justify-center' },
   template: `
-    <label hlmLabel class="flex items-center gap-2">
+    <label hlmLabel class="flex items-center gap-2 pointer-coarse:min-h-11">
       <hlm-checkbox />
       Email me a weekly summary
     </label>

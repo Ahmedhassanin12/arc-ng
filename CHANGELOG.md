@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Copy button and label example
+- **`copy-button`**: it keeps one width, that of its longest label, so nothing moves when it is pressed. A short label such as "Copy" makes a slightly wider button than before.
+- **Example**: the label around a checkbox is 44px high on touch.
+
 ### Input group and examples
 - **`input-group`**: a click on the text or icon beside a field focuses the field.
 - **Examples**: fixed text is read with its field, loading examples have words for screen readers, and there are new disabled, invalid and in-a-form examples.
