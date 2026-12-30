@@ -35,8 +35,8 @@ import { ThemeMenu } from './theme-menu';
       >Skip to content</a
     >
 
-    <header class="sticky top-0 z-40 border-b border-border bg-background">
-      <div class="flex h-14 items-center gap-2 px-4 sm:px-6 lg:px-5">
+    <header class="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
+      <div class="mx-auto flex h-14 max-w-(--site-width) items-center gap-2 px-4 sm:px-6 lg:px-8">
         <a routerLink="/" class="me-4 shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"><app-site-logo /></a>
 
         <nav aria-label="Main" class="hidden items-center md:flex">
@@ -61,6 +61,12 @@ import { ThemeMenu } from './theme-menu';
             </svg>
           </a>
           <app-theme-menu />
+          <a
+            routerLink="/blocks"
+            class="site-btn-cobalt ms-1.5 hidden h-8 items-center rounded-full px-3.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:inline-flex"
+          >
+            Browse blocks
+          </a>
           <button hlmBtn variant="ghost" size="icon" type="button" class="md:hidden" aria-label="Menu" [hlmDropdownMenuTrigger]="menu" align="end">
             <ng-icon name="lucideMenu" aria-hidden="true" />
           </button>
@@ -80,8 +86,18 @@ import { ThemeMenu } from './theme-menu';
     </main>
 
     @if (hasFooter()) {
-      <footer class="site-glow-footer border-t border-border bg-card">
-        <div class="site-container grid grid-cols-2 gap-x-8 gap-y-10 py-12 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
+      <footer class="site-glow-footer relative isolate overflow-clip border-t border-border bg-card">
+        <svg
+          viewBox="0 0 1000 440"
+          class="site-footer-arc pointer-events-none absolute inset-x-0 bottom-0 -z-10 mx-auto h-auto max-h-full w-full max-w-4xl"
+          fill="none"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M120 440a380 380 0 0 1 760 0" stroke-width="52" />
+          <path d="M270 440a230 230 0 0 1 460 0" stroke-width="40" />
+        </svg>
+        <div class="site-container grid grid-cols-2 gap-x-8 gap-y-10 pt-12 pb-10 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
           <div class="max-lg:col-span-full">
             <app-site-logo />
             <p class="mt-3 max-w-xs text-sm/6 text-muted-foreground">
@@ -106,6 +122,9 @@ import { ThemeMenu } from './theme-menu';
             </ul>
           </nav>
         }
+      </div>
+      <div class="pointer-events-none overflow-hidden px-4 pt-2 text-center select-none" aria-hidden="true">
+        <p class="site-footer-wordmark -mb-4 text-[clamp(4.5rem,18vw,14rem)] font-bold">Arc-NG</p>
       </div>
     </footer>
     }

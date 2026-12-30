@@ -45,7 +45,7 @@ import { lucideArrowUp, lucideCheck, lucideFileText, lucideGripVertical } from '
         <a routerLink="/blocks/kanban-board" [class]="tile + ' site-tone-indigo'">
           <span [class]="picture + ' grid grid-cols-2 gap-3 px-5 sm:grid-cols-3 pt-8 sm:px-10'" aria-hidden="true" dir="ltr">
             @for (column of columns; track column.name; let index = $index) {
-              <span [class.max-sm:hidden]="index === 2" class="grid h-64 min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2.5 rounded-t-lg bg-muted p-2">
+              <span [class.max-sm:hidden]="index === 2" class="grid h-64 min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2.5 rounded-t-lg border border-b-0 border-border bg-muted p-2">
                 <span class="px-1 text-sm font-medium">{{ column.name }}</span>
                 @for (card of column.cards; track card) {
                   <span class="block truncate rounded-md border border-border bg-card p-3 text-sm shadow-panel">{{ card }}</span>
@@ -138,10 +138,10 @@ export class DetailTiles {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly tile =
-    'group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card outline-none transition-colors duration-(--duration-base) hover:border-input focus-visible:ring-2 focus-visible:ring-ring';
-  protected readonly picture = 'h-72 overflow-hidden';
+    'group site-tile-hover flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-muted/60 p-1.5 shadow-panel outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  protected readonly picture = 'h-72 overflow-hidden rounded-t-xl border border-b-0 border-border bg-background';
   protected readonly label =
-    'block border-t border-border px-5 py-4 text-sm/6 text-muted-foreground [&>strong]:block [&>strong]:text-base [&>strong]:font-semibold [&>strong]:text-foreground';
+    'block rounded-b-xl border border-border bg-card px-5 py-4 text-sm/6 text-muted-foreground [&>strong]:block [&>strong]:text-base [&>strong]:font-semibold [&>strong]:text-foreground';
   protected readonly columns = [
     { name: 'To do', cards: ['Dark mode', 'Faster search'] },
     { name: 'Doing', cards: ['Email reports'] },

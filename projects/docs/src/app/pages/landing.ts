@@ -4,9 +4,11 @@ import { HlmButtonImports } from '@arc-ng/ui';
 import { AgentSession } from '../home/agent-session';
 import { BrandPlayground } from '../home/brand-playground';
 import { DetailTiles } from '../home/detail-tiles';
+import { HeroBento } from '../home/hero-bento';
 import { HomeSection } from '../home/home-section';
 import { LibraryStages } from '../home/library-stages';
 import { LiveApps } from '../home/live-apps';
+import { McpOrbit } from '../home/mcp-orbit';
 import { FaqList, type FaqEntry } from '../shared/faq-list';
 import { SetupPanel } from '../shared/setup-panel';
 import { SITE_COUNTS } from '../site-data';
@@ -44,77 +46,117 @@ const FAQ: readonly FaqEntry[] = [
 @Component({
   selector: 'app-landing',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AgentSession, BrandPlayground, DetailTiles, FaqList, HlmButtonImports, HomeSection, LibraryStages, LiveApps, RouterLink, SetupPanel],
+  imports: [
+    AgentSession,
+    BrandPlayground,
+    DetailTiles,
+    FaqList,
+    HeroBento,
+    HlmButtonImports,
+    HomeSection,
+    LibraryStages,
+    LiveApps,
+    McpOrbit,
+    RouterLink,
+    SetupPanel,
+  ],
   template: `
-    <section aria-labelledby="hero" class="site-glow">
-      <div class="site-container pt-10 pb-16 sm:pt-14 lg:pb-24">
-        <div class="site-arrive grid items-end gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <h1 id="hero" class="max-w-[19ch] text-hero font-semibold text-balance">The hard parts of an Angular app, finished</h1>
-          <div class="lg:pb-1.5">
-            <p class="max-w-[44ch] text-base/7 text-pretty text-muted-foreground">
-              Real parts for real apps. Add them with one command, and keep the code.
-            </p>
-            <div class="mt-5 flex flex-wrap gap-3">
-              <a hlmBtn size="lg" class="px-4" routerLink="/blocks">Browse blocks</a>
-              <a hlmBtn size="lg" variant="outline" class="px-4" routerLink="/components">{{ counts.components }} free components</a>
+    <div class="site-landing-shell">
+      <div class="site-landing-inner">
+        <app-hero-bento />
+
+        <app-home-section
+          name="library"
+          layout="stacked"
+          title="Explore the library."
+          mutedTitle="Components, blocks, and whole apps."
+          text="Every component, block, and template shares one token system, so what you add today matches what you add next month."
+        >
+          <app-library-stages />
+        </app-home-section>
+
+        <app-home-section
+          name="workbench"
+          layout="stacked"
+          title="Owned in your repository."
+          mutedTitle="Four working apps, zero lock-in."
+          text="Switch apps and click every route to inspect real Angular 22 blocks running side by side."
+        >
+          <app-live-apps />
+        </app-home-section>
+
+        <app-home-section
+          name="agent-work"
+          layout="split"
+          title="Give your agents Arc-NG."
+          mutedTitle="Search, inspect, and install over MCP."
+          text="Connect once and your coding agent reads the exact design rules, picks tested blocks, and writes clean source into your repo."
+        >
+          <div class="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+            <app-agent-session />
+            <div class="flex min-w-0 flex-col gap-6">
+              <app-mcp-orbit />
+              <div class="site-bezel">
+                <app-setup-panel />
+              </div>
             </div>
           </div>
-        </div>
-        <app-live-apps class="mt-8 lg:mt-10" />
-      </div>
-    </section>
+        </app-home-section>
 
-    <div class="pt-4">
-      <app-home-section
-        name="library"
-        title="Take one part, or a whole app"
-        text="Everything shares one theme, so what you add today matches what you add next month."
-      >
-        @defer (on viewport; hydrate on viewport) {
-          <app-library-stages />
-        } @placeholder {
-          <div class="h-392"></div>
-        }
-      </app-home-section>
-
-      <app-home-section
-        name="agent-work"
-        title="Ask your agent. Get reusable code."
-        text="Instead of regenerating one-off markup on every prompt, your agent searches tested Angular 22 blocks, reads the design rules over MCP, and installs predictable code into your app."
-      >
-        <div class="site-arcs site-tone-indigo rounded-xl px-4 py-10 sm:px-8 lg:py-20">
-          <app-agent-session class="site-float mx-auto max-w-2xl" />
-        </div>
-      </app-home-section>
-
-      <app-home-section
-        name="details"
-        title="The small details are done"
-        text="Things move only to show what changed. Point at a picture to play it again."
-      >
-        @defer (on viewport; hydrate on viewport) {
+        <app-home-section
+          name="details"
+          layout="split"
+          title="The small details are done."
+          mutedTitle="Spring motion that explains what changed."
+          text="Nothing moves without a reason. Hover or focus any tile to replay the interaction."
+        >
           <app-detail-tiles />
-        } @placeholder {
-          <div class="h-192"></div>
-        }
-      </app-home-section>
+        </app-home-section>
 
-      <app-home-section
-        name="brand"
-        title="Make it look like yours"
-        text="Set your brand colour and corner size once. Every component follows, in light and dark, in both reading directions."
-      >
-        <app-brand-playground />
-      </app-home-section>
+        <app-home-section
+          name="brand"
+          layout="split"
+          title="Make it look like yours."
+          mutedTitle="Brand colour, corners, dark mode, and RTL."
+          text="Set your primary hue and corner radius once. Every component follows automatically across light, dark, and right-to-left layouts."
+        >
+          <app-brand-playground />
+        </app-home-section>
+
+        <app-home-section
+          name="faq"
+          title="Questions"
+          text="Installation, AI tooling, Angular versions, and Pro early access."
+          [quiet]="true"
+        >
+          <a sectionAction routerLink="/docs" class="site-link text-sm font-medium text-foreground">Read the installation guide</a>
+          <app-faq-list class="-mt-5" [entries]="faq" />
+        </app-home-section>
+
+        <section aria-labelledby="closing-cta" class="border-t border-border px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <div class="site-bezel">
+            <div class="site-aura-cobalt flex flex-col items-center rounded-xl border border-border bg-card px-6 py-14 text-center sm:px-10 lg:py-20">
+              <h2 id="closing-cta" class="max-w-[20ch] text-headline font-semibold text-balance">
+                <span class="text-foreground">Build your next Angular app</span>
+                <span class="text-muted-foreground"> with taste.</span>
+              </h2>
+              <p class="mt-4 max-w-[48ch] text-base/7 text-muted-foreground">
+                Start free with {{ counts.components }} MIT components and {{ counts.freeBlocks }} blocks, or request early access to Arc-NG Pro.
+              </p>
+              <div class="mt-7 flex flex-wrap justify-center gap-3">
+                <a
+                  routerLink="/blocks"
+                  class="site-btn-cobalt inline-flex h-10 items-center justify-center rounded-lg px-5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card pointer-coarse:min-h-11"
+                >
+                  Browse blocks
+                </a>
+                <a hlmBtn size="lg" variant="outline" class="px-5" routerLink="/pro">Explore Pro</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
-
-    <app-home-section name="start" title="Set it up in two commands" text="It works in an app you already have." [quiet]="true">
-      <app-setup-panel />
-    </app-home-section>
-
-    <app-home-section name="faq" title="Questions" [quiet]="true">
-      <app-faq-list class="-mt-5" [entries]="faq" />
-    </app-home-section>
   `,
 })
 export class Landing {
