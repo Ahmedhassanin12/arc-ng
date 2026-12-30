@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { CodeBlock } from '../shared/code-block';
 import { PageHeader } from '../shared/page-header';
+import { PageToc } from '../shared/page-toc';
 import type { SitePage } from '../site-content';
 import { NotFound } from './not-found';
 
@@ -10,7 +11,7 @@ import { NotFound } from './not-found';
 @Component({
   selector: 'app-content-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, NotFound, PageHeader, RouterLink],
+  imports: [CodeBlock, NotFound, PageHeader, PageToc],
   template: `
     @if (page(); as page) {
       @if (!guide()) {
@@ -47,14 +48,10 @@ import { NotFound } from './not-found';
           </div>
         </article>
         @if (guide() && headings().length > 1) {
-          <nav aria-label="On this page" class="sticky top-14 hidden h-fit w-48 shrink-0 py-12 text-sm xl:block">
-            <h2 class="font-medium">On this page</h2>
-            <ul class="mt-3 grid gap-2">
-              @for (heading of headings(); track heading.id) {
-                <li><a [routerLink]="[]" [fragment]="heading.id" class="site-nav-link">{{ heading.text }}</a></li>
-              }
-            </ul>
-          </nav>
+          <app-page-toc
+            class="sticky top-14 hidden h-fit w-52 shrink-0 py-12 xl:block"
+            [entries]="headings()"
+          />
         }
       </div>
     } @else {
@@ -73,8 +70,8 @@ export class ContentPage {
   readonly guide = input(false);
 
   protected readonly markdownPath = computed(() => `/${this.address()}.md`);
-  protected readonly headings = computed(() => 
-    (this.page()?.sections ?? []).flatMap((section) => (section.kind === 'h2' ? [{ id: section.id, text: section.text }] : [])),
+  protected readonly headings = computed(() =>
+    (this.page()?.sections ?? []).flatMap((section) => (section.kind === 'h2' ? [{ id: section.id, title: section.text }] : [])),
   );
 
   constructor() {

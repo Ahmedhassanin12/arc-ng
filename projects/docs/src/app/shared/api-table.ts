@@ -19,32 +19,40 @@ import type { ApiPart } from '../site-content';
           [attr.aria-label]="(part.selector || 'Block') + ' inputs and outputs'"
         >
           <table class="w-full min-w-160 text-start text-sm">
-            <thead class="border-b border-border text-muted-foreground">
+            <thead class="border-b border-border bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th scope="col" class="px-4 py-2 text-start font-medium">Name</th>
-                <th scope="col" class="px-4 py-2 text-start font-medium">Type</th>
-                <th scope="col" class="px-4 py-2 text-start font-medium">Default</th>
-                <th scope="col" class="px-4 py-2 text-start font-medium">Description</th>
+                <th scope="col" class="w-44 px-4 py-2.5 text-start font-medium">Name</th>
+                <th scope="col" class="max-w-64 px-4 py-2.5 text-start font-medium">Type</th>
+                @if (part.hasDefaults) {
+                  <th scope="col" class="w-32 px-4 py-2.5 text-start font-medium">Default</th>
+                }
+                <th scope="col" class="min-w-60 px-4 py-2.5 text-start font-medium">Description</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border">
               @for (member of part.members; track member.name) {
-                <tr class="align-top">
-                  <th scope="row" class="px-4 py-3 text-start font-normal">
-                    <code class="font-semibold">{{ member.name }}</code>
+                <tr class="align-top transition-colors duration-(--duration-fast) hover:bg-hover">
+                  <th scope="row" class="px-4 py-3 text-start font-normal whitespace-nowrap">
+                    <code class="font-mono text-sm font-medium text-foreground">{{ member.name }}</code>
                     @if (member.kind !== 'input') {
-                      <span class="block text-muted-foreground">{{ member.kind === 'model' ? 'Two-way' : 'Output' }}</span>
+                      <span class="mt-1 block text-xs text-muted-foreground">{{ member.kind === 'model' ? 'Two-way' : 'Output' }}</span>
                     }
                   </th>
-                  <td class="max-w-72 px-4 py-3 wrap-break-word"><code>{{ member.type }}</code></td>
-                  <td class="max-w-48 px-4 py-3 wrap-break-word">
-                    @if (member.required) {
-                      Required
-                    } @else if (member.defaultValue) {
-                      <code>{{ member.defaultValue }}</code>
-                    }
+                  <td class="max-w-64 px-4 py-3 wrap-break-word">
+                    <code class="inline-block rounded-sm bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground wrap-break-word">{{ member.type }}</code>
                   </td>
-                  <td class="min-w-56 px-4 py-3">@for (part of member.description.split(tick); track $index) {@if ($odd) {<code>{{ part }}</code>} @else {<ng-container>{{ part }}</ng-container>}}</td>
+                  @if (part.hasDefaults) {
+                    <td class="w-32 px-4 py-3 wrap-break-word">
+                      @if (member.required) {
+                        <span class="inline-block rounded-sm bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning">Required</span>
+                      } @else if (member.defaultValue) {
+                        <code class="inline-block rounded-sm bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground wrap-break-word">{{ member.defaultValue }}</code>
+                      } @else {
+                        <span class="text-muted-foreground" aria-label="None">—</span>
+                      }
+                    </td>
+                  }
+                  <td class="min-w-60 px-4 py-3 text-sm/6 text-muted-foreground">@for (chunk of member.description.split(tick); track $index) {@if ($odd) {<code class="rounded-sm bg-muted px-1 py-0.5 font-mono text-xs text-foreground">{{ chunk }}</code>} @else {<ng-container>{{ chunk }}</ng-container>}}</td>
                 </tr>
               }
             </tbody>
@@ -68,6 +76,13 @@ export class ApiTable {
 
   /** Separates code from text in descriptions. */
   protected readonly tick = '`';
-  protected readonly documented = computed(() => this.parts().filter((part) => part.members.length));
+  protected readonly documented = computed(() =>
+    this.parts()
+      .filter((part) => part.members.length)
+      .map((part) => ({
+        ...part,
+        hasDefaults: part.members.some((member) => member.required || Boolean(member.defaultValue)),
+      })),
+  );
   protected readonly plain = computed(() => this.parts().filter((part) => !part.members.length).map((part) => part.selector));
 }

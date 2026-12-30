@@ -8,6 +8,7 @@ import { ApiTable } from '../shared/api-table';
 import { ComponentExample } from '../shared/component-example';
 import { CodeBlock } from '../shared/code-block';
 import { InstallCommand } from '../shared/install-command';
+import { PageToc, type TocEntry } from '../shared/page-toc';
 import { PreviewFrame } from '../shared/preview-frame';
 import { TierBadge } from '../shared/tier-badge';
 import type { ItemDetail, ItemExample, ItemKind } from '../site-content';
@@ -28,6 +29,7 @@ import { NotFound } from './not-found';
     InstallCommand,
     NgIcon,
     NotFound,
+    PageToc,
     PreviewFrame,
     RouterLink,
     TierBadge,
@@ -38,7 +40,7 @@ import { NotFound } from './not-found';
     @let detail = this.detail();
     @if (item && detail && item.kind === kind()) {
       <!-- The list beside it has its own column, so the preview keeps its width when the list arrives. -->
-      <div class="grid grid-cols-1 gap-10" [class.xl:grid-cols-[minmax(0,1fr)_--spacing(44)]]="examples().length">
+      <div class="grid grid-cols-1 gap-10" [class.xl:grid-cols-[minmax(0,1fr)_--spacing(52)]]="examples().length">
         <article class="grid min-w-0 gap-12 py-8 lg:py-10">
           <header>
             <div class="mb-6 flex items-center justify-between gap-4 text-sm">
@@ -249,14 +251,10 @@ import { NotFound } from './not-found';
           </section>
         </article>
         @if (examples().length) {
-          <nav aria-label="On this page" class="sticky top-14 hidden h-fit max-h-[calc(100dvh-3.5rem)] overflow-y-auto py-10 text-sm xl:block">
-            <h2 class="font-medium">On this page</h2>
-            <ul class="mt-3 grid gap-2">
-              @for (entry of contents(); track entry.id) {
-                <li [class.ps-3]="entry.level === 1" [class.ps-6]="entry.level === 2"><a [routerLink]="[]" [fragment]="entry.id" class="site-nav-link">{{ entry.title }}</a></li>
-              }
-            </ul>
-          </nav>
+          <app-page-toc
+            class="sticky top-14 hidden h-fit max-h-[calc(100dvh-3.5rem)] overflow-y-auto py-10 xl:block"
+            [entries]="contents()"
+          />
         }
       </div>
     } @else {
@@ -303,14 +301,14 @@ export class ItemPage {
       examples: this.examples().filter((example) => example.group === title),
     })),
   );
-  protected readonly contents = computed(() => [
+  protected readonly contents = computed<readonly TocEntry[]>(() => [
     { id: 'examples', title: 'Examples', level: 0 },
-    ...this.groups().flatMap((group) => [
+    ...this.groups().flatMap((group): readonly TocEntry[] => [
       { id: group.id, title: group.title, level: 1 },
-      ...group.examples.map(({ id, title }) => ({ id, title, level: 2 })),
+      ...group.examples.map(({ id, title }): TocEntry => ({ id, title, level: 2 })),
     ]),
     { id: 'api', title: 'Inputs and outputs', level: 0 },
-    ...(this.detail()?.keyboard.length ? [{ id: 'keyboard', title: 'Keyboard', level: 0 }] : []),
+    ...(this.detail()?.keyboard.length ? [{ id: 'keyboard', title: 'Keyboard', level: 0 as const }] : []),
     { id: 'accessibility', title: 'Accessibility', level: 0 },
   ]);
   protected readonly path = itemPath;

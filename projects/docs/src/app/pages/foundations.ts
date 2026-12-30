@@ -6,6 +6,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArchive, lucideCopy, lucidePencil, lucidePlay } from '@ng-icons/lucide';
 import { COLOR_GROUPS, DURATIONS, RADII, TYPE_SIZES } from '../generated/site/foundations';
 import { CodeBlock } from '../shared/code-block';
+import { PageToc } from '../shared/page-toc';
 
 type Theme = 'light' | 'dark';
 
@@ -27,7 +28,7 @@ const [title, figure, display] = TYPE_SIZES;
 @Component({
   selector: 'app-foundations',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, HlmButtonImports, NgIcon, RouterLink],
+  imports: [CodeBlock, HlmButtonImports, NgIcon, PageToc, RouterLink],
   providers: [provideIcons({ lucideArchive, lucideCopy, lucidePencil, lucidePlay })],
   template: `
     <div class="flex gap-10">
@@ -217,14 +218,10 @@ const [title, figure, display] = TYPE_SIZES;
         </section>
       </article>
 
-      <nav aria-label="On this page" class="sticky top-14 hidden h-fit w-48 shrink-0 py-12 text-sm xl:block">
-        <h2 class="font-medium">On this page</h2>
-        <ul class="mt-3 grid gap-2">
-          @for (heading of headings; track heading.id) {
-            <li><a [routerLink]="[]" [fragment]="heading.id" class="site-nav-link">{{ heading.title }}</a></li>
-          }
-        </ul>
-      </nav>
+      <app-page-toc
+        class="sticky top-14 hidden h-fit w-52 shrink-0 py-12 xl:block"
+        [entries]="headings"
+      />
     </div>
   `,
 })
