@@ -1,4 +1,5 @@
 import { inject, InjectionToken, type ValueProvider } from '@angular/core';
+import { formatEditDates, formatShownDates } from './hlm-date-locale';
 import { parseTypedDate } from './hlm-parse-date';
 
 export interface HlmDateRangePickerConfig<T> {
@@ -18,7 +19,7 @@ export interface HlmDateRangePickerConfig<T> {
    * @param dates
    * @returns formatted date
    */
-  formatDates: (dates: [T | null, T | null]) => string;
+  formatDates: (dates: [T | null, T | null], locale?: string) => string;
 
   /**
    * Defines how the range should be displayed while the input is focused,
@@ -27,7 +28,7 @@ export interface HlmDateRangePickerConfig<T> {
    * @param dates
    * @returns formatted range in the input/edit format
    */
-  formatInputDates: (dates: [T | null, T | null]) => string;
+  formatInputDates: (dates: [T | null, T | null], locale?: string) => string;
 
   /**
    * Defines how the date should be transformed before saving to model/form.
@@ -43,34 +44,26 @@ export interface HlmDateRangePickerConfig<T> {
    * @param value the raw string from the input
    * @returns the parsed range, or `null` when the value can't be parsed
    */
-  parseDate: (value: string) => [T, T] | null;
+  parseDate: (value: string, locale?: string) => [T, T] | null;
 }
 
 function getDefaultConfig<T>(): HlmDateRangePickerConfig<T> {
   return {
-    formatDates: (dates) =>
-      dates
-        .filter(Boolean)
-        .map((date) => (date instanceof Date ? date.toDateString() : `${date}`))
-        .join(' - '),
-    formatInputDates: (dates) =>
-      dates
-        .filter(Boolean)
-        .map((date) => (date instanceof Date ? date.toDateString() : `${date}`))
-        .join(' - '),
+    formatDates: formatShownDates,
+    formatInputDates: formatEditDates,
     transformDates: (dates) => dates,
     autoCloseOnEndSelection: false,
     numberOfMonths: 2,
-    parseDate: (value) => {
+    parseDate: (value, locale) => {
       if (typeof value !== 'string') return null;
 
-      const parts = value.split(' - ').map((part) => part.trim());
+      const parts = value.split(/\s+[-–]\s+/).map((part) => part.trim());
       if (parts.length === 0 || parts.length > 2) return null;
 
-      const start = parseTypedDate(parts[0]);
+      const start = parseTypedDate(parts[0], locale);
       if (!start) return null;
 
-      const end = parts.length === 2 ? parseTypedDate(parts[1]) : start;
+      const end = parts.length === 2 ? parseTypedDate(parts[1], locale) : start;
 
       return end ? ([start, end] as [T, T]) : null;
     },

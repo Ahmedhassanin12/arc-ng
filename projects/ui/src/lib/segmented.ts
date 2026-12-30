@@ -43,7 +43,7 @@ export interface SegmentOption<T extends string = string> {
     <span
       aria-hidden="true"
       [class.invisible]="!hasSelection() || options().length === 0"
-      class="absolute inset-y-0.5 start-0.5 translate-x-(--arc-segment) rounded-sm bg-accent transition-transform duration-(--duration-base) ease-standard rtl:-translate-x-(--arc-segment)"
+      class="absolute inset-y-0.5 start-0.5 translate-x-(--arc-segment) rounded-sm bg-accent transition-transform duration-(--duration-spring) ease-spring rtl:-translate-x-(--arc-segment)"
       [style.width]="options().length ? 'calc((100% - 0.25rem) / ' + options().length + ')' : null"
       [style.--arc-segment]="selectedIndex() * 100 + '%'"
     ></span>

@@ -1,8 +1,13 @@
 import type { BrnCalendarI18n } from '@spartan-ng/brain/calendar';
 import type { BrnDateAdapter } from '@spartan-ng/brain/date-time';
+import type { HlmCalendarWords } from './hlm-calendar-i18n';
 
 /** The full name of a day, such as `Thursday, 14 January 2027`, in the words of the calendar. */
-export function dayLabel<T>(adapter: BrnDateAdapter<T>, config: BrnCalendarI18n, date: T): string {
+export function dayLabel<T>(adapter: BrnDateAdapter<T>, config: HlmCalendarWords, date: T): string {
+  // A calendar with a `locale` knows the order in which its language says a date.
+  if (config.labelDay) {
+    return config.labelDay(new Date(adapter.getYear(date), adapter.getMonth(date), adapter.getDate(date)));
+  }
   const month = config.formatHeader(adapter.getMonth(date), adapter.getYear(date));
   return `${config.labelWeekday(adapter.getDay(date))}, ${adapter.getDate(date)} ${month}`;
 }

@@ -10,11 +10,10 @@ import {
   linkedSignal,
   model,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCheck, lucideMinus } from '@ng-icons/lucide';
 import { BrnCheckbox } from '@spartan-ng/brain/checkbox';
 import { BrnFieldA11yService } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
@@ -39,9 +38,8 @@ export const HLM_CHECKBOX_VALUE_ACCESSOR = {
 @Component({
   selector: 'hlm-checkbox',
   exportAs: 'hlmCheckbox',
-  imports: [BrnCheckbox, NgIcon],
+  imports: [BrnCheckbox],
   providers: [HLM_CHECKBOX_VALUE_ACCESSOR],
-  viewProviders: [provideIcons({ lucideCheck, lucideMinus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'contents peer',
@@ -69,10 +67,31 @@ export const HLM_CHECKBOX_VALUE_ACCESSOR = {
       (touched)="_onTouched?.()"
     >
       @if (checked() || indeterminate()) {
-        <span
-          class="[&>ng-icon]:text-[length:--spacing(3.5)] flex items-center justify-center text-current transition-none"
-        >
-          <ng-icon [name]="indeterminate() ? 'lucideMinus' : 'lucideCheck'" />
+        <span class="flex items-center justify-center text-current transition-none">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-3.5"
+            aria-hidden="true"
+          >
+            @if (indeterminate()) {
+              <path
+                d="M5 12h14"
+                [style.stroke-dasharray]="24"
+                [class.animate-[arc-check-draw_var(--duration-base)_var(--ease-standard)_both]]="_animate()"
+              />
+            } @else {
+              <path
+                d="M20 6 9 17l-5-5"
+                [style.stroke-dasharray]="24"
+                [class.animate-[arc-check-draw_var(--duration-base)_var(--ease-standard)_both]]="_animate()"
+              />
+            }
+          </svg>
         </span>
       }
     </brn-checkbox>
@@ -83,7 +102,7 @@ export class HlmCheckbox implements ControlValueAccessor {
 
   protected readonly _computedClass = computed(() =>
     hlm(
-      'border-input data-checked:text-primary-foreground data-[matches-spartan-invalid=true]:aria-checked:border-primary data-[matches-spartan-invalid=true]:border-destructive focus-visible:ring-ring data-[matches-spartan-invalid=true]:ring-destructive/20 flex size-4 items-center justify-center relative rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 border group-has-disabled/field:opacity-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[matches-spartan-invalid=true]:ring-3 peer shrink-0 cursor-pointer outline-none disabled:cursor-not-allowed disabled:opacity-50',
+      'border-input data-checked:text-primary-foreground data-[matches-spartan-invalid=true]:aria-checked:border-primary data-[matches-spartan-invalid=true]:border-destructive focus-visible:ring-ring data-[matches-spartan-invalid=true]:ring-destructive/20 flex size-4 items-center justify-center relative rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 border group-has-disabled/field:opacity-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[matches-spartan-invalid=true]:ring-3 peer shrink-0 cursor-pointer outline-none transition-[background-color,border-color,transform] duration-(--duration-fast) ease-standard active:scale-95 disabled:cursor-not-allowed disabled:opacity-50',
       TONES[this.tone()],
       this.userClass(),
       this._errorStateClass(),
@@ -142,6 +161,8 @@ export class HlmCheckbox implements ControlValueAccessor {
   });
 
   protected readonly _disabled = linkedSignal(this.disabled);
+  /** Animates the stroke only after user interaction, never on initial render. */
+  protected readonly _animate = signal(false);
 
   private readonly _brnCheckbox = viewChild.required(BrnCheckbox);
 
@@ -157,6 +178,7 @@ export class HlmCheckbox implements ControlValueAccessor {
 
   protected _handleChange(value: boolean): void {
     if (this._disabled()) return;
+    this._animate.set(true);
     this.checked.set(value);
     this.checkedChange.emit(value);
     this._onChange?.(value);

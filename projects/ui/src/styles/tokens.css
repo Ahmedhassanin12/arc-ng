@@ -173,6 +173,7 @@
     --duration-fast: 120ms;
     --duration-base: 180ms;
     --duration-slow: 240ms;
+    --duration-spring: 360ms;
   }
 
   /* Only Arc-NG motion ends at once. The app's own motion is left alone. */
@@ -181,6 +182,7 @@
       --duration-fast: 0.01ms;
       --duration-base: 0.01ms;
       --duration-slow: 0.01ms;
+      --duration-spring: 0.01ms;
     }
   }
 }
@@ -243,6 +245,7 @@
 
 @theme static {
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(0, 0.074 5.6%, 0.235 11.1%, 0.418 16.7%, 0.589 22.2%, 0.731 27.8%, 0.839 33.3%, 0.944 41.7%, 0.997 50%, 1.017 58.3%, 1.019 69.4%, 1.01 83.3%, 1);
 }
 
 /* Size and colour of an ng-icon: icon-4, icon-warning. Sets the variables the icon
@@ -256,4 +259,28 @@
 @keyframes arc-reveal {
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
+}
+
+/* Draws a checkbox stroke when toggled. */
+@keyframes arc-check-draw {
+  from { stroke-dashoffset: 24; opacity: 0.4; }
+  to   { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* Swaps an icon cleanly after an action. */
+@keyframes arc-pop {
+  from { opacity: 0; transform: scale(0.75); filter: blur(2px); }
+  to   { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+/* Rolls a changed digit upward. */
+@keyframes arc-digit-up {
+  from { opacity: 0; transform: translateY(55%); filter: blur(1.5px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* Rolls a changed digit downward. */
+@keyframes arc-digit-down {
+  from { opacity: 0; transform: translateY(-55%); filter: blur(1.5px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
 }

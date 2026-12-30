@@ -5,9 +5,11 @@ import {
   type BrnDatePickerTriggerBase,
   provideBrnDatePickerTrigger,
 } from '@spartan-ng/brain/date-picker';
+import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { BrnFieldControl } from '@spartan-ng/brain/field';
 import { HlmInputGroup, HlmInputGroupImports } from '@arc-ng/ui/input-group';
 import { HlmDateInputBase } from './hlm-date-input-base';
+import { formatEditList, toPlainDate } from './hlm-date-locale';
 import { injectHlmDatePickerMultiConfig } from './hlm-date-picker-multi.token';
 
 @Component({
@@ -79,6 +81,7 @@ import { injectHlmDatePickerMultiConfig } from './hlm-date-picker-multi.token';
 export class HlmDateMultiInput<T> extends HlmDateInputBase<T[]> implements BrnDatePickerTriggerBase {
   private readonly _config = injectHlmDatePickerMultiConfig<T>();
   private readonly _fieldControl = inject(BrnFieldControl, { optional: true });
+  private readonly _dateAdapter = injectDateAdapter<T>();
 
   protected readonly _invalid = this._fieldControl?.invalid;
   protected readonly _spartanInvalid = computed(
@@ -98,7 +101,7 @@ export class HlmDateMultiInput<T> extends HlmDateInputBase<T[]> implements BrnDa
    *
    * Defaults to `parseDate` from `HlmDatePickerMultiConfig`.
    */
-  public readonly parseDate = input<(value: string) => T[] | null>(this._config.parseDate);
+  public readonly parseDate = input<(value: string, locale?: string) => T[] | null>(this._config.parseDate);
 
   /**
    * Formats the current dates into the input/edit format shown while the
@@ -106,13 +109,15 @@ export class HlmDateMultiInput<T> extends HlmDateInputBase<T[]> implements BrnDa
    *
    * Defaults to `formatInputDates` from `HlmDatePickerMultiConfig`.
    */
-  public readonly formatInputDates = input<(dates: T[]) => string>(this._config.formatInputDates);
+  public readonly formatInputDates = input<(dates: T[], locale?: string) => string>(this._config.formatInputDates);
 
   protected override parseValue(value: string): T[] | null {
-    return this.parseDate()(value);
+    return this.parseDate()(value, this._textLocale);
   }
 
   protected override formatInputValue(value: T[]): string {
-    return this.formatInputDates()(value);
+    return this.formatInputDates() === formatEditList
+      ? formatEditList(value.map((date) => toPlainDate(this._dateAdapter, date)), this._textLocale)
+      : this.formatInputDates()(value, this._textLocale);
   }
 }

@@ -175,7 +175,7 @@ const [title, figure, display] = TYPE_SIZES;
         <section aria-labelledby="motion" class="mt-16">
           <h2 id="motion" class="scroll-mt-32 text-title font-semibold lg:scroll-mt-20">Motion</h2>
           <p class="mt-1 max-w-[68ch] text-base/7 text-pretty text-muted-foreground">
-            Things move only when they change: opened, moved, confirmed or updated. When someone asks for reduced motion, all three times drop to almost zero.
+            Things move only when they change: opened, moved, confirmed or updated. When someone asks for reduced motion, all four times drop to almost zero.
           </p>
           <div class="mt-6 rounded-lg border border-border bg-card shadow-panel">
             <ul class="grid gap-6 p-5">
@@ -187,7 +187,9 @@ const [title, figure, display] = TYPE_SIZES;
                   </p>
                   <div class="@container rounded-full bg-muted p-1" aria-hidden="true">
                     <div
-                      class="size-5 rounded-full bg-primary transition-transform ease-standard"
+                      class="size-5 rounded-full bg-primary transition-transform"
+                      [class.ease-spring]="duration.name === 'spring'"
+                      [class.ease-standard]="duration.name !== 'spring'"
                       [style.transition-duration]="'var(--duration-' + duration.name + ')'"
                       [class]="moved() ? 'translate-x-[calc(100cqw-100%)] rtl:-translate-x-[calc(100cqw-100%)]' : ''"
                     ></div>
@@ -200,7 +202,7 @@ const [title, figure, display] = TYPE_SIZES;
                 <ng-icon name="lucidePlay" aria-hidden="true" />
                 Play motion
               </button>
-              <code class="font-mono text-muted-foreground">ease-standard</code>
+              <span class="font-mono text-muted-foreground"><code>ease-standard</code>, <code>ease-spring</code></span>
             </div>
           </div>
         </section>
@@ -244,6 +246,7 @@ export class Foundations {
     fast: 'hover and focus',
     base: 'menus and switches',
     slow: 'dialogs and charts',
+    spring: 'switches and gliding indicators',
   };
   protected readonly type = [
     { name: 'text-hero', class: 'text-hero font-semibold', sample: 'Built block by block', detail: '40 to 68px, this website only' },

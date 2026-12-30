@@ -48,13 +48,32 @@ export type CopyButtonSize = 'xs' | 'sm' | 'default' | 'icon';
         <!-- As wide as the longest label, so the button and what is beside it stay still. -->
         <span class="inline-grid justify-items-center">
           <span class="col-start-1 row-start-1 inline-flex items-center gap-1.5">
-            <ng-icon
-              [name]="iconName()"
-              class="icon-3.5 shrink-0"
-              [class.icon-success]="status() === 'copied'"
-              [class.icon-danger]="status() === 'error'"
-              aria-hidden="true"
-            />
+            @switch (status()) {
+              @case ('copied') {
+                <ng-icon
+                  name="lucideCheck"
+                  class="icon-3.5 icon-success shrink-0"
+                  [class.animate-[arc-pop_var(--duration-base)_var(--ease-standard)]]="interacted()"
+                  aria-hidden="true"
+                />
+              }
+              @case ('error') {
+                <ng-icon
+                  name="lucideAlertCircle"
+                  class="icon-3.5 icon-danger shrink-0"
+                  [class.animate-[arc-pop_var(--duration-base)_var(--ease-standard)]]="interacted()"
+                  aria-hidden="true"
+                />
+              }
+              @default {
+                <ng-icon
+                  name="lucideCopy"
+                  class="icon-3.5 shrink-0"
+                  [class.animate-[arc-pop_var(--duration-base)_var(--ease-standard)]]="interacted()"
+                  aria-hidden="true"
+                />
+              }
+            }
             {{ displayLabel() }}
           </span>
           <!-- Unseen copies of the three labels, each with the room of the icon (ps-5). -->
@@ -67,13 +86,32 @@ export type CopyButtonSize = 'xs' | 'sm' | 'default' | 'icon';
           }
         </span>
       } @else {
-        <ng-icon
-          [name]="iconName()"
-          class="icon-3.5 shrink-0"
-          [class.icon-success]="status() === 'copied'"
-          [class.icon-danger]="status() === 'error'"
-          aria-hidden="true"
-        />
+        @switch (status()) {
+          @case ('copied') {
+            <ng-icon
+              name="lucideCheck"
+              class="icon-3.5 icon-success shrink-0"
+              [class.animate-[arc-pop_var(--duration-base)_var(--ease-standard)]]="interacted()"
+              aria-hidden="true"
+            />
+          }
+          @case ('error') {
+            <ng-icon
+              name="lucideAlertCircle"
+              class="icon-3.5 icon-danger shrink-0"
+              [class.animate-[arc-pop_var(--duration-base)_var(--ease-standard)]]="interacted()"
+              aria-hidden="true"
+            />
+          }
+          @default {
+            <ng-icon
+              name="lucideCopy"
+              class="icon-3.5 shrink-0"
+              [class.animate-[arc-pop_var(--duration-base)_var(--ease-standard)]]="interacted()"
+              aria-hidden="true"
+            />
+          }
+        }
       }
     </button>
     <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">
@@ -113,12 +151,8 @@ export class ArcCopyButton {
   /** Current copy feedback state. */
   readonly status = signal<CopyStatus>('idle');
 
-  protected readonly iconName = computed(() => {
-    const s = this.status();
-    if (s === 'copied') return 'lucideCheck';
-    if (s === 'error') return 'lucideAlertCircle';
-    return 'lucideCopy';
-  });
+  /** Whether the user has triggered a copy attempt (skips icon pop on initial render). */
+  protected readonly interacted = signal(false);
 
   protected readonly displayLabel = computed(() => {
     if (this.size() === 'icon' || !this.label()) return '';
@@ -164,6 +198,7 @@ export class ArcCopyButton {
     try {
       await navigator.clipboard.writeText(text);
       if (this.wasStopped(currentAttempt)) return;
+      this.interacted.set(true);
       this.status.set('copied');
       this.copied.emit(text);
       this.scheduleReset(currentAttempt);
@@ -182,6 +217,7 @@ export class ArcCopyButton {
   }
 
   private handleFailure(attempt: number, error: Error): void {
+    this.interacted.set(true);
     this.status.set('error');
     this.copyError.emit(error);
     this.scheduleReset(attempt);

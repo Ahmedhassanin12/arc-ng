@@ -21,7 +21,7 @@ import { buttonVariants, HlmButtonImports } from '@arc-ng/ui/button';
 import { HlmSelectImports } from '@arc-ng/ui/select';
 import { classes, hlm } from '@arc-ng/ui/utils';
 import { HlmCalendarDrill, dayInMonth, dayToFocus } from './hlm-calendar-drill';
-import { HlmCalendarI18n, hlmCalendarI18nProvider } from './hlm-calendar-i18n';
+import { HlmCalendarI18n, type HlmCalendarWords, hlmCalendarI18nProvider } from './hlm-calendar-i18n';
 import { dayLabel, yearOptions } from './hlm-calendar-labels';
 
 @Component({
@@ -49,14 +49,14 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
       outputs: ['dateChange'],
     },
   ],
-  host: { 'data-slot': 'calendar' },
+  host: { 'data-slot': 'calendar', '[attr.lang]': 'locale() ?? null' },
   template: `
     <div class="relative inline-flex flex-col space-y-4">
       <!-- Header -->
       <div class="flex w-full items-center justify-between gap-1.5" [class.invisible]="_drill()">
         <ng-template #month>
           <hlm-select brnCalendarMonthSelect class="order-1">
-            <hlm-select-trigger size="sm" [class]="_selectClass" [aria-label]="monthLabel()">
+            <hlm-select-trigger size="sm" [class]="_selectClass" [aria-label]="_monthName()">
               <hlm-select-value />
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal class="max-h-80">
@@ -70,7 +70,7 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
         </ng-template>
         <ng-template #year>
           <hlm-select brnCalendarYearSelect class="order-3">
-            <hlm-select-trigger size="sm" [class]="_selectClass" [aria-label]="yearLabel()">
+            <hlm-select-trigger size="sm" [class]="_selectClass" [aria-label]="_yearName()">
               <hlm-select-value />
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal class="max-h-80">
@@ -103,7 +103,7 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
                 type="button"
                 data-drill="month"
                 [disabled]="_calendar.disabled()"
-                [attr.aria-label]="monthLabel() + ': ' + heading.month"
+                [attr.aria-label]="_monthName() + ': ' + heading.month"
                 (click)="_openDrill('month', 0, $event)"
               >
                 {{ heading.month }}
@@ -115,7 +115,7 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
                 type="button"
                 data-drill="year"
                 [disabled]="_calendar.disabled()"
-                [attr.aria-label]="yearLabel() + ': ' + heading.year"
+                [attr.aria-label]="_yearName() + ': ' + heading.year"
                 (click)="_openDrill('year', 0, $event)"
               >
                 {{ heading.year }}
@@ -216,14 +216,28 @@ export class HlmCalendarMulti<T> {
   /** Language of the calendar, such as `de` or `ar-EG`. Without it, the words of the app are used. */
   public readonly locale = input<string>();
 
-  /** Accessible name of the month button or menu. */
-  public readonly monthLabel = input('Month');
+  /** Accessible name of the month button or menu. Without it, `Month` in the calendar's language. */
+  public readonly monthLabel = input<string>();
 
-  /** Accessible name of the year button or menu. */
-  public readonly yearLabel = input('Year');
+  /** Accessible name of the year button or menu. Without it, `Year` in the calendar's language. */
+  public readonly yearLabel = input<string>();
+
+  /** Accessible name of the previous month button. Without it, the calendar's own words. */
+  public readonly previousLabel = input<string>();
+
+  /** Accessible name of the next month button. Without it, the calendar's own words. */
+  public readonly nextLabel = input<string>();
 
   /** Access the calendar i18n */
   protected readonly _i18n = injectBrnCalendarI18n();
+
+  protected readonly _monthName = computed(
+    () => this.monthLabel() ?? (this._i18n.config() as HlmCalendarWords).labelMonth ?? 'Month',
+  );
+
+  protected readonly _yearName = computed(
+    () => this.yearLabel() ?? (this._i18n.config() as HlmCalendarWords).labelYear ?? 'Year',
+  );
 
   /** Access the date time adapter */
   protected readonly _dateAdapter = injectDateAdapter<T>();
@@ -316,6 +330,7 @@ export class HlmCalendarMulti<T> {
   constructor() {
     const i18n = this._i18n as unknown as HlmCalendarI18n;
     effect(() => i18n.locale.set(this.locale()));
+    effect(() => i18n.arrows.set({ previous: this.previousLabel(), next: this.nextLabel() }));
 
     classes(
       () =>

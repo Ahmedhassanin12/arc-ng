@@ -55,7 +55,7 @@ describe('Date picker text inputs', () => {
     expect(pickers.month.value).toEqual(day(1));
     await type('range', 'Jan 12 2026 - Jan 18 2026');
     expect(pickers.range.value).toEqual([day(12), day(18)]);
-    await type('multi', '12/01/2026');
+    await type('multi', '01/12/2026');
     expect(pickers.multi.value).toEqual([day(12)]);
   });
 
@@ -66,7 +66,7 @@ describe('Date picker text inputs', () => {
     expect(pickers.single.value).toBeNull();
     await type('month', '02/2026');
     expect(pickers.month.value).toBeNull();
-    await type('multi', '12/01/2026, 13/01/2026');
+    await type('multi', '01/12/2026, 13/01/2026');
     expect(pickers.multi.value).toEqual([]);
     for (const text of ['Jan 18 2026 - Jan 12 2026', 'Jan 18 2026 - Jan 25 2026', 'Jan 12 2026 - Jna 18 2026']) {
       expect(await type('range', text)).toBe(text);
@@ -108,7 +108,7 @@ describe('Date picker text inputs', () => {
       formattedDate(): string | undefined;
     };
     picker._handleStartDayChange(day(12));
-    expect(picker.formattedDate()).toBe('Mon Jan 12 2026');
+    expect(picker.formattedDate()).toBe('Jan 12, 2026');
     picker._onStateChange('closed');
     expect(picker.formattedDate()).toBeUndefined();
   });

@@ -100,4 +100,26 @@ describe('ArcCountUp', () => {
     fixture.destroy();
     expect(cancelSpy).toHaveBeenCalled();
   });
+
+  it('rolls only changed digits vertically in roll mode without animating the initial value', () => {
+    const fixture = TestBed.createComponent(ArcCountUp);
+    fixture.componentRef.setInput('value', 1200);
+    fixture.componentRef.setInput('mode', 'roll');
+    fixture.componentRef.setInput('duration', 240);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.sr-only')?.textContent?.trim()).toBe('1,200');
+    expect(host.querySelector('[style*="arc-digit-"]')).toBeNull();
+
+    fixture.componentRef.setInput('value', 1245);
+    fixture.detectChanges();
+    expect(host.querySelector('.sr-only')?.textContent?.trim()).toBe('1,245');
+    expect(host.querySelectorAll('[style*="arc-digit-up"]').length).toBe(2);
+
+    fixture.componentRef.setInput('value', 1240);
+    fixture.detectChanges();
+    expect(host.querySelector('.sr-only')?.textContent?.trim()).toBe('1,240');
+    expect(host.querySelectorAll('[style*="arc-digit-down"]').length).toBe(1);
+  });
 });

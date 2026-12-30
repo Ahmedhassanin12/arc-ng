@@ -1,4 +1,5 @@
 import { inject, InjectionToken, type ValueProvider } from '@angular/core';
+import { formatEditDate, formatShownDate } from './hlm-date-locale';
 import { parseTypedDate } from './hlm-parse-date';
 
 export interface HlmDatePickerConfig<T> {
@@ -11,9 +12,10 @@ export interface HlmDatePickerConfig<T> {
    * Defines how the date should be displayed in the UI.
    *
    * @param date
+   * @param locale the picker's `locale`, or else the app's
    * @returns formatted date
    */
-  formatDate: (date: T) => string;
+  formatDate: (date: T, locale?: string) => string;
 
   /**
    * Defines how the date should be displayed while the input is focused,
@@ -22,7 +24,7 @@ export interface HlmDatePickerConfig<T> {
    * @param date
    * @returns formatted date in the input/edit format
    */
-  formatInputDate: (date: T) => string;
+  formatInputDate: (date: T, locale?: string) => string;
 
   /**
    * Defines how the date should be transformed before saving to model/form.
@@ -38,15 +40,15 @@ export interface HlmDatePickerConfig<T> {
    * @param value the raw string from the input
    * @returns the parsed date, or `null` when the value can't be parsed
    */
-  parseDate: (value: string) => T | null;
+  parseDate: (value: string, locale?: string) => T | null;
 }
 
 function getDefaultConfig<T>(): HlmDatePickerConfig<T> {
   return {
-    formatDate: (date) => (date instanceof Date ? date.toDateString() : `${date}`),
-    formatInputDate: (date) => (date instanceof Date ? date.toDateString() : `${date}`),
+    formatDate: formatShownDate,
+    formatInputDate: formatEditDate,
     transformDate: (date) => date,
-    parseDate: (value) => parseTypedDate(value) as T | null,
+    parseDate: (value, locale) => parseTypedDate(value, locale) as T | null,
     autoCloseOnSelect: false,
   };
 }

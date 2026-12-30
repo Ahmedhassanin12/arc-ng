@@ -6,6 +6,7 @@ import {
   HlmComboboxImports,
   HlmCommandImports,
   HlmDatePickerImports,
+  HlmSelectImports,
 } from '@arc-ng/ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -28,6 +29,20 @@ class Calendar {
   readonly min = new Date(1940, 0, 1);
   readonly max = new Date(2027, 11, 31);
 }
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HlmCalendarImports],
+  template: `<hlm-calendar-range [numberOfMonths]="2" />`,
+})
+class Range {}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HlmCalendarImports],
+  template: `<hlm-calendar locale="ar" previousLabel="السابق" nextLabel="التالي" />`,
+})
+class Named {}
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,7 +126,51 @@ describe('Calendar header', () => {
     await fixture.whenStable();
     expect(el.querySelector('[data-drill="month"]')!.textContent!.trim()).toMatch(/^Dez/);
     expect(el.querySelector('th')!.getAttribute('aria-label')).toBe('Montag');
-    expect(tabbable(el)).toBe('Donnerstag, 31 Dezember 2026');
+    expect(tabbable(el)).toBe('Donnerstag, 31. Dezember 2026');
+  });
+
+  it('names its month, year and arrow buttons in that language', async () => {
+    const { app, el, fixture } = await show(Calendar);
+    const names = () =>
+      [...el.querySelectorAll('button:not([role="gridcell"])')].map((b) => b.getAttribute('aria-label'));
+    expect(names()).toEqual(['Go to the previous month', 'Month: Dec', 'Year: 2026', 'Go to the next month']);
+    app.locale.set('de');
+    await fixture.whenStable();
+    expect(names()).toEqual(['letzten Monat', expect.stringMatching(/^Monat: Dez/), 'Jahr: 2026', 'nächsten Monat']);
+  });
+
+  it('lets the arrow names be set', async () => {
+    const { el } = await show(Named);
+    expect(el.querySelector('[data-slot="calendar"]')!.getAttribute('lang')).toBe('ar');
+    expect(el.querySelector('[aria-label="السابق"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="التالي"]')).not.toBeNull();
+  });
+
+  it('previews the range up to the focused day, and chooses nothing', async () => {
+    const { el, fixture } = await show(Range);
+    const day = (n: number) =>
+      [...el.querySelector('[brnCalendarMonth]')!.querySelectorAll<HTMLButtonElement>('button[role="gridcell"], td button')]
+        .find((b) => b.textContent!.trim() === String(n) && !b.hasAttribute('data-outside'))!;
+    day(10).click();
+    await fixture.whenStable();
+    day(13).dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    expect([11, 12, 13, 14].map((n) => day(n).getAttribute('data-preview'))).toEqual(['middle', 'middle', 'end', null]);
+    day(8).dispatchEvent(new Event('pointerenter'));
+    await fixture.whenStable();
+    expect([8, 9, 11].map((n) => day(n).getAttribute('data-preview'))).toEqual(['end', 'middle', null]);
+    day(12).click();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-preview]')).toBeNull();
+  });
+
+  it('keeps both arrows on the first of two months, where a phone shows them', async () => {
+    const { el } = await show(Range);
+    const [first, second] = [...el.querySelectorAll('[brnCalendarMonth]')];
+    const next = (month: Element) => month.querySelector('[aria-label="Go to the next month"]')!;
+    expect(next(first).classList).toContain('md:hidden');
+    expect(next(second).classList).toContain('max-md:invisible');
+    expect(first.querySelector('[aria-label="Go to the previous month"]')).not.toBeNull();
   });
 });
 
@@ -134,8 +193,8 @@ describe('Date picker options', () => {
     await fixture.whenStable();
     const dialog = document.querySelector('[role="dialog"]')!;
     expect(dialog.getAttribute('aria-label')).toBe('Choose date');
-    expect(document.activeElement!.getAttribute('aria-label')).toBe('Donnerstag, 14 Januar 2027');
-    expect(dialog.querySelector('[aria-label="Samstag, 16 Januar 2027"]')!.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement!.getAttribute('aria-label')).toBe('Donnerstag, 14. Januar 2027');
+    expect(dialog.querySelector('[aria-label="Samstag, 16. Januar 2027"]')!.getAttribute('aria-disabled')).toBe('true');
   });
 });
 
@@ -201,6 +260,13 @@ describe('Command search', () => {
         </ng-container>
         <input hlmComboboxChipInput aria-label="Team" />
       </hlm-combobox-chips>
+      <hlm-combobox-content *hlmComboboxPortal>
+        <hlm-combobox-list aria-label="People">
+          @for (name of cities; track name) {
+            <hlm-combobox-item [value]="name">{{ name }}</hlm-combobox-item>
+          }
+        </hlm-combobox-list>
+      </hlm-combobox-content>
     </hlm-combobox-multiple>
   `,
 })
@@ -236,10 +302,75 @@ describe('Combobox', () => {
     expect(document.querySelector('hlm-combobox-content')!.hasAttribute('data-empty')).toBe(true);
   });
 
+  it('says that several can be chosen only where they can', async () => {
+    const { el, fixture } = await show(Combobox);
+    const listOf = async (label: string) => {
+      const field = el.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+      field.value = 'ber';
+      field.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      return [...document.querySelectorAll('[role="listbox"]')].at(-1)!;
+    };
+    expect((await listOf('City')).hasAttribute('aria-multiselectable')).toBe(false);
+    expect((await listOf('Team')).getAttribute('aria-multiselectable')).toBe('true');
+  });
+
+  it('reads out how many options a search leaves', async () => {
+    const { el, fixture } = await show(Combobox);
+    const field = el.querySelector<HTMLInputElement>('input[aria-label="City"]')!;
+    const said = async (text: string) => {
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      await new Promise((done) => setTimeout(done, 600));
+      await fixture.whenStable();
+      return document.querySelector('hlm-combobox-content > [role="status"]:last-child')!.textContent;
+    };
+    expect(await said('ber')).toBe('2 results');
+    expect(await said('cai')).toBe('1 result');
+    // The empty message of the combobox reads itself out.
+    expect(await said('zzz')).toBe('');
+  });
+
   it('removes a chosen option with its button', async () => {
     const { app, el, fixture } = await show(Combobox);
     el.querySelector<HTMLButtonElement>('[aria-label="Remove Amira"]')!.click();
     await fixture.whenStable();
     expect(app.team.value).toEqual(['Ben']);
+  });
+});
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HlmSelectImports],
+  template: `
+    <hlm-select>
+      <hlm-select-trigger aria-label="Fruit"><hlm-select-value placeholder="Choose" /></hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (name of fruits; track name) {
+          <hlm-select-item [value]="name">{{ name }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+  `,
+})
+class Fruit {
+  readonly fruits = ['Banana', 'Apple', 'Cherry', 'Blueberry'];
+}
+
+describe('Select', () => {
+  it('opens on the first option that starts with a typed letter, and chooses nothing', async () => {
+    for (const [letter, option] of [['b', 'Banana'], ['c', 'Cherry']]) {
+      const { el, fixture } = await show(Fruit);
+      const trigger = el.querySelector('button')!;
+      key(trigger, { key: letter, keyCode: letter.toUpperCase().charCodeAt(0) });
+      await new Promise((done) => setTimeout(done, 400));
+      await fixture.whenStable();
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      expect(document.getElementById(trigger.getAttribute('aria-activedescendant')!)!.textContent!.trim()).toBe(option);
+      expect(trigger.textContent).toContain('Choose');
+      fixture.destroy();
+      document.querySelectorAll('.cdk-overlay-container').forEach((overlay) => overlay.replaceChildren());
+    }
   });
 });

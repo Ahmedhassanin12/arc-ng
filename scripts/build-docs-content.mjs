@@ -559,7 +559,7 @@ const tokenPixels = (value) => {
   return px(value === 'var(--radius)' ? radius : value);
 };
 const radii = ['sm', 'md', 'lg', 'xl'].map((name) => ({ name, px: tokenPixels(designTokens.theme[`radius-${name}`]) }));
-const durations = ['fast', 'base', 'slow'].map((name) => ({ name, ms: parseFloat(designTokens.light[`duration-${name}`]) }));
+const durations = ['fast', 'base', 'slow', 'spring'].map((name) => ({ name, ms: parseFloat(designTokens.light[`duration-${name}`]) }));
 const typeSizes = ['title', 'figure', 'display'].map((name) => ({
   name,
   px: tokenPixels(designTokens.theme[`text-${name}`]),
@@ -616,7 +616,7 @@ Change \`--radius\` to change all four.
 
 ${listMarkdown(durations.map(({ name, ms }) => `\`duration-(--duration-${name})\`: ${ms}ms`))}
 
-Use them with \`ease-standard\`, only where something changed. When someone asks for reduced motion, all three drop to almost zero.
+Use them with \`ease-standard\` or \`ease-spring\`, only where something changed. When someone asks for reduced motion, all four drop to almost zero.
 `;
 
 /* ---------- Write ---------- */

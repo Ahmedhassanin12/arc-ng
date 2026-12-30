@@ -6,8 +6,10 @@ import {
   computed,
   contentChild,
   forwardRef,
+  inject,
   input,
   linkedSignal,
+  LOCALE_ID,
   numberAttribute,
   output,
   signal,
@@ -27,7 +29,7 @@ import { BrnPopover, type BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmCalendarMulti } from '@arc-ng/ui/calendar';
 import { HlmPopoverImports } from '@arc-ng/ui/popover';
 import { isWithinBounds } from './hlm-date-bounds';
-import { formatLocaleDate } from './hlm-date-locale';
+import { formatLocaleDate, formatShownList } from './hlm-date-locale';
 import { HlmDatePopup } from './hlm-date-popup';
 import { injectHlmDatePickerMultiConfig } from './hlm-date-picker-multi.token';
 
@@ -74,6 +76,10 @@ export const HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR = {
           [minSelection]="minSelection()"
           [maxSelection]="maxSelection()"
           [locale]="locale()"
+          [monthLabel]="monthLabel()"
+          [yearLabel]="yearLabel()"
+          [previousLabel]="previousLabel()"
+          [nextLabel]="nextLabel()"
           [dateDisabled]="dateDisabled()"
           [weekStartsOn]="weekStartsOn()"
           [highlightDays]="highlightDays()"
@@ -116,8 +122,25 @@ export class HlmDatePickerMulti<T> implements BrnDatePickerBase<T[]>, ControlVal
     transform: numberAttribute,
   });
 
-  /** Language of the calendar and of the shown date, such as `de` or `ar-EG`. */
+  /** Language of the calendar and of the shown and typed date, such as `de` or `ar-EG`. */
   public readonly locale = input<string>();
+
+  private readonly _appLocale = inject(LOCALE_ID);
+
+  /** @internal The language of the date as text: `locale`, or else that of the app. */
+  public readonly textLocale = computed(() => this.locale() || this._appLocale);
+
+  /** Accessible name of the month button or menu. Without it, `Month` in the calendar's language. */
+  public readonly monthLabel = input<string>();
+
+  /** Accessible name of the year button or menu. Without it, `Year` in the calendar's language. */
+  public readonly yearLabel = input<string>();
+
+  /** Accessible name of the previous month button. Without it, the calendar's own words. */
+  public readonly previousLabel = input<string>();
+
+  /** Accessible name of the next month button. Without it, the calendar's own words. */
+  public readonly nextLabel = input<string>();
 
   /** The accessible name of the popover. */
   public readonly popupLabel = input('Choose dates');
@@ -150,7 +173,7 @@ export class HlmDatePickerMulti<T> implements BrnDatePickerBase<T[]>, ControlVal
   );
 
   /** Defines how the date should be displayed in the UI.  */
-  public readonly formatDates = input<(date: T[]) => string>(this._config.formatDates);
+  public readonly formatDates = input<(date: T[], locale?: string) => string>(this._config.formatDates);
 
   /** Defines how the date should be transformed before saving to model/form. */
   public readonly transformDates = input<(date: T[]) => T[]>(this._config.transformDates);
@@ -165,11 +188,11 @@ export class HlmDatePickerMulti<T> implements BrnDatePickerBase<T[]>, ControlVal
   public readonly formattedDate = computed(() => {
     const dates = this._mutableDate();
     if (!dates) return undefined;
-    const locale = this.locale();
-    // A format given by the app wins over the locale.
-    return locale && this.formatDates() === this._config.formatDates
+    const locale = this.textLocale();
+    // The default goes through the date library of the app. A format given by the app wins.
+    return this.formatDates() === formatShownList
       ? dates.map((date) => formatLocaleDate(this._dateAdapter, locale, date)).join(', ')
-      : this.formatDates()(dates);
+      : this.formatDates()(dates, locale);
   });
 
   public readonly dateChange = output<T[]>();

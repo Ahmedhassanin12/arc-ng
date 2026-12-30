@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Dates read and written in the right language
+These change what users see and what a field accepts. Copy the components again to get them.
+
+- **`date-picker`**: typed numbers are read in the order of `locale`, or else the app's `LOCALE_ID`. `01/02/2027` is 2 January in `en-US` and 1 February in `en-GB`; the other order is refused instead of swapped. A month name must be whole, in that language or in English: `maybe` is no longer read as May.
+- **`date-picker`**: the field shows `Jan 14, 2027` instead of `Thu Jan 14 2027`, and `01/14/2027` while you edit it. A format of your own, on the picker or in the config, still wins, also when `locale` is set.
+- **`date-picker`**: several dates are typed in the order of the language too, not always as day, month, year.
+- **`date-picker`**: `parseDate` and the format functions get the locale as a second argument. Existing functions keep working.
+- **`calendar`**: with a `locale`, a day is named as that language says a date, such as `2027年1月14日木曜日`.
+- **`calendar`**: with a `locale`, the month, year and arrow buttons are named in that language. The calendars and date pickers take `previousLabel`, `nextLabel`, `monthLabel` and `yearLabel`, and a calendar with a `locale` says so with `lang`.
+- **`calendar`**, **`date-picker`**: on a phone, both arrows of a range are above the first month.
+- **`combobox`**: the list of a multiple combobox says that several options can be chosen.
+- **`calendar`**, **`date-picker`**: while you choose the end of a range, the days up to the pointer or the focus are marked.
+- **`select`**: a letter on the closed button opens the list on the option that starts with it. Nothing is chosen until Enter.
+- **`combobox`**: a screen reader hears how many results a search leaves. Change the words with `resultsLabel` and `noResultsLabel` on `hlm-combobox-content`.
+
 ### Pro blocks checked in a browser
 - **`approval-queue`**: after an answer, the next request gets the focus, so the keyboard shortcuts keep working. No more space before the comma after the agent's name.
 - **`dropdown-menu`**: a wide menu on a narrow screen opens under the middle of its button instead of running off the screen. This also fixes `model-picker`.

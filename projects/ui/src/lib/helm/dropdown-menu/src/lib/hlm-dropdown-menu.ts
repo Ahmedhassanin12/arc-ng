@@ -37,7 +37,7 @@ export class HlmDropdownMenu {
     nameMenuAfter(inject(HlmDropdownMenuTrigger, { optional: true })?.element);
     classes(
       () =>
-        'motion-safe:data-open:animate-in motion-safe:data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 bg-popover text-popover-foreground min-w-32 rounded-lg p-1 shadow-popover ring-1 duration-(--duration-fast) my-[--spacing(var(--side-offset))] max-h-[clamp(10rem,calc(50dvh-2rem),24rem)] overflow-x-hidden overflow-y-auto outline-none',
+        'motion-safe:data-open:animate-in motion-safe:data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 ease-standard data-closed:zoom-out-97 data-open:zoom-in-97 data-open:blur-in-3 data-closed:blur-out-3 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 bg-popover text-popover-foreground min-w-32 rounded-lg p-1 shadow-popover ring-1 duration-(--duration-fast) my-[--spacing(var(--side-offset))] max-h-[clamp(10rem,calc(50dvh-2rem),24rem)] overflow-x-hidden overflow-y-auto outline-none',
     );
 
     this.setSideFromTransformOrigin();

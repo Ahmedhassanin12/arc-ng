@@ -9,7 +9,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 import { BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';
-import { BrnSelectTrigger } from '@spartan-ng/brain/select';
+import { BrnSelectTrigger, injectBrnSelectBase } from '@spartan-ng/brain/select';
 import { hlm } from '@arc-ng/ui/utils';
 import type { ClassValue } from 'cn';
 
@@ -33,6 +33,7 @@ import type { ClassValue } from 'cn';
       [aria-invalid]="ariaInvalidInput()"
       [attr.data-size]="size()"
       data-slot="select-trigger"
+      (keydown)="_openOnLetter($event)"
     >
       <ng-content />
       <ng-icon
@@ -44,6 +45,21 @@ import type { ClassValue } from 'cn';
 })
 export class HlmSelectTrigger {
   private static _id = 0;
+
+  private readonly _select = injectBrnSelectBase();
+
+  /**
+   * A letter on the closed button opens the list, and the brain moves to the option that starts with it.
+   * Nothing is chosen until Enter.
+   */
+  protected _openOnLetter(event: KeyboardEvent): void {
+    const { key, ctrlKey, metaKey, altKey } = event;
+    if (key.length !== 1 || key === ' ' || ctrlKey || metaKey || altKey || this._select.isExpanded()) return;
+    this._select.open();
+    // The list marks its first option on opening, and the search starts after the marked one. Without
+    // a value, take the mark away so that the first option can match. The search waits for 200ms.
+    if (!this._select.hasValue()) setTimeout(() => this._select.keyManager.setActiveItem(-1), 100);
+  }
 
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected readonly _computedClass = computed(() =>

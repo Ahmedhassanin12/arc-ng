@@ -47,7 +47,7 @@ export class HlmCommandItem {
     };
     classes(
       () =>
-        "cursor-pointer data-selected:bg-accent data-selected:active:bg-[color-mix(in_oklch,var(--accent),var(--foreground)_8%)] data-selected:text-foreground relative flex items-center gap-2 rounded-md px-2 py-2 text-start pointer-coarse:min-h-11 text-sm outline-none select-none [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)] group/command-item w-full data-disabled:pointer-events-none data-disabled:opacity-50 data-hidden:hidden [&>ng-icon]:pointer-events-none [&>ng-icon]:shrink-0",
+        "cursor-pointer data-selected:bg-accent group-data-[gliding=true]/command-list:data-selected:bg-transparent data-selected:active:bg-[color-mix(in_oklch,var(--accent),var(--foreground)_8%)] data-selected:text-foreground relative z-10 flex items-center gap-2 rounded-md px-2 py-2 text-start pointer-coarse:min-h-11 text-sm outline-none select-none [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)] group/command-item w-full data-disabled:pointer-events-none data-disabled:opacity-50 data-hidden:hidden [&>ng-icon]:pointer-events-none [&>ng-icon]:shrink-0",
     );
   }
 }

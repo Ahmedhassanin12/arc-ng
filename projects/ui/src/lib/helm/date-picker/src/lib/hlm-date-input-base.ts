@@ -4,6 +4,11 @@ import { BrnDateInput } from '@spartan-ng/brain/date-picker';
 /** Behaviour shared by the text inputs of the date pickers. */
 @Directive()
 export abstract class HlmDateInputBase<V> extends BrnDateInput<V> {
+  /** The language of the picker's text. */
+  protected get _textLocale(): string {
+    return (this._datePicker as unknown as { textLocale: () => string }).textLocale();
+  }
+
   /** The text on focus, while the picker holds the value it stands for. */
   private _textOnFocus: string | null = null;
 

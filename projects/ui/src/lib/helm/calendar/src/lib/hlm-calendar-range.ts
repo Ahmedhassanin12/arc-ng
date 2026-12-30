@@ -21,7 +21,7 @@ import { buttonVariants, HlmButtonImports } from '@arc-ng/ui/button';
 import { HlmSelectImports } from '@arc-ng/ui/select';
 import { classes, hlm } from '@arc-ng/ui/utils';
 import { HlmCalendarDrill, dayInMonth, dayToFocus } from './hlm-calendar-drill';
-import { HlmCalendarI18n, hlmCalendarI18nProvider } from './hlm-calendar-i18n';
+import { HlmCalendarI18n, type HlmCalendarWords, hlmCalendarI18nProvider } from './hlm-calendar-i18n';
 import { dayLabel, yearOptions } from './hlm-calendar-labels';
 
 @Component({
@@ -49,7 +49,7 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
       outputs: ['endDateChange', 'startDateChange'],
     },
   ],
-  host: { 'data-slot': 'calendar' },
+  host: { 'data-slot': 'calendar', '[attr.lang]': 'locale() ?? null' },
   template: `
     <div class="inline-flex flex-col gap-4 md:flex-row">
       @for (displayedMonth of _months(); track $index) {
@@ -58,7 +58,7 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
           <div class="flex w-full items-center justify-between gap-1.5" [class.invisible]="_drill()?.index === $index">
             <ng-template #month>
               <hlm-select brnCalendarMonthSelect class="order-1">
-                <hlm-select-trigger size="sm" [class]="_selectClass" [aria-label]="monthLabel()">
+                <hlm-select-trigger size="sm" [class]="_selectClass" [aria-label]="_monthName()">
                   <hlm-select-value />
                 </hlm-select-trigger>
                 <hlm-select-content *hlmSelectPortal class="max-h-80">
@@ -72,7 +72,7 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
             </ng-template>
             <ng-template #year>
               <hlm-select brnCalendarYearSelect class="order-3">
-                <hlm-select-trigger size="sm" [class]="_selectClass" [aria-label]="yearLabel()">
+                <hlm-select-trigger size="sm" [class]="_selectClass" [aria-label]="_yearName()">
                   <hlm-select-value />
                 </hlm-select-trigger>
                 <hlm-select-content *hlmSelectPortal class="max-h-80">
@@ -109,7 +109,7 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
                     type="button"
                     data-drill="month"
                     [disabled]="_calendar.disabled()"
-                    [attr.aria-label]="monthLabel() + ': ' + heading.month"
+                    [attr.aria-label]="_monthName() + ': ' + heading.month"
                     (click)="_openDrill('month', $index, $event)"
                   >
                     {{ heading.month }}
@@ -121,7 +121,7 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
                     type="button"
                     data-drill="year"
                     [disabled]="_calendar.disabled()"
-                    [attr.aria-label]="yearLabel() + ': ' + heading.year"
+                    [attr.aria-label]="_yearName() + ': ' + heading.year"
                     (click)="_openDrill('year', $index, $event)"
                   >
                     {{ heading.year }}
@@ -158,9 +158,21 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
                 hlmBtn
                 variant="ghost"
                 class="order-last size-(--cell-size) p-0 select-none aria-disabled:opacity-50"
+                [class.max-md:invisible]="!$first"
               >
                 <ng-icon name="lucideChevronRight" class="rtl:rotate-180" />
               </button>
+            } @else if ($first) {
+              <!-- On a phone the months are stacked: the next arrow must not be below the fold. -->
+              <button
+                brnCalendarNextButton
+                hlmBtn
+                variant="ghost"
+                class="order-last size-(--cell-size) p-0 select-none aria-disabled:opacity-50 md:hidden"
+              >
+                <ng-icon name="lucideChevronRight" class="rtl:rotate-180" />
+              </button>
+              <div class="order-last hidden size-(--cell-size) md:block" aria-hidden="true"></div>
             } @else {
               <div class="order-last size-(--cell-size)" aria-hidden="true"></div>
             }
@@ -170,6 +182,7 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
         [class.invisible]="_drill()?.index === $index"
         (keydown.shift.pageup)="_moveYear($event, -1)"
         (keydown.shift.pagedown)="_moveYear($event, 1)"
+        (pointerleave)="_hovered.set(null)"
       >
             <thead>
               <tr class="flex">
@@ -195,6 +208,9 @@ import { dayLabel, yearOptions } from './hlm-calendar-labels';
                       brnCalendarCellButton
                       [date]="date"
                       [class]="_btnClass"
+                      [attr.data-preview]="_preview(date)"
+                      (pointerenter)="_hovered.set(date)"
+                      (focus)="_hovered.set(date)"
                       [attr.aria-label]="_dayLabel(date)"
                       [attr.aria-current]="_dateAdapter.isSameDay(date, _dateAdapter.now()) ? 'date' : null"
                     >
@@ -230,14 +246,28 @@ export class HlmCalendarRange<T> {
   /** Language of the calendar, such as `de` or `ar-EG`. Without it, the words of the app are used. */
   public readonly locale = input<string>();
 
-  /** Accessible name of the month button or menu. */
-  public readonly monthLabel = input('Month');
+  /** Accessible name of the month button or menu. Without it, `Month` in the calendar's language. */
+  public readonly monthLabel = input<string>();
 
-  /** Accessible name of the year button or menu. */
-  public readonly yearLabel = input('Year');
+  /** Accessible name of the year button or menu. Without it, `Year` in the calendar's language. */
+  public readonly yearLabel = input<string>();
+
+  /** Accessible name of the previous month button. Without it, the calendar's own words. */
+  public readonly previousLabel = input<string>();
+
+  /** Accessible name of the next month button. Without it, the calendar's own words. */
+  public readonly nextLabel = input<string>();
 
   /** Access the calendar i18n */
   protected readonly _i18n = injectBrnCalendarI18n();
+
+  protected readonly _monthName = computed(
+    () => this.monthLabel() ?? (this._i18n.config() as HlmCalendarWords).labelMonth ?? 'Month',
+  );
+
+  protected readonly _yearName = computed(
+    () => this.yearLabel() ?? (this._i18n.config() as HlmCalendarWords).labelYear ?? 'Year',
+  );
 
   /** Access the date time adapter */
   protected readonly _dateAdapter = injectDateAdapter<T>();
@@ -260,6 +290,21 @@ export class HlmCalendarRange<T> {
       },
     }));
   });
+
+  /** The day under the pointer or the focus: where the range would end. */
+  protected readonly _hovered = signal<T | null>(null);
+
+  /** While the end is still open, marks the days that choosing the hovered day would take in. */
+  protected _preview(date: T): 'middle' | 'end' | null {
+    const start = this._calendar.startDate();
+    const end = this._hovered();
+    if (!start || !end || this._calendar.endDate() || this._calendar.isDateDisabled(end)) return null;
+    const days = this._dateAdapter;
+    if (days.isSameDay(date, start)) return null;
+    if (days.isSameDay(date, end)) return 'end';
+    const [from, to] = days.isBefore(end, start) ? [end, start] : [start, end];
+    return days.isAfter(date, from) && days.isBefore(date, to) ? 'middle' : null;
+  }
 
   /** Which month has its years or months open. */
   protected readonly _drill = signal<{ view: 'month' | 'year'; index: number } | null>(null);
@@ -317,6 +362,10 @@ export class HlmCalendarRange<T> {
     buttonVariants({ variant: 'ghost', size: 'icon' }),
     'not-data-[range-middle=true]:data-[today=true]:bg-muted group-data-[focused=true]/day:border-transparent focus-visible:border-transparent group-data-[focused=true]/day:ring-ring data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-primary data-[range-end=true]:hover:text-primary-foreground data-[range-middle=true]:bg-accent data-[range-middle=true]:text-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-primary data-[range-start=true]:hover:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary data-[selected-single=true]:hover:text-primary-foreground relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-2 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) [&>span]:text-xs [&>span]:opacity-70',
     'data-[outside=true]:text-muted-foreground',
+    // The two attributes win over the grey of today.
+    '[&[data-preview=middle][data-preview]]:bg-accent data-[preview=middle]:rounded-none',
+    // A dashed edge, so that the end does not differ by colour alone.
+    'data-[preview=end]:outline-1 data-[preview=end]:-outline-offset-1 data-[preview=end]:outline-dashed data-[preview=end]:outline-foreground',
     "data-[highlighted]:before:content-['']",
     'data-[highlighted]:before:absolute',
     'data-[highlighted]:before:bottom-1',
@@ -335,6 +384,7 @@ export class HlmCalendarRange<T> {
   constructor() {
     const i18n = this._i18n as unknown as HlmCalendarI18n;
     effect(() => i18n.locale.set(this.locale()));
+    effect(() => i18n.arrows.set({ previous: this.previousLabel(), next: this.nextLabel() }));
 
     classes(
       () =>

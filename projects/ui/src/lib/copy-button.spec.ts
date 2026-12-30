@@ -321,4 +321,19 @@ describe('ArcCopyButton', () => {
     await second;
     expect(fixture.componentInstance.status()).toBe('idle');
   });
+
+  it('skips the icon pop animation on initial render and plays it after a copy attempt', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const fixture = TestBed.createComponent(ArcCopyButton);
+    fixture.componentRef.setInput('value', 'npx arc-ng init');
+    fixture.detectChanges();
+
+    const icon = () => fixture.nativeElement.querySelector('ng-icon') as HTMLElement;
+    expect(icon().className).not.toContain('arc-pop');
+
+    await fixture.componentInstance.copy();
+    fixture.detectChanges();
+    expect(icon().className).toContain('arc-pop');
+  });
 });

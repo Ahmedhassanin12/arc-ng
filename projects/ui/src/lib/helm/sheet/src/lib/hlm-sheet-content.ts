@@ -57,7 +57,7 @@ export class HlmSheetContent {
       'data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:sm:max-w-sm',
       'data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:max-h-dvh data-[side=top]:border-b',
       'data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:max-h-dvh data-[side=bottom]:border-t',
-      'data-open:animate-in data-closed:animate-out',
+      'data-open:animate-in data-closed:animate-out ease-standard data-open:fade-in-0 data-closed:fade-out-0',
       'data-[side=top]:data-closed:slide-out-to-top data-[side=top]:data-open:slide-in-from-top',
       'data-[side=bottom]:data-closed:slide-out-to-bottom data-[side=bottom]:data-open:slide-in-from-bottom',
       'data-[side=left]:data-closed:slide-out-to-left data-[side=left]:data-open:slide-in-from-left',
