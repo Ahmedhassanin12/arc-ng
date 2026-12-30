@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **Website**: the sidebar has its own AI section (Chat, Agents, Usage), and the main sections open and close.
 - **Four Pro AI blocks**: `agent-run` (follow a task step by step, or as a small status pill), `run-checkpoints` (saved points and dropped tries), `approval-queue` (what agents wait for, with keyboard shortcuts) and `tool-usage` (calls, success rate and time of each tool).
 - **`model-picker`** (Pro): choose an AI model, grouped by maker, each with its logo.
 - **`prompt-input`**: models can have a logo (`icon`).

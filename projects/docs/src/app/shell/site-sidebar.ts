@@ -3,7 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { HlmInputGroupImports } from '@arc-ng/ui/input-group';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideSearch } from '@ng-icons/lucide';
+import { lucideChevronRight, lucideSearch } from '@ng-icons/lucide';
+import type { SiteItem } from '../site-content';
 import { groupItems, itemPath, itemsOf } from '../site-data';
 import { GUIDE_LINKS, type NavLink } from './nav-links';
 
@@ -12,11 +13,25 @@ interface SidebarGroup {
   readonly links: readonly (NavLink & { readonly pro?: boolean })[];
 }
 
-const toGroups = (kind: 'component' | 'block'): readonly SidebarGroup[] =>
-  groupItems(itemsOf(kind)).map((group) => ({
-    title: group.category,
-    links: group.items.map((item) => ({ label: item.title, path: itemPath(item), pro: item.tier === 'pro' })),
-  }));
+const toLink = (item: SiteItem) => ({ label: item.title, path: itemPath(item), pro: item.tier === 'pro' });
+
+const toGroups = (items: readonly SiteItem[]): readonly SidebarGroup[] =>
+  groupItems(items).map((group) => ({ title: group.category, links: group.items.map(toLink) }));
+
+/** How the AI section is split. An AI block that is not named here shows under "More". */
+const AI_GROUPS: readonly { readonly title: string; readonly names: readonly string[] }[] = [
+  { title: 'Chat', names: ['chat-panel', 'prompt-input', 'message-list', 'message-actions', 'suggested-prompts', 'model-picker'] },
+  { title: 'Agents', names: ['agent-steps', 'agent-run', 'run-checkpoints', 'approval-queue'] },
+  { title: 'Usage', names: ['usage-meter', 'tool-usage'] },
+];
+
+const AI = itemsOf('block').filter((item) => item.category === 'AI');
+const OTHER_BLOCKS = itemsOf('block').filter((item) => item.category !== 'AI');
+
+const aiGroups: readonly SidebarGroup[] = [
+  ...AI_GROUPS.map(({ title, names }) => ({ title, links: names.flatMap((name) => AI.filter((item) => item.name === name)).map(toLink) })),
+  { title: 'More', links: AI.filter((item) => !AI_GROUPS.some((group) => group.names.includes(item.name))).map(toLink) },
+].filter((group) => group.links.length);
 
 interface SidebarSection {
   readonly title: string;
@@ -27,16 +42,23 @@ interface SidebarSection {
 
 const SECTIONS: readonly SidebarSection[] = [
   { title: 'Guides', groups: [{ title: '', links: GUIDE_LINKS }] },
-  { title: 'Components', path: '/components', count: itemsOf('component').length, groups: toGroups('component') },
-  { title: 'Blocks', path: '/blocks', count: itemsOf('block').length, groups: toGroups('block') },
+  { title: 'Components', path: '/components', count: itemsOf('component').length, groups: toGroups(itemsOf('component')) },
+  { title: 'AI', count: AI.length, groups: aiGroups },
+  { title: 'Blocks', path: '/blocks', count: OTHER_BLOCKS.length, groups: toGroups(OTHER_BLOCKS) },
 ];
+
+/** Every row of the list: the same shape, and the same colour under the pointer. */
+const ROW =
+  'flex min-h-8 items-center gap-2 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset';
+const HOVER = 'transition-colors duration-(--duration-fast) hover:bg-hover';
+const HEADER = `${ROW} ${HOVER} cursor-pointer active:bg-accent`;
 
 /** Search and links for every guide, component and block. The parent sets its place and size. */
 @Component({
   selector: 'app-site-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmInputGroupImports, NgIcon, RouterLink, RouterLinkActive],
-  providers: [provideIcons({ lucideSearch })],
+  providers: [provideIcons({ lucideChevronRight, lucideSearch })],
   host: { class: 'flex-col' },
   template: `
     <div class="border-b border-border p-3">
@@ -62,23 +84,35 @@ const SECTIONS: readonly SidebarSection[] = [
       class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 text-sm [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
     >
       @for (section of sections(); track section.title) {
-        <div class="grid gap-3 not-first:mt-4 not-first:border-t border-border not-first:pt-4">
-          <h2 class="font-semibold">
+        @let sectionOpen = isOpen(section.title);
+        <div class="not-first:mt-2 not-first:border-t border-border not-first:pt-2">
+          <h2 class="flex items-center rounded-md font-semibold" [class]="section.path ? (isCurrent(section.path) ? 'bg-accent' : hover) : ''">
             @if (section.path) {
               <a
                 [routerLink]="section.path"
-                routerLinkActive="bg-accent"
+                routerLinkActive
                 [routerLinkActiveOptions]="{ exact: true }"
                 ariaCurrentWhenActive="page"
-                class="flex items-center justify-between rounded-md px-2 py-1.5 pointer-coarse:min-h-11 outline-none transition-colors duration-(--duration-fast) hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                [class]="row + ' flex-1 justify-between'"
               >
                 {{ section.title }}
                 <span class="font-normal text-muted-foreground">{{ section.count }}</span>
               </a>
+              <button type="button" [class]="row + ' cursor-pointer justify-center pointer-coarse:min-w-11'" [attr.aria-label]="section.title + ' list'" [attr.aria-expanded]="sectionOpen" (click)="toggle(section.title)">
+                <ng-icon name="lucideChevronRight" class="icon-4 icon-muted-foreground transition-transform duration-(--duration-fast) ease-standard" [class]="sectionOpen ? 'rotate-90' : 'rtl:rotate-180'" aria-hidden="true" />
+              </button>
             } @else {
-              <span class="block px-2 py-1.5">{{ section.title }}</span>
+              <button type="button" [class]="header + ' w-full justify-between'" [attr.aria-expanded]="sectionOpen" (click)="toggle(section.title)">
+                {{ section.title }}
+                <span class="flex items-center gap-2 font-normal text-muted-foreground">
+                  {{ section.count }}
+                  <ng-icon name="lucideChevronRight" class="icon-4 icon-muted-foreground transition-transform duration-(--duration-fast) ease-standard" [class]="sectionOpen ? 'rotate-90' : 'rtl:rotate-180'" aria-hidden="true" />
+                </span>
+              </button>
             }
           </h2>
+          <!-- Closed lists stay in the page, so search engines still find every link. -->
+          <div class="grid gap-3 pt-2" [class.hidden]="!sectionOpen">
           @for (group of section.groups; track group.title) {
             <div>
               @if (group.title) {
@@ -92,7 +126,7 @@ const SECTIONS: readonly SidebarSection[] = [
                       routerLinkActive="bg-accent font-medium"
                       [routerLinkActiveOptions]="{ exact: true }"
                       ariaCurrentWhenActive="page"
-                      class="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 outline-none transition-colors duration-(--duration-fast) hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      [class]="header + ' justify-between'"
                     >
                       {{ link.label }}
                       @if (link.pro) {
@@ -104,6 +138,7 @@ const SECTIONS: readonly SidebarSection[] = [
               </ul>
             </div>
           }
+          </div>
         </div>
       } @empty {
         <p class="px-2 py-1.5 text-muted-foreground" role="status">Nothing matches "{{ query() }}". Try a shorter word.</p>
@@ -116,6 +151,12 @@ export class SiteSidebar {
   private readonly injector = inject(Injector);
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   protected readonly query = signal('');
+  protected readonly header = HEADER;
+  protected readonly row = ROW;
+  protected readonly hover = HOVER;
+  /** Sections the reader closed. */
+  private readonly closed = signal<ReadonlySet<string>>(new Set());
+  private readonly url = signal(this.router.url);
   protected readonly sections = computed(() => {
     const words = this.query().toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return SECTIONS;
@@ -133,12 +174,38 @@ export class SiteSidebar {
   constructor() {
     this.revealCurrent();
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
-      if (event instanceof NavigationEnd) this.revealCurrent();
+      if (!(event instanceof NavigationEnd)) return;
+      this.url.set(event.urlAfterRedirects);
+      this.openCurrent();
+      this.revealCurrent();
     });
   }
 
   protected onQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  /** Everything is open while searching, so that no match is hidden. */
+  protected isOpen(title: string): boolean {
+    return !!this.query().trim() || !this.closed().has(title);
+  }
+
+  protected toggle(title: string): void {
+    this.closed.update((closed) => {
+      const next = new Set(closed);
+      if (!next.delete(title)) next.add(title);
+      return next;
+    });
+  }
+
+  protected isCurrent(path: string): boolean {
+    return this.url().split(/[?#]/)[0] === path;
+  }
+
+  /** Opens the section around the page the reader went to. */
+  private openCurrent(): void {
+    const section = SECTIONS.find((candidate) => candidate.groups.some((group) => group.links.some((link) => this.isCurrent(link.path))));
+    if (section && this.closed().has(section.title)) this.toggle(section.title);
   }
 
   protected openFirst(): void {
