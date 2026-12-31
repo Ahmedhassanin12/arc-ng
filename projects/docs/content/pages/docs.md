@@ -105,7 +105,9 @@ npm install @fontsource-variable/hanken-grotesk @fontsource-variable/jetbrains-m
 ```
 
 ## Change the look
-Colours, radius, shadows and motion are CSS variables in your tokens file. To use your brand colour, change three of them:
+Colours, radius, shadows and motion are CSS variables in your tokens file. The quickest way is [Make it yours](/themes): enter your brand colour and copy the CSS.
+
+To do it by hand, change three of them:
 
 ```css
 :root {
@@ -125,6 +127,22 @@ Add the `dark` class to the `<html>` element. Menus and dialogs open outside you
 ```ts
 document.documentElement.classList.toggle('dark', isDark);
 ```
+
+An Angular service starts too late for the first paint. A refresh then shows the page in light mode for a moment, before it turns dark. To avoid that, set the class in the `<head>` of `index.html` as well, before your styles:
+
+```html
+<style>.dark { color-scheme: dark; }</style>
+<script>
+  (function () {
+    var mode;
+    try { mode = localStorage.getItem('theme'); } catch (e) {}
+    var dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', dark);
+  })();
+</script>
+```
+
+Save the visitor's choice under the same name, here `theme`. If your pages are prerendered, never put `light` or `dark` on a part of them from code: the server does not know the visitor's theme.
 
 ## Messages above dialogs
 A browser draws an open dialog above everything else, also above toast messages. If your app uses both, add this to the providers of your app.

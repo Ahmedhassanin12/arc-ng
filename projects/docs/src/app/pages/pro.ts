@@ -35,7 +35,7 @@ const STATUS_ROWS = [
   },
   {
     stage: 'In private repository (Pro, in development)',
-    detail: `${SITE_COUNTS.proBlocks} Pro blocks and ${SITE_COUNTS.templates} full-page templates exist privately, with simplified interactive demos live on this site. All 15 blocks and 3 templates are render-tested against docs examples, and every Pro block has its own behavioural unit tests.`,
+    detail: `${SITE_COUNTS.proBlocks} Pro blocks and ${SITE_COUNTS.templates} full-page templates exist privately, with simplified interactive demos live on this site. All ${SITE_COUNTS.proBlocks} blocks and ${SITE_COUNTS.templates} templates are render-tested against docs examples, and every Pro block has its own behavioural unit tests.`,
   },
   {
     stage: 'Planned (pending developer feedback)',

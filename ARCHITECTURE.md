@@ -118,7 +118,7 @@ After cloning, run `npm ci` and `npm run build` once: the website and the tests 
 |---|---|
 | `npm run build` | Everything compiles, and no Pro code is published |
 | `npm test` | Components, blocks, website, registry, CLI, MCP server and scripts |
-| `npm run check:browser` | Every preview in Chrome, in light, dark, 390px and right-to-left: accessibility, width and errors. Also every page with a preview: it loads once, does not change after it appears, and the Back button works. Saves pictures in `dist/browser-check` to compare before and after a change. Under a minute, after a build. |
+| `npm run check:browser` | Every preview in Chrome, in light, dark, 390px and right-to-left: accessibility, width and errors. Also every page with a preview: it loads once, does not change after it appears, and the Back button works. Also the main pages after a refresh in both modes: no light before dark. Saves pictures in `dist/browser-check` to compare before and after a change. Under a minute, after a build. |
 | `npm run test:install` | A new Angular app, with every free block and component and all website examples of them, builds. About 4 minutes. |
 
 CI runs all but the browser check on Linux and Windows, with `ARC_NG_PRO_DIR=none`. Use the same setting to try a build
