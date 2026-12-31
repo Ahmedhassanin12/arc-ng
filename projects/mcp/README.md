@@ -1,8 +1,20 @@
-# Arc-NG MCP Server (`arc-ng-mcp`)
+# Arc-NG MCP server
 
-Model Context Protocol server for Arc-NG. Lets AI coding agents discover, inspect, and install Arc-NG components and app blocks following our design tokens and Angular 22 conventions.
+Lets AI coding agents such as Claude Code, Cursor and VS Code find Arc-NG components, read their rules and add the real code to your Angular app. 47 components and 8 blocks are free, and it works without an account.
 
-Set it up with the [guide for AI agents](https://arc-ng.pages.dev/docs/ai/).
+**[See and try everything at arc-ng.pages.dev](https://arc-ng.pages.dev)**
+
+[![A calendar, a trip form, a packing list, a price range with bars and a text with its changes marked, made from Arc-NG components](https://raw.githubusercontent.com/Ahmedhassanin12/arc-ng/master/.github/readme/components-light.webp)](https://arc-ng.pages.dev)
+
+## Start
+
+For Claude Code, run this. [Cursor and VS Code](#setup) are below.
+
+```bash
+claude mcp add arc-ng -- npx -y arc-ng-mcp
+```
+
+Then ask for what you need, such as "Add a sign-in page with Arc-NG" or "Add a field for a one-time code". More in the [guide for AI agents](https://arc-ng.pages.dev/docs/ai/).
 
 ## Tools
 

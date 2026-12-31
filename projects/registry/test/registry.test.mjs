@@ -178,12 +178,14 @@ test('components and blocks name their border colour, icon size and pointer them
 test('texts name the number of components and free blocks there are', () => {
   const names = Object.keys(JSON.parse(read('projects/docs/content/components.json')));
   const { blocks } = JSON.parse(read('registry/public/index.json'));
-  for (const file of ['projects/cli/README.md', 'projects/docs/content/pages/ai.md']) {
+  for (const file of ['README.md', 'projects/cli/README.md', 'projects/mcp/README.md', 'projects/docs/content/pages/ai.md']) {
     const text = read(file);
-    assert.equal(Number(/(\d+) components/.exec(text)?.[1]), names.length, file);
+    assert.equal(Number(/(\d+) (?:free UI )?components/.exec(text)?.[1]), names.length, file);
     const free = /(\d+) free blocks/.exec(text);
     if (free) assert.equal(Number(free[1]), blocks.filter((block) => block.tier === 'free').length, file);
   }
+  const page = read('README.md');
+  assert.deepEqual(names.filter((name) => !page.includes(`/components/${name}/)`)), []);
   const list = read('projects/cli/README.md');
   assert.deepEqual(names.filter((name) => !list.includes(`\`${name}\``)), []);
 });

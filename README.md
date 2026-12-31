@@ -1,10 +1,10 @@
 # Arc-NG
 
-Free UI components and finished blocks for Angular apps. One command copies the source into your project, so you own it. Built with signals, Tailwind CSS 4 and [Spartan](https://www.spartan.ng).
+47 free UI components and 8 finished blocks for Angular apps. One command copies the source into your project, so you own it. Built with signals, Tailwind CSS 4 and [Spartan](https://www.spartan.ng).
 
 **[See and try everything at arc-ng.pages.dev](https://arc-ng.pages.dev)**
 
-<a href="https://arc-ng.pages.dev"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/components-dark.webp"><img src=".github/readme/components-light.webp" alt="A calendar, a trip form and a packing list, made from Arc-NG components" width="100%"></picture></a>
+<a href="https://arc-ng.pages.dev"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/components-dark.webp"><img src=".github/readme/components-light.webp" alt="A calendar, a trip form, a packing list, a price range with bars and a text with its changes marked, made from Arc-NG components" width="100%"></picture></a>
 
 ## Start
 
@@ -74,40 +74,21 @@ Finished parts of an app that work with your own data. Each picture opens a page
 
 ## Free components
 
-[Avatar](https://arc-ng.pages.dev/components/avatar/),
-[Badge](https://arc-ng.pages.dev/components/badge/),
-[Button](https://arc-ng.pages.dev/components/button/),
-[Calendar](https://arc-ng.pages.dev/components/calendar/),
-[Card](https://arc-ng.pages.dev/components/card/),
-[Checkbox](https://arc-ng.pages.dev/components/checkbox/),
-[Command](https://arc-ng.pages.dev/components/command/),
-[Copy button](https://arc-ng.pages.dev/components/copy-button/),
-[Count up](https://arc-ng.pages.dev/components/count-up/),
-[Date picker](https://arc-ng.pages.dev/components/date-picker/),
-[Dialog](https://arc-ng.pages.dev/components/dialog/),
-[Dropdown menu](https://arc-ng.pages.dev/components/dropdown-menu/),
-[Input](https://arc-ng.pages.dev/components/input/),
-[Input group](https://arc-ng.pages.dev/components/input-group/),
-[Label](https://arc-ng.pages.dev/components/label/),
-[Metric delta](https://arc-ng.pages.dev/components/metric-delta/),
-[Popover](https://arc-ng.pages.dev/components/popover/),
-[Segmented](https://arc-ng.pages.dev/components/segmented/),
-[Select](https://arc-ng.pages.dev/components/select/),
-[Separator](https://arc-ng.pages.dev/components/separator/),
-[Skeleton](https://arc-ng.pages.dev/components/skeleton/),
-[Slider](https://arc-ng.pages.dev/components/slider/),
-[Sonner](https://arc-ng.pages.dev/components/sonner/),
-[Sparkline](https://arc-ng.pages.dev/components/sparkline/),
-[Switch](https://arc-ng.pages.dev/components/switch/),
-[Tabs](https://arc-ng.pages.dev/components/tabs/),
-[Textarea](https://arc-ng.pages.dev/components/textarea/),
-[Tooltip](https://arc-ng.pages.dev/components/tooltip/).
+All 47 components work with the keyboard, on phones, in dark mode and from right to left. Add one with its name, such as `npx arc-ng add tag-input`.
+
+| For | Components |
+|---|---|
+| Forms | [Calendar](https://arc-ng.pages.dev/components/calendar/), [Checkbox](https://arc-ng.pages.dev/components/checkbox/), [Combobox](https://arc-ng.pages.dev/components/combobox/), [Date picker](https://arc-ng.pages.dev/components/date-picker/), [Field](https://arc-ng.pages.dev/components/field/), [Input](https://arc-ng.pages.dev/components/input/), [Input group](https://arc-ng.pages.dev/components/input-group/), [Label](https://arc-ng.pages.dev/components/label/), [Number input](https://arc-ng.pages.dev/components/number-input/), [One-time code](https://arc-ng.pages.dev/components/input-otp/), [Radio group](https://arc-ng.pages.dev/components/radio-group/), [Range histogram](https://arc-ng.pages.dev/components/range-histogram/), [Segmented control](https://arc-ng.pages.dev/components/segmented/), [Select](https://arc-ng.pages.dev/components/select/), [Slider](https://arc-ng.pages.dev/components/slider/), [Switch](https://arc-ng.pages.dev/components/switch/), [Tag input](https://arc-ng.pages.dev/components/tag-input/), [Textarea](https://arc-ng.pages.dev/components/textarea/) |
+| Buttons and menus | [Button](https://arc-ng.pages.dev/components/button/), [Command palette](https://arc-ng.pages.dev/components/command/), [Copy button](https://arc-ng.pages.dev/components/copy-button/), [Dropdown menu](https://arc-ng.pages.dev/components/dropdown-menu/) |
+| Navigation | [Breadcrumb](https://arc-ng.pages.dev/components/breadcrumb/), [Pagination](https://arc-ng.pages.dev/components/pagination/), [Stepper](https://arc-ng.pages.dev/components/stepper/), [Tabs](https://arc-ng.pages.dev/components/tabs/) |
+| Dialogs and messages | [Alert dialog](https://arc-ng.pages.dev/components/alert-dialog/), [Dialog](https://arc-ng.pages.dev/components/dialog/), [Popover](https://arc-ng.pages.dev/components/popover/), [Sheet](https://arc-ng.pages.dev/components/sheet/), [Toast](https://arc-ng.pages.dev/components/sonner/), [Tooltip](https://arc-ng.pages.dev/components/tooltip/) |
+| Showing data | [Accordion](https://arc-ng.pages.dev/components/accordion/), [Alert](https://arc-ng.pages.dev/components/alert/), [Avatar](https://arc-ng.pages.dev/components/avatar/), [Badge](https://arc-ng.pages.dev/components/badge/), [Card](https://arc-ng.pages.dev/components/card/), [Collapsible](https://arc-ng.pages.dev/components/collapsible/), [Compare](https://arc-ng.pages.dev/components/compare/), [Count up](https://arc-ng.pages.dev/components/count-up/), [Diff text](https://arc-ng.pages.dev/components/diff-text/), [Metric delta](https://arc-ng.pages.dev/components/metric-delta/), [Progress](https://arc-ng.pages.dev/components/progress/), [Separator](https://arc-ng.pages.dev/components/separator/), [Skeleton](https://arc-ng.pages.dev/components/skeleton/), [Sparkline](https://arc-ng.pages.dev/components/sparkline/), [Table](https://arc-ng.pages.dev/components/table/) |
 
 ## Make it look like yours
 
 Set your brand colour and corner size once. Every component follows, in light and dark.
 
-<a href="https://arc-ng.pages.dev"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/brand-dark.webp"><img src=".github/readme/brand-light.webp" alt="The same components with a green, orange, black and indigo brand colour" width="100%"></picture></a>
+<a href="https://arc-ng.pages.dev"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/brand-dark.webp"><img src=".github/readme/brand-light.webp" alt="The same components in black, indigo, green and orange" width="100%"></picture></a>
 
 ## Use it with an AI agent
 

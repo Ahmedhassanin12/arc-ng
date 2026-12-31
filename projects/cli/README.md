@@ -1,10 +1,10 @@
 # Arc-NG
 
-Free UI components and finished blocks for Angular apps. One command copies the source into your project, so you own it and can change anything. Built with signals, Tailwind CSS 4 and [Spartan](https://www.spartan.ng).
+47 free UI components and 8 finished blocks for Angular apps. One command copies the source into your project, so you own it and can change anything. Built with signals, Tailwind CSS 4 and [Spartan](https://www.spartan.ng).
 
 **[See and try everything at arc-ng.pages.dev](https://arc-ng.pages.dev)**
 
-[![A calendar, a trip form and a packing list, made from Arc-NG components](https://raw.githubusercontent.com/Ahmedhassanin12/arc-ng/master/.github/readme/components-light.webp)](https://arc-ng.pages.dev)
+[![A calendar, a trip form, a packing list, a price range with bars and a text with its changes marked, made from Arc-NG components](https://raw.githubusercontent.com/Ahmedhassanin12/arc-ng/master/.github/readme/components-light.webp)](https://arc-ng.pages.dev)
 
 - **Your code:** the files are in your app, and an update leaves the ones you edited alone.
 - **Ready for real apps:** dark mode, right-to-left, phones, keyboard and screen readers.
