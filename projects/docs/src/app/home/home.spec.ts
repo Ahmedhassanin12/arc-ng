@@ -42,6 +42,7 @@ describe('homepage', () => {
   afterEach(() => vi.useRealTimers());
 
   it('switches the theme and direction of the sample only', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(BrandPlayground);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -71,7 +72,7 @@ describe('homepage', () => {
   });
 
   it('has no theme of its own in a page the server prepares', async () => {
-    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }, provideRouter([])] });
     const fixture = TestBed.createComponent(BrandPlayground);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -196,6 +197,7 @@ describe('homepage', () => {
   });
 
   it('shows the CSS for the chosen brand and corners', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(BrandPlayground);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;

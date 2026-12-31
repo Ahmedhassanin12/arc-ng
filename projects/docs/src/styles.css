@@ -504,3 +504,61 @@ pre, code { font-variant-ligatures: none; }
 
 /* A template shown as a picture has nothing to scroll. */
 .site-picture * { scrollbar-width: none; }
+
+/* A refresh shows the visitor's saved theme at once, not the default one first. See `index.html`. */
+[data-theme-waits] .site-saved-theme { visibility: hidden; }
+
+/* ---- Theme customizer: the rules that use its tokens, for the preview and for the whole website ---- */
+[data-arc-system] {
+  font-family: var(--arc-font);
+  letter-spacing: var(--arc-body-tracking);
+}
+[data-arc-system] :is(h1, h2, h3, .text-title, .text-figure) {
+  font-weight: var(--arc-heading-weight);
+  letter-spacing: var(--arc-heading-tracking);
+}
+[data-arc-system] [data-slot="button"] {
+  border-radius: var(--arc-btn-radius);
+  font-weight: var(--arc-btn-weight);
+}
+[data-arc-system] :is(:lang(ar), :lang(fa), :lang(ur)):is(*, .text-title) { letter-spacing: 0; }
+
+[data-arc-material="glass"] {
+  --light-1: 20%; --light-2: 18%; --light-3: 14%;
+  background-image:
+    radial-gradient(60rem 36rem at 8% -6%, color-mix(in oklch, var(--primary) var(--light-1), transparent), transparent 62%),
+    radial-gradient(50rem 34rem at 96% 8%, color-mix(in oklch, var(--chart-2) var(--light-2), transparent), transparent 62%),
+    radial-gradient(48rem 32rem at 52% 108%, color-mix(in oklch, var(--chart-3) var(--light-3), transparent), transparent 62%);
+}
+[data-arc-material="glass"].dark { --light-1: 26%; --light-2: 20%; --light-3: 16%; }
+[data-arc-material="frosted"] {
+  --light-1: 16%; --light-2: 13%;
+  background-image:
+    radial-gradient(55rem 32rem at 12% 0%, color-mix(in oklch, var(--primary) var(--light-1), transparent), transparent 62%),
+    radial-gradient(52rem 34rem at 92% 95%, color-mix(in oklch, var(--chart-2) var(--light-2), transparent), transparent 62%);
+}
+[data-arc-material="frosted"].dark { --light-1: 22%; --light-2: 15%; }
+
+/* On the whole website the lights are on <html>, so what covers it has to be see-through. */
+html:is([data-arc-material="glass"], [data-arc-material="frosted"]) {
+  background-color: var(--background);
+  background-attachment: fixed;
+}
+html:is([data-arc-material="glass"], [data-arc-material="frosted"]) :is(body, app-root) { background-color: transparent; }
+
+[data-arc-material="glass"] :is(.bg-card, .bg-popover) {
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+}
+[data-arc-material="frosted"] :is(.bg-card, .bg-popover) {
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-arc-material] { background-image: none; }
+  [data-arc-material] :is(.bg-card, .bg-popover) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: color-mix(in oklch, var(--background), var(--foreground) 4%);
+  }
+}

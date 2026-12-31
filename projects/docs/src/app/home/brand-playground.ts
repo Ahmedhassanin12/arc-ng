@@ -17,6 +17,7 @@ import {
   HlmSliderImports,
   HlmSwitchImports,
 } from '@arc-ng/ui';
+import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMail, lucidePlus } from '@ng-icons/lucide';
 import { ArabicText } from '../shared/arabic/arabic-text';
@@ -80,6 +81,7 @@ const REPORTS = {
     HlmSliderImports,
     HlmSwitchImports,
     NgIcon,
+    RouterLink,
   ],
   providers: [provideIcons({ lucideMail, lucidePlus })],
   host: { class: 'site-bezel block' },
@@ -193,8 +195,9 @@ const REPORTS = {
       </div>
     </div>
 
-    <div class="flex items-center gap-4 border-t border-border py-3 ps-4 pe-3 sm:ps-6">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border py-3 ps-4 pe-3 sm:ps-6">
       <pre tabindex="0" aria-label="The CSS for this look" class="site-tabs min-w-0 flex-1 overflow-x-auto rounded-sm text-sm/6 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"><code>{{ shortCss() }}</code></pre>
+      <a routerLink="/themes" class="site-link shrink-0 text-sm max-sm:order-last max-sm:basis-full">Use your own colour</a>
       <arc-copy-button [value]="css()" variant="outline" size="sm" ariaLabel="Copy the CSS" />
     </div>
     </div>

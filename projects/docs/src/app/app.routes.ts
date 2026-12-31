@@ -95,6 +95,11 @@ export const routes: Routes = [
         title: templateTitle,
       },
       {
+        path: 'themes',
+        loadComponent: () => import('./pages/themes').then((m) => m.ThemesPage),
+        title: titleOf('Make it yours'),
+      },
+      {
         path: 'showcase',
         loadComponent: () => import('./pages/showcase').then((m) => m.Showcase),
         title: titleOf('Showcase'),

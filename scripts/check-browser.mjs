@@ -6,6 +6,7 @@
  * - Pages wider than the screen.
  * - Errors in the console.
  * - A preview on a page of the site that flashes: it loads twice, or its look changes after it became visible.
+ * - A page that shows the wrong theme first: light before dark on a refresh, or the default before a saved theme.
  * - A Back button that changes the preview but not the page.
  *
  * Each preview is checked in light and dark, at 390 and 1280 px, and from right to left.
@@ -37,6 +38,10 @@ const VIEWS = [
 ];
 /** Pages that show previews in frames, besides the page of each component and block. */
 const PAGES_WITH_FRAMES = ['templates', 'templates/crm', 'showcase'];
+/** Pages refreshed in both modes. The first paint has to look like the page when its app has started. */
+const REFRESHED = ['', 'components', 'components/button', 'blocks', 'blocks/stats-overview', 'templates', 'themes', 'showcase', 'pro', 'pricing', 'docs', 'docs/foundations', 'changelog'];
+/** A saved theme that looks different from the default one in both modes. */
+const SAVED_THEME = { config: { preset: 'midnight', brand: '#db2777', radius: '0.5rem' }, applied: false, modeBefore: 'system' };
 /** Browsers for the pages of the site, with one window each: Chrome does not draw every window of one browser. */
 const PAGE_BROWSERS = 3;
 const BROWSERS = [
@@ -257,6 +262,42 @@ async function checkFrames(tab, address, path) {
   ];
 }
 
+/** Runs in the page: the share of the screen, in percent, that went from light to dark or back between two pictures. */
+const COMPARE = (first, last, dark) => `(async () => {
+  const read = async (data) => {
+    const picture = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob(), { resizeWidth: 80, resizeHeight: 56, resizeQuality: 'high' });
+    const canvas = Object.assign(document.createElement('canvas'), { width: 80, height: 56 }).getContext('2d');
+    canvas.drawImage(picture, 0, 0);
+    const { data: pixels } = canvas.getImageData(0, 0, 80, 56);
+    return Array.from({ length: 80 * 56 }, (_, i) => 0.3 * pixels[i * 4] + 0.59 * pixels[i * 4 + 1] + 0.11 * pixels[i * 4 + 2]);
+  };
+  const [a, b] = [await read('${first}'), await read('${last}')];
+  return (100 * a.filter((light, i) => (${dark} ? light - b[i] : b[i] - light) > 90).length) / a.length;
+})()`;
+
+/** Compares the page without its app, which is what a visitor sees first, with the page when the app has started. */
+async function checkRefresh(tab, address, { path, dark, saved }) {
+  const name = path || 'home';
+  const picture = async () => (await tab.call('Page.captureScreenshot', { format: 'png' })).data;
+  const { identifier } = await tab.call('Page.addScriptToEvaluateOnNewDocument', {
+    source: `localStorage.setItem('arc-ng-theme', '${dark ? 'dark' : 'light'}'); ${
+      saved ? `localStorage.setItem('arc-ng-theme-customizer', '${JSON.stringify({ ...SAVED_THEME, dark: !dark })}')` : `localStorage.removeItem('arc-ng-theme-customizer')`
+    };`,
+  });
+  await tab.call('Network.setBlockedURLs', { urls: ['*.js'] });
+  await tab.open(`${address}/${path}`);
+  await tab.evaluate(SETTLE);
+  const first = await picture();
+  await tab.call('Network.setBlockedURLs', { urls: [] });
+  await tab.open(`${address}/${path}`);
+  await tab.evaluate(`(async () => { for (let i = 0; i < 100 && !document.querySelector('[ng-version]'); i++) await new Promise((r) => setTimeout(r, 50)); await new Promise((r) => setTimeout(r, 700)); })()`);
+  const share = await tab.evaluate(COMPARE(first, await picture(), dark));
+  await tab.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  if (share < 0.5) return [];
+  const text = `${Math.round(share)}% of the screen is ${dark ? 'light first and then dark' : 'dark first and then light'}${saved ? ', with a saved theme' : ''}.`;
+  return [{ name, view: dark ? 'dark-1280' : 'light-1280', kind: 'flash on refresh', text, nodes: [] }];
+}
+
 /** The Back button returns to the page before, together with its preview. */
 async function checkBack(tab, address) {
   const from = 'components/calendar';
@@ -312,10 +353,21 @@ async function main() {
     for (let page = pages.shift(); page; page = pages.shift()) found.push(...(await checkFrames(tab, address, page)));
     return tab;
   };
+  const refreshes = only
+    ? []
+    : [true, false].flatMap((dark) => [...REFRESHED.map((path) => ({ path: path && `${path}/`, dark })), { path: 'themes/', dark, saved: true }]);
+  const refreshCount = refreshes.length;
+  const checkRefreshes = async () => {
+    const tab = await openTab(await start());
+    await tab.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await tab.call('Network.enable');
+    for (let next = refreshes.shift(); next; next = refreshes.shift()) found.push(...(await checkRefresh(tab, address, next)));
+  };
   try {
     // One after the other, so the pictures and the timing do not disturb each other.
     await checkPreviews();
     const [tab] = await Promise.all(Array.from({ length: Math.min(PAGE_BROWSERS, pageCount) }, checkPages));
+    await Promise.all(Array.from({ length: Math.min(PAGE_BROWSERS, refreshCount) }, checkRefreshes));
     if (!only) found.push(...(await checkBack(tab, address)));
   } finally {
     await Promise.all(browsers.map((browser) => browser.close()));
@@ -329,7 +381,7 @@ async function main() {
     console.log(`- ${line} (${items.map((item) => item.view).join(', ')})`);
     for (const node of new Set(items.flatMap((item) => item.nodes))) console.log(`    ${node.slice(0, 220)}`);
   }
-  console.log(`Browser check: ${names.length} previews in ${VIEWS.length} views and ${pageCount} pages, ${groups.size} problems. Pictures are in ${out}.`);
+  console.log(`Browser check: ${names.length} previews in ${VIEWS.length} views and ${pageCount} pages, ${refreshCount} refreshes, ${groups.size} problems. Pictures are in ${out}.`);
   if (groups.size) process.exitCode = 1;
 }
 

@@ -65,6 +65,11 @@ overrides (dark mode works by swapping tokens).
   when seen and again under the pointer. Off for reduced motion.)
 - Content that jumps. Selecting, filtering, sorting or paging must not move or resize anything
   the user did not act on: reserve the space, or swap content in place.
+- A flash on refresh. The first paint already has the visitor's mode, theme and saved choices. Never show light first and
+  then dark, or a default first and then what was saved. The server does not know the visitor, so a prerendered page has no
+  `light` or `dark` of its own (`ThemeService.known` is false there): leave the value out, let CSS decide with `.dark`, or
+  set it in the inline script of `index.html`. After changing anything that depends on the mode or on storage, refresh the
+  page in dark mode with a saved choice. `npm run check:browser` looks for this too.
 - Rows of identical rounded cards. Group related items in one panel with dividers. (Only the
   website's galleries of components and blocks may frame each preview.)
 - Status by colour alone: always add an icon or words.

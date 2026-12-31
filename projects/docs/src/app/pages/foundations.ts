@@ -36,7 +36,10 @@ const [title, figure, display] = TYPE_SIZES;
         <header class="max-w-[68ch]">
           <h1 class="text-display font-semibold">Design system</h1>
           <p class="mt-2 text-base/7 text-pretty text-muted-foreground">{{ description }}</p>
-          <a target="_blank" rel="noopener" href="/docs/foundations.md" class="site-link mt-4 inline-block text-sm">View as Markdown</a>
+          <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <a target="_blank" rel="noopener" href="/docs/foundations.md" class="site-link">View as Markdown</a>
+            <a routerLink="/themes" class="site-link">Make it yours</a>
+          </div>
         </header>
 
         @for (group of colors; track group.id) {

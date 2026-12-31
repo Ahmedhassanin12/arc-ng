@@ -8,7 +8,7 @@ import { ArcCompare } from '@arc-ng/ui';
   host: { class: 'flex w-full justify-center' },
   template: `
     <arc-compare class="w-full max-w-lg" [position]="35" [disabled]="true" beforeLabel="Draft" afterLabel="Published">
-      <div before class="grid h-40 place-items-center bg-muted p-6 text-sm text-muted-foreground">Draft layout</div>
+      <div before class="grid h-40 place-items-center bg-muted p-6 text-sm text-foreground">Draft layout</div>
       <div after class="grid h-40 place-items-center bg-card p-6 text-sm font-medium text-foreground">Published layout</div>
     </arc-compare>
   `,

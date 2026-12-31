@@ -12,6 +12,8 @@
   <!-- Asked for before the styles, so text is not drawn in another font first. -->
   <link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The empty page is dark too, while the styles are on their way. -->
+  <style>.dark { color-scheme: dark; }</style>
   <script>
     // Sets the theme before the first paint. ThemeService keeps it up to date afterwards.
     (function () {
@@ -19,6 +21,23 @@
       try { mode = localStorage.getItem('arc-ng-theme'); } catch (e) {}
       var dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', dark);
+      // A theme from /themes that the visitor uses on the whole website. ThemeCustomizerService saves it.
+      try {
+        var site = JSON.parse(localStorage.getItem('arc-ng-site-theme'));
+        if (site) {
+          var style = document.createElement('style');
+          style.id = 'arc-site-theme';
+          style.textContent = site.css;
+          document.head.appendChild(style);
+          document.documentElement.dataset.arcSystem = site.system;
+          document.documentElement.dataset.arcMaterial = site.material;
+        }
+        // The prerendered page has the default theme. A saved or shared one is drawn when the app has started.
+        if (/^\/themes\/?$/.test(location.pathname) && (location.search || localStorage.getItem('arc-ng-theme-customizer'))) {
+          document.documentElement.dataset.themeWaits = '';
+          setTimeout(function () { delete document.documentElement.dataset.themeWaits; }, 4000);
+        }
+      } catch (e) {}
       // A preview is drawn when all of it has arrived. The script at the end of the page shows it.
       if (location.pathname.indexOf('/preview/') === 0) document.documentElement.style.visibility = 'hidden';
     })();
