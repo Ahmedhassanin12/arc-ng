@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T09:14:14.828Z",
+  "generatedAt": "2026-12-31T15:00:58.467Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -1274,6 +1274,30 @@
         "team-members"
       ],
       "wiring": "One list of deals fills the board, the table and the list of deals that close soon. Moving a card updates the board signal, so you can save it from one place."
+    },
+    {
+      "name": "ai-workspace",
+      "title": "AI Agent Workspace",
+      "description": "Chat, live agent runs, human approvals, checkpoints, and tool telemetry in one workspace.",
+      "route": "/templates/ai-workspace",
+      "blocks": [
+        "sidebar-nav",
+        "top-bar",
+        "chat-panel",
+        "prompt-input",
+        "suggested-prompts",
+        "agent-steps",
+        "message-actions",
+        "model-picker",
+        "agent-run",
+        "approval-queue",
+        "run-checkpoints",
+        "tool-usage",
+        "usage-meter",
+        "stats-overview",
+        "activity-feed"
+      ],
+      "wiring": "One section signal switches between Assistant, Agent runs, Approvals and Overview. One function answers a request, from the queue or from the run itself: it updates the badge, moves the run on and writes to the activity feed. Restoring a checkpoint goes back and works on from there, and asks again before anything is sent."
     }
   ]
 }

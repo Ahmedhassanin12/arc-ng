@@ -4,6 +4,18 @@ All notable changes to Arc-NG are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **`prompt-input`**: a filled field without a border, that starts at one line and grows with the text. Attached files stay on one line that scrolls.
+- **Page styles (`base.css`)**: thin scrollbars in the colours of the theme.
+
+### Added
+- **`prompt-input`**: attached pictures show a small preview. Each attachment has a `previewUrl`, which works until the prompt input is removed.
+
+### Website
+- A fourth whole app: AI Agent Workspace, with a chat, agent runs, approvals and checkpoints.
+
 ## [0.5.0] - 2026-12-31
 
 ### Ten new components

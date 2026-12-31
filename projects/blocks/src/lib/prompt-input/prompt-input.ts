@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
+  inject,
   input,
   model,
   output,
@@ -51,6 +53,8 @@ export interface PromptAttachment {
   readonly sizeBytes: number;
   /** The chosen file, ready to upload. */
   readonly file?: File;
+  /** Address of the picture, for images. It works until the prompt input is removed. To keep it longer, make your own from `file`. */
+  readonly previewUrl?: string;
 }
 
 export interface PromptSubmission {
@@ -168,9 +172,10 @@ let nextId = 0;
       </div>
     }
 
+    <!-- No border by design: the fill shows the field and the cursor shows the focus. High-contrast modes draw the clear border. -->
     <form
-      class="rounded-xl bg-card text-card-foreground shadow-panel transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-(--ai) has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-(--ai)"
-      [class]="dragging() ? 'border border-primary bg-muted' : 'border border-input'"
+      class="rounded-xl text-foreground transition-colors duration-(--duration-fast)"
+      [class]="dragging() ? 'border border-primary bg-accent' : 'border border-transparent bg-[color-mix(in_oklch,var(--muted)_65%,var(--accent))]'"
       (submit)="onSubmit($event)"
       (dragover)="onDragOver($event)"
       (dragleave)="dragging.set(false)"
@@ -186,37 +191,57 @@ let nextId = 0;
         </div>
       }
       @if (attachments().length > 0) {
-        <ul class="flex flex-wrap gap-2 px-3 pt-3" [attr.aria-label]="words().attachedFiles">
+        <ul class="flex flex-nowrap items-center gap-2 overflow-x-auto px-3 pt-2.5 pb-1" [attr.aria-label]="words().attachedFiles">
           @for (file of attachments(); track file.id) {
-            <li class="flex max-w-full min-w-0 items-center gap-3 rounded-lg border border-border p-2 text-sm/5">
-              <span class="grid size-9 shrink-0 place-items-center rounded-md bg-muted" aria-hidden="true">
-                <ng-icon name="lucideFile" class="icon-4 icon-muted-foreground" />
-              </span>
-              <span class="grid min-w-0">
-                <span class="truncate font-medium">{{ file.name }}</span>
-                <span class="text-muted-foreground tabular-nums">{{ formatBytes(file.sizeBytes) }}</span>
-              </span>
-              <button
-                hlmBtn
-                variant="ghost"
-                size="icon-xs"
-                type="button"
-                class="self-start text-muted-foreground pointer-coarse:size-11"
-                [disabled]="disabled()"
-                [attr.aria-label]="words().removeFile(file.name)"
-                (click)="removeAttachment(file.id)"
-              >
-                <ng-icon name="lucideX" aria-hidden="true" />
-              </button>
-            </li>
+            @if (file.previewUrl) {
+              <li class="relative size-12 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                <img
+                  [src]="file.previewUrl"
+                  [alt]="file.name"
+                  class="size-full object-cover"
+                  (error)="dropPreview(file.id)"
+                />
+                <button
+                  type="button"
+                  class="absolute end-0.5 top-0.5 grid size-5 cursor-pointer place-items-center rounded-full border border-outline bg-card text-foreground outline-none transition-colors duration-(--duration-fast) after:absolute after:end-0 after:top-0 after:size-full hover:bg-[color-mix(in_oklch,var(--card),var(--foreground)_8%)] pointer-coarse:after:size-11 active:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
+                  [disabled]="disabled()"
+                  [attr.aria-label]="words().removeFile(file.name)"
+                  (click)="removeAttachment(file.id)"
+                >
+                  <ng-icon name="lucideX" class="icon-3" aria-hidden="true" />
+                </button>
+              </li>
+            } @else {
+              <li class="flex h-12 max-w-44 shrink-0 items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5 text-xs/4">
+                <span class="grid size-7 shrink-0 place-items-center rounded-md bg-muted" aria-hidden="true">
+                  <ng-icon name="lucideFile" class="icon-4 icon-muted-foreground" />
+                </span>
+                <span class="grid min-w-0">
+                  <span class="truncate font-medium text-foreground">{{ file.name }}</span>
+                  <span class="text-muted-foreground tabular-nums">{{ formatBytes(file.sizeBytes) }}</span>
+                </span>
+                <button
+                  hlmBtn
+                  variant="ghost"
+                  size="icon-xs"
+                  type="button"
+                  class="shrink-0 text-muted-foreground pointer-coarse:size-11"
+                  [disabled]="disabled()"
+                  [attr.aria-label]="words().removeFile(file.name)"
+                  (click)="removeAttachment(file.id)"
+                >
+                  <ng-icon name="lucideX" aria-hidden="true" />
+                </button>
+              </li>
+            }
           }
         </ul>
       }
 
       <textarea
         #field
-        rows="2"
-        class="block field-sizing-content max-h-48 min-h-18 w-full resize-none bg-transparent px-4 pt-4 pb-1 text-base/6 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        rows="1"
+        class="block field-sizing-content max-h-48 min-h-10 w-full resize-none bg-transparent px-4 pt-3 pb-1 text-base/6 caret-(--ai) outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11"
         [attr.aria-label]="label()"
         [attr.aria-describedby]="hintId"
         [placeholder]="placeholder()"
@@ -282,7 +307,7 @@ let nextId = 0;
             [attr.aria-valuetext]="pct + '%'"
             [attr.aria-label]="words().contextUsage"
           >
-            <span class="h-1.5 w-10 overflow-hidden rounded-full bg-accent" aria-hidden="true">
+            <span class="h-1.5 w-10 overflow-hidden rounded-full bg-card" aria-hidden="true">
               <span
                 class="block h-full rounded-full transition-all duration-(--duration-base) ease-standard"
                 [class]="pct >= 95 ? 'bg-danger' : pct >= 80 ? 'bg-warning' : 'bg-ai'"
@@ -428,6 +453,7 @@ export class ArcPromptInput {
   readonly stop = output<void>();
 
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
+  private readonly objectUrls = new Set<string>();
   protected readonly hintId = `arc-prompt-hint-${nextId++}`;
   protected readonly words = computed<PromptInputLabels>(() => ({ ...LABELS, ...this.labels() }));
   protected readonly dragging = signal(false);
@@ -446,6 +472,10 @@ export class ArcPromptInput {
     if (!usage || usage.limit <= 0) return null;
     return Math.max(0, Math.min(100, Math.round((usage.used / usage.limit) * 100)));
   });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.revokeAllUrls());
+  }
 
   /** Moves focus to the text field. */
   focus(): void {
@@ -516,6 +546,8 @@ export class ArcPromptInput {
   }
 
   protected removeAttachment(id: string): void {
+    const target = this.attachments().find((file) => file.id === id);
+    this.revokeUrl(target?.previewUrl);
     this.problem.set(null);
     this.attachments.update((files) => files.filter((file) => file.id !== id));
     this.focus();
@@ -554,11 +586,48 @@ export class ArcPromptInput {
         problem = this.words().tooMany(this.maxFiles());
         break;
       } else {
-        added.push({ id: `file-${nextId++}`, name: file.name, sizeBytes: file.size, file });
+        const previewUrl = this.createPreviewUrl(file);
+        added.push({
+          id: `file-${nextId++}`,
+          name: file.name,
+          sizeBytes: file.size,
+          file,
+          ...(previewUrl ? { previewUrl } : {}),
+        });
       }
     }
     this.problem.set(problem);
     if (added.length > 0) this.attachments.update((current) => [...current, ...added]);
+  }
+
+  /** A picture the browser cannot show, such as HEIC, becomes a plain file. */
+  protected dropPreview(id: string): void {
+    this.revokeUrl(this.attachments().find((file) => file.id === id)?.previewUrl);
+    this.attachments.update((files) => files.map((file) => (file.id === id ? { ...file, previewUrl: undefined } : file)));
+  }
+
+  private createPreviewUrl(file: File): string | undefined {
+    if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return undefined;
+    const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(file.name);
+    if (!isImage) return undefined;
+    try {
+      const url = URL.createObjectURL(file);
+      this.objectUrls.add(url);
+      return url;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private revokeUrl(url?: string): void {
+    if (!url || !this.objectUrls.has(url)) return;
+    URL.revokeObjectURL(url);
+    this.objectUrls.delete(url);
+  }
+
+  private revokeAllUrls(): void {
+    for (const url of this.objectUrls) URL.revokeObjectURL(url);
+    this.objectUrls.clear();
   }
 
   /** The browser checks `accept` only in its own dialog, not for dropped or pasted files. */
