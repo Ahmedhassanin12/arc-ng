@@ -1,12 +1,21 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import {
+  ArcCompare,
   ArcCopyButton,
+  ArcDiffText,
   ArcMetricDelta,
+  ArcNumberInput,
+  ArcPagination,
+  ArcRangeHistogram,
   ArcSegmented,
   ArcSparkline,
+  ArcStepper,
+  ArcTagInput,
+  HlmAccordionImports,
   HlmAlertImports,
   HlmAvatarImports,
   HlmBadgeImports,
+  HlmBreadcrumbImports,
   HlmButtonImports,
   HlmCalendarImports,
   HlmCardImports,
@@ -14,6 +23,7 @@ import {
   HlmFieldImports,
   HlmInputGroupImports,
   HlmInputImports,
+  HlmInputOtpImports,
   HlmLabelImports,
   HlmProgressImports,
   HlmRadioGroupImports,
@@ -54,13 +64,22 @@ import {
   selector: 'app-component-picture',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ArcCompare,
     ArcCopyButton,
+    ArcDiffText,
     ArcMetricDelta,
+    ArcNumberInput,
+    ArcPagination,
+    ArcRangeHistogram,
     ArcSegmented,
     ArcSparkline,
+    ArcStepper,
+    ArcTagInput,
+    HlmAccordionImports,
     HlmAlertImports,
     HlmAvatarImports,
     HlmBadgeImports,
+    HlmBreadcrumbImports,
     HlmButtonImports,
     HlmCalendarImports,
     HlmCardImports,
@@ -68,6 +87,7 @@ import {
     HlmFieldImports,
     HlmInputGroupImports,
     HlmInputImports,
+    HlmInputOtpImports,
     HlmLabelImports,
     HlmProgressImports,
     HlmRadioGroupImports,
@@ -514,6 +534,77 @@ Reports load twice as fast.</textarea>
           <hlm-skeleton class="h-20 w-full" />
         </div>
       }
+      @case ('accordion') {
+        <hlm-accordion>
+          <hlm-accordion-item [opened]="true">
+            <hlm-accordion-trigger>Can I change my plan later?</hlm-accordion-trigger>
+            <hlm-accordion-content>Yes. You pay the difference for the rest of the month.</hlm-accordion-content>
+          </hlm-accordion-item>
+          <hlm-accordion-item><hlm-accordion-trigger>Do you offer refunds?</hlm-accordion-trigger></hlm-accordion-item>
+        </hlm-accordion>
+      }
+      @case ('breadcrumb') {
+        <nav hlmBreadcrumb class="flex justify-center">
+          <ol hlmBreadcrumbList>
+            <li hlmBreadcrumbItem><span class="px-1">Home</span></li>
+            <li hlmBreadcrumbSeparator></li>
+            <li hlmBreadcrumbItem><span class="px-1">Invoices</span></li>
+            <li hlmBreadcrumbSeparator></li>
+            <li hlmBreadcrumbItem><span hlmBreadcrumbPage>INV-2041</span></li>
+          </ol>
+        </nav>
+      }
+      @case ('pagination') {
+        <div class="flex justify-center"><arc-pagination class="w-auto" [totalItems]="240" [page]="3" /></div>
+      }
+      @case ('number-input') {
+        <div class="mx-auto grid w-44 gap-2">
+          <span hlmLabel>Seats</span>
+          <arc-number-input label="Seats" [value]="5" />
+        </div>
+      }
+      @case ('input-otp') {
+        <div class="grid justify-items-center gap-3">
+          <span hlmLabel>Code from your email</span>
+          <hlm-input-otp label="Code from your email" [groupSize]="3" value="4829" />
+        </div>
+      }
+      @case ('tag-input') {
+        <arc-tag-input label="Skills" [value]="['Angular 22', 'Signals', 'Tailwind']" [suggestions]="['Spartan']" />
+      }
+      @case ('range-histogram') {
+        <arc-range-histogram label="Nightly rate" prefix="$" [bins]="histogramBins" [min]="0" [max]="400" [value]="[80, 260]" />
+      }
+      @case ('compare') {
+        <arc-compare [position]="50" beforeLabel="RAW" afterLabel="Graded">
+          <img
+            before
+            src="/compare/studio-raw.jpg"
+            alt="Original RAW architectural studio"
+            draggable="false"
+            width="960"
+            height="600"
+            class="pointer-events-none block h-36 w-full select-none object-cover"
+          />
+          <img
+            after
+            src="/compare/studio-graded.jpg"
+            alt="Color graded architectural studio"
+            draggable="false"
+            width="960"
+            height="600"
+            class="pointer-events-none block h-36 w-full select-none object-cover"
+          />
+        </arc-compare>
+      }
+      @case ('diff-text') {
+        <arc-diff-text before="Build simple Angular screens." after="Build polished Angular apps." [showSummary]="true" />
+      }
+      @case ('stepper') {
+        <div class="rounded-lg border border-border bg-card p-4 shadow-panel">
+          <arc-stepper [steps]="pictureSteps" [activeStep]="1" />
+        </div>
+      }
     }
   `,
 })
@@ -539,4 +630,10 @@ export class ComponentPicture {
     { label: 'Conversion', value: '4.5%', change: -0.024, lower: false },
   ];
   protected readonly users = [100, 104, 101, 110, 108, 118, 115, 125, 129];
+  protected readonly histogramBins = [4, 8, 14, 22, 28, 24, 18, 11, 7, 4];
+  protected readonly pictureSteps = [
+    { id: '1', title: 'Shipping' },
+    { id: '2', title: 'Payment' },
+    { id: '3', title: 'Review' },
+  ];
 }

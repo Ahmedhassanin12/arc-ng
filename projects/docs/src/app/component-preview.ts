@@ -6,14 +6,21 @@ import { ButtonDemo } from './demos/ui/button';
 import { CalendarDemo } from './demos/ui/calendar';
 import { CardDemo } from './demos/ui/card';
 import { CheckboxDemo } from './demos/ui/checkbox';
+import { AccordionDemo } from './demos/ui/accordion';
+import { BreadcrumbDemo } from './demos/ui/breadcrumb';
+import { PaginationDemo } from './demos/ui/pagination';
+import { NumberInputDemo } from './demos/ui/number-input';
+import { InputOtpDemo } from './demos/ui/input-otp';
 import { AlertDialogDemo } from './demos/ui/alert-dialog';
 import { CollapsibleDemo } from './demos/ui/collapsible';
 import { ComboboxDemo } from './demos/ui/combobox';
 import { CommandDemo } from './demos/ui/command';
+import { CompareDemo } from './demos/ui/compare';
 import { CopyButtonDemo } from './demos/ui/copy-button';
 import { CountUpDemo } from './demos/ui/count-up';
 import { DatePickerDemo } from './demos/ui/date-picker';
 import { DialogDemo } from './demos/ui/dialog';
+import { DiffTextDemo } from './demos/ui/diff-text';
 import { DropdownMenuDemo } from './demos/ui/dropdown-menu';
 import { FieldDemo } from './demos/ui/field';
 import { InputDemo } from './demos/ui/input';
@@ -23,6 +30,7 @@ import { MetricDeltaDemo } from './demos/ui/metric-delta';
 import { PopoverDemo } from './demos/ui/popover';
 import { ProgressDemo } from './demos/ui/progress';
 import { RadioGroupDemo } from './demos/ui/radio-group';
+import { RangeHistogramDemo } from './demos/ui/range-histogram';
 import { SegmentedDemo } from './demos/ui/segmented';
 import { SelectDemo } from './demos/ui/select';
 import { SeparatorDemo } from './demos/ui/separator';
@@ -31,9 +39,11 @@ import { SkeletonDemo } from './demos/ui/skeleton';
 import { SliderDemo } from './demos/ui/slider';
 import { SonnerDemo } from './demos/ui/sonner';
 import { SparklineDemo } from './demos/ui/sparkline';
+import { StepperDemo } from './demos/ui/stepper';
 import { SwitchDemo } from './demos/ui/switch';
 import { TableDemo } from './demos/ui/table';
 import { TabsDemo } from './demos/ui/tabs';
+import { TagInputDemo } from './demos/ui/tag-input';
 import { TextareaDemo } from './demos/ui/textarea';
 import { TooltipDemo } from './demos/ui/tooltip';
 
@@ -50,13 +60,20 @@ import { TooltipDemo } from './demos/ui/tooltip';
     CardDemo,
     CheckboxDemo,
     CollapsibleDemo,
+    AccordionDemo,
+    BreadcrumbDemo,
+    PaginationDemo,
+    NumberInputDemo,
+    InputOtpDemo,
     AlertDialogDemo,
     ComboboxDemo,
     CommandDemo,
+    CompareDemo,
     CopyButtonDemo,
     CountUpDemo,
     DatePickerDemo,
     DialogDemo,
+    DiffTextDemo,
     DropdownMenuDemo,
     FieldDemo,
     InputDemo,
@@ -66,6 +83,7 @@ import { TooltipDemo } from './demos/ui/tooltip';
     PopoverDemo,
     ProgressDemo,
     RadioGroupDemo,
+    RangeHistogramDemo,
     SegmentedDemo,
     SelectDemo,
     SeparatorDemo,
@@ -74,9 +92,11 @@ import { TooltipDemo } from './demos/ui/tooltip';
     SliderDemo,
     SonnerDemo,
     SparklineDemo,
+    StepperDemo,
     SwitchDemo,
     TableDemo,
     TabsDemo,
+    TagInputDemo,
     TextareaDemo,
     TooltipDemo,
   ],
@@ -266,6 +286,56 @@ import { TooltipDemo } from './demos/ui/tooltip';
       @case ('skeleton') {
         @defer (on immediate; hydrate on immediate) {
           <app-skeleton-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('accordion') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-accordion-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('breadcrumb') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-breadcrumb-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('pagination') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-pagination-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('number-input') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-number-input-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('input-otp') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-input-otp-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('tag-input') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-tag-input-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('range-histogram') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-range-histogram-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('compare') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-compare-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('diff-text') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-diff-text-demo class="flex w-full justify-center" />
+        }
+      }
+      @case ('stepper') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-stepper-demo class="flex w-full justify-center" />
         }
       }
     }

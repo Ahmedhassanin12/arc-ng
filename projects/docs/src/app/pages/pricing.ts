@@ -4,6 +4,7 @@ import { FaqList, type FaqEntry } from '../shared/faq-list';
 import { PageHeader } from '../shared/page-header';
 import { PlanComparison } from '../shared/plan-comparison';
 import { Plans } from '../shared/plans';
+import { SITE_COUNTS } from '../site-data';
 
 const FAQ: readonly FaqEntry[] = [
   {
@@ -13,7 +14,7 @@ const FAQ: readonly FaqEntry[] = [
   },
   {
     question: 'Can I use Arc-NG Free in commercial projects?',
-    answer: 'Yes. All 35 components, 8 free blocks, design tokens, the CLI, and the MCP server are open source under the MIT licence.',
+    answer: `Yes. All ${SITE_COUNTS.components} components, ${SITE_COUNTS.freeBlocks} free blocks, design tokens, the CLI, and the MCP server are open source under the MIT licence.`,
     link: { label: 'Licensing', path: '/licensing' },
   },
   {

@@ -66,6 +66,52 @@ export interface PromptSubmission {
   readonly quote?: string;
 }
 
+/** Words of the prompt input, for other languages. */
+export interface PromptInputLabels {
+  /** Name of the group of starter prompts. */
+  readonly suggestions: string;
+  /** Name of the meter that shows how full the context is. */
+  readonly contextUsage: string;
+  /** Read out before the quoted passage. */
+  readonly about: string;
+  /** Name of the button that removes the quote. */
+  readonly removeQuote: string;
+  /** Name of the list of files. */
+  readonly attachedFiles: string;
+  /** Name of the button that opens the file dialog. */
+  readonly attach: string;
+  /** Name of the button that removes a file. */
+  readonly removeFile: (name: string) => string;
+  /** Name of the model picker. */
+  readonly model: (name: string) => string;
+  /** Name of the send button. */
+  readonly send: string;
+  /** Name of the same button while a reply is being written. */
+  readonly stop: string;
+  /** Shown when `accept` does not allow a file. */
+  readonly notAccepted: (name: string, accept: string) => string;
+  /** Shown when a file is too large. */
+  readonly tooLarge: (name: string, maxMb: number) => string;
+  /** Shown when there are too many files. */
+  readonly tooMany: (max: number) => string;
+}
+
+const LABELS: PromptInputLabels = {
+  suggestions: 'Prompt suggestions',
+  contextUsage: 'Context usage',
+  about: 'About:',
+  removeQuote: 'Remove the quote',
+  attachedFiles: 'Attached files',
+  attach: 'Attach files',
+  removeFile: (name) => `Remove ${name}`,
+  model: (name) => `Model: ${name}`,
+  send: 'Send',
+  stop: 'Stop the reply',
+  notAccepted: (name, accept) => `"${name}" cannot be attached. Choose ${accept}.`,
+  tooLarge: (name, maxMb) => `"${name}" is over ${maxMb} MB. Choose a smaller file.`,
+  tooMany: (max) => `You can attach ${max} ${max === 1 ? 'file' : 'files'} at most. Remove one to add another.`,
+};
+
 let nextId = 0;
 
 /**
@@ -102,8 +148,28 @@ let nextId = 0;
   ],
   host: { class: '@container block min-w-0' },
   template: `
+    @if (suggestions().length > 0) {
+      <!-- They keep their room while hidden, so the field does not move at the first letter. -->
+      <div
+        class="mb-2 flex flex-wrap gap-1.5"
+        [class.invisible]="value().trim() || disabled()"
+        role="group"
+        [attr.aria-label]="words().suggestions"
+      >
+        @for (prompt of suggestions(); track prompt) {
+          <button
+            type="button"
+            class="cursor-pointer rounded-full border border-outline bg-card px-3 py-1 text-xs font-medium text-muted-foreground outline-none transition-colors duration-(--duration-fast) hover:bg-hover hover:text-foreground active:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+            (click)="applySuggestion(prompt)"
+          >
+            {{ prompt }}
+          </button>
+        }
+      </div>
+    }
+
     <form
-      class="rounded-xl bg-card text-card-foreground transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-ai has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ai"
+      class="rounded-xl bg-card text-card-foreground shadow-panel transition-colors duration-(--duration-fast) has-[textarea:focus-visible]:border-(--ai) has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-(--ai)"
       [class]="dragging() ? 'border border-primary bg-muted' : 'border border-input'"
       (submit)="onSubmit($event)"
       (dragover)="onDragOver($event)"
@@ -113,14 +179,14 @@ let nextId = 0;
       @if (quote(); as passage) {
         <div class="m-2 mb-0 flex items-center gap-2 rounded-lg bg-ai-soft py-1 ps-3 pe-1 text-sm">
           <ng-icon name="lucideQuote" class="icon-4 shrink-0 text-ai" aria-hidden="true" />
-          <span class="min-w-0 flex-1 truncate"><span class="sr-only">About: </span>{{ passage }}</span>
-          <button hlmBtn variant="ghost" size="icon-xs" type="button" class="pointer-coarse:size-11" aria-label="Remove the quote" [disabled]="disabled()" (click)="removeQuote()">
+          <span class="min-w-0 flex-1 truncate"><span class="sr-only">{{ words().about }} </span>{{ passage }}</span>
+          <button hlmBtn variant="ghost" size="icon-xs" type="button" class="pointer-coarse:size-11" [attr.aria-label]="words().removeQuote" [disabled]="disabled()" (click)="removeQuote()">
             <ng-icon name="lucideX" aria-hidden="true" />
           </button>
         </div>
       }
       @if (attachments().length > 0) {
-        <ul class="flex flex-wrap gap-2 px-3 pt-3" aria-label="Attached files">
+        <ul class="flex flex-wrap gap-2 px-3 pt-3" [attr.aria-label]="words().attachedFiles">
           @for (file of attachments(); track file.id) {
             <li class="flex max-w-full min-w-0 items-center gap-3 rounded-lg border border-border p-2 text-sm/5">
               <span class="grid size-9 shrink-0 place-items-center rounded-md bg-muted" aria-hidden="true">
@@ -137,7 +203,7 @@ let nextId = 0;
                 type="button"
                 class="self-start text-muted-foreground pointer-coarse:size-11"
                 [disabled]="disabled()"
-                [attr.aria-label]="'Remove ' + file.name"
+                [attr.aria-label]="words().removeFile(file.name)"
                 (click)="removeAttachment(file.id)"
               >
                 <ng-icon name="lucideX" aria-hidden="true" />
@@ -179,7 +245,7 @@ let nextId = 0;
             size="icon-sm"
             type="button"
             class="rounded-full text-muted-foreground pointer-coarse:size-11"
-            aria-label="Attach files"
+            [attr.aria-label]="words().attach"
             [disabled]="disabled()"
             (click)="picker.click()"
           >
@@ -195,7 +261,7 @@ let nextId = 0;
             size="sm"
             type="button"
             class="rounded-full font-normal pointer-coarse:min-h-11 pointer-coarse:min-w-11"
-            [class]="on ? 'border border-input bg-accent text-foreground' : 'border border-transparent text-muted-foreground'"
+            [class]="on ? 'border border-(--ai) bg-ai-soft text-foreground' : 'border border-transparent text-muted-foreground'"
             [disabled]="disabled()"
             [attr.aria-pressed]="on"
             (click)="toggleTool(tool.id)"
@@ -205,6 +271,27 @@ let nextId = 0;
           </button>
         }
         <span class="flex-1"></span>
+        @let pct = contextPercent();
+        @if (pct !== null) {
+          <div
+            class="me-1 flex items-center gap-1.5 text-xs text-muted-foreground @max-md:hidden"
+            role="meter"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="pct"
+            [attr.aria-valuetext]="pct + '%'"
+            [attr.aria-label]="words().contextUsage"
+          >
+            <span class="h-1.5 w-10 overflow-hidden rounded-full bg-accent" aria-hidden="true">
+              <span
+                class="block h-full rounded-full transition-all duration-(--duration-base) ease-standard"
+                [class]="pct >= 95 ? 'bg-danger' : pct >= 80 ? 'bg-warning' : 'bg-ai'"
+                [style.width.%]="pct"
+              ></span>
+            </span>
+            <span class="tabular-nums">{{ pct }}%</span>
+          </div>
+        }
         @if (models().length > 0) {
           <button
             hlmBtn
@@ -214,7 +301,7 @@ let nextId = 0;
             class="min-w-0 rounded-full font-normal text-muted-foreground pointer-coarse:min-h-11"
             align="end"
             [disabled]="disabled()"
-            [attr.aria-label]="'Model: ' + modelName()"
+            [attr.aria-label]="words().model(modelName())"
             [hlmDropdownMenuTrigger]="modelMenu"
           >
             @if (activeModel()?.icon; as logo) {
@@ -258,7 +345,7 @@ let nextId = 0;
           class="ms-1 rounded-full bg-ai text-ai-foreground hover:bg-ai/90 pointer-coarse:size-11"
           [type]="streaming() ? 'button' : 'submit'"
           [disabled]="disabled() || (!streaming() && !canSend())"
-          [attr.aria-label]="streaming() ? 'Stop the reply' : 'Send'"
+          [attr.aria-label]="streaming() ? words().stop : words().send"
           (click)="onAction($event)"
         >
           <span class="relative grid size-4 place-items-center" aria-hidden="true">
@@ -316,6 +403,12 @@ export class ArcPromptInput {
   readonly maxFiles = input(5);
   /** Largest size per file in megabytes. */
   readonly maxSizeMb = input(10);
+  /** Starter prompts above the field. They hide while there is text, and keep their room. */
+  readonly suggestions = input<readonly string[]>([]);
+  /** Shows how full the context is, where there is room. Hidden when `null`. */
+  readonly contextUsage = input<{ readonly used: number; readonly limit: number } | null>(null);
+  /** Your own words, for example in another language. */
+  readonly labels = input<Partial<PromptInputLabels>>({});
 
   /** Prompt text (two-way bindable). Cleared after sending. */
   readonly value = model('');
@@ -336,6 +429,7 @@ export class ArcPromptInput {
 
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   protected readonly hintId = `arc-prompt-hint-${nextId++}`;
+  protected readonly words = computed<PromptInputLabels>(() => ({ ...LABELS, ...this.labels() }));
   protected readonly dragging = signal(false);
   protected readonly problem = signal<string | null>(null);
 
@@ -347,10 +441,21 @@ export class ArcPromptInput {
     () => this.models().find((option) => option.id === this.modelId()) ?? this.models()[0],
   );
   protected readonly modelName = computed(() => this.activeModel()?.name ?? '');
+  protected readonly contextPercent = computed(() => {
+    const usage = this.contextUsage();
+    if (!usage || usage.limit <= 0) return null;
+    return Math.max(0, Math.min(100, Math.round((usage.used / usage.limit) * 100)));
+  });
 
   /** Moves focus to the text field. */
   focus(): void {
     this.field().nativeElement.focus();
+  }
+
+  protected applySuggestion(prompt: string): void {
+    if (this.disabled()) return;
+    this.value.set(prompt);
+    this.focus();
   }
 
   protected onEnter(event: Event): void {
@@ -442,11 +547,11 @@ export class ArcPromptInput {
     let problem: string | null = null;
     for (const file of files) {
       if (!this.isAccepted(file)) {
-        problem = `"${file.name}" cannot be attached. Choose ${this.accept()}.`;
+        problem = this.words().notAccepted(file.name, this.accept());
       } else if (file.size > this.maxSizeMb() * 1024 * 1024) {
-        problem = `"${file.name}" is over ${this.maxSizeMb()} MB. Choose a smaller file.`;
+        problem = this.words().tooLarge(file.name, this.maxSizeMb());
       } else if (this.attachments().length + added.length >= this.maxFiles()) {
-        problem = `You can attach ${this.maxFiles()} ${this.maxFiles() === 1 ? 'file' : 'files'} at most. Remove one to add another.`;
+        problem = this.words().tooMany(this.maxFiles());
         break;
       } else {
         added.push({ id: `file-${nextId++}`, name: file.name, sizeBytes: file.size, file });

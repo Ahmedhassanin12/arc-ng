@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  ArcDiffText,
+  ArcRangeHistogram,
   ArcSegmented,
   HlmAvatarImports,
   HlmBadgeImports,
@@ -35,6 +37,8 @@ const PACKING = ['Passport', 'Rain jacket', 'Phone charger'];
   selector: 'app-library-stages',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ArcDiffText,
+    ArcRangeHistogram,
     ArcSegmented,
     BlockPreview,
     HlmAvatarImports,
@@ -142,6 +146,23 @@ const PACKING = ['Passport', 'Rain jacket', 'Phone charger'];
               </div>
             </div>
           </section>
+
+          <div class="grid gap-4 md:col-span-2 lg:col-span-3 lg:grid-cols-2">
+            <arc-range-histogram
+              label="Nightly stay distribution"
+              prefix="$"
+              [bins]="stayBins"
+              [min]="0"
+              [max]="400"
+              [step]="20"
+              [(value)]="stayRange"
+            />
+            <arc-diff-text
+              before="Write consistent Angular UI markup by hand for every screen."
+              after="Install tested Angular 22 components and keep the source."
+              [showSummary]="true"
+            />
+          </div>
         </div>
 
         <div
@@ -266,6 +287,8 @@ export class LibraryStages {
   protected readonly saved = signal(false);
   protected readonly packing = PACKING;
   protected readonly packed = signal<readonly string[]>(PACKING.slice(0, 2));
+  protected readonly stayBins = [3, 6, 12, 19, 28, 32, 26, 18, 12, 8, 5, 3];
+  protected readonly stayRange = signal<readonly [number, number]>([80, 260]);
 
   protected panelClass(visible: boolean): string {
     return visible

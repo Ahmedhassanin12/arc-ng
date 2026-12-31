@@ -118,6 +118,12 @@
         "group": "Variants"
       },
       {
+        "id": "suggestions",
+        "title": "Suggestions and context",
+        "text": "Starter prompts help people begin. The meter says how much of the context is used.",
+        "group": "Variants"
+      },
+      {
         "id": "attachments",
         "title": "Attachments",
         "text": "Files can be chosen, dropped or pasted, and removed before sending.",
@@ -1254,6 +1260,12 @@
         "id": "two-plans",
         "title": "Two plans, one price",
         "text": "Without the switch, when you only bill monthly.",
+        "group": "Variants"
+      },
+      {
+        "id": "separate-cards",
+        "title": "Separate cards",
+        "text": "Set appearance to bezel to give each plan a card. A footnote is for one small detail.",
         "group": "Variants"
       },
       {

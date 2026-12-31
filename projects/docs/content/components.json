@@ -2053,5 +2053,550 @@
         "group": "In use"
       }
     ]
+  },
+  "tag-input": {
+    "title": "Tag input",
+    "category": "Forms",
+    "description": "Editable chip input with keyboard commit, Backspace removal, suggestions, and max-tag limits.",
+    "keyboard": [
+      [
+        "Enter / ,",
+        "Adds the typed text as a tag"
+      ],
+      [
+        "Backspace",
+        "Removes the last tag when the field is empty"
+      ]
+    ],
+    "accessibility": [
+      "Every chip includes a labelled remove button with visible keyboard focus.",
+      "Duplicate and max-tag messages are announced via aria-live.",
+      "Works in both light and dark modes and right-to-left layouts."
+    ],
+    "related": [
+      "badge",
+      "combobox",
+      "input"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "With suggestions",
+        "text": "Type a topic or click a suggestion chip to add it.",
+        "group": "Variants"
+      },
+      {
+        "id": "in-a-form",
+        "title": "In a form",
+        "text": "Bind formControl, ngModel or formField. The label and the error of the field are linked to it.",
+        "group": "Variants"
+      },
+      {
+        "id": "limit",
+        "title": "Maximum tags",
+        "text": "Stops at the limit and says so. Backspace makes room again.",
+        "group": "States"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Shows existing tags without allowing edits.",
+        "group": "States"
+      }
+    ]
+  },
+  "range-histogram": {
+    "title": "Range histogram",
+    "category": "Forms",
+    "description": "Dual-thumb range slider backed by an interactive distribution histogram.",
+    "keyboard": [
+      [
+        "Arrow keys",
+        "Moves the focused thumb by one step (reversed in RTL)"
+      ],
+      [
+        "Page Up / Down",
+        "Moves the focused thumb by five steps"
+      ],
+      [
+        "Home / End",
+        "Jumps to the minimum or maximum allowed value"
+      ]
+    ],
+    "accessibility": [
+      "Uses two semantic slider thumbs with min, max, current value, and formatted valuetext.",
+      "Selected bars highlight with strong contrast and update live as thumbs drag.",
+      "Handles empty distribution arrays without errors."
+    ],
+    "related": [
+      "slider",
+      "sparkline"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Price distribution",
+        "text": "Drag either thumb or click any bar to snap the nearest handle.",
+        "group": "In use"
+      },
+      {
+        "id": "latency",
+        "title": "Latency filter",
+        "text": "Suffix formatting keeps units clear across every readout.",
+        "group": "Variants"
+      },
+      {
+        "id": "empty",
+        "title": "Empty state",
+        "text": "Renders a clear message when there is no distribution data.",
+        "group": "States"
+      }
+    ]
+  },
+  "compare": {
+    "title": "Compare",
+    "category": "Data display",
+    "description": "Interactive before/after comparison slider supporting horizontal or vertical drag, touch, and keyboard arrows.",
+    "keyboard": [
+      [
+        "Arrow keys",
+        "Adjusts the split position by 2% (Left/Right in horizontal mode, Up/Down in vertical mode; reversed in RTL)"
+      ],
+      [
+        "Shift + Arrow",
+        "Adjusts the split position by 10%"
+      ],
+      [
+        "Home / End",
+        "Moves the divider to 0% or 100%"
+      ]
+    ],
+    "accessibility": [
+      "Exposes a keyboard-reachable slider handle with aria-orientation, aria-valuemin, aria-valuemax, and aria-valuenow.",
+      "Mirrors clip-path and arrow direction automatically in horizontal RTL layouts.",
+      "Supports disabled state to lock the divider cleanly."
+    ],
+    "related": [
+      "slider",
+      "card"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Before and after photo",
+        "text": "Drag across the image or focus the handle and press arrow keys.",
+        "group": "In use"
+      },
+      {
+        "id": "vertical",
+        "title": "Vertical split",
+        "text": "Set orientation=\"vertical\" to drag top to bottom across tall imagery or stacked layouts.",
+        "group": "Variants"
+      },
+      {
+        "id": "custom",
+        "title": "Light and dark UI",
+        "text": "Works with any pair of projected UI states or surface themes.",
+        "group": "In use"
+      },
+      {
+        "id": "locked",
+        "title": "Locked",
+        "text": "Disable dragging when showing a fixed snapshot.",
+        "group": "States"
+      }
+    ]
+  },
+  "diff-text": {
+    "title": "Diff text",
+    "category": "Data display",
+    "description": "Word-level text diff with semantic deletions and insertions, inline or side-by-side.",
+    "keyboard": [],
+    "accessibility": [
+      "Uses semantic <del> and <ins> elements, and screen readers hear where removed and added text starts and ends.",
+      "Maintains WCAG AA contrast on danger-soft and success-soft fills in both themes.",
+      "Shows an explicit empty message when both inputs are blank."
+    ],
+    "related": [
+      "badge",
+      "card"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Inline diff",
+        "text": "Shows removed and added words directly in flow with a count summary.",
+        "group": "Variants"
+      },
+      {
+        "id": "split",
+        "title": "Split view",
+        "text": "Compares original and updated copy side by side.",
+        "group": "Variants"
+      },
+      {
+        "id": "empty",
+        "title": "Empty state",
+        "text": "Shows a quiet placeholder when both inputs are empty.",
+        "group": "States"
+      }
+    ]
+  },
+  "stepper": {
+    "title": "Stepper",
+    "category": "Navigation",
+    "description": "Horizontal or vertical progress stepper with completed checkmarks, error states, timestamps, and optional linear locking.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves focus between unlocked steps"
+      ],
+      [
+        "Enter / Space",
+        "Activates the focused step"
+      ]
+    ],
+    "accessibility": [
+      "Wraps steps in a labelled <nav> with an ordered list and aria-current=\"step\".",
+      "Completed and failed steps include icons and screen-reader status text, never color alone.",
+      "Locked future steps in linear mode are disabled cleanly."
+    ],
+    "related": [
+      "tabs",
+      "progress"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Checkout wizard",
+        "text": "Connects the stepper to live step panels with Back and Continue actions.",
+        "group": "In use"
+      },
+      {
+        "id": "vertical",
+        "title": "Deployment pipeline",
+        "text": "Shows step durations, a simulated error state, and a working retry action.",
+        "group": "In use"
+      },
+      {
+        "id": "tracking",
+        "title": "Order tracking",
+        "text": "Read-only milestone timeline with realistic timestamps for each event.",
+        "group": "In use"
+      }
+    ]
+  },
+  "accordion": {
+    "title": "Accordion",
+    "category": "Data display",
+    "description": "A list of titles that open to show their content.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the next title, or into open content"
+      ],
+      [
+        "Enter / Space",
+        "Opens or closes the item"
+      ],
+      [
+        "Arrow keys",
+        "Moves between the titles"
+      ],
+      [
+        "Home / End",
+        "Moves to the first or last title"
+      ]
+    ],
+    "accessibility": [
+      "Every title is a button inside a heading. Set level so it follows the heading above.",
+      "Closed content cannot be reached with the keyboard or a screen reader.",
+      "Do not put links or buttons in a title. Put them in the content."
+    ],
+    "related": [
+      "collapsible",
+      "tabs",
+      "card"
+    ],
+    "examples": [
+      {
+        "id": "single",
+        "title": "One at a time",
+        "text": "Opening one closes the other. Good for questions and answers.",
+        "group": "Variants"
+      },
+      {
+        "id": "multiple",
+        "title": "Several at once",
+        "text": "For content people compare.",
+        "group": "Variants"
+      },
+      {
+        "id": "from-code",
+        "title": "Open from code",
+        "text": "Bind opened to open or close an item yourself.",
+        "group": "In use"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled item",
+        "text": "Say in the title why it cannot be opened.",
+        "group": "States"
+      }
+    ]
+  },
+  "breadcrumb": {
+    "title": "Breadcrumb",
+    "category": "Navigation",
+    "description": "Shows where a page is, with links to the pages above it.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the next link"
+      ],
+      [
+        "Enter",
+        "Opens the page"
+      ]
+    ],
+    "accessibility": [
+      "A named navigation with an ordered list, so a screen reader says how deep the page is.",
+      "The current page is text and is announced as the current page.",
+      "Separators are skipped by screen readers."
+    ],
+    "related": [
+      "dropdown-menu",
+      "tabs",
+      "pagination"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Path to a page",
+        "text": "The last item is the page you are on.",
+        "group": "Variants"
+      },
+      {
+        "id": "long-path",
+        "title": "Long path",
+        "text": "Put the pages in the middle in a menu of real links.",
+        "group": "In use"
+      },
+      {
+        "id": "separator",
+        "title": "Your own separator",
+        "text": "Any text or icon can stand between two pages.",
+        "group": "Variants"
+      },
+      {
+        "id": "long-names",
+        "title": "Long names",
+        "text": "Add flex-nowrap to keep one line. The name is cut with three dots.",
+        "group": "Sizes"
+      }
+    ]
+  },
+  "pagination": {
+    "title": "Pagination",
+    "category": "Navigation",
+    "description": "Page buttons for long lists, which keep their place while you go through the pages.",
+    "keyboard": [
+      [
+        "Tab",
+        "Moves to the next button"
+      ],
+      [
+        "Enter / Space",
+        "Opens the page, also the one typed in the jump field"
+      ]
+    ],
+    "accessibility": [
+      "The current page is announced, also after a change.",
+      "Focus stays on the page you chose, and on Next at the last page.",
+      "Use labels to translate every word."
+    ],
+    "related": [
+      "table",
+      "breadcrumb",
+      "select"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Pages",
+        "text": "Three dots stand for pages that do not fit, never for a single one.",
+        "group": "Variants"
+      },
+      {
+        "id": "parts",
+        "title": "Choose the parts",
+        "text": "Every part has its own input. Switch them on and off here.",
+        "group": "Variants"
+      },
+      {
+        "id": "page-size",
+        "title": "Rows per page",
+        "text": "Turn it on with showPageSize. After a change, the first row you saw is still on the page.",
+        "group": "Variants"
+      },
+      {
+        "id": "jump",
+        "title": "Jump to a page",
+        "text": "Turn it on with showJump. A number past the last page opens the last.",
+        "group": "Variants"
+      },
+      {
+        "id": "narrow",
+        "title": "Little space",
+        "text": "Shows the position in words, by the width of its container.",
+        "group": "Sizes"
+      },
+      {
+        "id": "with-table",
+        "title": "Under a table",
+        "text": "You cut the list, the pagination only says which page.",
+        "group": "In use"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Keeps the page while the next one loads.",
+        "group": "States"
+      }
+    ]
+  },
+  "number-input": {
+    "title": "Number input",
+    "category": "Forms",
+    "description": "A field for an amount, with buttons to go up and down.",
+    "keyboard": [
+      [
+        "Arrow up / down",
+        "Changes the number by one step"
+      ],
+      [
+        "Page Up / Down",
+        "Changes it by ten steps, like Shift with an arrow"
+      ],
+      [
+        "Enter",
+        "Reads and checks what you typed"
+      ]
+    ],
+    "accessibility": [
+      "Announced as a spin button with its number, unit and limits.",
+      "The buttons are not in the tab order, because the arrow keys do the same.",
+      "Works with reactive forms, ngModel and signal forms."
+    ],
+    "related": [
+      "input",
+      "slider",
+      "field"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "With limits",
+        "text": "Letters cannot be typed. A number outside the limits moves to the nearest one when you leave the field.",
+        "group": "Variants"
+      },
+      {
+        "id": "currency",
+        "title": "Currency and percent",
+        "text": "Any format of the browser works. Fifteen percent is the number 0.15.",
+        "group": "Variants"
+      },
+      {
+        "id": "languages",
+        "title": "Languages",
+        "text": "The same number, written and read as each language does.",
+        "group": "Variants"
+      },
+      {
+        "id": "plain",
+        "title": "Without buttons",
+        "text": "For numbers people know, such as a year.",
+        "group": "Variants"
+      },
+      {
+        "id": "in-a-form",
+        "title": "In a form",
+        "text": "An empty field is null, so required works.",
+        "group": "In use"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "Shows the number without letting it change.",
+        "group": "States"
+      }
+    ]
+  },
+  "input-otp": {
+    "title": "One-time code",
+    "category": "Forms",
+    "description": "Boxes for a code from a text message, an email or an app.",
+    "keyboard": [
+      [
+        "Digits",
+        "Fill the next box"
+      ],
+      [
+        "Backspace",
+        "Removes the last digit"
+      ],
+      [
+        "Ctrl / Cmd + V",
+        "Fills in a copied code, also with a dash or spaces"
+      ]
+    ],
+    "accessibility": [
+      "It is one field for screen readers, not one for each box.",
+      "Phones and password managers can fill in the code.",
+      "Codes read from left to right, also on right-to-left pages."
+    ],
+    "related": [
+      "input",
+      "field",
+      "number-input"
+    ],
+    "examples": [
+      {
+        "id": "default",
+        "title": "Six digits",
+        "text": "Paste the whole code, or type it.",
+        "group": "Variants"
+      },
+      {
+        "id": "groups",
+        "title": "In groups",
+        "text": "Easier to read and compare.",
+        "group": "Variants"
+      },
+      {
+        "id": "letters",
+        "title": "Letters and digits",
+        "text": "Set which characters fit and which keyboard a phone shows.",
+        "group": "Variants"
+      },
+      {
+        "id": "mask",
+        "title": "Hidden",
+        "text": "For a PIN that others should not see.",
+        "group": "Variants"
+      },
+      {
+        "id": "invalid",
+        "title": "Wrong code",
+        "text": "Keep the code and say what to fix.",
+        "group": "States"
+      },
+      {
+        "id": "disabled",
+        "title": "Disabled",
+        "text": "While the code is being checked.",
+        "group": "States"
+      }
+    ]
   }
 }

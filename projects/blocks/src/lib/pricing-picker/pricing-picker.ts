@@ -38,6 +38,8 @@ export interface PricingPlan {
   readonly featuresTitle?: string;
   /** Ordered list of included features. */
   readonly features: readonly string[];
+  /** Optional subtle footer note strip at the bottom of the card (e.g. `'Includes lifetime updates'`). */
+  readonly footnote?: string;
   /** CTA button label. */
   readonly ctaLabel: string;
 }
@@ -125,14 +127,24 @@ const LABELS: PricingLabels = {
       }
       <!-- The recommended plan is taller than the panel, so the panel leaves room for it. -->
       <div
-        class="grid rounded-lg border border-border bg-card text-card-foreground shadow-panel @3xl:grid-cols-[repeat(var(--plans),minmax(0,1fr))]"
-        [class]="!loading() && hasHighlight() ? '@3xl:my-8' : ''"
+        class="grid @3xl:grid-cols-[repeat(var(--plans),minmax(0,1fr))]"
+        [class]="
+          (appearance() === 'bezel'
+            ? 'gap-1.5 rounded-xl border border-border bg-muted p-1.5 shadow-panel'
+            : 'rounded-lg border border-border bg-card text-card-foreground shadow-panel') +
+          (!loading() && hasHighlight() ? ' @3xl:my-8' : '')
+        "
         [style.--plans]="loading() ? 3 : plans().length || 1"
       >
         @if (loading()) {
           @for (sk of [1, 2, 3]; track sk) {
             <div
-              class="grid gap-4 border-border p-6 not-first:border-t @3xl:not-first:border-s @3xl:not-first:border-t-0"
+              class="grid gap-4 p-6"
+              [class]="
+                appearance() === 'bezel'
+                  ? 'rounded-lg border border-border bg-card'
+                  : 'border-border not-first:border-t @3xl:not-first:border-s @3xl:not-first:border-t-0'
+              "
               aria-hidden="true"
             >
               <hlm-skeleton class="h-5 w-24" />
@@ -153,7 +165,9 @@ const LABELS: PricingLabels = {
               [class]="
                 (plan.highlighted
                   ? 'z-10 -m-px rounded-lg border border-primary bg-popover shadow-popover @3xl:-my-4 @3xl:py-10'
-                  : 'border-border not-first:border-t @3xl:not-first:border-s @3xl:not-first:border-t-0') +
+                  : appearance() === 'bezel'
+                    ? 'rounded-lg border border-border bg-card text-card-foreground'
+                    : 'border-border not-first:border-t @3xl:not-first:border-s @3xl:not-first:border-t-0') +
                 (isSelected ? ' rounded-lg ring-2 ring-primary ring-inset' : '')
               "
             >
@@ -225,17 +239,26 @@ const LABELS: PricingLabels = {
                 >
                   @for (feature of plan.features; track $index) {
                     <li class="flex items-start gap-2.5">
-                      <ng-icon
-                        name="lucideCheck"
-                        class="mt-0.5 icon-4 shrink-0"
-                        [class.icon-muted-foreground]="!plan.highlighted"
+                      <span
+                        class="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full"
+                        [class]="plan.highlighted ? 'bg-success-soft' : 'bg-muted'"
                         aria-hidden="true"
-                      />
+                      >
+                        <ng-icon
+                          name="lucideCheck"
+                          class="icon-3"
+                          [class]="plan.highlighted ? 'icon-success' : 'icon-muted-foreground'"
+                        />
+                      </span>
                       <span>{{ feature }}</span>
                     </li>
                   }
                 </ul>
               </div>
+
+              @if (plan.footnote) {
+                <p class="mt-6 border-t border-border pt-4 text-xs text-muted-foreground">{{ plan.footnote }}</p>
+              }
             </article>
           } @empty {
             <div class="px-4 py-12 text-center">
@@ -263,6 +286,8 @@ export class ArcPricingPicker {
   readonly annualSavingsLabel = input<string>();
   /** Displays the monthly/annual segmented toggle when `true`. */
   readonly showBillingToggle = input(true);
+  /** `'panel'` puts all plans in one panel with dividers, `'bezel'` gives each plan a card in a shared frame. */
+  readonly appearance = input<'panel' | 'bezel'>('panel');
   /** Displays skeleton placeholders when `true`. */
   readonly loading = input(false);
   /** Heading shown when `plans` is empty. */

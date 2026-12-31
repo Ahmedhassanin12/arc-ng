@@ -84,6 +84,10 @@ const CONTRAST = [
   ['destructive-foreground', ['destructive'], 4.5],
   ...['success', 'warning', 'danger'].map((status) => [status, [`${status}-soft`], 4.5]),
   ...['success', 'warning', 'danger'].map((status) => ['foreground', [`${status}-soft`], 4.5]),
+  ['ai-foreground', ['ai'], 4.5],
+  ['ai-text', [...SURFACES, 'ai-soft'], 4.5],
+  ['foreground', ['ai-soft'], 4.5],
+  ['ai', ['background', 'card'], 3],
   ['input', SURFACES, 3],
   ['ring', SURFACES, 3],
   ...['1', '2', '3', '4', '5', '6', 'past'].map((n) => [`chart-${n}`, ['card'], 3]),
@@ -169,4 +173,17 @@ test('components and blocks name their border colour, icon size and pointer them
     }
   }
   assert.deepEqual(problems, []);
+});
+
+test('texts name the number of components and free blocks there are', () => {
+  const names = Object.keys(JSON.parse(read('projects/docs/content/components.json')));
+  const { blocks } = JSON.parse(read('registry/public/index.json'));
+  for (const file of ['projects/cli/README.md', 'projects/docs/content/pages/ai.md']) {
+    const text = read(file);
+    assert.equal(Number(/(\d+) components/.exec(text)?.[1]), names.length, file);
+    const free = /(\d+) free blocks/.exec(text);
+    if (free) assert.equal(Number(free[1]), blocks.filter((block) => block.tier === 'free').length, file);
+  }
+  const list = read('projects/cli/README.md');
+  assert.deepEqual(names.filter((name) => !list.includes(`\`${name}\``)), []);
 });

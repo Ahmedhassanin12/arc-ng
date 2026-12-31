@@ -65,7 +65,7 @@ export class App {
 | [`activity-feed`](https://arc-ng.pages.dev/blocks/activity-feed/) | What happened, who did it and when |
 | [`empty-states`](https://arc-ng.pages.dev/blocks/empty-states/) | Six messages for when there is nothing to show |
 
-**[35 components](https://arc-ng.pages.dev/components)**: `alert` `avatar` `badge` `button` `calendar` `card` `checkbox` `collapsible` `command` `copy-button` `count-up` `date-picker` `dialog` `dropdown-menu` `field` `input` `input-group` `label` `metric-delta` `popover` `progress` `radio-group` `segmented` `select` `separator` `sheet` `skeleton` `slider` `sonner` `sparkline` `switch` `table` `tabs` `textarea` `tooltip`
+**[47 components](https://arc-ng.pages.dev/components)**: `accordion` `alert` `alert-dialog` `avatar` `badge` `breadcrumb` `button` `calendar` `card` `checkbox` `collapsible` `combobox` `command` `compare` `copy-button` `count-up` `date-picker` `dialog` `diff-text` `dropdown-menu` `field` `input` `input-group` `input-otp` `label` `metric-delta` `number-input` `pagination` `popover` `progress` `radio-group` `range-histogram` `segmented` `select` `separator` `sheet` `skeleton` `slider` `sonner` `sparkline` `stepper` `switch` `table` `tabs` `tag-input` `textarea` `tooltip`
 
 ## Commands
 

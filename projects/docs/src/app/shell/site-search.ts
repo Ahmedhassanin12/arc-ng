@@ -17,13 +17,13 @@ import { SearchPalette } from './search-palette';
       hlmBtn
       variant="outline"
       class="w-9 px-0 text-muted-foreground lg:w-56 lg:justify-start lg:px-3"
-      aria-label="Search the site"
       aria-keyshortcuts="Meta+K Control+K"
       (click)="open.set(true)"
     >
       <ng-icon name="lucideSearch" aria-hidden="true" />
+      <span class="sr-only lg:hidden">Search</span>
       <span class="hidden flex-1 text-start font-normal lg:inline">Search</span>
-      <kbd class="hidden font-sans text-xs lg:inline">{{ shortcut }}</kbd>
+      <kbd class="hidden font-sans text-xs lg:inline" aria-hidden="true">{{ shortcut }}</kbd>
     </button>
 
     @defer (when open(); prefetch on idle) {
