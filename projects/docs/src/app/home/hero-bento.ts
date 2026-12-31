@@ -163,7 +163,7 @@ const WHEEL_WORDS = ['dialogs', 'charts', 'tables', 'prompts', 'sidebars'] as co
           </h1>
 
           <p class="mt-5 max-w-[46ch] text-base/7 text-pretty text-muted-foreground">
-            {{ counts.components }} free components and {{ counts.blocks }} production blocks for Angular 22, Spartan, and Tailwind CSS v4. Install straight into your repo via CLI or MCP.
+            {{ counts.components }} components and {{ counts.freeBlocks }} blocks, free for Angular 22, Spartan, and Tailwind CSS v4. Install them straight into your repo via CLI or MCP.
           </p>
 
           <!-- Interactive rotating use-case line -->
