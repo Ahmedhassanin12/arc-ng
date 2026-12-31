@@ -8,6 +8,7 @@
  * - Adds `404.html`, so an unknown address gets a real "not found" answer with our own page.
  * - Stops when something would be missing online, such as the live apps, which need the private Pro repository.
  */
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,9 @@ for (const [name, text] of Object.entries({ 'saas-admin': 'Northstar', analytics
   }
 }
 
+// The picture shown with a shared link. Its address changes with the picture, because apps keep old copies.
+const picture = `${address}/og.png?v=${createHash('sha256').update(readFileSync(join(site, 'og.png'))).digest('hex').slice(0, 8)}`;
+
 const pages = [];
 for (const entry of readdirSync(site, { recursive: true, withFileTypes: true })) {
   if (entry.name !== 'index.html') continue;
@@ -49,10 +53,10 @@ for (const entry of readdirSync(site, { recursive: true, withFileTypes: true }))
       'og:title': title,
       'og:description': text,
       'og:url': url,
-      'og:image': `${address}/og.png`,
+      'og:image': picture,
       'og:image:width': '1200',
       'og:image:height': '630',
-      'og:image:alt': 'The hard parts of an Angular app, finished',
+      'og:image:alt': 'Angular interfaces, crafted with real taste. Free components and blocks.',
     }).map(([property, content]) => `<meta property="${property}" content="${content}">`),
     '<meta name="twitter:card" content="summary_large_image">',
   ].join('');
