@@ -3,6 +3,7 @@ export const TEMPLATE_SCREENS: Readonly<Record<string, readonly string[]>> = {
   'saas-admin': ['Overview', 'Customers', 'Team', 'Plan and usage', 'Settings'],
   analytics: ['Overview', 'Channels', 'Ask Pulse', 'Exports'],
   crm: ['Pipeline', 'Deals', 'New deal', 'Sales team'],
+  'ai-workspace': ['Assistant', 'Agent runs', 'Approvals', 'Overview'],
 };
 
 const waiting = new WeakMap<HTMLIFrameElement, ReturnType<typeof setTimeout>>();

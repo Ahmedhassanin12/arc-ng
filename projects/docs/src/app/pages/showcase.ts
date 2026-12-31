@@ -24,6 +24,7 @@ const GALLERY: Readonly<Record<string, readonly string[]>> = {
   'saas-admin': ['Customers', 'Plan and usage'],
   analytics: ['Ask Pulse', 'Exports'],
   crm: ['Deals', 'New deal'],
+  'ai-workspace': ['Agent runs', 'Approvals'],
 };
 
 /** Real pages built with Arc-NG. Add customer projects here only when they exist and agree. */
@@ -34,7 +35,7 @@ const GALLERY: Readonly<Record<string, readonly string[]>> = {
   template: `
     <app-page-header
       title="Showcase"
-      text="Three whole apps made of these blocks, running live. Open a customer, move a deal or ask a question. Pro blocks are simplified here."
+      [text]="templates.length + ' whole apps made of these blocks, running live. Open a customer, move a deal or approve an agent run. Pro blocks are simplified here.'"
     />
     <div class="site-container py-8">
       <section #stage class="scroll-mt-20" aria-label="Live app">
@@ -53,7 +54,7 @@ const GALLERY: Readonly<Record<string, readonly string[]>> = {
             (valueChange)="$event && open($event)"
           />
         </app-preview-frame>
-        <!-- All three stay in one place, so the page keeps its height. -->
+        <!-- All templates stay in one place, so the page keeps its height. -->
         <div class="mt-6 grid">
           @for (item of templates; track item.name) {
             <div

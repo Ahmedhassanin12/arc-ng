@@ -45,4 +45,5 @@ export class DemoRunCheckpoints {
   readonly checkpoints = input.required<readonly Checkpoint[]>();
   readonly summary = input('');
   readonly restore = output<Checkpoint>();
+  readonly compare = output<void>();
 }

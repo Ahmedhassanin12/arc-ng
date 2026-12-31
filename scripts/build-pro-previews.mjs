@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds the live previews of the three Pro templates for the docs site.
+ * Builds the live previews of the four Pro templates for the docs site.
  *
  * No Pro block source is ever copied, imported or compiled. Templates are compiled
  * against the demo-only components in `projects/docs/src/app/demos/`, renamed to the
@@ -79,6 +79,8 @@ export async function loadProTemplate(slug: string): Promise<Type<unknown>> {
       return m.ArcAnalyticsTemplate;
     case 'crm':
       return m.ArcCrmTemplate;
+    case 'ai-workspace':
+      return m.ArcAiWorkspaceTemplate;
     default: {
       const fallback = await import('../pages/pro-preview-unavailable');
       return fallback.ProPreviewUnavailablePage;

@@ -1,9 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, TemplateRef, computed, contentChild, inject, input, model, output, signal } from '@angular/core';
 import { ArcMessageList, ArcPromptInput, type ListMessage } from '@arc-ng/blocks';
-import { ArcCopyButton, HlmButtonImports } from '@arc-ng/ui';
+import { ArcCopyButton, HlmButtonImports, HlmDropdownMenuImports } from '@arc-ng/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideFile, lucideGlobe, lucideLightbulb, lucideSparkles, lucideSquarePen } from '@ng-icons/lucide';
+import { lucideBot, lucideChevronDown, lucideFile, lucideGlobe, lucideLightbulb, lucideSparkles, lucideSquarePen } from '@ng-icons/lucide';
 
 export interface ChatMessage {
   readonly id: string;
@@ -23,28 +23,64 @@ export interface ChatMessage {
 @Component({
   selector: 'app-demo-chat-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArcCopyButton, ArcMessageList, NgIcon, NgTemplateOutlet],
-  providers: [provideIcons({ lucideFile, lucideSparkles })],
-  host: { class: 'flex h-full min-h-0 min-w-0 flex-col rounded-lg border border-border bg-card shadow-panel' },
+  imports: [ArcCopyButton, ArcMessageList, HlmButtonImports, HlmDropdownMenuImports, NgIcon, NgTemplateOutlet],
+  providers: [provideIcons({ lucideBot, lucideChevronDown, lucideFile, lucideSparkles })],
+  host: { class: 'flex h-full min-h-0 min-w-0 flex-col rounded-xl border border-border bg-card shadow-panel' },
   template: `
-    <header class="flex min-h-14 items-center justify-between gap-4 border-b border-border py-2.5 ps-5 pe-3">
-      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-ai-soft text-ai" aria-hidden="true">
-        <ng-icon name="lucideSparkles" class="icon-4" />
-      </span>
-      <div class="me-auto min-w-0">
-        @if (agents().length) {
-          <select class="h-8 max-w-full cursor-pointer rounded-md bg-card text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11" aria-label="Agent" (change)="agentId.set($any($event.target).value)">
-            @for (agent of agents(); track agent.id) {
-              <option [value]="agent.id" [selected]="agent.id === agentId()">{{ agent.name }}</option>
-            }
-          </select>
-        } @else {
+    <header class="flex min-h-11 items-center justify-between gap-2 border-b border-border py-1.5 ps-3 pe-2.5">
+      @if (chosenAgent(); as current) {
+        <div class="me-auto flex min-w-0 items-center gap-2">
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            type="button"
+            class="max-w-full font-medium text-foreground pointer-coarse:min-h-11"
+            [attr.aria-label]="'Choose assistant: ' + current.name"
+            [hlmDropdownMenuTrigger]="agentChoices"
+          >
+            <ng-icon name="lucideBot" class="icon-4 text-ai" aria-hidden="true" />
+            <span class="truncate">{{ current.name }}</span>
+            <ng-icon name="lucideChevronDown" class="icon-3.5 icon-muted-foreground" aria-hidden="true" />
+          </button>
+          <ng-template #agentChoices>
+            <hlm-dropdown-menu class="w-64">
+              <hlm-dropdown-menu-group>
+                @for (entry of agents(); track entry.id) {
+                  <button
+                    hlmDropdownMenuRadio
+                    type="button"
+                    [checked]="entry.id === current.id"
+                    [keepOpen]="false"
+                    (triggered)="agentId.set(entry.id)"
+                  >
+                    <hlm-dropdown-menu-radio-indicator />
+                    <span class="grid min-w-0">
+                      <span class="truncate font-medium">{{ entry.name }}</span>
+                      @if (entry.description) {
+                        <span class="truncate text-xs text-muted-foreground">{{ entry.description }}</span>
+                      }
+                    </span>
+                  </button>
+                }
+              </hlm-dropdown-menu-group>
+            </hlm-dropdown-menu>
+          </ng-template>
+          @if (description()) {
+            <p class="hidden truncate text-xs text-muted-foreground sm:block">{{ description() }}</p>
+          }
+        </div>
+      } @else {
+        <span class="grid size-7 shrink-0 place-items-center rounded-md bg-ai-soft text-ai" aria-hidden="true">
+          <ng-icon name="lucideSparkles" class="icon-4" />
+        </span>
+        <div class="me-auto min-w-0">
           <h2 class="truncate text-sm font-semibold">{{ title() }}</h2>
-        }
-        @if (description()) {
-          <p class="truncate text-sm text-muted-foreground">{{ description() }}</p>
-        }
-      </div>
+          @if (description()) {
+            <p class="truncate text-xs text-muted-foreground">{{ description() }}</p>
+          }
+        </div>
+      }
       <ng-content select="[chatActions]" />
     </header>
     @if (!loading() && !messages().length) {
@@ -131,6 +167,9 @@ export class DemoChatPanel {
 
   protected readonly fence = '```';
   protected readonly breakLine = '\n';
+  protected readonly chosenAgent = computed(
+    () => this.agents().find((entry) => entry.id === this.agentId()) ?? this.agents()[0],
+  );
   /** A reply without any text yet shows as "writing". */
   protected readonly waits = computed(() => {
     const last = this.messages().at(-1);

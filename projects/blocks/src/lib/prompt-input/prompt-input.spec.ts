@@ -141,6 +141,47 @@ describe('ArcPromptInput', () => {
     expect(meter?.getAttribute('aria-label')).toBe('Context usage');
   });
 
+  it('shows a picture that the browser cannot open as a plain file', () => {
+    const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:heic');
+    const revokeUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    try {
+      const { el, drop, button, fixture } = render();
+      drop(new File(['img'], 'phone.heic', { type: 'image/heic' }));
+      el.querySelector('img')!.dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+      expect(el.querySelector('img')).toBeNull();
+      expect(el.querySelector('ul')!.textContent).toContain('phone.heic');
+      expect(button('Remove phone.heic')).toBeTruthy();
+      expect(revokeUrl).toHaveBeenCalledWith('blob:heic');
+    } finally {
+      createUrl.mockRestore();
+      revokeUrl.mockRestore();
+    }
+  });
+
+  it('renders image previews in a single horizontal scrolling strip and revokes URLs on remove', () => {
+    const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-preview-1');
+    const revokeUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    try {
+      const { el, drop, button, fixture } = render();
+      drop(new File(['img'], 'photo.png', { type: 'image/png' }), new File(['doc'], 'notes.pdf', { type: 'application/pdf' }));
+      const list = el.querySelector('ul')!;
+      expect(list.classList).toContain('flex-nowrap');
+      expect(list.classList).toContain('overflow-x-auto');
+      const img = el.querySelector('img');
+      expect(img?.getAttribute('alt')).toBe('photo.png');
+      expect(img?.getAttribute('src')).toBe('blob:mock-preview-1');
+      expect(createUrl).toHaveBeenCalledOnce();
+      button('Remove photo.png')!.click();
+      fixture.detectChanges();
+      expect(revokeUrl).toHaveBeenCalledWith('blob:mock-preview-1');
+      expect(el.querySelector('img')).toBeNull();
+    } finally {
+      createUrl.mockRestore();
+      revokeUrl.mockRestore();
+    }
+  });
+
   it('takes its words from labels', () => {
     const { el } = render({ suggestions: ['Hallo'], labels: { suggestions: 'Vorschläge', send: 'Senden' } });
     expect(el.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Vorschläge');

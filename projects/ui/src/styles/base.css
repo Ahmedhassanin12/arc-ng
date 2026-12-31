@@ -19,6 +19,13 @@
   ::after {
     border-color: var(--border);
   }
+  * {
+    scrollbar-width: thin;
+  }
+  /* Always visible, so people see that there is more. Everything inside inherits it. */
+  html {
+    scrollbar-color: var(--input) transparent;
+  }
   body {
     background: var(--background);
     color: var(--foreground);

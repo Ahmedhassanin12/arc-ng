@@ -24,7 +24,7 @@ const page = (...path) => {
 
 page();
 if (!existsSync(join(site, '_headers'))) throw new Error('Missing _headers.');
-for (const [name, text] of Object.entries({ 'saas-admin': 'Northstar', analytics: 'Pulse', crm: 'Beacon' })) {
+for (const [name, text] of Object.entries({ 'saas-admin': 'Northstar', analytics: 'Pulse', crm: 'Beacon', 'ai-workspace': 'Relay' })) {
   if (!page('preview', name).includes(text)) {
     throw new Error(`The live app "${name}" is not in this build. Build it on a computer that has the arc-ng-pro folder beside this one.`);
   }

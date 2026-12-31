@@ -91,6 +91,11 @@ const MARK = {
             <span class="text-muted-foreground tabular-nums">{{ finishedRows() }} of {{ steps().length }} steps done</span>
             <button hlmBtn size="sm" type="button" variant="outline" (click)="stop.emit()">Stop the run</button>
           </div>
+        } @else if (steps().length) {
+          <div class="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
+            <span class="text-muted-foreground tabular-nums">{{ finishedRows() }} of {{ steps().length }} steps done</span>
+            <button hlmBtn size="sm" type="button" variant="outline" (click)="rerun.emit()">Run again</button>
+          </div>
         }
       </div>
     }
@@ -106,6 +111,8 @@ export class DemoAgentRun {
   readonly reject = output<RunStep>();
   readonly retry = output<RunStep>();
   readonly stop = output<void>();
+  readonly rerun = output<void>();
+  readonly steer = output<string>();
   protected readonly mark = MARK;
 
   protected summaryStatus(): RunStep['status'] {

@@ -139,7 +139,7 @@ The [guide for AI agents](https://arc-ng.pages.dev/docs/ai/) also covers Cursor 
 
 ## Pro
 
-[Pro](https://arc-ng.pages.dev/pro/) will add more blocks, such as a data table, a kanban board and a chat, and three whole apps. It is not on sale yet, but you can try all of it on the website. `arc-ng list` marks the Pro blocks, and `arc-ng login` and `--key` are for them.
+[Pro](https://arc-ng.pages.dev/pro/) will add more blocks, such as a data table, a kanban board and a chat, and four whole apps. It is not on sale yet, but you can try all of it on the website. `arc-ng list` marks the Pro blocks, and `arc-ng login` and `--key` are for them.
 
 ## Help
 
