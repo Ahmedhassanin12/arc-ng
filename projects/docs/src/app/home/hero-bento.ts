@@ -464,9 +464,9 @@ const WHEEL_WORDS = ['dialogs', 'charts', 'tables', 'prompts', 'sidebars'] as co
               <div class="rounded-xl border border-border bg-card p-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p class="text-xs font-medium text-muted-foreground">Component installs</p>
+                    <p class="text-xs font-medium text-muted-foreground">Sample shop revenue</p>
                     <p class="mt-0.5 flex items-baseline gap-2">
-                      <arc-count-up class="text-figure font-semibold tabular-nums" [value]="chart().value" />
+                      <arc-count-up class="text-figure font-semibold tabular-nums" [value]="chart().value" format="currency" />
                       <arc-metric-delta [value]="chart().delta" />
                     </p>
                   </div>
@@ -484,7 +484,7 @@ const WHEEL_WORDS = ['dialogs', 'charts', 'tables', 'prompts', 'sidebars'] as co
                   </div>
                 </div>
 
-                <svg viewBox="0 0 420 120" class="mt-3 h-28 w-full overflow-visible" role="img" [attr.aria-label]="'Area chart showing ' + chart().value + ' installs over ' + chartRange()">
+                <svg viewBox="0 0 420 120" class="mt-3 h-28 w-full overflow-visible" role="img" [attr.aria-label]="'Area chart of sample shop revenue, $' + chart().value.toLocaleString('en-US') + ' over ' + chartRange()">
                   <defs>
                     <linearGradient id="hero-cobalt-fill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" style="stop-color: var(--site-cobalt); stop-opacity: 0.24" />
