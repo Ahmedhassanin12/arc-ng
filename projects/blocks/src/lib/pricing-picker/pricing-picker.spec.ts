@@ -169,4 +169,19 @@ describe('ArcPricingPicker', () => {
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
     expect(prices(render({ plans: PLANS }).el)).toEqual(['$0', '$9.99']);
   });
+
+  it('supports bezel and panel appearances and renders plan footnotes', () => {
+    const withNote: readonly PricingPlan[] = [
+      { ...PLANS[0], footnote: 'Free forever.' },
+      { ...PLANS[1], footnote: 'Cancel anytime.' },
+    ];
+    const { fixture, el } = render({ plans: withNote });
+    expect(el.textContent).toContain('Free forever.');
+    expect(el.textContent).toContain('Cancel anytime.');
+    expect(el.querySelector('.bg-muted.p-1\\.5')).toBeNull();
+
+    fixture.componentRef.setInput('appearance', 'bezel');
+    fixture.detectChanges();
+    expect(el.querySelector('.bg-muted.p-1\\.5')).toBeTruthy();
+  });
 });

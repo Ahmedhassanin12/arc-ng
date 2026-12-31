@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Ten new components
+- **`stepper`**: the steps of a task, across or down. With `linear`, people can return to every step they reached, but not go past it or past an error. Bind `furthestStep` to save it or to start again.
+- **`tag-input`**: tags typed with Enter or a comma, with suggestions and an optional limit. Works with `formControl`, `ngModel` and `formField`.
+- **`compare`**: two pictures or views with a divider to drag. On touch, the page still scrolls over it.
+- **`range-histogram`**: a range with two handles below bars that show how many there are of each value.
+- **`diff-text`**: the words that changed between two texts, in one text or side by side. Line breaks stay, and a screen reader hears where a change starts and ends.
+- **`accordion`**: titles that open one at a time or several at once. Bind `opened` to open an item from code.
+- **`breadcrumb`**: the path to a page, with a menu for the pages in the middle of a long path.
+- **`pagination`**: page buttons that keep their place, and a short form where there is little space. Choose the parts with `showRange`, `showPageSize`, `showPages` and `showJump`, a field to jump to a page.
+- **`number-input`**: an amount with plus and minus buttons, written and read in the language of the reader, with currency and percent. Letters cannot be typed.
+- **`input-otp`**: boxes for a one-time code. Pasting, password managers and the code suggestion of a phone work.
+- **Other languages**: `stepper`, `tag-input`, `range-histogram`, `diff-text` and `pagination` take their words from `labels`. `range-histogram` writes numbers in the language of the app or of `locale`.
+
+### Prompt input and pricing picker
+- **`prompt-input`**: `suggestions` shows starter prompts above the field, `contextUsage` shows how full the context is, and `labels` takes every word in your language.
+- **`pricing-picker`**: a plan can have a `footnote`, and `appearance="bezel"` gives each plan a card of its own in a shared frame. The single panel with dividers stays the default. The check marks of the features now sit in a soft circle.
+
+### AI blue
+- **Tokens**: `--ai` is a darker blue, so white text on it is easy to read. `text-ai` uses the new `--ai-text`, which is lighter in dark mode. Copy the tokens again to get both.
+
 ### Dates read and written in the right language
 These change what users see and what a field accepts. Copy the components again to get them.
 

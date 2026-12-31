@@ -50,7 +50,8 @@
     {
       "id": "ai",
       "tokens": [
-        { "name": "ai", "use": "The assistant, its running work and send, only in AI blocks", "on": ["card", "popover", "ai-soft"] },
+        { "name": "ai", "use": "Behind the mark of the assistant, its running work and send, only in AI blocks" },
+        { "name": "ai-text", "use": "Text and icons of the assistant, with text-ai", "on": ["card", "popover", "ai-soft"] },
         { "name": "ai-soft", "use": "Your message to the assistant" },
         { "name": "ai-foreground", "use": "Text on ai", "on": ["ai"] }
       ]

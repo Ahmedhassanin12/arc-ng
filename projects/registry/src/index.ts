@@ -653,7 +653,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
         name,
         kind: 'primitive',
         files: [{ path: entry.name, content }],
-        uiDependencies: detectUiDependencies([content], name),
+        uiDependencies: detectUiDependencies([content.replace(/from '\.\/([a-z0-9-]+)'/g, "from '@arc-ng/ui/$1'")], name),
         npmDependencies: detectNpmDependencies([content]),
       };
       uiEntries.push(uiEntry);

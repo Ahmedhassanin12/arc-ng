@@ -119,4 +119,31 @@ describe('ArcPromptInput', () => {
     expect(el.textContent).toContain('1 file at most');
     expect(el.querySelectorAll('li').length).toBe(1);
   });
+
+  it('fills the composer from suggestion chips and shows context usage meter', () => {
+    const { el, field, fixture } = render({
+      suggestions: ['Summarize revenue', 'Compare churn'],
+      contextUsage: { used: 8200, limit: 10000 },
+    });
+    expect(el.textContent).toContain('82%');
+    const chip = [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === 'Summarize revenue')!;
+    chip.click();
+    fixture.detectChanges();
+    expect(field.value).toBe('Summarize revenue');
+    // Hidden, but still there, so the field stays in its place.
+    expect(el.querySelector('[aria-label="Prompt suggestions"]')?.classList).toContain('invisible');
+  });
+
+  it('shows an empty context as a meter at 0%', () => {
+    const { el } = render({ contextUsage: { used: 0, limit: 10000 } });
+    const meter = el.querySelector('[role="meter"]');
+    expect(meter?.getAttribute('aria-valuenow')).toBe('0');
+    expect(meter?.getAttribute('aria-label')).toBe('Context usage');
+  });
+
+  it('takes its words from labels', () => {
+    const { el } = render({ suggestions: ['Hallo'], labels: { suggestions: 'Vorschläge', send: 'Senden' } });
+    expect(el.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Vorschläge');
+    expect(el.querySelector('[type="submit"]')?.getAttribute('aria-label')).toBe('Senden');
+  });
 });

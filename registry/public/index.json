@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T17:38:55.645Z",
+  "generatedAt": "2026-12-31T08:51:16.179Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -597,6 +597,13 @@
   ],
   "ui": [
     {
+      "name": "accordion",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
       "name": "alert",
       "kind": "helm",
       "uiDependencies": [
@@ -620,6 +627,13 @@
     },
     {
       "name": "badge",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "breadcrumb",
       "kind": "helm",
       "uiDependencies": [
         "utils"
@@ -680,6 +694,11 @@
       ]
     },
     {
+      "name": "compare",
+      "kind": "primitive",
+      "uiDependencies": []
+    },
+    {
       "name": "copy-button",
       "kind": "primitive",
       "uiDependencies": [
@@ -709,6 +728,11 @@
         "button",
         "utils"
       ]
+    },
+    {
+      "name": "diff-text",
+      "kind": "primitive",
+      "uiDependencies": []
     },
     {
       "name": "dropdown-menu",
@@ -744,6 +768,13 @@
       ]
     },
     {
+      "name": "input-otp",
+      "kind": "helm",
+      "uiDependencies": [
+        "utils"
+      ]
+    },
+    {
       "name": "label",
       "kind": "helm",
       "uiDependencies": [
@@ -754,6 +785,20 @@
       "name": "metric-delta",
       "kind": "primitive",
       "uiDependencies": []
+    },
+    {
+      "name": "number-input",
+      "kind": "primitive",
+      "uiDependencies": []
+    },
+    {
+      "name": "pagination",
+      "kind": "primitive",
+      "uiDependencies": [
+        "button",
+        "number-input",
+        "select"
+      ]
     },
     {
       "name": "popover",
@@ -775,6 +820,11 @@
       "uiDependencies": [
         "utils"
       ]
+    },
+    {
+      "name": "range-histogram",
+      "kind": "primitive",
+      "uiDependencies": []
     },
     {
       "name": "segmented",
@@ -831,6 +881,11 @@
       "uiDependencies": []
     },
     {
+      "name": "stepper",
+      "kind": "primitive",
+      "uiDependencies": []
+    },
+    {
       "name": "switch",
       "kind": "helm",
       "uiDependencies": [
@@ -850,6 +905,11 @@
       "uiDependencies": [
         "utils"
       ]
+    },
+    {
+      "name": "tag-input",
+      "kind": "primitive",
+      "uiDependencies": []
     },
     {
       "name": "textarea",
@@ -873,6 +933,12 @@
   ],
   "components": [
     {
+      "name": "accordion",
+      "title": "Accordion",
+      "description": "A list of titles that open to show their content.",
+      "category": "Data display"
+    },
+    {
       "name": "alert",
       "title": "Alert",
       "description": "A message that stays on the page until it no longer applies.",
@@ -895,6 +961,12 @@
       "title": "Badge",
       "description": "A short label for a status, plan or count.",
       "category": "Data display"
+    },
+    {
+      "name": "breadcrumb",
+      "title": "Breadcrumb",
+      "description": "Shows where a page is, with links to the pages above it.",
+      "category": "Navigation"
     },
     {
       "name": "button",
@@ -939,6 +1011,12 @@
       "category": "Actions"
     },
     {
+      "name": "compare",
+      "title": "Compare",
+      "description": "Interactive before/after comparison slider supporting horizontal or vertical drag, touch, and keyboard arrows.",
+      "category": "Data display"
+    },
+    {
       "name": "copy-button",
       "title": "Copy button",
       "description": "Copies text to the clipboard and confirms that it worked or explains that it did not.",
@@ -961,6 +1039,12 @@
       "title": "Dialog",
       "description": "Asks for a decision or a short form on top of the page.",
       "category": "Overlays"
+    },
+    {
+      "name": "diff-text",
+      "title": "Diff text",
+      "description": "Word-level text diff with semantic deletions and insertions, inline or side-by-side.",
+      "category": "Data display"
     },
     {
       "name": "dropdown-menu",
@@ -987,6 +1071,12 @@
       "category": "Forms"
     },
     {
+      "name": "input-otp",
+      "title": "One-time code",
+      "description": "Boxes for a code from a text message, an email or an app.",
+      "category": "Forms"
+    },
+    {
       "name": "label",
       "title": "Label",
       "description": "Names a form control and makes a click on the text act on the control.",
@@ -997,6 +1087,18 @@
       "title": "Metric delta",
       "description": "Shows how much a figure changed and whether that is good.",
       "category": "Data display"
+    },
+    {
+      "name": "number-input",
+      "title": "Number input",
+      "description": "A field for an amount, with buttons to go up and down.",
+      "category": "Forms"
+    },
+    {
+      "name": "pagination",
+      "title": "Pagination",
+      "description": "Page buttons for long lists, which keep their place while you go through the pages.",
+      "category": "Navigation"
     },
     {
       "name": "popover",
@@ -1014,6 +1116,12 @@
       "name": "radio-group",
       "title": "Radio group",
       "description": "Lets people choose one of a few options that are all visible.",
+      "category": "Forms"
+    },
+    {
+      "name": "range-histogram",
+      "title": "Range histogram",
+      "description": "Dual-thumb range slider backed by an interactive distribution histogram.",
       "category": "Forms"
     },
     {
@@ -1065,6 +1173,12 @@
       "category": "Data display"
     },
     {
+      "name": "stepper",
+      "title": "Stepper",
+      "description": "Horizontal or vertical progress stepper with completed checkmarks, error states, timestamps, and optional linear locking.",
+      "category": "Navigation"
+    },
+    {
       "name": "switch",
       "title": "Switch",
       "description": "Turns a setting on or off with immediate effect.",
@@ -1081,6 +1195,12 @@
       "title": "Tabs",
       "description": "Switches between views in the same place.",
       "category": "Navigation"
+    },
+    {
+      "name": "tag-input",
+      "title": "Tag input",
+      "description": "Editable chip input with keyboard commit, Backspace removal, suggestions, and max-tag limits.",
+      "category": "Forms"
     },
     {
       "name": "textarea",

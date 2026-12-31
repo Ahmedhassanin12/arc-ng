@@ -92,13 +92,22 @@ test('puts the right component or block first for the names people use', async (
     ['date picker', 'date-picker'],
     ['text input', 'input'],
     ['textarea', 'textarea'],
-    ['tag', 'badge'],
+    ['tag', 'tag-input'],
+    ['pill', 'badge'],
+    ['histogram', 'range-histogram'],
+    ['compare', 'compare'],
+    ['diff', 'diff-text'],
+    ['stepper', 'stepper'],
+    ['accordion', 'accordion'],
+    ['breadcrumbs', 'breadcrumb'],
+    ['paginator', 'pagination'],
+    ['number input', 'number-input'],
+    ['otp', 'input-otp'],
     ['loading placeholder', 'skeleton'],
     ['copy to clipboard', 'copy-button'],
     ['drawer', 'sheet'],
     ['radio buttons', 'radio-group'],
     ['progress bar', 'progress'],
-    ['accordion', 'collapsible'],
     ['banner', 'alert'],
     ['form field', 'field'],
     ['tabs', 'tabs'],
@@ -125,7 +134,7 @@ test('puts the right component or block first for the names people use', async (
 test('every free block and component can be read, and Pro ones say they are not available yet', async () => {
   const all = await json('list_blocks', {});
   const free = all.filter((item) => item.tier === 'free');
-  assert.equal(free.filter((item) => item.kind === 'component').length, 37);
+  assert.equal(free.filter((item) => item.kind === 'component').length, 47);
   assert.deepEqual(await json('list_blocks', { kind: 'component' }), all.filter((item) => item.kind === 'component'));
   for (const { name } of free) {
     const result = await call('get_block', { name });

@@ -87,7 +87,8 @@
     --destructive-foreground: var(--neutral-0);
 
     /* AI: a light touch that marks the assistant, its work and the message you send it. */
-    --ai: oklch(0.6017 0.1427 256.2); /* #4281d4 */
+    --ai: oklch(0.525 0.185 256.2); /* >= 4.5:1 with white */
+    --ai-text: var(--ai); /* text-ai. Lighter than --ai in the dark, where one blue cannot do both */
     --ai-soft: oklch(0.955 0.025 256);
     --ai-foreground: var(--neutral-0);
 
@@ -148,7 +149,8 @@
     --destructive: var(--danger);
     --destructive-foreground: var(--neutral-950);
 
-    --ai: oklch(0.6017 0.1427 256.2); /* #4281d4 */
+    --ai: oklch(0.535 0.185 256.2); /* >= 4.5:1 with white */
+    --ai-text: oklch(0.69 0.14 256.2);
     --ai-soft: oklch(0.28 0.05 256);
     --ai-foreground: var(--neutral-0);
 
@@ -218,6 +220,7 @@
   --color-danger-soft: var(--danger-soft);
   --color-destructive: var(--destructive);
   --color-ai: var(--ai);
+  --text-color-ai: var(--ai-text);
   --color-ai-soft: var(--ai-soft);
   --color-ai-foreground: var(--ai-foreground);
   --color-destructive-foreground: var(--destructive-foreground);

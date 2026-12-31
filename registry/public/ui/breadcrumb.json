@@ -1,0 +1,45 @@
+{
+  "name": "breadcrumb",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmBreadcrumb } from './lib/hlm-breadcrumb';\nimport { HlmBreadcrumbEllipsis } from './lib/hlm-breadcrumb-ellipsis';\nimport { HlmBreadcrumbItem } from './lib/hlm-breadcrumb-item';\nimport { HlmBreadcrumbLink } from './lib/hlm-breadcrumb-link';\nimport { HlmBreadcrumbList } from './lib/hlm-breadcrumb-list';\nimport { HlmBreadcrumbPage } from './lib/hlm-breadcrumb-page';\nimport { HlmBreadcrumbSeparator } from './lib/hlm-breadcrumb-separator';\n\nexport * from './lib/hlm-breadcrumb';\nexport * from './lib/hlm-breadcrumb-ellipsis';\nexport * from './lib/hlm-breadcrumb-item';\nexport * from './lib/hlm-breadcrumb-link';\nexport * from './lib/hlm-breadcrumb-list';\nexport * from './lib/hlm-breadcrumb-page';\nexport * from './lib/hlm-breadcrumb-separator';\n\nexport const HlmBreadcrumbImports = [\n  HlmBreadcrumb,\n  HlmBreadcrumbEllipsis,\n  HlmBreadcrumbItem,\n  HlmBreadcrumbLink,\n  HlmBreadcrumbList,\n  HlmBreadcrumbPage,\n  HlmBreadcrumbSeparator,\n] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-breadcrumb-ellipsis.ts",
+      "content": "import { ChangeDetectionStrategy, Component, input } from '@angular/core';\nimport { NgIcon, provideIcons } from '@ng-icons/core';\nimport { lucideEllipsis } from '@ng-icons/lucide';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** Stands for the pages in the middle of a long path. Give it a menu with `[hlmDropdownMenuTrigger]`. */\n@Component({\n  selector: 'button[hlmBreadcrumbEllipsis]',\n  exportAs: 'hlmBreadcrumbEllipsis',\n  imports: [NgIcon],\n  providers: [provideIcons({ lucideEllipsis })],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { type: 'button', 'data-slot': 'breadcrumb-ellipsis', '[attr.aria-label]': 'ariaLabel()' },\n  template: `<ng-icon name=\"lucideEllipsis\" aria-hidden=\"true\" class=\"icon-4\" />`,\n})\nexport class HlmBreadcrumbEllipsis {\n  /** Accessible name of the button. */\n  public readonly ariaLabel = input('Show hidden pages', { alias: 'aria-label' });\n\n  constructor() {\n    classes(\n      () =>\n        'inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm outline-none transition-colors duration-(--duration-fast) hover:bg-hover hover:text-foreground active:bg-accent aria-expanded:bg-accent aria-expanded:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-breadcrumb-item.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: 'li[hlmBreadcrumbItem]',\n  exportAs: 'hlmBreadcrumbItem',\n  host: { 'data-slot': 'breadcrumb-item' },\n})\nexport class HlmBreadcrumbItem {\n  constructor() {\n    classes(() => 'inline-flex max-w-full min-w-0 items-center');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-breadcrumb-link.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** A page above this one. Use it with `routerLink` or `href`. */\n@Directive({\n  selector: 'a[hlmBreadcrumbLink]',\n  exportAs: 'hlmBreadcrumbLink',\n  host: { 'data-slot': 'breadcrumb-link' },\n})\nexport class HlmBreadcrumbLink {\n  constructor() {\n    classes(\n      () =>\n        'block truncate rounded-sm px-1 py-0.5 outline-none transition-colors duration-(--duration-fast) hover:bg-hover hover:text-foreground active:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:py-3',\n    );\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-breadcrumb-list.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n@Directive({\n  selector: 'ol[hlmBreadcrumbList]',\n  exportAs: 'hlmBreadcrumbList',\n  host: { 'data-slot': 'breadcrumb-list' },\n})\nexport class HlmBreadcrumbList {\n  constructor() {\n    classes(() => 'flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted-foreground');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-breadcrumb-page.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** The page you are on. It is text, because a link to the same page does nothing. */\n@Directive({\n  selector: '[hlmBreadcrumbPage]',\n  exportAs: 'hlmBreadcrumbPage',\n  host: { 'data-slot': 'breadcrumb-page', 'aria-current': 'page' },\n})\nexport class HlmBreadcrumbPage {\n  constructor() {\n    classes(() => 'block truncate px-1 py-0.5 font-medium text-foreground');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-breadcrumb-separator.ts",
+      "content": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { NgIcon, provideIcons } from '@ng-icons/core';\nimport { lucideChevronRight } from '@ng-icons/lucide';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** The arrow between two pages, or your own sign as content. Screen readers skip it. */\n@Component({\n  selector: 'li[hlmBreadcrumbSeparator]',\n  exportAs: 'hlmBreadcrumbSeparator',\n  imports: [NgIcon],\n  providers: [provideIcons({ lucideChevronRight })],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { 'data-slot': 'breadcrumb-separator', role: 'presentation', 'aria-hidden': 'true' },\n  template: `<ng-content><ng-icon name=\"lucideChevronRight\" class=\"icon-4 rtl:rotate-180\" /></ng-content>`,\n})\nexport class HlmBreadcrumbSeparator {\n  constructor() {\n    classes(() => 'inline-flex shrink-0 items-center');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-breadcrumb.ts",
+      "content": "import { Directive, input } from '@angular/core';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** The path from the start of the site to the page you are on. */\n@Directive({\n  selector: 'nav[hlmBreadcrumb]',\n  exportAs: 'hlmBreadcrumb',\n  host: { 'data-slot': 'breadcrumb', '[attr.aria-label]': 'ariaLabel()' },\n})\nexport class HlmBreadcrumb {\n  /** Accessible name of the navigation. */\n  public readonly ariaLabel = input('Breadcrumb', { alias: 'aria-label' });\n\n  constructor() {\n    classes(() => 'block min-w-0');\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "@ng-icons/core",
+    "@ng-icons/lucide"
+  ]
+}

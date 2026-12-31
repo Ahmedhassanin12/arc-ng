@@ -1,0 +1,38 @@
+{
+  "name": "accordion",
+  "kind": "helm",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "import { HlmAccordion } from './lib/hlm-accordion';\nimport { HlmAccordionContent } from './lib/hlm-accordion-content';\nimport { HlmAccordionContentLazy } from './lib/hlm-accordion-content-lazy';\nimport { HlmAccordionItem } from './lib/hlm-accordion-item';\nimport { HlmAccordionTrigger } from './lib/hlm-accordion-trigger';\n\nexport * from './lib/hlm-accordion';\nexport * from './lib/hlm-accordion-content';\nexport * from './lib/hlm-accordion-content-lazy';\nexport * from './lib/hlm-accordion-item';\nexport * from './lib/hlm-accordion-trigger';\n\nexport const HlmAccordionImports = [\n  HlmAccordion,\n  HlmAccordionContent,\n  HlmAccordionContentLazy,\n  HlmAccordionItem,\n  HlmAccordionTrigger,\n] as const;\n"
+    },
+    {
+      "path": "src/lib/hlm-accordion-content-lazy.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnAccordionContentLazy } from '@spartan-ng/brain/accordion';\n\n/** Creates its content the first time the item opens, for content that is slow to draw. */\n@Directive({\n  selector: 'ng-template[hlmAccordionContentLazy]',\n  exportAs: 'hlmAccordionContentLazy',\n  hostDirectives: [BrnAccordionContentLazy],\n})\nexport class HlmAccordionContentLazy {}\n"
+    },
+    {
+      "path": "src/lib/hlm-accordion-content.ts",
+      "content": "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { BrnAccordionContent } from '@spartan-ng/brain/accordion';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** Keys the accordion uses to move between titles. */\nconst ACCORDION_KEYS: ReadonlySet<string> = new Set([\n  'Enter',\n  ' ',\n  'ArrowUp',\n  'ArrowDown',\n  'Home',\n  'End',\n  'PageUp',\n  'PageDown',\n]);\n\n@Component({\n  selector: 'hlm-accordion-content',\n  exportAs: 'hlmAccordionContent',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  hostDirectives: [BrnAccordionContent],\n  host: { 'data-slot': 'accordion-content', '(keydown)': '_keepKeys($event)' },\n  template: `\n    <div class=\"min-h-0 overflow-hidden\">\n      <div class=\"px-4 pt-1 pb-4 text-muted-foreground\"><ng-content /></div>\n    </div>\n  `,\n})\nexport class HlmAccordionContent {\n  constructor() {\n    // Rows instead of a measured height, so content that grows while it is open is never cut off.\n    classes(\n      () =>\n        'grid transition-[grid-template-rows] duration-(--duration-base) ease-standard data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]',\n    );\n  }\n\n  /** Brain cancels these keys anywhere in the accordion, which stops Enter on links and buttons in the content. */\n  protected _keepKeys(event: KeyboardEvent): void {\n    if (ACCORDION_KEYS.has(event.key)) event.stopPropagation();\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-accordion-item.ts",
+      "content": "import { Directive, effect, inject, model, untracked } from '@angular/core';\nimport { BrnAccordionItem, injectBrnAccordion } from '@spartan-ng/brain/accordion';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** One title with its content. Bind `[(opened)]` to open it from code. */\n@Directive({\n  selector: '[hlmAccordionItem],hlm-accordion-item',\n  exportAs: 'hlmAccordionItem',\n  hostDirectives: [{ directive: BrnAccordionItem, inputs: ['disabled'] }],\n  host: { 'data-slot': 'accordion-item' },\n})\nexport class HlmAccordionItem {\n  private readonly _item = inject(BrnAccordionItem);\n  private readonly _accordion = injectBrnAccordion();\n\n  /** Whether the content shows. It also turns false when another item of a single accordion opens. */\n  public readonly opened = model(false);\n\n  constructor() {\n    // Through the accordion, because the item itself refuses while it is disabled, also to start open.\n    effect(() => {\n      const opened = this.opened();\n      untracked(() => {\n        if (opened === (this._item.state() === 'open')) return;\n        if (opened) this._accordion.openItem(this._item.id);\n        else this._accordion.closeItem(this._item.id);\n      });\n    });\n    effect(() => {\n      const open = this._item.state() === 'open';\n      untracked(() => this.opened.set(open));\n    });\n    classes(() => 'block');\n  }\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-accordion-trigger.ts",
+      "content": "import { ChangeDetectionStrategy, Component, input, numberAttribute } from '@angular/core';\nimport { NgIcon, provideIcons } from '@ng-icons/core';\nimport { lucideChevronDown } from '@ng-icons/lucide';\nimport { BrnAccordionHeader, BrnAccordionTrigger } from '@spartan-ng/brain/accordion';\n\n/** The title of an item: a button inside a heading. Put only text and icons in it, no other button or link. */\n@Component({\n  selector: 'hlm-accordion-trigger',\n  exportAs: 'hlmAccordionTrigger',\n  imports: [BrnAccordionHeader, BrnAccordionTrigger, NgIcon],\n  providers: [provideIcons({ lucideChevronDown })],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { class: 'block' },\n  template: `\n    <h3 brnAccordionHeader class=\"flex\" [attr.aria-level]=\"level()\">\n      <button\n        brnAccordionTrigger\n        type=\"button\"\n        data-slot=\"accordion-trigger\"\n        class=\"group/accordion-trigger flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-4 px-4 py-3 text-start font-medium outline-none transition-colors duration-(--duration-fast) hover:bg-hover active:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-disabled:pointer-events-none aria-disabled:opacity-50 pointer-coarse:min-h-11\"\n      >\n        <span class=\"min-w-0 flex-1 wrap-break-word\"><ng-content /></span>\n        <ng-icon\n          name=\"lucideChevronDown\"\n          aria-hidden=\"true\"\n          class=\"icon-4 icon-muted-foreground shrink-0 transition-transform duration-(--duration-base) ease-standard group-aria-expanded/accordion-trigger:rotate-180\"\n        />\n      </button>\n    </h3>\n  `,\n})\nexport class HlmAccordionTrigger {\n  /** Level of the heading, so it follows the heading above the accordion. */\n  public readonly level = input(3, { transform: numberAttribute });\n}\n"
+    },
+    {
+      "path": "src/lib/hlm-accordion.ts",
+      "content": "import { Directive } from '@angular/core';\nimport { BrnAccordion } from '@spartan-ng/brain/accordion';\nimport { classes } from '@arc-ng/ui/utils';\n\n/** A list of titles that open to show their content. One is open at a time, or several with `type=\"multiple\"`. */\n@Directive({\n  selector: '[hlmAccordion],hlm-accordion',\n  exportAs: 'hlmAccordion',\n  hostDirectives: [{ directive: BrnAccordion, inputs: ['type'] }],\n  host: { 'data-slot': 'accordion' },\n})\nexport class HlmAccordion {\n  constructor() {\n    classes(\n      () =>\n        'block w-full min-w-0 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card text-sm text-card-foreground shadow-panel',\n    );\n  }\n}\n"
+    }
+  ],
+  "uiDependencies": [
+    "utils"
+  ],
+  "npmDependencies": [
+    "@ng-icons/core",
+    "@ng-icons/lucide",
+    "@spartan-ng/brain"
+  ]
+}
