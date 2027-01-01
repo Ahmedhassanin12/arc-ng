@@ -1,0 +1,135 @@
+{
+  "name": "bar-chart-card",
+  "title": "Bar Chart Card",
+  "description": "Grouped bar chart card comparing current vs previous period with a labelled scale, total and change, previous-period toggle, hover/focus tooltip, skeleton loading, and empty state.",
+  "tier": "free",
+  "category": "analytics",
+  "preview": "previews/bar-chart-card.png",
+  "example": "<arc-bar-chart-card\n  title=\"Monthly revenue\"\n  [data]=\"monthlyData()\"\n  [(showComparison)]=\"compare\"\n  (barSelect)=\"onSelectMonth($event)\" />",
+  "api": [
+    {
+      "name": "title",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Monthly comparison'",
+      "description": "Card title."
+    },
+    {
+      "name": "description",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "description": "Optional sub-heading."
+    },
+    {
+      "name": "data",
+      "kind": "input",
+      "required": true,
+      "type": "readonly BarChartDatum[]",
+      "description": "Bar groups to render."
+    },
+    {
+      "name": "currentLabel",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Current period'",
+      "description": "Legend label for the current period bars."
+    },
+    {
+      "name": "previousLabel",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Previous period'",
+      "description": "Legend label for the previous period bars."
+    },
+    {
+      "name": "valueFormat",
+      "kind": "input",
+      "required": false,
+      "type": "NumberFormat",
+      "defaultValue": "'currency'",
+      "description": "Number format for total KPI, tooltips, and labels."
+    },
+    {
+      "name": "currency",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'USD'",
+      "description": "ISO currency code when using `currency` format."
+    },
+    {
+      "name": "locale",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'en-US'",
+      "description": "Locale used for formatting."
+    },
+    {
+      "name": "height",
+      "kind": "input",
+      "required": false,
+      "type": "number",
+      "defaultValue": "220",
+      "description": "Chart plot height in px."
+    },
+    {
+      "name": "loading",
+      "kind": "input",
+      "required": false,
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Displays skeleton placeholders when `true`."
+    },
+    {
+      "name": "emptyTitle",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'No comparison data'",
+      "description": "Heading shown when `data` is empty."
+    },
+    {
+      "name": "emptyDescription",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Add data points to compare periods.'",
+      "description": "Supporting message shown when `data` is empty."
+    },
+    {
+      "name": "showComparison",
+      "kind": "model",
+      "required": false,
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Toggles display of previous-period comparison bars (two-way bindable)."
+    },
+    {
+      "name": "barSelect",
+      "kind": "output",
+      "required": false,
+      "type": "BarChartDatum",
+      "description": "Emitted when a user clicks a bar group."
+    }
+  ],
+  "files": [
+    {
+      "path": "bar-chart-card.ts",
+      "content": "import {\r\n  ChangeDetectionStrategy,\r\n  Component,\r\n  computed,\r\n  input,\r\n  model,\r\n  output,\r\n  signal,\r\n} from '@angular/core';\r\nimport { ArcCountUp, ArcMetricDelta, HlmSkeletonImports, type NumberFormat } from '@arc-ng/ui';\r\n\r\nexport interface BarChartDatum {\r\n  /** Stable unique bar group id. */\r\n  readonly id: string;\r\n  /** Short category label shown beneath the bars. */\r\n  readonly label: string;\r\n  /** Current period value. A negative one hangs below the zero line. */\r\n  readonly current: number;\r\n  /** Optional previous period value for comparison. */\r\n  readonly previous?: number;\r\n}\r\n\r\n/**\r\n * Block: Bar Chart Card (free)\r\n * Grouped vertical bar chart comparing current vs previous period with a labelled scale,\r\n * total and change, tooltips, and click selection. The previous period's name hides its bars.\r\n *\r\n * @example\r\n * <arc-bar-chart-card\r\n *   title=\"Monthly revenue\"\r\n *   [data]=\"monthlyData()\"\r\n *   [(showComparison)]=\"compare\"\r\n *   (barSelect)=\"onSelectMonth($event)\" />\r\n */\r\n@Component({\r\n  selector: 'arc-bar-chart-card',\r\n  changeDetection: ChangeDetectionStrategy.OnPush,\r\n  imports: [ArcCountUp, ArcMetricDelta, HlmSkeletonImports],\r\n  host: { class: '@container block min-w-0' },\r\n  template: `\r\n    <article class=\"flex h-full flex-col rounded-lg shadow-panel border border-border bg-card p-4 text-card-foreground @xl:p-5\">\r\n      <header class=\"mb-4\">\r\n        <h2 class=\"text-sm font-semibold\">{{ title() }}</h2>\r\n        @if (description()) {\r\n          <p class=\"mt-0.5 text-sm text-muted-foreground\">\r\n            {{ description() }}\r\n          </p>\r\n        }\r\n        @if (loading()) {\r\n          <p class=\"mt-2 text-figure\">\r\n            <hlm-skeleton class=\"inline-block h-7 w-32 align-middle\" />\r\n          </p>\r\n        } @else if (data().length > 0) {\r\n          <div class=\"mt-2 flex flex-wrap items-baseline gap-3\">\r\n            <arc-count-up\r\n              class=\"text-figure font-semibold\"\r\n              [value]=\"totals().current\"\r\n              [format]=\"valueFormat()\"\r\n              [currency]=\"currency()\"\r\n              [fractionDigits]=\"totalFractionDigits()\"\r\n              [locale]=\"locale()\"\r\n            />\r\n            @if (totals().delta !== null) {\r\n              <arc-metric-delta [value]=\"totals().delta!\" [locale]=\"locale()\" />\r\n            }\r\n          </div>\r\n        }\r\n      </header>\r\n\r\n      @if (loading()) {\r\n        <div role=\"status\" aria-busy=\"true\" aria-label=\"Loading bar chart\">\r\n          <hlm-skeleton class=\"w-full\" [style.height.px]=\"height() + 60\" />\r\n        </div>\r\n      } @else if (data().length === 0) {\r\n        <div\r\n          class=\"flex flex-1 flex-col items-center justify-center rounded-md border border-border border-dashed px-4 py-12 text-center\"\r\n          [style.min-height.px]=\"height()\"\r\n        >\r\n          <p class=\"text-sm font-semibold text-foreground\">\r\n            {{ emptyTitle() }}\r\n          </p>\r\n          <p class=\"mt-1 text-sm text-muted-foreground\">\r\n            {{ emptyDescription() }}\r\n          </p>\r\n        </div>\r\n      } @else {\r\n        <!-- Legend; the previous period's name shows or hides its bars -->\r\n        <div class=\"mb-3 flex flex-wrap items-center gap-2 text-sm\">\r\n          <span class=\"inline-flex items-center gap-2 pe-2\">\r\n            <span class=\"size-2.5 rounded-xs bg-(--chart-1)\" aria-hidden=\"true\"></span>\r\n            {{ currentLabel() }}\r\n          </span>\r\n          @if (hasComparison()) {\r\n            <button\r\n              type=\"button\"\r\n              class=\"cursor-pointer inline-flex items-center gap-2 rounded-md px-2 py-1 outline-none transition-colors duration-(--duration-fast) hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11\"\r\n              [class]=\"showComparison() ? 'text-foreground' : 'text-muted-foreground line-through'\"\r\n              [attr.aria-pressed]=\"showComparison()\"\r\n              (click)=\"showComparison.set(!showComparison())\"\r\n            >\r\n              <span\r\n                class=\"size-2.5 rounded-xs\"\r\n                [class]=\"showComparison() ? 'bg-(--chart-past)' : 'border border-input'\"\r\n                aria-hidden=\"true\"\r\n              ></span>\r\n              {{ previousLabel() }}\r\n            </button>\r\n          }\r\n        </div>\r\n\r\n        <div\r\n          class=\"flex flex-1 flex-col justify-end pt-2 ps-13\"\r\n          (pointerleave)=\"activeIndex.set(null)\"\r\n        >\r\n          <div class=\"relative flex items-end\" [style.height.px]=\"height()\">\r\n            <!-- Gridlines and their values -->\r\n            @for (tick of ticks(); track tick.percent) {\r\n              <div\r\n                class=\"pointer-events-none absolute inset-x-0\"\r\n                [class]=\"tick.zero ? 'border-t border-input' : 'border-t border-border'\"\r\n                [style.bottom.%]=\"tick.percent\"\r\n                aria-hidden=\"true\"\r\n              >\r\n                <span\r\n                  class=\"absolute end-full top-0 -translate-y-1/2 pe-2 text-xs text-muted-foreground\"\r\n                >\r\n                  {{ tick.label }}\r\n                </span>\r\n              </div>\r\n            }\r\n\r\n            @for (datum of data(); track datum.id; let i = $index) {\r\n              <button\r\n                type=\"button\"\r\n                class=\"cursor-pointer relative flex h-full min-w-0 flex-1 items-end justify-center gap-0.5 px-0.5 outline-none transition-colors duration-(--duration-fast) hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring\"\r\n                [attr.aria-label]=\"barAriaLabel(datum)\"\r\n                (pointerenter)=\"activeIndex.set(i)\"\r\n                (focus)=\"activeIndex.set(i)\"\r\n                (blur)=\"activeIndex.set(null)\"\r\n                (click)=\"barSelect.emit(datum)\"\r\n              >\r\n                @if (hasComparison()) {\r\n                  <!-- Keeps its place while hidden, so the other bars stay where they are. -->\r\n                  @let before = bar(datum.previous ?? 0);\r\n                  <span class=\"relative h-full w-full max-w-5\" [class.invisible]=\"!showComparison()\">\r\n                    <span\r\n                      class=\"absolute inset-x-0 bg-(--chart-past) transition-[height] duration-(--duration-slow) ease-standard\"\r\n                      [class]=\"before.corners\"\r\n                      [style.top.%]=\"before.top\"\r\n                      [style.bottom.%]=\"before.bottom\"\r\n                      [style.height.%]=\"before.height\"\r\n                    ></span>\r\n                  </span>\r\n                }\r\n                @let now = bar(datum.current);\r\n                <span class=\"relative h-full w-full max-w-5\">\r\n                  <span\r\n                    class=\"absolute inset-x-0 bg-(--chart-1) transition-[height] duration-(--duration-slow) ease-standard\"\r\n                    [class]=\"now.corners\"\r\n                    [style.top.%]=\"now.top\"\r\n                    [style.bottom.%]=\"now.bottom\"\r\n                    [style.height.%]=\"now.height\"\r\n                  ></span>\r\n                </span>\r\n              </button>\r\n            }\r\n\r\n            <!-- Hover / focus tooltip -->\r\n            @if (activeDatum(); as ad) {\r\n              <div\r\n                class=\"pointer-events-none absolute top-0 z-20 w-max min-w-40 rounded-md border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-popover\"\r\n                [style.inset-inline-start.%]=\"ad.startPercent\"\r\n                [style.inset-inline-end.%]=\"ad.endPercent\"\r\n                [style.margin-inline.px]=\"8\"\r\n              >\r\n                <p class=\"text-xs text-muted-foreground\">\r\n                  {{ ad.datum.label }}\r\n                </p>\r\n                <div class=\"mt-1 grid gap-1\">\r\n                  <p class=\"flex items-center justify-between gap-6\">\r\n                    <span class=\"flex items-center gap-2\">\r\n                      <span class=\"size-2 rounded-xs bg-(--chart-1)\" aria-hidden=\"true\"></span>\r\n                      {{ currentLabel() }}\r\n                    </span>\r\n                    <span class=\"font-semibold\">{{ formatValue(ad.datum.current) }}</span>\r\n                  </p>\r\n                  @if (showComparison() && ad.datum.previous !== undefined) {\r\n                    <p class=\"flex items-center justify-between gap-6\">\r\n                      <span class=\"flex items-center gap-2\">\r\n                        <span class=\"size-2 rounded-xs bg-(--chart-past)\" aria-hidden=\"true\"></span>\r\n                        {{ previousLabel() }}\r\n                      </span>\r\n                      <span class=\"font-semibold\">{{ formatValue(ad.datum.previous) }}</span>\r\n                    </p>\r\n                    @if (ad.delta !== null) {\r\n                      <arc-metric-delta class=\"mt-0.5\" [value]=\"ad.delta\" [locale]=\"locale()\" />\r\n                    }\r\n                  }\r\n                </div>\r\n              </div>\r\n            }\r\n          </div>\r\n\r\n          <!-- X-axis labels -->\r\n          <div class=\"mt-2 flex text-center text-xs text-muted-foreground\" aria-hidden=\"true\">\r\n            @for (datum of data(); track datum.id) {\r\n              <span class=\"min-w-0 flex-1 truncate\">{{ datum.label }}</span>\r\n            }\r\n          </div>\r\n        </div>\r\n      }\r\n    </article>\r\n  `,\r\n})\r\nexport class ArcBarChartCard {\r\n  /** Card title. */\r\n  readonly title = input('Monthly comparison');\r\n  /** Optional sub-heading. */\r\n  readonly description = input<string>();\r\n  /** Bar groups to render. */\r\n  readonly data = input.required<readonly BarChartDatum[]>();\r\n  /** Legend label for the current period bars. */\r\n  readonly currentLabel = input('Current period');\r\n  /** Legend label for the previous period bars. */\r\n  readonly previousLabel = input('Previous period');\r\n  /** Number format for total KPI, tooltips, and labels. */\r\n  readonly valueFormat = input<NumberFormat>('currency');\r\n  /** ISO currency code when using `currency` format. */\r\n  readonly currency = input('USD');\r\n  /** Locale used for formatting. */\r\n  readonly locale = input('en-US');\r\n  /** Chart plot height in px. */\r\n  readonly height = input(220);\r\n  /** Displays skeleton placeholders when `true`. */\r\n  readonly loading = input(false);\r\n  /** Heading shown when `data` is empty. */\r\n  readonly emptyTitle = input('No comparison data');\r\n  /** Supporting message shown when `data` is empty. */\r\n  readonly emptyDescription = input('Add data points to compare periods.');\r\n\r\n  /** Toggles display of previous-period comparison bars (two-way bindable). */\r\n  readonly showComparison = model(true);\r\n\r\n  /** Emitted when a user clicks a bar group. */\r\n  readonly barSelect = output<BarChartDatum>();\r\n\r\n  protected readonly activeIndex = signal<number | null>(null);\r\n\r\n  protected readonly hasComparison = computed(() =>\r\n    this.data().some((d) => d.previous !== undefined),\r\n  );\r\n\r\n  /** The scale covers hidden bars too, so nothing moves when they are hidden. */\r\n  protected readonly axis = computed(() => {\r\n    const values = this.data().flatMap((d) => [d.current, d.previous ?? 0]);\r\n    const top = Math.max(0, ...values);\r\n    const bottom = Math.min(0, ...values);\r\n    const step = this.niceStep(top - bottom);\r\n    // Whole steps above and below zero, so zero always has a line.\r\n    const below = Math.ceil(-bottom / step);\r\n    const above = Math.max(below ? 0 : 1, Math.ceil(top / step));\r\n    return { step, below, above, span: (above + below) * step };\r\n  });\r\n\r\n  protected readonly ticks = computed(() => {\r\n    const { step, below, above } = this.axis();\r\n    return Array.from({ length: above + below + 1 }, (_, i) => ({\r\n      percent: (i / (above + below)) * 100,\r\n      zero: below > 0 && i === below,\r\n      label: this.axisFmt().format((i - below) * step),\r\n    }));\r\n  });\r\n\r\n  protected readonly totals = computed(() => {\r\n    let current = 0;\r\n    let previous = 0;\r\n    let hasPrev = false;\r\n    for (const d of this.data()) {\r\n      current += d.current;\r\n      if (d.previous !== undefined) {\r\n        previous += d.previous;\r\n        hasPrev = true;\r\n      }\r\n    }\r\n    const delta = hasPrev && previous > 0 ? (current - previous) / previous : null;\r\n    return { current, previous, delta };\r\n  });\r\n\r\n  protected readonly activeDatum = computed(() => {\r\n    const idx = this.activeIndex();\r\n    const list = this.data();\r\n    if (idx === null || idx < 0 || idx >= list.length) return null;\r\n    const datum = list[idx];\r\n    const delta =\r\n      datum.previous !== undefined && datum.previous > 0\r\n        ? (datum.current - datum.previous) / datum.previous\r\n        : null;\r\n    return {\r\n      datum,\r\n      delta,\r\n      // Beside the bars, on the side with more room.\r\n      startPercent: idx < list.length / 2 ? ((idx + 1) / list.length) * 100 : null,\r\n      endPercent: idx < list.length / 2 ? null : ((list.length - idx) / list.length) * 100,\r\n    };\r\n  });\r\n\r\n  private readonly exactCurrencyFmt = computed(() => {\r\n    const style = { style: 'currency', currency: this.currency() } as const;\r\n    return {\r\n      whole: new Intl.NumberFormat(this.locale(), {\r\n        ...style,\r\n        minimumFractionDigits: 0,\r\n        maximumFractionDigits: 0,\r\n      }),\r\n      cents: new Intl.NumberFormat(this.locale(), style),\r\n    };\r\n  });\r\n\r\n  protected readonly totalFractionDigits = computed(() =>\r\n    this.valueFormat() === 'currency' && !Number.isInteger(this.totals().current) ? 2 : undefined,\r\n  );\r\n\r\n  private readonly valueFmt = computed(() => {\r\n    const f = this.valueFormat();\r\n    if (f === 'currency') {\r\n      return this.exactCurrencyFmt().whole;\r\n    }\r\n    if (f === 'percent') {\r\n      return new Intl.NumberFormat(this.locale(), {\r\n        style: 'percent',\r\n        maximumFractionDigits: 1,\r\n      });\r\n    }\r\n    if (f === 'compact') {\r\n      return new Intl.NumberFormat(this.locale(), {\r\n        notation: 'compact',\r\n        maximumFractionDigits: 1,\r\n      });\r\n    }\r\n    return new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 0 });\r\n  });\r\n\r\n  private readonly axisFmt = computed(\r\n    () =>\r\n      new Intl.NumberFormat(this.locale(), {\r\n        ...(this.valueFormat() === 'percent'\r\n          ? { style: 'percent' }\r\n          : {\r\n              notation: 'compact',\r\n              ...(this.valueFormat() === 'currency' && {\r\n                style: 'currency',\r\n                currency: this.currency(),\r\n              }),\r\n            }),\r\n        maximumFractionDigits: 1,\r\n      } as Intl.NumberFormatOptions),\r\n  );\r\n\r\n  /** Where a bar starts and how long it is, in percent of the plot. Small values still show. */\r\n  protected bar(value: number): { readonly top: number | null; readonly bottom: number | null; readonly height: number; readonly corners: string } {\r\n    const { above, below, span } = this.axis();\r\n    const zero = (below / (above + below)) * 100;\r\n    const height = value === 0 ? 0 : Math.max(1, (Math.abs(value) / span) * 100);\r\n    return value < 0\r\n      ? { top: 100 - zero, bottom: null, height, corners: 'rounded-b-sm' }\r\n      : { top: null, bottom: zero, height, corners: 'rounded-t-sm' };\r\n  }\r\n\r\n  protected formatValue(value: number): string {\r\n    return this.valueFormat() === 'currency'\r\n      ? this.exactCurrencyFmt()[Number.isInteger(value) ? 'whole' : 'cents'].format(value)\r\n      : this.valueFmt().format(value);\r\n  }\r\n\r\n  /** Round distance between axis labels that splits `span` into about three parts. */\r\n  private niceStep(span: number): number {\r\n    if (span <= 0) return 1;\r\n    const magnitude = 10 ** Math.floor(Math.log10(span / 3));\r\n    const factor = [1, 1.5, 2, 2.5, 3, 4, 5, 10].find((n) => n * magnitude >= span / 3) ?? 10;\r\n    return factor * magnitude;\r\n  }\r\n\r\n  protected barAriaLabel(datum: BarChartDatum): string {\r\n    const base = `${datum.label}: ${this.currentLabel()} ${this.formatValue(datum.current)}`;\r\n    if (this.hasComparison() && this.showComparison() && datum.previous !== undefined) {\r\n      return `${base}, ${this.previousLabel()} ${this.formatValue(datum.previous)}`;\r\n    }\r\n    return base;\r\n  }\r\n}\r\n"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "ui": [
+      "count-up",
+      "metric-delta",
+      "skeleton",
+      "utils"
+    ]
+  }
+}

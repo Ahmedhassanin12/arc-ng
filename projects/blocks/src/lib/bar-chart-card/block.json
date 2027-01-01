@@ -1,0 +1,10 @@
+{
+  "name": "bar-chart-card",
+  "title": "Bar Chart Card",
+  "description": "Grouped bar chart card comparing current vs previous period with a labelled scale, total and change, previous-period toggle, hover/focus tooltip, skeleton loading, and empty state.",
+  "tier": "free",
+  "category": "analytics",
+  "files": ["bar-chart-card.ts"],
+  "uiDependencies": ["count-up", "metric-delta", "skeleton", "utils"],
+  "npmDependencies": []
+}

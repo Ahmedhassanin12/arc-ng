@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T15:28:00.477Z",
+  "generatedAt": "2027-01-01T08:44:51.351Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -95,7 +95,7 @@
       "name": "area-chart-card",
       "title": "Area / Line Chart Card",
       "description": "Responsive SVG line and area chart card with range switcher, lines named where they end that you can show or hide, crosshair tooltip for pointer and keyboard, skeleton loading, and empty state.",
-      "tier": "pro",
+      "tier": "free",
       "category": "analytics",
       "preview": "previews/area-chart-card.png",
       "dependencies": {
@@ -104,6 +104,27 @@
           "count-up",
           "metric-delta",
           "segmented",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "audit-log",
+      "title": "Audit Log",
+      "description": "Searchable security and workspace event trail with severity filters, expandable metadata, inline before/after diffs via ArcDiffText, and filtered CSV export.",
+      "tier": "pro",
+      "category": "data",
+      "preview": "previews/audit-log.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "diff-text",
+          "input",
           "skeleton",
           "utils"
         ]
@@ -137,7 +158,7 @@
       "name": "bar-chart-card",
       "title": "Bar Chart Card",
       "description": "Grouped bar chart card comparing current vs previous period with a labelled scale, total and change, previous-period toggle, hover/focus tooltip, skeleton loading, and empty state.",
-      "tier": "pro",
+      "tier": "free",
       "category": "analytics",
       "preview": "previews/bar-chart-card.png",
       "dependencies": {
@@ -145,6 +166,26 @@
         "ui": [
           "count-up",
           "metric-delta",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "billing-overview",
+      "title": "Billing Overview",
+      "description": "Subscription plan summary with seat usage progress, payment method card, and invoice history with status badges and per-row downloads.",
+      "tier": "pro",
+      "category": "billing",
+      "preview": "previews/billing-overview.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "progress",
           "skeleton",
           "utils"
         ]
@@ -175,15 +216,15 @@
       "name": "data-table",
       "title": "Data Table",
       "description": "Searchable, filterable, sortable data table with column visibility, row selection, bulk actions, row actions, pagination, and skeleton loading.",
-      "tier": "pro",
+      "tier": "free",
       "category": "data",
       "preview": "previews/data-table.png",
       "dependencies": {
         "npm": [
-          "@spartan-ng/brain",
           "@angular/cdk",
           "@ng-icons/core",
-          "@ng-icons/lucide"
+          "@ng-icons/lucide",
+          "@spartan-ng/brain"
         ],
         "ui": [
           "button",
@@ -210,6 +251,23 @@
         "ui": [
           "button",
           "calendar",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "donut-chart-card",
+      "title": "Donut Chart Card",
+      "description": "How a whole is split: a ring and a list with the share of each slice, a total with its change, and a highlight that follows the pointer.",
+      "tier": "free",
+      "category": "analytics",
+      "preview": "previews/donut-chart-card.png",
+      "dependencies": {
+        "npm": [],
+        "ui": [
+          "count-up",
+          "metric-delta",
           "skeleton",
           "utils"
         ]
@@ -320,7 +378,7 @@
       "name": "model-picker",
       "title": "AI Model Picker",
       "description": "Chooses an AI model from a menu grouped by maker, with each model's logo and when to use it.",
-      "tier": "pro",
+      "tier": "free",
       "category": "ai",
       "preview": "previews/model-picker.png",
       "dependencies": {
@@ -354,6 +412,45 @@
           "checkbox",
           "input",
           "select",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "notifications-inbox",
+      "title": "Notifications Inbox",
+      "description": "Filterable notifications inbox with All, Unread and Archived views, semantic status icons, inline action buttons, mark-read, archive, and loading/empty states.",
+      "tier": "pro",
+      "category": "feedback",
+      "preview": "previews/notifications-inbox.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "permissions-matrix",
+      "title": "Permissions Matrix",
+      "description": "Grouped RBAC role and permission grid with locked system roles, accessible checkboxes, sticky label column, unsaved change bar, discard/save actions, and loading/empty states.",
+      "tier": "pro",
+      "category": "team",
+      "preview": "previews/permissions-matrix.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "checkbox",
           "skeleton",
           "utils"
         ]
@@ -1187,7 +1284,7 @@
     {
       "name": "table",
       "title": "Table",
-      "description": "Rows and columns that you fill in yourself, such as a short list of invoices.",
+      "description": "Simple rows and columns that you fill in yourself, such as a short list of invoices.",
       "category": "Data display"
     },
     {

@@ -26,7 +26,7 @@ const TIERS = [
     status: 'In development',
     note: 'Not yet commercially available. Validating demand and gathering feedback first.',
     features: [
-      `${proBlocks} private app blocks (data table, kanban, charts, date range, AI chat, and more)`,
+      `${proBlocks} private app blocks (kanban, permissions, audit log, date range, AI chat, and more)`,
       `${templates} full-page application templates (SaaS Admin, Analytics, CRM)`,
       'Interactive demos live on this site for evaluation',
       'No payment required — early access may be offered to selected developers',

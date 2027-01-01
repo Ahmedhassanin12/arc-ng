@@ -13,7 +13,7 @@ import { NotFound } from './not-found';
 const OPENS_BELOW: ReadonlySet<string> = new Set(['date-picker', 'dropdown-menu', 'popover', 'select']);
 
 /** These measure or scroll when they start, so their prerendered page looks a little different. */
-const WAITS_FOR_APP: ReadonlySet<string> = new Set(['chat-panel', 'message-list', 'slider']);
+const WAITS_FOR_APP: ReadonlySet<string> = new Set(['analytics', 'area-chart-card', 'chat-panel', 'message-list', 'saas-admin', 'slider']);
 
 /** One component, block or template without the site around it. Shown inside `PreviewFrame`. */
 @Component({
@@ -47,7 +47,9 @@ export class PreviewPage {
     inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
     const page = inject(DOCUMENT).documentElement;
     // Templates scroll inside, so the page itself keeps no room for a scrollbar.
-    effect(() => page.classList.toggle('site-app', this.template() !== null));
+    effect(() => page.classList.toggle('site-app', !!this.template()));
+    // Non-template previews share one seamless muted surface with no two-tone bottom cut.
+    effect(() => page.classList.toggle('site-preview-canvas', !this.template() && this.item() !== null));
     // Read by the script in `index.html`.
     effect(() => page.toggleAttribute('data-waits-for-app', WAITS_FOR_APP.has(this.name())));
 
@@ -78,6 +80,7 @@ export class PreviewPage {
     inject(DestroyRef).onDestroy(() => {
       observer.disconnect();
       reset.disconnect();
+      page.classList.remove('site-app', 'site-preview-canvas');
     });
   }
 

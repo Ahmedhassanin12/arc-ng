@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { DemoBarChartCard, type BarChartDatum } from '../../demo-bar-chart-card';
+import { ArcBarChartCard, type BarChartDatum } from '@arc-ng/blocks';
 
 @Component({
   selector: 'app-bar-chart-card-single-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoBarChartCard],
+  imports: [ArcBarChartCard],
   host: { class: 'block min-w-0' },
   template: `
-    <app-demo-bar-chart-card title="Signups by weekday" valueFormat="number" [data]="days" />
+    <arc-bar-chart-card title="Signups by weekday" valueFormat="number" [data]="days" />
   `,
 })
 export class BarChartCardSingleExample {

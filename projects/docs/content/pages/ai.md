@@ -10,7 +10,7 @@ With Arc-NG and its MCP server, your agent works from a shared foundation instea
 - Shared Tailwind CSS 4 design tokens and a short guide that the agent reads by itself.
 - Copy-paste source code you own inside your repository, backed by examples and documentation.
 
-The MCP server returns the source of all 47 components and 8 free blocks, which are MIT-licensed, and descriptions of the planned Pro blocks and templates.
+The MCP server returns the source of all 47 components and 13 free blocks, which are MIT-licensed, and descriptions of the planned Pro blocks and templates.
 
 ## Connect the MCP server
 The server runs on your computer through `npx`, and works without an account. Arc-NG Pro is currently in development and not on sale yet, so there is no key to set.

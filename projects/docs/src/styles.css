@@ -502,6 +502,19 @@ pre, code { font-variant-ligatures: none; }
 /* A template fills the window and scrolls inside. */
 .site-app { scrollbar-gutter: auto; }
 
+/* Previews of components and blocks share one seamless muted surface and shrink cleanly when collapsed. */
+.site-preview-canvas {
+  scrollbar-gutter: auto;
+}
+.site-preview-canvas,
+.site-preview-canvas body,
+.site-preview-canvas app-root {
+  background: var(--muted);
+}
+.site-preview:not(.site-app) app-root {
+  min-height: 0;
+}
+
 /* A template shown as a picture has nothing to scroll. */
 .site-picture * { scrollbar-width: none; }
 

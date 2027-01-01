@@ -70,7 +70,21 @@ Finished parts of an app that work with your own data. Each picture opens a page
       Six messages for when there is nothing to show
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://arc-ng.pages.dev/blocks/data-table/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/data-table-dark.webp"><img src=".github/readme/data-table-light.webp" alt="Table of customers with search, filters and status" width="100%"></picture></a><br>
+      <b><a href="https://arc-ng.pages.dev/blocks/data-table/">Data table</a></b><br>
+      Search, filters, sorting, pages and actions
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://arc-ng.pages.dev/blocks/area-chart-card/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/area-chart-card-dark.webp"><img src=".github/readme/area-chart-card-light.webp" alt="Line chart of revenue from web and mobile" width="100%"></picture></a><br>
+      <b><a href="https://arc-ng.pages.dev/blocks/area-chart-card/">Area chart</a></b><br>
+      Lines over time, with ranges and a tooltip
+    </td>
+  </tr>
 </table>
+
+Also free: [bar chart](https://arc-ng.pages.dev/blocks/bar-chart-card/), [donut chart](https://arc-ng.pages.dev/blocks/donut-chart-card/) and [AI model picker](https://arc-ng.pages.dev/blocks/model-picker/).
 
 ## Free components
 
@@ -102,7 +116,7 @@ The [guide for AI agents](https://arc-ng.pages.dev/docs/ai/) also covers Cursor 
 
 ## Pro
 
-[Pro](https://arc-ng.pages.dev/pro/) will add more blocks, such as a data table, a kanban board and a chat, and four whole apps. It is not on sale yet, but you can try all of it on the website.
+[Pro](https://arc-ng.pages.dev/pro/) will add more blocks, such as a kanban board, a permissions table and a chat, and four whole apps. It is not on sale yet, but you can try all of it on the website.
 
 ## Work on this repository
 

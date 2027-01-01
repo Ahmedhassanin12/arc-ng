@@ -70,7 +70,7 @@ describe('site content', () => {
     click('[aria-pressed]', 'AI');
     expect(titles()).toContain('Chat panel');
     click('[role=radio]', 'Free');
-    expect(titles().sort()).toEqual(['Message list', 'Prompt input']);
+    expect(titles().sort()).toEqual(['Message list', 'Model picker', 'Prompt input']);
 
     const field = el.querySelector('input')!;
     field.value = 'nothing like this';
@@ -123,7 +123,7 @@ describe('site content', () => {
     const hasFooter = async (path: string) => {
       await harness.navigateByUrl(path);
       harness.detectChanges();
-      return Boolean((harness.fixture.nativeElement as HTMLElement).querySelector('footer'));
+      return Boolean((harness.fixture.nativeElement as HTMLElement).querySelector('.site-glow-footer'));
     };
     // In turn, so that it also has to leave and come back.
     for (const path of ['/pricing', '/pro', '/changelog', '/roadmap', '/terms', '/privacy', '/refunds', '/licence', '/licensing']) {

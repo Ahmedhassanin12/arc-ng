@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { simpleClaude } from '@ng-icons/simple-icons';
-import { DemoModelPicker, type ModelOption } from '../../demo-model-picker';
+import { ArcModelPicker, type ModelOption } from '@arc-ng/blocks';
 
 @Component({
   selector: 'app-model-picker-disabled-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoModelPicker],
+  imports: [ArcModelPicker],
   host: { class: 'block text-center' },
   template: `
-    <app-demo-model-picker [models]="models()" [disabled]="true" />
+    <arc-model-picker [models]="models()" [disabled]="true" />
   `,
 })
 export class ModelPickerDisabledExample {

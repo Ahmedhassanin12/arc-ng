@@ -1,0 +1,10 @@
+{
+  "name": "model-picker",
+  "title": "AI Model Picker",
+  "description": "Chooses an AI model from a menu grouped by maker, with each model's logo and when to use it.",
+  "tier": "free",
+  "category": "ai",
+  "files": ["model-picker.ts"],
+  "uiDependencies": ["button", "dropdown-menu", "utils"],
+  "npmDependencies": ["@ng-icons/core", "@ng-icons/lucide"]
+}

@@ -13,8 +13,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - **`prompt-input`**: attached pictures show a small preview. Each attachment has a `previewUrl`, which works until the prompt input is removed.
 
+### Five new free blocks
+- **`area-chart-card`**, **`bar-chart-card`** and **`donut-chart-card`**: charts in a card with a total, its change, loading and empty states. The donut follows the pointer.
+- **`data-table`**: search, filters, sorting, pages, hidden columns, and actions for one or many rows.
+- **`model-picker`**: a menu to choose an AI model, grouped by maker.
+
 ### Website
 - A fourth whole app: AI Agent Workspace, with a chat, agent runs, approvals and checkpoints.
+- Four new Pro blocks to try: audit log, billing overview, notifications inbox and permissions matrix.
 
 ## [0.5.0] - 2026-12-31
 

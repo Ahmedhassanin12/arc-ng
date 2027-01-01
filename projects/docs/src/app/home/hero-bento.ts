@@ -158,8 +158,8 @@ const WHEEL_WORDS = ['dialogs', 'charts', 'tables', 'prompts', 'sidebars'] as co
           </a>
 
           <h1 id="hero" class="mt-6 text-hero font-semibold tracking-tight text-balance">
-            <span class="block text-foreground">Angular interfaces,</span>
-            <span class="block text-muted-foreground">crafted with real taste.</span>
+            <span class="block text-foreground"><span style="color: #c10007;">Angular</span> interfaces,</span>
+            <span class="block text-muted-foreground">crafted with real <span style="color: #2568eb;">taste</span>.</span>
           </h1>
 
           <p class="mt-5 max-w-[46ch] text-base/7 text-pretty text-muted-foreground">

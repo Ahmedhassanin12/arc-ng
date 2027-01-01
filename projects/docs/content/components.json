@@ -1598,7 +1598,7 @@
   "table": {
     "title": "Table",
     "category": "Data display",
-    "description": "Rows and columns that you fill in yourself, such as a short list of invoices.",
+    "description": "Simple rows and columns that you fill in yourself, such as a short list of invoices.",
     "keyboard": [
       [
         "Tab",

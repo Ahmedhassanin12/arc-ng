@@ -53,6 +53,8 @@ try {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, readFileSync(join(demos, file), 'utf8').replaceAll("'@arc-ng/ui'", `'${ui}'`));
   }
+  // Logos in the examples of the model picker. Their page says to install it.
+  run(app, npmCli, 'install', '--no-audit', '--no-fund', '@ng-icons/simple-icons');
   // Block examples come from the Markdown pages, which already import blocks from where they are installed.
   for (const name of free) {
     const page = readFileSync(join(root, 'projects', 'docs', '.generated-public', 'blocks', `${name}.md`), 'utf8');

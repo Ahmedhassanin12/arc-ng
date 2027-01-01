@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ArcSidebarNav, ArcStatsOverview, type SidebarNavGroup, type StatItem } from '@arc-ng/blocks';
+import { ArcDataTable, ArcSidebarNav, ArcStatsOverview, type DataTableColumn, type DataTableFilter, type SidebarNavGroup, type StatItem } from '@arc-ng/blocks';
 import { provideIcons } from '@ng-icons/core';
 import { lucideCircleCheck, lucideClock, lucideFolderKanban, lucideUsers } from '@ng-icons/lucide';
 import { BlockPreview } from '../block-preview';
-import { DemoDataTable, type DataTableColumn, type DataTableFilter } from '../demos/demo-data-table';
 import { DemoDateRangePicker, type DateRangePreset } from '../demos/demo-date-range-picker';
 import { DemoMultiStepForm, type MultiStepConfig } from '../demos/demo-multi-step-form';
 import { InstallCommand } from '../shared/install-command';
@@ -217,7 +216,7 @@ const SPRINT: StatItem[] = [
   selector: 'app-live-apps',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideIcons({ lucideCircleCheck, lucideClock, lucideFolderKanban, lucideUsers })],
-  imports: [ArcSidebarNav, ArcStatsOverview, BlockPreview, HlmBadgeImports, DemoDataTable, DemoDateRangePicker, DemoMultiStepForm, InstallCommand, RouterLink, TierBadge],
+  imports: [ArcDataTable, ArcSidebarNav, ArcStatsOverview, BlockPreview, HlmBadgeImports, DemoDateRangePicker, DemoMultiStepForm, InstallCommand, RouterLink, TierBadge],
   host: { class: 'block min-w-0' },
   template: `
     <div class="site-bezel">
@@ -301,13 +300,14 @@ const SPRINT: StatItem[] = [
                     </div>
                   }
                   @case ('visits') {
-                    <app-demo-data-table
+                    <arc-data-table
                       title="Appointments"
                       description="Monday 21 December"
                       searchPlaceholder="Search patients"
                       emptyDescription="No appointment matches. Try another name or status."
                       [rows]="visits"
                       [columns]="visitColumns"
+                      [trackBy]="visitId"
                       [filters]="visitFilters"
                     />
                   }
@@ -374,6 +374,7 @@ export class LiveApps {
   protected readonly visits = VISITS;
   protected readonly visitColumns = VISIT_COLUMNS;
   protected readonly visitFilters = VISIT_FILTERS;
+  protected readonly visitId = (visit: Visit) => visit.id;
   protected readonly bookingSteps = BOOKING_STEPS;
   protected readonly closedPresets = CLOSED_PRESETS;
 

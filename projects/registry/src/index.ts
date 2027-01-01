@@ -158,11 +158,12 @@ export interface BuildRegistryResult {
 
 const SPARTAN_PRESET_IMPORT = '@import "@spartan-ng/brain/hlm-tailwind-preset.css";';
 
+/** Names that exist only in Pro blocks. When one of them becomes free, replace its name here. */
 const PRO_IMPLEMENTATION_PROBES: readonly string[] = [
-  'arcDataTableHeaderActions',
-  'moveCardToColumn',
-  'Confirm workspace deletion',
-  'transferArrayItem',
+  'filteredAuditEvents',
+  'groupedInboxSections',
+  'effectiveBaseline',
+  'replyInProgress',
 ];
 
 function toPosix(p: string): string {

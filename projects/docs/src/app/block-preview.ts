@@ -17,15 +17,19 @@ import {
 } from '@arc-ng/blocks';
 import { DemoReminderRun } from './demos/demo-agent-steps';
 import { DemoMessageList, DemoPromptInput } from './demos/demo-ai-free';
-import { DEMO_RANGES, DemoAreaChartCard } from './demos/demo-area-chart-card';
-import { DemoBarChartCard } from './demos/demo-bar-chart-card';
+import { DemoMonthsChart, DemoRevenueChart } from './demos/demo-charts';
 import { AgentRunApprovalExample } from './demos/blocks/agent-run/approval';
 import { RunCheckpointsHistoryExample } from './demos/blocks/run-checkpoints/history';
 import { ApprovalQueueQueueExample } from './demos/blocks/approval-queue/queue';
 import { ToolUsageWeekExample } from './demos/blocks/tool-usage/week';
 import { ModelPickerFamousExample } from './demos/blocks/model-picker/famous';
+import { BillingOverviewWorkspaceExample } from './demos/blocks/billing-overview/workspace';
+import { PermissionsMatrixRolesExample } from './demos/blocks/permissions-matrix/roles';
+import { AuditLogTrailExample } from './demos/blocks/audit-log/trail';
+import { NotificationsInboxFeedExample } from './demos/blocks/notifications-inbox/feed';
+import { DonutChartCardRevenueExample } from './demos/blocks/donut-chart-card/revenue';
 import { DemoDataChat } from './demos/demo-chat-panel';
-import { DemoCustomersTable } from './demos/demo-data-table';
+import { DemoCustomersTable } from './demos/demo-customers-table';
 import { DemoDateRangePicker } from './demos/demo-date-range-picker';
 import { DemoFileUpload } from './demos/demo-file-upload';
 import { DemoKanbanBoard } from './demos/demo-kanban-board';
@@ -140,8 +144,8 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     DemoKanbanBoard,
     DemoDateRangePicker,
     DemoTopBar,
-    DemoAreaChartCard,
-    DemoBarChartCard,
+    DemoRevenueChart,
+    DemoMonthsChart,
     DemoFileUpload,
     DemoMultiStepForm,
     DemoSettingsSections,
@@ -153,6 +157,11 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     ApprovalQueueQueueExample,
     ToolUsageWeekExample,
     ModelPickerFamousExample,
+    BillingOverviewWorkspaceExample,
+    PermissionsMatrixRolesExample,
+    AuditLogTrailExample,
+    NotificationsInboxFeedExample,
+    DonutChartCardRevenueExample,
     DemoDataChat,
     DemoReminderRun,
     DemoReply,
@@ -270,12 +279,12 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       }
       @case ('area-chart-card') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-area-chart-card description="Web and mobile purchases." [ranges]="chartRanges" />
+          <app-demo-revenue-chart />
         }
       }
       @case ('bar-chart-card') {
         @defer (on immediate; hydrate on immediate) {
-          <app-demo-bar-chart-card description="This year against last year." />
+          <app-demo-months-chart />
         }
       }
       @case ('file-upload') {
@@ -358,6 +367,31 @@ const PRICING_PLANS: readonly PricingPlan[] = [
           <app-demo-chat-context />
         }
       }
+      @case ('billing-overview') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-billing-overview-workspace-example />
+        }
+      }
+      @case ('permissions-matrix') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-permissions-matrix-roles-example />
+        }
+      }
+      @case ('audit-log') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-audit-log-trail-example />
+        }
+      }
+      @case ('notifications-inbox') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-notifications-inbox-feed-example />
+        }
+      }
+      @case ('donut-chart-card') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-donut-chart-card-revenue-example />
+        }
+      }
       @default {
         <p class="rounded-lg shadow-panel border border-border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
           No live preview for {{ slug() }} yet.
@@ -367,7 +401,6 @@ const PRICING_PLANS: readonly PricingPlan[] = [
   `,
 })
 export class BlockPreview {
-  protected readonly chartRanges = DEMO_RANGES;
   /** Block registry slug to render. */
   readonly slug = input.required<string>();
 

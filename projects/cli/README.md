@@ -52,7 +52,7 @@ export class App {
 
 ## What you can add
 
-**8 blocks**, finished parts of an app that work with your own data:
+**13 blocks**, finished parts of an app that work with your own data:
 
 | Name | What it is |
 |---|---|
@@ -64,6 +64,11 @@ export class App {
 | [`auth-screens`](https://arc-ng.pages.dev/blocks/auth-screens/) | Sign in, sign up and reset the password |
 | [`activity-feed`](https://arc-ng.pages.dev/blocks/activity-feed/) | What happened, who did it and when |
 | [`empty-states`](https://arc-ng.pages.dev/blocks/empty-states/) | Six messages for when there is nothing to show |
+| [`data-table`](https://arc-ng.pages.dev/blocks/data-table/) | Table with search, filters, sorting, pages and actions |
+| [`area-chart-card`](https://arc-ng.pages.dev/blocks/area-chart-card/) | Lines over time, with ranges and a tooltip |
+| [`bar-chart-card`](https://arc-ng.pages.dev/blocks/bar-chart-card/) | Months side by side with the year before |
+| [`donut-chart-card`](https://arc-ng.pages.dev/blocks/donut-chart-card/) | How a whole is split, with the share of each part |
+| [`model-picker`](https://arc-ng.pages.dev/blocks/model-picker/) | Menu to choose an AI model, grouped by maker |
 
 **[47 components](https://arc-ng.pages.dev/components)**: `accordion` `alert` `alert-dialog` `avatar` `badge` `breadcrumb` `button` `calendar` `card` `checkbox` `collapsible` `combobox` `command` `compare` `copy-button` `count-up` `date-picker` `dialog` `diff-text` `dropdown-menu` `field` `input` `input-group` `input-otp` `label` `metric-delta` `number-input` `pagination` `popover` `progress` `radio-group` `range-histogram` `segmented` `select` `separator` `sheet` `skeleton` `slider` `sonner` `sparkline` `stepper` `switch` `table` `tabs` `tag-input` `textarea` `tooltip`
 
@@ -139,7 +144,7 @@ The [guide for AI agents](https://arc-ng.pages.dev/docs/ai/) also covers Cursor 
 
 ## Pro
 
-[Pro](https://arc-ng.pages.dev/pro/) will add more blocks, such as a data table, a kanban board and a chat, and four whole apps. It is not on sale yet, but you can try all of it on the website. `arc-ng list` marks the Pro blocks, and `arc-ng login` and `--key` are for them.
+[Pro](https://arc-ng.pages.dev/pro/) will add more blocks, such as a kanban board, a permissions table and a chat, and four whole apps. It is not on sale yet, but you can try all of it on the website. `arc-ng list` marks the Pro blocks, and `arc-ng login` and `--key` are for them.
 
 ## Help
 

@@ -1,8 +1,6 @@
 import type { Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DemoAreaChartCard } from './demo-area-chart-card';
-import { DemoBarChartCard } from './demo-bar-chart-card';
 import { DemoFileUpload } from './demo-file-upload';
 import { DemoMultiStepForm } from './demo-multi-step-form';
 import { DemoSettingsSections } from './demo-settings-sections';
@@ -66,30 +64,6 @@ describe('Demo-only Pro previews', () => {
     expect(results.length).toBe(1);
     results[0].click();
     expect(chosen).toHaveBeenCalledWith(expect.objectContaining({ id: 'invite' }));
-  });
-
-  it('area chart switches range and shows values for the focused point', () => {
-    const { fixture, el } = render(DemoAreaChartCard);
-    const slots = () => el.querySelectorAll<HTMLButtonElement>('button[aria-label*="Web"]');
-    expect(slots().length).toBe(5);
-
-    slots()[4].dispatchEvent(new Event('focus'));
-    fixture.detectChanges();
-    expect(el.textContent).toContain('$11,800');
-
-    fixture.componentRef.setInput('range', '7d');
-    fixture.detectChanges();
-    expect(slots().length).toBe(7);
-  });
-
-  it('bar chart shows the picked month and hides the comparison', () => {
-    const { el, click } = render(DemoBarChartCard);
-    click('Dec: 2026 $31,500, 2025 $24,600');
-    expect(el.querySelector('p.mt-3')?.textContent).toContain('$31,500');
-    const bars = () => el.querySelectorAll('.rounded-t-sm:not(.invisible)').length;
-    expect(bars()).toBe(10);
-    click('Show 2025');
-    expect(bars()).toBe(5);
   });
 
   it('file upload retries, removes and rejects oversized files', () => {

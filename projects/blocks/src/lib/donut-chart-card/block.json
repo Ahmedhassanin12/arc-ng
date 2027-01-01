@@ -1,0 +1,10 @@
+{
+  "name": "donut-chart-card",
+  "title": "Donut Chart Card",
+  "description": "How a whole is split: a ring and a list with the share of each slice, a total with its change, and a highlight that follows the pointer.",
+  "tier": "free",
+  "category": "analytics",
+  "files": ["donut-chart-card.ts"],
+  "uiDependencies": ["count-up", "metric-delta", "skeleton", "utils"],
+  "npmDependencies": []
+}

@@ -1,15 +1,15 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { simpleClaude, simpleDeepseek, simpleGooglegemini, simpleMeta, simpleMistralai } from '@ng-icons/simple-icons';
-import { DemoModelPicker, type ModelOption } from '../../demo-model-picker';
+import { ArcModelPicker, type ModelOption } from '@arc-ng/blocks';
 
 @Component({
   selector: 'app-model-picker-famous-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoModelPicker],
+  imports: [ArcModelPicker],
   host: { class: 'block text-center' },
   template: `
     <p class="mb-3 text-sm text-muted-foreground">Choose who answers your next question.</p>
-    <app-demo-model-picker [models]="models" [(modelId)]="chosen" />
+    <arc-model-picker [models]="models" [(modelId)]="chosen" />
   `,
 })
 export class ModelPickerFamousExample {

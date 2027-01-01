@@ -319,11 +319,11 @@ test('update can be limited to one block and rejects ones that are not installed
 test('update does not bring back a removed block, and a locked Pro block does not stop it', (t) => {
   const app = createInstalledApp(t);
   app.remove('src/app/blocks/stats-overview');
-  mkdirSync(join(app.cwd, 'src/app/blocks/data-table'), { recursive: true });
+  mkdirSync(join(app.cwd, 'src/app/blocks/kanban-board'), { recursive: true });
   const output = app.run('update', '--registry', createNewerRegistry(t, 'ui/count-up'));
   assert.ok(!app.has(BLOCK));
   assert.ok(app.read(COUNT_UP).includes(NEWER));
-  assert.match(output, /Skipped blocks:[\s\S]*data-table/);
+  assert.match(output, /Skipped blocks:[\s\S]*kanban-board/);
 });
 
 test('files installed before the lock file existed are kept', (t) => {
@@ -542,7 +542,7 @@ test('login keeps the key out of the project, and init leaves settings committab
   if (process.platform !== 'win32') {
     assert.equal(statSync(join(app.cwd, CREDENTIALS)).mode & 0o777, 0o600);
   }
-  assert.match(app.spawn('add', 'data-table').stdout, /checked good-key/);
+  assert.match(app.spawn('add', 'kanban-board').stdout, /checked good-key/);
 });
 
 test('a rejected key is not saved', (t) => {
@@ -557,7 +557,7 @@ test('a key for another product is refused, and so is every key before Pro is on
   assert.match(app.spawn('login', 'good-key').stderr, /not on sale yet/);
   stubLicenseService(app);
   assert.match(app.spawn('login', 'other-key').stderr, /another product/);
-  assert.match(app.spawn('add', 'data-table', '--key', 'other-key').stderr, /another product/);
+  assert.match(app.spawn('add', 'kanban-board', '--key', 'other-key').stderr, /another product/);
   assert.ok(!app.has(CREDENTIALS));
 });
 
@@ -567,12 +567,12 @@ test('a key saved in the project by an earlier version works, stays ignored, and
   writeFileSync(join(app.cwd, CONFIG), JSON.stringify({ uiDir: 'src/ui', licenseKey: 'old-key' }));
   app.run('init');
   assert.match(app.read('.gitignore'), /\.arc-ng\.json/);
-  assert.match(app.spawn('add', 'data-table').stdout, /checked old-key/);
+  assert.match(app.spawn('add', 'kanban-board').stdout, /checked old-key/);
 
   app.run('login', 'good-key');
   assert.deepEqual(Object.keys(JSON.parse(app.read(CONFIG))), ['uiDir', 'blocksDir', 'tokensFile']);
   assert.equal(JSON.parse(app.read(CONFIG)).uiDir, 'src/ui');
-  assert.match(app.spawn('add', 'data-table').stdout, /checked good-key/);
+  assert.match(app.spawn('add', 'kanban-board').stdout, /checked good-key/);
 });
 
 test('update brings back every deleted file the app still uses', (t) => {
