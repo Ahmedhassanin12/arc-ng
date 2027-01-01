@@ -166,6 +166,11 @@ const PRO_IMPLEMENTATION_PROBES: readonly string[] = [
   'replyInProgress',
 ];
 
+/** Source that goes into the registry. Always with LF, so Windows and Linux build the same files. */
+function readSource(path: string): string {
+  return readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+}
+
 function toPosix(p: string): string {
   return p.replaceAll('\\', '/');
 }
@@ -510,7 +515,7 @@ function readBlocksFromDir(blocksRoot: string, expectedTier: BlockTier): Registr
     }
     const files: RegistryFile[] = manifest.files.map((relPath) => ({
       path: toPosix(relPath),
-      content: readFileSync(join(blocksRoot, dirName, relPath), 'utf8'),
+      content: readSource(join(blocksRoot, dirName, relPath)),
     }));
     const primarySource = files[0]?.content ?? '';
     entries.push({
@@ -649,7 +654,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
       !entry.name.endsWith('.d.ts')
     ) {
       const name = entry.name.replace(/\.ts$/, '');
-      const content = readFileSync(join(uiRoot, entry.name), 'utf8');
+      const content = readSource(join(uiRoot, entry.name));
       const uiEntry: UiRegistryEntry = {
         name,
         kind: 'primitive',
@@ -676,7 +681,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
         .sort()
         .map((full) => ({
           path: toPosix(relative(folder, full)),
-          content: readFileSync(full, 'utf8'),
+          content: readSource(full),
         }));
       const contents = files.map((f) => f.content);
       const uiEntry: UiRegistryEntry = {
@@ -699,7 +704,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
 
   // 3. Tokens -> registry/public/tokens.json
   const tokensPath = join(root, 'projects', 'ui', 'src', 'styles', 'tokens.css');
-  const fullTokensCss = readFileSync(tokensPath, 'utf8');
+  const fullTokensCss = readSource(tokensPath);
   const tokensCss = fullTokensCss
     .replace(
       new RegExp(`^.*${SPARTAN_PRESET_IMPORT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*\\r?\\n?`, 'm'),
@@ -710,7 +715,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
     spartanPresetImport: SPARTAN_PRESET_IMPORT,
     tokensCss,
     fullTokensCss,
-    baseCss: readFileSync(join(dirname(tokensPath), 'base.css'), 'utf8'),
+    baseCss: readSource(join(dirname(tokensPath), 'base.css')),
   };
   writeFileSync(join(publicDir, 'tokens.json'), JSON.stringify(tokens, null, 2) + '\n', 'utf8');
 
@@ -754,7 +759,7 @@ export function buildRegistry(workspaceRoot?: string): BuildRegistryResult {
       const privateTemplates: TemplateRegistryEntry[] = privateMeta.map((meta) => ({
         ...meta,
         source: existsSync(join(proDir, meta.file))
-          ? readFileSync(join(proDir, meta.file), 'utf8')
+          ? readSource(join(proDir, meta.file))
           : '',
       }));
       privateTemplateCount = privateTemplates.length;

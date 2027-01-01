@@ -175,6 +175,11 @@ test('components and blocks name their border colour, icon size and pointer them
   assert.deepEqual(problems, []);
 });
 
+test('the registry has no Windows line endings, which would differ from the build on Linux', () => {
+  const files = readdirSync(new URL('registry/public/', root), { recursive: true }).map(String).filter((file) => file.endsWith('.json'));
+  assert.deepEqual(files.filter((file) => read(`registry/public/${file.replaceAll('\\', '/')}`).includes('\\r\\n')), []);
+});
+
 test('texts name the number of components and free blocks there are', () => {
   const names = Object.keys(JSON.parse(read('projects/docs/content/components.json')));
   const { blocks } = JSON.parse(read('registry/public/index.json'));
