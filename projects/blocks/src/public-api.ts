@@ -6,3 +6,8 @@ export * from './lib/empty-states/empty-states';
 export * from './lib/auth-screens/auth-screens';
 export * from './lib/prompt-input/prompt-input';
 export * from './lib/message-list/message-list';
+export * from './lib/area-chart-card/area-chart-card';
+export * from './lib/bar-chart-card/bar-chart-card';
+export * from './lib/donut-chart-card/donut-chart-card';
+export * from './lib/model-picker/model-picker';
+export * from './lib/data-table/data-table';

@@ -1,7 +1,7 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { DemoCustomersTable } from './demo-data-table';
+import { DemoCustomersTable } from './demo-customers-table';
 import { DemoDateRangePicker } from './demo-date-range-picker';
 import { DemoKanbanBoard, type KanbanMoveEvent } from './demo-kanban-board';
 
@@ -30,11 +30,11 @@ describe('Demo-Only Pro Preview Components (isolated, interactive, SSR-safe)', (
       input.value = 'Nonexistent Corp';
       input.dispatchEvent(new Event('input'));
       fixture.detectChanges();
-      expect(el.textContent).toContain('No matching customers');
+      expect(el.textContent).toContain('No matches');
 
       // Reset filters restores all rows
       const resetBtn = Array.from(el.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Reset filters'),
+        b.textContent?.includes('Clear filters'),
       ) as HTMLButtonElement;
       resetBtn.click();
       fixture.detectChanges();

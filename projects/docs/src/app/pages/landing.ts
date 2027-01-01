@@ -38,7 +38,7 @@ const FAQ: readonly FaqEntry[] = [
   },
   {
     question: 'What is the status of Arc-NG Pro?',
-    answer: `Arc-NG Pro is currently in development and not yet on sale. It contains ${proBlocks} private blocks (such as the data table, charts, kanban board, date range picker, and AI chat blocks) and ${templates} full-page templates. You can try simplified demos on this site and request early access.`,
+    answer: `Arc-NG Pro is currently in development and not yet on sale. It contains ${proBlocks} private blocks (such as the kanban board, permissions matrix, audit log, date range picker, and AI chat blocks) and ${templates} full-page templates. You can try simplified demos on this site and request early access.`,
     link: { label: 'Explore Pro and early access', path: '/pro' },
   },
 ];

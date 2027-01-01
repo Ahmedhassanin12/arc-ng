@@ -1,0 +1,10 @@
+{
+  "name": "area-chart-card",
+  "title": "Area / Line Chart Card",
+  "description": "Responsive SVG line and area chart card with range switcher, lines named where they end that you can show or hide, crosshair tooltip for pointer and keyboard, skeleton loading, and empty state.",
+  "tier": "free",
+  "category": "analytics",
+  "files": ["area-chart-card.ts"],
+  "uiDependencies": ["count-up", "metric-delta", "segmented", "skeleton", "utils"],
+  "npmDependencies": []
+}

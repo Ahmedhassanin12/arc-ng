@@ -178,7 +178,7 @@ const PACKING = ['Passport', 'Rain jacket', 'Phone charger'];
               <app-block-preview slug="area-chart-card" class="block w-full min-w-0" />
             </div>
             <div class="flex items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm">
-              <span class="flex items-center gap-2 font-medium">Area chart card <app-tier-badge tier="pro" /></span>
+              <span class="flex items-center gap-2 font-medium">Area chart card <app-tier-badge tier="free" /></span>
               <a routerLink="/blocks/area-chart-card" class="site-link text-muted-foreground hover:text-foreground">View block</a>
             </div>
           </article>

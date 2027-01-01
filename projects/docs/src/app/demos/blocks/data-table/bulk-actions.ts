@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { DemoDataTable, type DataTableBulkAction, type DataTableBulkActionEvent, type DataTableColumn } from '../../demo-data-table';
+import { ArcDataTable, type DataTableBulkAction, type DataTableBulkActionEvent, type DataTableColumn } from '@arc-ng/blocks';
 
 interface Invoice {
   readonly id: string;
@@ -21,10 +21,10 @@ const TONES = { Paid: 'success', Open: 'neutral', Overdue: 'danger' } as const;
 @Component({
   selector: 'app-data-table-bulk-actions-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoDataTable],
+  imports: [ArcDataTable],
   host: { class: 'block min-w-0' },
   template: `
-    <app-demo-data-table title="Invoices" [rows]="invoices()" [columns]="columns" [trackBy]="byId" [bulkActions]="actions" (bulkAction)="run($event)" />
+    <arc-data-table title="Invoices" [rows]="invoices()" [columns]="columns" [trackBy]="byId" [bulkActions]="actions" (bulkAction)="run($event)" />
   `,
 })
 export class DataTableBulkActionsExample {

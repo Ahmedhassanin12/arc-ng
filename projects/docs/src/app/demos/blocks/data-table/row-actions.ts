@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { DemoDataTable, type DataTableColumn, type DataTableRowAction, type DataTableRowActionEvent } from '../../demo-data-table';
+import { ArcDataTable, type DataTableColumn, type DataTableRowAction, type DataTableRowActionEvent } from '@arc-ng/blocks';
 
 interface Invoice {
   readonly id: string;
@@ -21,10 +21,10 @@ const TONES = { Paid: 'success', Open: 'neutral', Overdue: 'danger' } as const;
 @Component({
   selector: 'app-data-table-row-actions-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoDataTable],
+  imports: [ArcDataTable],
   host: { class: 'block min-w-0' },
   template: `
-    <app-demo-data-table title="Invoices" [rows]="invoices" [columns]="columns" [trackBy]="byId" [rowActions]="actions" (rowAction)="last.set($event)" />
+    <arc-data-table title="Invoices" [rows]="invoices" [columns]="columns" [trackBy]="byId" [rowActions]="actions" (rowAction)="last.set($event)" />
     <p class="mt-3 text-sm text-muted-foreground" role="status">{{ last() ? last()!.actionId + ': ' + last()!.row.id : 'Open the menu of a row.' }}</p>
   `,
 })

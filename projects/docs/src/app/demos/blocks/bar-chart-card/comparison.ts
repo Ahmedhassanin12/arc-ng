@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { DemoBarChartCard, type BarChartDatum } from '../../demo-bar-chart-card';
+import { ArcBarChartCard, type BarChartDatum } from '@arc-ng/blocks';
 
 const MONTHS: readonly BarChartDatum[] = [
   { id: 'aug', label: 'Aug', current: 18200, previous: 15900 },
@@ -12,10 +12,10 @@ const MONTHS: readonly BarChartDatum[] = [
 @Component({
   selector: 'app-bar-chart-card-comparison-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoBarChartCard],
+  imports: [ArcBarChartCard],
   host: { class: 'block min-w-0' },
   template: `
-    <app-demo-bar-chart-card title="Monthly revenue" currentLabel="2026" previousLabel="2025" [data]="months" />
+    <arc-bar-chart-card title="Monthly revenue" currentLabel="2026" previousLabel="2025" [data]="months" />
   `,
 })
 export class BarChartCardComparisonExample {

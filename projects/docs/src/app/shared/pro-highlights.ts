@@ -5,9 +5,9 @@ import { findItem, itemPath } from '../site-data';
 import { TierBadge } from './tier-badge';
 
 const HIGHLIGHTS = [
-  { name: 'area-chart-card', span: 'lg:col-span-3' },
-  { name: 'bar-chart-card', span: 'lg:col-span-2' },
-  { name: 'data-table', span: 'lg:col-span-5' },
+  { name: 'audit-log', span: 'lg:col-span-3' },
+  { name: 'notifications-inbox', span: 'lg:col-span-2' },
+  { name: 'permissions-matrix', span: 'lg:col-span-5' },
   { name: 'kanban-board', span: 'lg:col-span-5' },
   { name: 'date-range-picker', span: 'lg:col-span-2' },
   { name: 'file-upload', span: 'lg:col-span-3' },
@@ -30,7 +30,8 @@ const HIGHLIGHTS = [
           <app-tier-badge tier="pro" />
         </h3>
         @defer (on viewport; hydrate on viewport) {
-          <app-block-preview class="grid flex-1" [slug]="highlight.item.name" />
+          <!-- Examples keep to a narrow column on their own page, but fill their place here. -->
+          <app-block-preview class="grid flex-1 [&>*]:w-full [&>*]:max-w-none" [slug]="highlight.item.name" />
         } @placeholder {
           <div class="min-h-96"></div>
         }

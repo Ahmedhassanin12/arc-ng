@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { DemoAreaChartCard, type AreaChartSeries } from '../../demo-area-chart-card';
+import { ArcAreaChartCard, type AreaChartSeries } from '@arc-ng/blocks';
 
 @Component({
   selector: 'app-area-chart-card-ranges-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoAreaChartCard],
+  imports: [ArcAreaChartCard],
   host: { class: 'block min-w-0' },
   template: `
-    <app-demo-area-chart-card title="Revenue" [series]="series()" [ranges]="ranges" [(range)]="range" />
+    <arc-area-chart-card title="Revenue" [series]="series()" [ranges]="ranges" [(range)]="range" />
   `,
 })
 export class AreaChartCardRangesExample {

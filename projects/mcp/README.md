@@ -1,6 +1,6 @@
 # Arc-NG MCP server
 
-Lets AI coding agents such as Claude Code, Cursor and VS Code find Arc-NG components, read their rules and add the real code to your Angular app. 47 components and 8 blocks are free, and it works without an account.
+Lets AI coding agents such as Claude Code, Cursor and VS Code find Arc-NG components, read their rules and add the real code to your Angular app. 47 components and 13 blocks are free, and it works without an account.
 
 **[See and try everything at arc-ng.pages.dev](https://arc-ng.pages.dev)**
 

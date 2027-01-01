@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { DemoBarChartCard, type BarChartDatum } from '../../demo-bar-chart-card';
+import { ArcBarChartCard, type BarChartDatum } from '@arc-ng/blocks';
 
 const MONTHS: readonly BarChartDatum[] = [
   { id: 'aug', label: 'Aug', current: 18200, previous: 15900 },
@@ -12,10 +12,10 @@ const MONTHS: readonly BarChartDatum[] = [
 @Component({
   selector: 'app-bar-chart-card-open-a-month-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoBarChartCard],
+  imports: [ArcBarChartCard],
   host: { class: 'block min-w-0' },
   template: `
-    <app-demo-bar-chart-card title="Monthly revenue" [data]="months" (barSelect)="chosen.set($event)" />
+    <arc-bar-chart-card title="Monthly revenue" [data]="months" (barSelect)="chosen.set($event)" />
     <p class="mt-3 text-sm text-muted-foreground" role="status">{{ chosen() ? 'Showing the invoices of ' + chosen()!.label : 'Choose a month to see its invoices.' }}</p>
   `,
 })

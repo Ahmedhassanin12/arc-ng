@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { DemoAreaChartCard, type AreaChartSeries } from '../../demo-area-chart-card';
+import { ArcAreaChartCard, type AreaChartSeries } from '@arc-ng/blocks';
 
 const WEEKS = ['Nov 24', 'Dec 1', 'Dec 8', 'Dec 15', 'Dec 22'];
 const line = (values: readonly number[]) => values.map((value, i) => ({ label: WEEKS[i], value }));
@@ -7,10 +7,10 @@ const line = (values: readonly number[]) => values.map((value, i) => ({ label: W
 @Component({
   selector: 'app-area-chart-card-two-lines-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoAreaChartCard],
+  imports: [ArcAreaChartCard],
   host: { class: 'block min-w-0' },
   template: `
-    <app-demo-area-chart-card title="Revenue by device" [headlineValue]="77300" [headlineDelta]="0.126" [series]="series" />
+    <arc-area-chart-card title="Revenue by device" [headlineValue]="77300" [headlineDelta]="0.126" [series]="series" />
   `,
 })
 export class AreaChartCardTwoLinesExample {

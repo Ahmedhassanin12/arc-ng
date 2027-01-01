@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { DemoDataTable, type DataTableColumn, type DataTableFilter } from '../../demo-data-table';
+import { ArcDataTable, type DataTableColumn, type DataTableFilter } from '@arc-ng/blocks';
 
 interface Invoice {
   readonly id: string;
@@ -21,10 +21,10 @@ const TONES = { Paid: 'success', Open: 'neutral', Overdue: 'danger' } as const;
 @Component({
   selector: 'app-data-table-filters-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DemoDataTable],
+  imports: [ArcDataTable],
   host: { class: 'block min-w-0' },
   template: `
-    <app-demo-data-table title="Invoices" [rows]="invoices" [columns]="columns" [trackBy]="byId" [filters]="filters" />
+    <arc-data-table title="Invoices" [rows]="invoices" [columns]="columns" [trackBy]="byId" [filters]="filters" />
   `,
 })
 export class DataTableFiltersExample {

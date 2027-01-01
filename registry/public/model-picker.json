@@ -1,0 +1,67 @@
+{
+  "name": "model-picker",
+  "title": "AI Model Picker",
+  "description": "Chooses an AI model from a menu grouped by maker, with each model's logo and when to use it.",
+  "tier": "free",
+  "category": "ai",
+  "preview": "previews/model-picker.png",
+  "example": "<arc-model-picker\n  [models]=\"[{ id: 'sonnet', name: 'Claude Sonnet', provider: 'Anthropic', icon: simpleClaude }]\"\n  [(modelId)]=\"modelId\" />",
+  "api": [
+    {
+      "name": "models",
+      "kind": "input",
+      "required": true,
+      "type": "readonly ModelOption[]",
+      "description": "Models to choose from."
+    },
+    {
+      "name": "label",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'Model'",
+      "description": "What is chosen, read out before the name of the model."
+    },
+    {
+      "name": "disabled",
+      "kind": "input",
+      "required": false,
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Turns the picker off."
+    },
+    {
+      "name": "emptyLabel",
+      "kind": "input",
+      "required": false,
+      "type": "string",
+      "defaultValue": "'No models available.'",
+      "description": "Text shown when there are no models."
+    },
+    {
+      "name": "modelId",
+      "kind": "model",
+      "required": false,
+      "type": "string | null",
+      "defaultValue": "null",
+      "description": "Id of the chosen model (two-way bindable). The first one is used when empty."
+    }
+  ],
+  "files": [
+    {
+      "path": "model-picker.ts",
+      "content": "import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';\nimport { HlmButtonImports, HlmDropdownMenuImports } from '@arc-ng/ui';\nimport { NgIcon, provideIcons } from '@ng-icons/core';\nimport { lucideChevronDown, lucideSparkles } from '@ng-icons/lucide';\n\nexport interface ModelOption {\n  /** Stable model id. */\n  readonly id: string;\n  /** Name of the model. */\n  readonly name: string;\n  /** Who makes it. Models of one maker are listed together. */\n  readonly provider?: string;\n  /** When to choose it. */\n  readonly description?: string;\n  /** Logo as SVG, such as `simpleClaude` from `@ng-icons/simple-icons`. A spark is shown when empty. */\n  readonly icon?: string;\n}\n\n/**\n * Block: AI Model Picker (free)\n * Chooses a model, grouped by maker, each with its own logo. Logos belong to their owners,\n * so you pass the ones you may use.\n *\n * @example\n * <arc-model-picker\n *   [models]=\"[{ id: 'sonnet', name: 'Claude Sonnet', provider: 'Anthropic', icon: simpleClaude }]\"\n *   [(modelId)]=\"modelId\" />\n */\n@Component({\n  selector: 'arc-model-picker',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  imports: [HlmButtonImports, HlmDropdownMenuImports, NgIcon],\n  providers: [provideIcons({ lucideChevronDown, lucideSparkles })],\n  host: { class: 'inline-block max-w-full min-w-0' },\n  template: `\n    @if (pickedModelOption(); as chosen) {\n      <button\n        hlmBtn\n        variant=\"outline\"\n        size=\"sm\"\n        type=\"button\"\n        class=\"max-w-full pointer-coarse:min-h-11\"\n        [disabled]=\"disabled()\"\n        [attr.aria-label]=\"label() + ': ' + chosen.name\"\n        [hlmDropdownMenuTrigger]=\"menu\"\n      >\n        @if (chosen.icon) {\n          <ng-icon [svg]=\"chosen.icon\" aria-hidden=\"true\" />\n        } @else {\n          <ng-icon name=\"lucideSparkles\" aria-hidden=\"true\" />\n        }\n        <span class=\"truncate\">{{ chosen.name }}</span>\n        <ng-icon name=\"lucideChevronDown\" aria-hidden=\"true\" />\n      </button>\n      <ng-template #menu>\n        <hlm-dropdown-menu class=\"w-72\">\n          @for (group of modelsByProvider(); track group.provider; let first = $first) {\n            @if (!first) {\n              <hlm-dropdown-menu-separator />\n            }\n            @if (group.provider) {\n              <hlm-dropdown-menu-label>{{ group.provider }}</hlm-dropdown-menu-label>\n            }\n            <hlm-dropdown-menu-group>\n              @for (option of group.options; track option.id) {\n                <button hlmDropdownMenuRadio type=\"button\" [checked]=\"option.id === chosen.id\" [keepOpen]=\"false\" (triggered)=\"chooseModelById(option.id)\">\n                  <hlm-dropdown-menu-radio-indicator />\n                  @if (option.icon) {\n                    <ng-icon [svg]=\"option.icon\" class=\"icon-4 shrink-0\" aria-hidden=\"true\" />\n                  } @else {\n                    <ng-icon name=\"lucideSparkles\" class=\"icon-4 shrink-0\" aria-hidden=\"true\" />\n                  }\n                  <span class=\"grid min-w-0\">\n                    <span class=\"truncate\">{{ option.name }}</span>\n                    @if (option.description) {\n                      <span class=\"text-muted-foreground\">{{ option.description }}</span>\n                    }\n                  </span>\n                </button>\n              }\n            </hlm-dropdown-menu-group>\n          }\n        </hlm-dropdown-menu>\n      </ng-template>\n    } @else {\n      <p class=\"text-sm text-muted-foreground\">{{ emptyLabel() }}</p>\n    }\n  `,\n})\nexport class ArcModelPicker {\n  /** Models to choose from. */\n  readonly models = input.required<readonly ModelOption[]>();\n  /** What is chosen, read out before the name of the model. */\n  readonly label = input('Model');\n  /** Turns the picker off. */\n  readonly disabled = input(false);\n  /** Text shown when there are no models. */\n  readonly emptyLabel = input('No models available.');\n  /** Id of the chosen model (two-way bindable). The first one is used when empty. */\n  readonly modelId = model<string | null>(null);\n\n  protected readonly pickedModelOption = computed(() => this.models().find((option) => option.id === this.modelId()) ?? this.models()[0]);\n  protected chooseModelById(id: string): void {\n    this.modelId.set(id);\n  }\n\n  protected readonly modelsByProvider = computed(() => {\n    const groups = new Map<string, ModelOption[]>();\n    for (const option of this.models()) {\n      const provider = option.provider ?? '';\n      groups.set(provider, [...(groups.get(provider) ?? []), option]);\n    }\n    return [...groups].map(([provider, options]) => ({ provider, options }));\n  });\n}\n"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@ng-icons/core",
+      "@ng-icons/lucide"
+    ],
+    "ui": [
+      "button",
+      "dropdown-menu",
+      "utils"
+    ]
+  }
+}

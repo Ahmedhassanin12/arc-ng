@@ -50,7 +50,7 @@ test('returns summary by default and source on request for a free block', async 
 });
 
 test('refuses Pro block source without a license key', async () => {
-  const result = await call('get_block', { name: 'data-table' });
+  const result = await call('get_block', { name: 'kanban-board' });
   assert.equal(result.isError, true);
   assert.match(result.content[0].text, /not on sale yet/);
 });

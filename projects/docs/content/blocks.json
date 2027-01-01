@@ -1747,5 +1747,98 @@
         "group": "States"
       }
     ]
+  },
+  "billing-overview": {
+    "title": "Billing overview",
+    "category": "Account",
+    "summary": "Plan summary, seat progress bar, saved card, and downloadable invoices in one panel.",
+    "keyboard": [
+      ["Tab", "Moves through plan, card, and invoice download actions"],
+      ["Enter or Space", "Triggers the focused action button"]
+    ],
+    "accessibility": [
+      "Every plan and invoice status uses an icon and text label.",
+      "Each invoice download button names its invoice number."
+    ],
+    "related": ["pricing-picker", "settings-sections", "usage-meter"],
+    "examples": [
+      { "id": "workspace", "title": "Active workspace", "text": "Shows plan details, seat capacity, payment card, and paid receipts.", "group": "In use" },
+      { "id": "past-due", "title": "Past due", "text": "Highlights overdue invoices and payment retry context.", "group": "States" },
+      { "id": "empty", "title": "No invoices yet", "text": "Displays an empty state during a free trial.", "group": "States" }
+    ]
+  },
+  "permissions-matrix": {
+    "title": "Permissions matrix",
+    "category": "Account",
+    "summary": "Grouped role-based access grid with locked system roles and an unsaved changes bar.",
+    "keyboard": [
+      ["Tab", "Moves across role checkboxes and save or discard buttons"],
+      ["Space", "Toggles the focused permission checkbox"]
+    ],
+    "accessibility": [
+      "Every checkbox explicitly names both the permission and the role.",
+      "Locked roles mark their icon and disable edits.",
+      "The save bar announces unsaved changes, saving and errors."
+    ],
+    "related": ["team-members", "settings-sections", "audit-log"],
+    "examples": [
+      { "id": "roles", "title": "Workspace roles", "text": "Owner permissions are locked while Admin, Editor, and Viewer can be edited.", "group": "In use" },
+      { "id": "saving", "title": "Saving edits", "text": "Locks controls while changes persist to your server.", "group": "States" },
+      { "id": "empty", "title": "Empty", "text": "Prompts you to add roles and permissions.", "group": "States" }
+    ]
+  },
+  "audit-log": {
+    "title": "Audit log",
+    "category": "Data",
+    "summary": "Searchable security and billing event trail with severity filters and inline word diffs.",
+    "keyboard": [
+      ["Tab", "Moves through search, severity filter, export, and event rows"],
+      ["Enter or Space", "Expands or collapses an event's metadata and diff"]
+    ],
+    "accessibility": [
+      "Every severity has an icon and a word.",
+      "A screen reader hears how many events are shown, if a row is open, and which words changed."
+    ],
+    "related": ["activity-feed", "permissions-matrix", "data-table"],
+    "examples": [
+      { "id": "trail", "title": "Security and billing trail", "text": "Expand the SSO enforcement row to inspect its inline before/after diff.", "group": "In use" },
+      { "id": "filtered", "title": "Filtered by severity", "text": "Starts focused on warning events.", "group": "Variants" },
+      { "id": "empty", "title": "No events", "text": "Displays a clear empty state before activity is recorded.", "group": "States" }
+    ]
+  },
+  "notifications-inbox": {
+    "title": "Notifications inbox",
+    "category": "Feedback",
+    "summary": "Inbox triage with All, Unread and Archived tabs, inline actions, mark read, and archive.",
+    "keyboard": [
+      ["Tab", "Moves through filter tabs, bulk actions, and per-item buttons"],
+      ["Enter or Space", "Triggers the focused action or archive button"]
+    ],
+    "accessibility": [
+      "Unread notifications have a bold title and a dot, and a screen reader hears Unread.",
+      "Mark all read disables automatically when zero items are unread."
+    ],
+    "related": ["activity-feed", "approval-queue", "top-bar"],
+    "examples": [
+      { "id": "feed", "title": "Active inbox", "text": "Triage alerts with inline actions, mark read, and archive.", "group": "In use" },
+      { "id": "unread", "title": "Unread filter", "text": "Starts on unread items only.", "group": "Variants" },
+      { "id": "empty", "title": "All caught up", "text": "Calm empty state when no notifications remain.", "group": "States" }
+    ]
+  },
+  "donut-chart-card": {
+    "title": "Donut chart",
+    "category": "Metrics and charts",
+    "summary": "How a whole is split: a ring and a list that light up under the pointer.",
+    "keyboard": [],
+    "accessibility": [
+      "The list always shows the name, value and share of every slice, so nothing depends on pointing.",
+      "On touch, a tap shows a slice and a second tap hides it."
+    ],
+    "related": ["area-chart-card", "bar-chart-card", "stats-overview"],
+    "examples": [
+      { "id": "revenue", "title": "Revenue by plan", "text": "Point at the ring or at a row.", "group": "In use" },
+      { "id": "follow", "title": "Follow the highlight", "text": "Bind activeId to show more about the slice under the pointer.", "group": "In use" },
+      { "id": "empty", "title": "No data yet", "text": "Shown when there are no positive values.", "group": "States" }
+    ]
   }
 }

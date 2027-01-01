@@ -83,278 +83,6 @@
       ]
     },
     {
-      "name": "area-chart-card",
-      "title": "Area / Line Chart Card",
-      "description": "Responsive SVG line and area chart card with range switcher, lines named where they end that you can show or hide, crosshair tooltip for pointer and keyboard, skeleton loading, and empty state.",
-      "tier": "pro",
-      "category": "analytics",
-      "preview": "previews/area-chart-card.png",
-      "dependencies": {
-        "npm": [],
-        "ui": [
-          "count-up",
-          "metric-delta",
-          "segmented",
-          "skeleton",
-          "utils"
-        ]
-      },
-      "example": "<arc-area-chart-card\n  title=\"Recurring revenue\"\n  [headlineValue]=\"48210\"\n  [headlineDelta]=\"0.126\"\n  [series]=\"series()\"\n  [ranges]=\"ranges\"\n  [(range)]=\"range\" />",
-      "api": [
-        {
-          "name": "title",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Revenue trend'",
-          "description": "Card title."
-        },
-        {
-          "name": "description",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "description": "Optional supporting description."
-        },
-        {
-          "name": "headlineValue",
-          "kind": "input",
-          "required": false,
-          "type": "number",
-          "description": "Optional headline KPI value shown above the chart."
-        },
-        {
-          "name": "headlineFormat",
-          "kind": "input",
-          "required": false,
-          "type": "NumberFormat",
-          "description": "Display format for `headlineValue`. Uses `valueFormat` when not set."
-        },
-        {
-          "name": "headlineDelta",
-          "kind": "input",
-          "required": false,
-          "type": "number",
-          "description": "Optional period-over-period delta fraction (0.12 = +12%)."
-        },
-        {
-          "name": "series",
-          "kind": "input",
-          "required": true,
-          "type": "readonly AreaChartSeries[]",
-          "description": "Series plotted on the chart."
-        },
-        {
-          "name": "ranges",
-          "kind": "input",
-          "required": false,
-          "type": "SegmentOption<R>[]",
-          "defaultValue": "[]",
-          "description": "Optional time-range options rendered via `ArcSegmented`."
-        },
-        {
-          "name": "valueFormat",
-          "kind": "input",
-          "required": false,
-          "type": "NumberFormat",
-          "defaultValue": "'currency'",
-          "description": "Display format for Y-axis ticks and tooltips."
-        },
-        {
-          "name": "currency",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'USD'",
-          "description": "ISO currency code when using `currency` formatting."
-        },
-        {
-          "name": "locale",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'en-US'",
-          "description": "Locale used for value formatting."
-        },
-        {
-          "name": "mode",
-          "kind": "input",
-          "required": false,
-          "type": "'area' | 'line'",
-          "defaultValue": "'line'",
-          "description": "Plain lines, or a light fill under each line; `area` suits a single series."
-        },
-        {
-          "name": "height",
-          "kind": "input",
-          "required": false,
-          "type": "number",
-          "defaultValue": "240",
-          "description": "Logical chart height in px."
-        },
-        {
-          "name": "loading",
-          "kind": "input",
-          "required": false,
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Displays skeleton placeholders when `true`."
-        },
-        {
-          "name": "emptyTitle",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'No chart data'",
-          "description": "Heading shown when no points are available."
-        },
-        {
-          "name": "emptyDescription",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Data points will appear here once recorded.'",
-          "description": "Supporting message shown when no points are available."
-        },
-        {
-          "name": "range",
-          "kind": "model",
-          "required": false,
-          "type": "R",
-          "description": "Selected range (two-way bindable)."
-        }
-      ]
-    },
-    {
-      "name": "bar-chart-card",
-      "title": "Bar Chart Card",
-      "description": "Grouped bar chart card comparing current vs previous period with a labelled scale, total and change, previous-period toggle, hover/focus tooltip, skeleton loading, and empty state.",
-      "tier": "pro",
-      "category": "analytics",
-      "preview": "previews/bar-chart-card.png",
-      "dependencies": {
-        "npm": [],
-        "ui": [
-          "count-up",
-          "metric-delta",
-          "skeleton",
-          "utils"
-        ]
-      },
-      "example": "<arc-bar-chart-card\n  title=\"Monthly revenue\"\n  [data]=\"monthlyData()\"\n  [(showComparison)]=\"compare\"\n  (barSelect)=\"onSelectMonth($event)\" />",
-      "api": [
-        {
-          "name": "title",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Monthly comparison'",
-          "description": "Card title."
-        },
-        {
-          "name": "description",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "description": "Optional sub-heading."
-        },
-        {
-          "name": "data",
-          "kind": "input",
-          "required": true,
-          "type": "readonly BarChartDatum[]",
-          "description": "Bar groups to render."
-        },
-        {
-          "name": "currentLabel",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Current period'",
-          "description": "Legend label for the current period bars."
-        },
-        {
-          "name": "previousLabel",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Previous period'",
-          "description": "Legend label for the previous period bars."
-        },
-        {
-          "name": "valueFormat",
-          "kind": "input",
-          "required": false,
-          "type": "NumberFormat",
-          "defaultValue": "'currency'",
-          "description": "Number format for total KPI, tooltips, and labels."
-        },
-        {
-          "name": "currency",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'USD'",
-          "description": "ISO currency code when using `currency` format."
-        },
-        {
-          "name": "locale",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'en-US'",
-          "description": "Locale used for formatting."
-        },
-        {
-          "name": "height",
-          "kind": "input",
-          "required": false,
-          "type": "number",
-          "defaultValue": "220",
-          "description": "Chart plot height in px."
-        },
-        {
-          "name": "loading",
-          "kind": "input",
-          "required": false,
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Displays skeleton placeholders when `true`."
-        },
-        {
-          "name": "emptyTitle",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'No comparison data'",
-          "description": "Heading shown when `data` is empty."
-        },
-        {
-          "name": "emptyDescription",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Add data points to compare periods.'",
-          "description": "Supporting message shown when `data` is empty."
-        },
-        {
-          "name": "showComparison",
-          "kind": "model",
-          "required": false,
-          "type": "boolean",
-          "defaultValue": "true",
-          "description": "Toggles display of previous-period comparison bars (two-way bindable)."
-        },
-        {
-          "name": "barSelect",
-          "kind": "output",
-          "required": false,
-          "type": "BarChartDatum",
-          "description": "Emitted when a user clicks a bar group."
-        }
-      ]
-    },
-    {
       "name": "chat-panel",
       "title": "AI Chat Panel",
       "description": "Chat panel that shows Markdown, tables and code while a reply is still arriving, follows new text until you scroll up, and has places for a composer, agent steps and message actions.",
@@ -452,227 +180,6 @@
           "type": "string | null",
           "defaultValue": "null",
           "description": "Id of the chosen assistant (two-way bindable). The first one is used when empty."
-        }
-      ]
-    },
-    {
-      "name": "data-table",
-      "title": "Data Table",
-      "description": "Searchable, filterable, sortable data table with column visibility, row selection, bulk actions, row actions, pagination, and skeleton loading.",
-      "tier": "pro",
-      "category": "data",
-      "preview": "previews/data-table.png",
-      "dependencies": {
-        "npm": [
-          "@spartan-ng/brain",
-          "@angular/cdk",
-          "@ng-icons/core",
-          "@ng-icons/lucide"
-        ],
-        "ui": [
-          "button",
-          "checkbox",
-          "dropdown-menu",
-          "input",
-          "select",
-          "skeleton",
-          "utils"
-        ]
-      },
-      "example": "<arc-data-table\n  title=\"Customers\"\n  description=\"Active accounts and monthly recurring revenue.\"\n  [rows]=\"customers()\"\n  [columns]=\"columns\"\n  [trackBy]=\"trackCustomer\"\n  [filters]=\"filters\"\n  [bulkActions]=\"bulkActions\"\n  [rowActions]=\"rowActions\"\n  (bulkAction)=\"onBulkAction($event)\"\n  (rowAction)=\"onRowAction($event)\" />",
-      "api": [
-        {
-          "name": "title",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Records'",
-          "description": "Section heading shown above the table card."
-        },
-        {
-          "name": "description",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "description": "Optional sub-heading describing the dataset."
-        },
-        {
-          "name": "rows",
-          "kind": "input",
-          "required": true,
-          "type": "readonly T[]",
-          "description": "Dataset rows rendered in the table."
-        },
-        {
-          "name": "columns",
-          "kind": "input",
-          "required": true,
-          "type": "readonly DataTableColumn<T>[]",
-          "description": "Column definitions controlling accessors, formatting, sorting, and visibility."
-        },
-        {
-          "name": "trackBy",
-          "kind": "input",
-          "required": true,
-          "type": "(row: T) => string",
-          "description": "Function returning a stable unique id for each row."
-        },
-        {
-          "name": "filters",
-          "kind": "input",
-          "required": false,
-          "type": "readonly DataTableFilter<T>[]",
-          "defaultValue": "[]",
-          "description": "Optional faceted filter dropdown definitions."
-        },
-        {
-          "name": "bulkActions",
-          "kind": "input",
-          "required": false,
-          "type": "readonly DataTableBulkAction[]",
-          "defaultValue": "[]",
-          "description": "Optional bulk actions shown when one or more rows are selected."
-        },
-        {
-          "name": "rowActions",
-          "kind": "input",
-          "required": false,
-          "type": "readonly DataTableRowAction<T>[]",
-          "defaultValue": "[]",
-          "description": "Optional overflow actions rendered per row."
-        },
-        {
-          "name": "selectable",
-          "kind": "input",
-          "required": false,
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Enables row selection checkboxes (automatically enabled when `bulkActions` is non-empty)."
-        },
-        {
-          "name": "clickableRows",
-          "kind": "input",
-          "required": false,
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Rows open something: `rowClick` emits, and the first cell is a button for the keyboard."
-        },
-        {
-          "name": "searchPlaceholder",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Search'",
-          "description": "Search input placeholder; pass an empty string to hide the search box."
-        },
-        {
-          "name": "pageSizeOptions",
-          "kind": "input",
-          "required": false,
-          "type": "readonly number[]",
-          "defaultValue": "[5, 10, 25, 50]",
-          "description": "Available page size choices in the pagination footer."
-        },
-        {
-          "name": "loading",
-          "kind": "input",
-          "required": false,
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Displays skeleton placeholder rows when `true`."
-        },
-        {
-          "name": "skeletonRows",
-          "kind": "input",
-          "required": false,
-          "type": "number",
-          "defaultValue": "5",
-          "description": "Number of skeleton rows rendered while `loading` is `true`."
-        },
-        {
-          "name": "emptyTitle",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'No records yet'",
-          "description": "Heading shown in the empty state when `rows` is empty."
-        },
-        {
-          "name": "emptyDescription",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Records will appear here once added.'",
-          "description": "Supporting message shown in the empty state when `rows` is empty."
-        },
-        {
-          "name": "locale",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'en-US'",
-          "description": "Locale used for number, currency, percent, date, and text sorting."
-        },
-        {
-          "name": "search",
-          "kind": "model",
-          "required": false,
-          "type": "string",
-          "defaultValue": "''",
-          "description": "Search query (two-way bindable)."
-        },
-        {
-          "name": "sort",
-          "kind": "model",
-          "required": false,
-          "type": "DataTableSort | null",
-          "defaultValue": "null",
-          "description": "Current sort column and direction (two-way bindable)."
-        },
-        {
-          "name": "page",
-          "kind": "model",
-          "required": false,
-          "type": "number",
-          "defaultValue": "1",
-          "description": "Current 1-based page index (two-way bindable)."
-        },
-        {
-          "name": "pageSize",
-          "kind": "model",
-          "required": false,
-          "type": "number",
-          "defaultValue": "10",
-          "description": "Number of rows shown per page (two-way bindable)."
-        },
-        {
-          "name": "selectedIds",
-          "kind": "model",
-          "required": false,
-          "type": "readonly string[]",
-          "defaultValue": "[]",
-          "description": "Selected row ids (two-way bindable)."
-        },
-        {
-          "name": "bulkAction",
-          "kind": "output",
-          "required": false,
-          "type": "DataTableBulkActionEvent<T>",
-          "description": "Emitted when a bulk action button is clicked, with the selected rows that fit the search and filters."
-        },
-        {
-          "name": "rowAction",
-          "kind": "output",
-          "required": false,
-          "type": "DataTableRowActionEvent<T>",
-          "description": "Emitted when a row overflow menu action is selected."
-        },
-        {
-          "name": "rowClick",
-          "kind": "output",
-          "required": false,
-          "type": "T",
-          "description": "Emitted when a row is clicked or opened with the keyboard. Needs `clickableRows`."
         }
       ]
     },
@@ -2239,64 +1746,108 @@
       ]
     },
     {
-      "name": "model-picker",
-      "title": "AI Model Picker",
-      "description": "Chooses an AI model from a menu grouped by maker, with each model's logo and when to use it.",
+      "name": "billing-overview",
+      "title": "Billing Overview",
+      "description": "Subscription plan summary with seat usage progress, payment method card, and invoice history with status badges and per-row downloads.",
       "tier": "pro",
-      "category": "ai",
-      "preview": "previews/model-picker.png",
+      "category": "billing",
+      "preview": "previews/billing-overview.png",
       "dependencies": {
-        "npm": [
-          "@ng-icons/core",
-          "@ng-icons/lucide"
-        ],
-        "ui": [
-          "button",
-          "dropdown-menu",
-          "utils"
-        ]
+        "npm": ["@ng-icons/core", "@ng-icons/lucide"],
+        "ui": ["button", "progress", "skeleton", "utils"]
       },
-      "example": "<arc-model-picker [models]=\"models\" [(modelId)]=\"modelId\" />",
+      "example": "<arc-billing-overview\n  [plan]=\"plan()\"\n  [paymentMethod]=\"card()\"\n  [invoices]=\"invoices()\"\n  (changePlan)=\"openPlans()\"\n  (updatePayment)=\"openCard()\"\n  (downloadInvoice)=\"savePdf($event)\" />",
       "api": [
-        {
-          "name": "models",
-          "kind": "input",
-          "required": true,
-          "type": "readonly ModelOption[]",
-          "description": "Models to choose from."
-        },
-        {
-          "name": "label",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'Model'",
-          "description": "What is chosen, read out before the name of the model."
-        },
-        {
-          "name": "disabled",
-          "kind": "input",
-          "required": false,
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Turns the picker off."
-        },
-        {
-          "name": "emptyLabel",
-          "kind": "input",
-          "required": false,
-          "type": "string",
-          "defaultValue": "'No models available.'",
-          "description": "Text shown when there are no models."
-        },
-        {
-          "name": "modelId",
-          "kind": "model",
-          "required": false,
-          "type": "string | null",
-          "defaultValue": "null",
-          "description": "Id of the chosen model (two-way bindable). The first one is used when empty."
-        }
+        { "name": "title", "kind": "input", "required": false, "type": "string", "defaultValue": "'Billing'", "description": "Heading shown at the top of the panel." },
+        { "name": "description", "kind": "input", "required": false, "type": "string", "description": "Optional supporting line under the title." },
+        { "name": "plan", "kind": "input", "required": false, "type": "BillingPlanSummary | null", "defaultValue": "null", "description": "Current subscription plan summary." },
+        { "name": "paymentMethod", "kind": "input", "required": false, "type": "BillingPaymentMethod | null", "defaultValue": "null", "description": "Saved payment method. With a plan and no card, the block offers to add one." },
+        { "name": "invoices", "kind": "input", "required": false, "type": "readonly BillingInvoice[]", "defaultValue": "[]", "description": "Past and open invoices, newest first." },
+        { "name": "loading", "kind": "input", "required": false, "type": "boolean", "defaultValue": "false", "description": "Displays skeleton placeholders while billing data loads." },
+        { "name": "emptyLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'No invoices yet. Receipts appear here after your first charge.'", "description": "Empty-state message when there are no invoices." },
+        { "name": "changePlan", "kind": "output", "required": false, "type": "void", "description": "Emits when the user clicks Change plan." },
+        { "name": "updatePayment", "kind": "output", "required": false, "type": "void", "description": "Emits when the user clicks Update card." },
+        { "name": "downloadInvoice", "kind": "output", "required": false, "type": "BillingInvoice", "description": "Emits the invoice to download." }
+      ]
+    },
+    {
+      "name": "permissions-matrix",
+      "title": "Permissions Matrix",
+      "description": "Grouped RBAC role and permission grid with locked system roles, accessible checkboxes, sticky label column, unsaved change bar, discard/save actions, and loading/empty states.",
+      "tier": "pro",
+      "category": "team",
+      "preview": "previews/permissions-matrix.png",
+      "dependencies": {
+        "npm": ["@ng-icons/core", "@ng-icons/lucide"],
+        "ui": ["button", "checkbox", "skeleton", "utils"]
+      },
+      "example": "<arc-permissions-matrix\n  [roles]=\"roles\"\n  [permissions]=\"permissions\"\n  [(grants)]=\"grants\"\n  [saving]=\"saving()\"\n  [saveError]=\"problem()\"\n  (save)=\"persist($event)\"\n  (discard)=\"reset()\" />",
+      "api": [
+        { "name": "title", "kind": "input", "required": false, "type": "string", "defaultValue": "'Roles and permissions'", "description": "Heading shown above the matrix." },
+        { "name": "description", "kind": "input", "required": false, "type": "string", "description": "Optional supporting line under the title." },
+        { "name": "roles", "kind": "input", "required": true, "type": "readonly PermissionRole[]", "description": "Roles displayed as columns." },
+        { "name": "permissions", "kind": "input", "required": true, "type": "readonly PermissionEntry[]", "description": "Permissions displayed as grouped rows." },
+        { "name": "saving", "kind": "input", "required": false, "type": "boolean", "defaultValue": "false", "description": "Locks the table while your server saves." },
+        { "name": "saveError", "kind": "input", "required": false, "type": "string | null", "defaultValue": "null", "description": "What went wrong and what to do. The edits count as unsaved again." },
+        { "name": "loading", "kind": "input", "required": false, "type": "boolean", "defaultValue": "false", "description": "Shows loading skeletons while data loads." },
+        { "name": "emptyLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'Add roles and permissions to configure access.'", "description": "Text displayed when roles or permissions are empty." },
+        { "name": "grants", "kind": "model", "required": false, "type": "PermissionGrants", "defaultValue": "{}", "description": "Active role-to-permission grants map (two-way bindable)." },
+        { "name": "save", "kind": "output", "required": false, "type": "PermissionGrants", "description": "Emits the updated grants map when the user saves." },
+        { "name": "discard", "kind": "output", "required": false, "type": "void", "description": "Emits when the user discards pending edits." }
+      ]
+    },
+    {
+      "name": "audit-log",
+      "title": "Audit Log",
+      "description": "Searchable security and workspace event trail with severity filters, expandable metadata, inline before/after diffs via ArcDiffText, and filtered CSV export.",
+      "tier": "pro",
+      "category": "data",
+      "preview": "previews/audit-log.png",
+      "dependencies": {
+        "npm": ["@ng-icons/core", "@ng-icons/lucide"],
+        "ui": ["button", "diff-text", "input", "skeleton", "utils"]
+      },
+      "example": "<arc-audit-log\n  title=\"Audit log\"\n  [events]=\"events()\"\n  [(query)]=\"search\"\n  [(severity)]=\"level\"\n  (exportCsv)=\"download($event)\" />",
+      "api": [
+        { "name": "title", "kind": "input", "required": false, "type": "string", "defaultValue": "'Audit log'", "description": "Heading shown above the log." },
+        { "name": "description", "kind": "input", "required": false, "type": "string", "description": "Optional supporting line under the title." },
+        { "name": "events", "kind": "input", "required": true, "type": "readonly AuditEvent[]", "description": "Audit events, newest first." },
+        { "name": "loading", "kind": "input", "required": false, "type": "boolean", "defaultValue": "false", "description": "Renders skeleton placeholders while events load." },
+        { "name": "emptyLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'No events match your filters.'", "description": "Message displayed when no events match the current filters." },
+        { "name": "noEventsLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'Nothing has been recorded yet.'", "description": "Message shown before anything was recorded." },
+        { "name": "query", "kind": "model", "required": false, "type": "string", "defaultValue": "''", "description": "Search term. Looks at everything an event shows, also its id, IP address and changes (two-way bindable)." },
+        { "name": "severity", "kind": "model", "required": false, "type": "'all' | AuditSeverity", "defaultValue": "'all'", "description": "Severity filter value (two-way bindable)." },
+        { "name": "exportCsv", "kind": "output", "required": false, "type": "readonly AuditEvent[]", "description": "Emits the currently filtered list when the user presses Export." }
+      ]
+    },
+    {
+      "name": "notifications-inbox",
+      "title": "Notifications Inbox",
+      "description": "Filterable notifications inbox with All, Unread and Archived views, semantic status icons, inline action buttons, mark-read, archive, and loading/empty states.",
+      "tier": "pro",
+      "category": "feedback",
+      "preview": "previews/notifications-inbox.png",
+      "dependencies": {
+        "npm": ["@ng-icons/core", "@ng-icons/lucide"],
+        "ui": ["button", "skeleton", "utils"]
+      },
+      "example": "<arc-notifications-inbox\n  [items]=\"notifications()\"\n  [(filter)]=\"view\"\n  (markRead)=\"readOne($event)\"\n  (markAllRead)=\"readAll()\"\n  (archive)=\"archiveOne($event)\"\n  (actionClick)=\"openItem($event)\" />",
+      "api": [
+        { "name": "title", "kind": "input", "required": false, "type": "string", "defaultValue": "'Inbox'", "description": "Heading shown at the top of the inbox." },
+        { "name": "description", "kind": "input", "required": false, "type": "string", "description": "Optional supporting line under the title." },
+        { "name": "items", "kind": "input", "required": true, "type": "readonly InboxNotification[]", "description": "Notifications to display." },
+        { "name": "loading", "kind": "input", "required": false, "type": "boolean", "defaultValue": "false", "description": "Shows loading skeletons while notifications load." },
+        { "name": "emptyLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'You are all caught up.'", "description": "Text displayed when the active filter has no notifications." },
+        { "name": "archivedEmptyLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'Nothing is archived.'", "description": "Text displayed when nothing is archived." },
+        { "name": "filter", "kind": "model", "required": false, "type": "'all' | 'unread' | 'archived'", "defaultValue": "'all'", "description": "Active inbox tab (two-way bindable)." },
+        { "name": "markRead", "kind": "output", "required": false, "type": "InboxNotification", "description": "Emits the notification the user marked as read." },
+        { "name": "markUnread", "kind": "output", "required": false, "type": "InboxNotification", "description": "Emits the notification the user marked as unread." },
+        { "name": "markAllRead", "kind": "output", "required": false, "type": "void", "description": "Emits when the user presses Mark all read." },
+        { "name": "archive", "kind": "output", "required": false, "type": "InboxNotification", "description": "Emits the notification the user archived." },
+        { "name": "unarchive", "kind": "output", "required": false, "type": "InboxNotification", "description": "Emits the archived notification the user restored." },
+        { "name": "clearRead", "kind": "output", "required": false, "type": "void", "description": "Emits when the user clicks Clear read in the footer." },
+        { "name": "actionClick", "kind": "output", "required": false, "type": "InboxNotification", "description": "Emits the notification whose inline action button was pressed." },
+        { "name": "secondaryActionClick", "kind": "output", "required": false, "type": "InboxNotification", "description": "Emits the notification whose secondary inline action button was pressed." }
       ]
     }
   ],
