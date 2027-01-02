@@ -1849,6 +1849,93 @@
         { "name": "actionClick", "kind": "output", "required": false, "type": "InboxNotification", "description": "Emits the notification whose inline action button was pressed." },
         { "name": "secondaryActionClick", "kind": "output", "required": false, "type": "InboxNotification", "description": "Emits the notification whose secondary inline action button was pressed." }
       ]
+    },
+    {
+      "name": "feature-comparison",
+      "title": "Feature Comparison Matrix",
+      "description": "Plans side by side on a sky, with the recommended one as a bright brand column, prices that count between monthly and annual, groups that close, and labels that stay in view.",
+      "tier": "pro",
+      "category": "marketing",
+      "preview": "previews/feature-comparison.png",
+      "dependencies": {
+        "npm": ["@ng-icons/core", "@ng-icons/lucide"],
+        "ui": ["button", "count-up", "skeleton", "utils"]
+      },
+      "example": "<arc-feature-comparison\n  [plans]=\"plans\"\n  [features]=\"features\"\n  [(cycle)]=\"billingCycle\"\n  (planSelect)=\"checkout($event)\" />",
+      "api": [
+        { "name": "title", "kind": "input", "required": false, "type": "string", "defaultValue": "'Compare plans'", "description": "Heading shown above the comparison table." },
+        { "name": "description", "kind": "input", "required": false, "type": "string", "description": "Optional supporting sentence under the heading." },
+        { "name": "plans", "kind": "input", "required": true, "type": "readonly ComparisonPlan[]", "description": "Plans displayed as columns." },
+        { "name": "features", "kind": "input", "required": true, "type": "readonly ComparisonFeatureRow[]", "description": "Capability rows grouped by section." },
+        { "name": "currency", "kind": "input", "required": false, "type": "string", "defaultValue": "'USD'", "description": "ISO currency code used for plan prices." },
+        { "name": "locale", "kind": "input", "required": false, "type": "string", "defaultValue": "'en'", "description": "BCP 47 locale tag for formatting prices." },
+        { "name": "annualBadge", "kind": "input", "required": false, "type": "string", "defaultValue": "'Save 20%'", "description": "What annual billing saves, on its button. Empty hides it." },
+        { "name": "showBillingToggle", "kind": "input", "required": false, "type": "boolean", "defaultValue": "true", "description": "Displays the monthly/annual billing toggle when true." },
+        { "name": "loading", "kind": "input", "required": false, "type": "boolean", "defaultValue": "false", "description": "Displays skeleton placeholders while loading." },
+        { "name": "emptyLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'No plans configured yet.'", "description": "Message displayed when plans or features are empty." },
+        { "name": "cycle", "kind": "model", "required": false, "type": "ComparisonBillingCycle", "defaultValue": "'annual'", "description": "Active billing cycle (two-way bindable)." },
+        { "name": "planSelect", "kind": "output", "required": false, "type": "{ readonly plan: ComparisonPlan; readonly cycle: ComparisonBillingCycle }", "description": "Emits the chosen plan and current billing cycle." }
+      ]
+    },
+    {
+      "name": "faq-section",
+      "title": "FAQ Section",
+      "description": "Questions with search and topics beside a large heading and a help card under a small sky.",
+      "tier": "pro",
+      "category": "marketing",
+      "preview": "previews/faq-section.png",
+      "dependencies": {
+        "npm": ["@ng-icons/core", "@ng-icons/lucide"],
+        "ui": ["accordion", "button", "input", "skeleton", "utils"]
+      },
+      "example": "<arc-faq-section\n  title=\"Frequently asked questions\"\n  [items]=\"faqs\"\n  [(query)]=\"searchTerm\"\n  [(category)]=\"topic\"\n  (supportClick)=\"openSupport()\" />",
+      "api": [
+        { "name": "title", "kind": "input", "required": false, "type": "string", "defaultValue": "'Frequently asked questions'", "description": "Section heading." },
+        { "name": "description", "kind": "input", "required": false, "type": "string", "description": "Optional supporting copy under the heading." },
+        { "name": "items", "kind": "input", "required": true, "type": "readonly FaqItem[]", "description": "Questions and answers rendered in the accordion." },
+        { "name": "searchable", "kind": "input", "required": false, "type": "boolean", "defaultValue": "true", "description": "Displays the search input when true." },
+        { "name": "supportTitle", "kind": "input", "required": false, "type": "string", "defaultValue": "'Still have questions?'", "description": "Heading shown above the support button." },
+        { "name": "supportText", "kind": "input", "required": false, "type": "string", "description": "A sentence under that heading." },
+        { "name": "supportLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'Contact support'", "description": "Label for the support button. Omit or pass empty string to hide it." },
+        { "name": "loading", "kind": "input", "required": false, "type": "boolean", "defaultValue": "false", "description": "Displays skeleton placeholders while FAQ content loads." },
+        { "name": "emptyLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'No questions match your search.'", "description": "Empty-state message shown when no items match the filters." },
+        { "name": "query", "kind": "model", "required": false, "type": "string", "defaultValue": "''", "description": "Search term matching question, answer, or category (two-way bindable)." },
+        { "name": "category", "kind": "model", "required": false, "type": "string", "defaultValue": "'all'", "description": "Active topic filter, or 'all' (two-way bindable)." },
+        { "name": "supportClick", "kind": "output", "required": false, "type": "void", "description": "Emits when the user clicks the support button." }
+      ]
+    },
+    {
+      "name": "cta-footer",
+      "title": "CTA and Footer",
+      "description": "Last call to action in a sky in your brand colour, with the footer rising into it as the edge of a world. Links, newsletter form with all its states, and legal line.",
+      "tier": "pro",
+      "category": "marketing",
+      "preview": "previews/cta-footer.png",
+      "dependencies": {
+        "npm": ["@ng-icons/core", "@ng-icons/lucide"],
+        "ui": ["button", "input", "skeleton", "utils"]
+      },
+      "example": "<arc-cta-footer\n  ctaHeadline=\"Ready to launch?\"\n  ctaDescription=\"Start free with every component and upgrade when your team grows.\"\n  brandName=\"Northstar\"\n  [columns]=\"footerColumns\"\n  (primaryClick)=\"start()\"\n  [(newsletterStatus)]=\"signup\"\n  (newsletterSubmit)=\"subscribe($event)\" />",
+      "api": [
+        { "name": "ctaHeadline", "kind": "input", "required": false, "type": "string", "description": "Headline for the conversion CTA banner. Omit to render footer only." },
+        { "name": "ctaDescription", "kind": "input", "required": false, "type": "string", "description": "Optional supporting sentence inside the CTA banner." },
+        { "name": "ctaPrimaryLabel", "kind": "input", "required": false, "type": "string", "defaultValue": "'Start free trial'", "description": "Label for the CTA primary action button." },
+        { "name": "ctaSecondaryLabel", "kind": "input", "required": false, "type": "string", "description": "Optional label for the secondary outline button inside the CTA banner." },
+        { "name": "brandName", "kind": "input", "required": true, "type": "string", "description": "Brand or product name shown in the footer." },
+        { "name": "brandSummary", "kind": "input", "required": false, "type": "string", "description": "Optional short summary under the brand name." },
+        { "name": "columns", "kind": "input", "required": false, "type": "readonly FooterLinkGroup[]", "defaultValue": "[]", "description": "Navigation link groups rendered across the footer columns." },
+        { "name": "legalLinks", "kind": "input", "required": false, "type": "readonly FooterLinkItem[]", "defaultValue": "[]", "description": "Optional legal links displayed in the bottom baseline." },
+        { "name": "copyright", "kind": "input", "required": false, "type": "string", "description": "Optional copyright statement. Defaults to © <brandName>." },
+        { "name": "showNewsletter", "kind": "input", "required": false, "type": "boolean", "defaultValue": "true", "description": "Displays the newsletter signup form when true." },
+        { "name": "newsletterHeading", "kind": "input", "required": false, "type": "string", "defaultValue": "'Product updates'", "description": "Heading label for the newsletter input." },
+        { "name": "newsletterPlaceholder", "kind": "input", "required": false, "type": "string", "defaultValue": "'you@company.com'", "description": "Placeholder text for the email input." },
+        { "name": "loading", "kind": "input", "required": false, "type": "boolean", "defaultValue": "false", "description": "Displays skeleton placeholders while loading." },
+        { "name": "newsletterStatus", "kind": "model", "required": false, "type": "NewsletterStatus", "defaultValue": "'idle'", "description": "Turns to sending when a valid address is sent. Set it to sent or failed when you know." },
+        { "name": "primaryClick", "kind": "output", "required": false, "type": "void", "description": "Emits when the CTA primary button is clicked." },
+        { "name": "secondaryClick", "kind": "output", "required": false, "type": "void", "description": "Emits when the CTA secondary button is clicked." },
+        { "name": "newsletterSubmit", "kind": "output", "required": false, "type": "string", "description": "Emits the validated email address when the newsletter form is submitted." },
+        { "name": "linkClick", "kind": "output", "required": false, "type": "FooterLinkClick", "description": "A link was clicked, with the browser event so you can take over the navigation." }
+      ]
     }
   ],
   "templates": [

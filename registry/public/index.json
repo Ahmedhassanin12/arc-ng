@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T09:10:58.340Z",
+  "generatedAt": "2027-01-02T09:45:20.725Z",
   "npmVersions": {
     "@angular/cdk": "^22.0.0",
     "@ng-icons/core": "^36.0.0",
@@ -213,6 +213,26 @@
       }
     },
     {
+      "name": "cta-footer",
+      "title": "CTA and Footer",
+      "description": "Last call to action in a sky in your brand colour, with the footer rising into it as the edge of a world. Links, newsletter form with all its states, and legal line.",
+      "tier": "pro",
+      "category": "marketing",
+      "preview": "previews/cta-footer.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "input",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
       "name": "data-table",
       "title": "Data Table",
       "description": "Searchable, filterable, sortable data table with column visibility, row selection, bulk actions, row actions, pagination, and skeleton loading.",
@@ -287,6 +307,47 @@
         ],
         "ui": [
           "button",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "faq-section",
+      "title": "FAQ Section",
+      "description": "Questions with search and topics beside a large heading and a help card under a small sky.",
+      "tier": "pro",
+      "category": "marketing",
+      "preview": "previews/faq-section.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "accordion",
+          "button",
+          "input",
+          "skeleton",
+          "utils"
+        ]
+      }
+    },
+    {
+      "name": "feature-comparison",
+      "title": "Feature Comparison Matrix",
+      "description": "Plans side by side on a sky, with the recommended one as a bright brand column, prices that count between monthly and annual, groups that close, and labels that stay in view.",
+      "tier": "pro",
+      "category": "marketing",
+      "preview": "previews/feature-comparison.png",
+      "dependencies": {
+        "npm": [
+          "@ng-icons/core",
+          "@ng-icons/lucide"
+        ],
+        "ui": [
+          "button",
+          "count-up",
           "skeleton",
           "utils"
         ]

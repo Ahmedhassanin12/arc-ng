@@ -28,6 +28,9 @@ import { PermissionsMatrixRolesExample } from './demos/blocks/permissions-matrix
 import { AuditLogTrailExample } from './demos/blocks/audit-log/trail';
 import { NotificationsInboxFeedExample } from './demos/blocks/notifications-inbox/feed';
 import { DonutChartCardRevenueExample } from './demos/blocks/donut-chart-card/revenue';
+import { FeatureComparisonMatrixExample } from './demos/blocks/feature-comparison/matrix';
+import { FaqSectionSplitExample } from './demos/blocks/faq-section/split';
+import { CtaFooterCompleteExample } from './demos/blocks/cta-footer/complete';
 import { DemoDataChat } from './demos/demo-chat-panel';
 import { DemoCustomersTable } from './demos/demo-customers-table';
 import { DemoDateRangePicker } from './demos/demo-date-range-picker';
@@ -162,6 +165,9 @@ const PRICING_PLANS: readonly PricingPlan[] = [
     AuditLogTrailExample,
     NotificationsInboxFeedExample,
     DonutChartCardRevenueExample,
+    FeatureComparisonMatrixExample,
+    FaqSectionSplitExample,
+    CtaFooterCompleteExample,
     DemoDataChat,
     DemoReminderRun,
     DemoReply,
@@ -390,6 +396,21 @@ const PRICING_PLANS: readonly PricingPlan[] = [
       @case ('donut-chart-card') {
         @defer (on immediate; hydrate on immediate) {
           <app-donut-chart-card-revenue-example />
+        }
+      }
+      @case ('feature-comparison') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-feature-comparison-matrix-example />
+        }
+      }
+      @case ('faq-section') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-faq-section-split-example />
+        }
+      }
+      @case ('cta-footer') {
+        @defer (on immediate; hydrate on immediate) {
+          <app-cta-footer-complete-example />
         }
       }
       @default {

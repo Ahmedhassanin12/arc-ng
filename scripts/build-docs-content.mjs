@@ -522,6 +522,7 @@ const COLOR_SECTIONS = {
   lines: 'Lines',
   current: 'What is current',
   ai: 'AI',
+  brand: 'Brand',
   status: 'Status',
   charts: 'Charts',
 };

@@ -57,6 +57,16 @@
       ]
     },
     {
+      "id": "brand",
+      "tokens": [
+        { "name": "brand", "use": "Large areas and the main button, only in marketing blocks" },
+        { "name": "brand-hover", "use": "The same, under the pointer" },
+        { "name": "brand-foreground", "use": "Text on it", "on": ["brand", "brand-hover"] },
+        { "name": "brand-text", "use": "Words in the brand colour, with text-brand", "on": ["background", "card", "brand-soft"] },
+        { "name": "brand-soft", "use": "A quiet fill" }
+      ]
+    },
+    {
       "id": "charts",
       "tokens": [
         { "name": "chart-1", "use": "First series", "on": ["card"] },
