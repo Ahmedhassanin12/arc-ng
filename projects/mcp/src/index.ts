@@ -263,6 +263,7 @@ const DESIGN_TOKEN_TABLE = `# Arc-NG Design Tokens & Usage Rules
 | Selected or pressed | \`bg-accent\`, \`active:bg-accent\` |
 | Text | \`text-foreground\`, \`text-muted-foreground\`, \`text-card-foreground\`, \`text-popover-foreground\` |
 | Current item or next action | \`bg-primary\`, \`hover:bg-primary-hover\`, \`text-primary\` |
+| Brand, only in marketing blocks | \`bg-brand\`, \`hover:bg-brand-hover\`, \`text-brand-foreground\`, \`text-brand\`, \`bg-brand-soft\`, \`scene-sky\`, \`scene-world\`, \`scene-lit\`, \`raised-brand\`, \`raised-ink\` |
 | Status | \`text-success\`, \`bg-success-soft\`, \`text-warning\`, \`bg-warning-soft\`, \`text-danger\`, \`bg-danger-soft\` |
 | Charts | \`--chart-1\` .. \`--chart-6\` in order (use via \`var(--chart-N)\`), \`--chart-past\` for the previous period |
 | Lines | \`border border-border\` separates, \`border-outline\` for buttons, \`border-input\` for fields, \`ring-ring\` for focus |

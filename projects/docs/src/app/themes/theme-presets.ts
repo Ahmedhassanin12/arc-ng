@@ -885,6 +885,35 @@ function resolveMaterialOverrides(
   };
 }
 
+const DEFAULT_BRAND = {
+  light: { brand: 'oklch(0.47 0.205 263)', foreground: 'oklch(1 0 0)', text: 'oklch(0.47 0.205 263)' },
+  dark: { brand: 'oklch(0.45 0.19 263)', foreground: 'oklch(1 0 0)', text: 'oklch(0.75 0.12 261)' },
+} as const;
+
+/**
+ * The strong colour of marketing blocks. Arc Studio has its own blue. Every other theme uses its main
+ * colour, in the deeper shade of light mode, because these blocks carry large areas of it. In dark mode
+ * a nearly black one would be lost on the page, so there the light shade is used.
+ */
+function resolveMarketingBrand(config: ThemeConfig, dark: boolean): Readonly<Record<string, string>> {
+  const mode = dark ? 'dark' : 'light';
+  const own = resolveModeTokens(config, dark);
+  const deep = resolveModeTokens(config, false);
+  const lost = dark && Number(/oklch\(([\d.]+)/.exec(deep.primary)?.[1] ?? 1) < 0.3;
+  const base = lost ? own : deep;
+  const { brand, foreground, text } =
+    config.preset === 'arc' && !config.brand
+      ? DEFAULT_BRAND[mode]
+      : { brand: base.primary, foreground: base.primaryForeground, text: own.aiText };
+  return {
+    '--brand': brand,
+    '--brand-foreground': foreground,
+    '--brand-text': text,
+    '--brand-hover': dark ? 'color-mix(in oklab, var(--brand), white 12%)' : 'color-mix(in oklab, var(--brand), black 14%)',
+    '--brand-soft': `color-mix(in oklab, var(--brand) ${dark ? 26 : 8}%, var(--card))`,
+  };
+}
+
 /** Resolves the full package of CSS custom properties for a design system configuration and mode. */
 export function resolveThemeTokens(config: ThemeConfig, dark: boolean): Readonly<Record<string, string>> {
   const modeTokens = resolveModeTokens(config, dark);
@@ -926,6 +955,7 @@ export function resolveThemeTokens(config: ThemeConfig, dark: boolean): Readonly
     '--ai-text': ai.aiText,
     '--ai-soft': ai.aiSoft,
     '--ai-foreground': ai.aiForeground,
+    ...resolveMarketingBrand(config, dark),
     '--chart-1': modeTokens.chart1,
     '--chart-2': modeTokens.chart2,
     '--chart-3': modeTokens.chart3,
@@ -963,7 +993,7 @@ export function resolveSharedTokens(config: ThemeConfig): Readonly<Record<string
 }
 
 /** These follow another token in `tokens.css`, so an app does not need to set them again. */
-const DERIVED_KEYS = ['--card-foreground', '--popover-foreground', '--secondary-foreground', '--accent-foreground', '--ring'];
+const DERIVED_KEYS = ['--card-foreground', '--popover-foreground', '--secondary-foreground', '--accent-foreground', '--ring', '--brand-hover', '--brand-soft'];
 
 function formatTokens(config: ThemeConfig): string {
   const light = Object.entries(resolveThemeTokens(config, false)).filter(([key]) => !DERIVED_KEYS.includes(key));

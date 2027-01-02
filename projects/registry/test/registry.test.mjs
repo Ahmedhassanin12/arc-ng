@@ -144,7 +144,9 @@ test('the tokens file defines names only, so it cannot restyle an app', () => {
   assert.ok(!css.includes('!important'));
   assert.ok(!css.includes('@layer base'));
   const selectors = [...css.matchAll(/(?:^|[{};])\s*([^{};@]+?)\s*\{/g)].map((match) => match[1].replace(/\s+/g, ' '));
-  assert.deepEqual([...new Set(selectors)].sort(), ['.dark', '.light', ':root', ':root, .light', 'from', 'to'].sort());
+  // `&` is the element that has the utility, so it cannot reach anything else.
+  const reaching = selectors.filter((selector) => !/^&:[\w-]+(\(\[disabled\]\))?$/.test(selector));
+  assert.deepEqual([...new Set(reaching)].sort(), ['.dark', '.light', ':root', ':root, .light', 'from', 'to'].sort());
 });
 
 /** Files that end up in someone's app. */

@@ -1840,5 +1840,65 @@
       { "id": "follow", "title": "Follow the highlight", "text": "Bind activeId to show more about the slice under the pointer.", "group": "In use" },
       { "id": "empty", "title": "No data yet", "text": "Shown when there are no positive values.", "group": "States" }
     ]
+  },
+  "feature-comparison": {
+    "title": "Feature comparison",
+    "category": "Marketing",
+    "summary": "Plans side by side. The one you recommend is a bright column in your brand colour.",
+    "keyboard": [
+      ["Tab", "Moves through the billing choice, the table, the plans and the groups"],
+      ["Enter or Space", "Changes the billing, chooses a plan, or opens and closes a group"],
+      ["Arrow keys", "Scroll the table when it is wider than the screen"]
+    ],
+    "accessibility": [
+      "A real table with row and column headings.",
+      "Checks and dashes are read as Included and Not included.",
+      "Groups say whether they are open."
+    ],
+    "related": ["pricing-picker", "faq-section", "billing-overview"],
+    "examples": [
+      { "id": "matrix", "title": "Three plans", "text": "Change the billing and close a group.", "group": "In use" },
+      { "id": "monthly", "title": "One way to pay", "text": "Two plans without the billing choice.", "group": "Variants" },
+      { "id": "loading", "title": "Loading", "text": "Placeholders while the plans load.", "group": "States" }
+    ]
+  },
+  "faq-section": {
+    "title": "FAQ section",
+    "category": "Marketing",
+    "summary": "Questions with search and topics, beside a large heading and a card that leads to a person.",
+    "keyboard": [
+      ["Tab", "Moves through search, topics, questions and the help button"],
+      ["Enter or Space", "Opens or closes a question"],
+      ["Up and Down", "Move between questions"]
+    ],
+    "accessibility": [
+      "Each question is a heading with a button that says whether it is open.",
+      "After a search or a topic, the number of questions found is read out."
+    ],
+    "related": ["feature-comparison", "cta-footer", "empty-states"],
+    "examples": [
+      { "id": "split", "title": "With search and topics", "text": "Search, choose a topic, or ask a person.", "group": "In use" },
+      { "id": "compact", "title": "Only questions", "text": "Without search and without the help card.", "group": "Variants" },
+      { "id": "empty", "title": "Empty", "text": "Shown when there are no questions.", "group": "States" }
+    ]
+  },
+  "cta-footer": {
+    "title": "CTA and footer",
+    "category": "Marketing",
+    "summary": "The end of a page: a last call to action in the sky, and a footer that rises into it.",
+    "keyboard": [
+      ["Tab", "Moves through the buttons, the email field and the links"],
+      ["Enter", "Sends the email address from the field"]
+    ],
+    "accessibility": [
+      "A wrong address is marked, connected to its message and read out.",
+      "Each column is a navigation with its own name."
+    ],
+    "related": ["feature-comparison", "faq-section", "pricing-picker"],
+    "examples": [
+      { "id": "complete", "title": "Call to action and footer", "text": "Write an email address to see the form answer.", "group": "In use" },
+      { "id": "footer-only", "title": "Only the footer", "text": "Leave out the headline and the newsletter.", "group": "Variants" },
+      { "id": "loading", "title": "Loading", "text": "Placeholders while the links load.", "group": "States" }
+    ]
   }
 }

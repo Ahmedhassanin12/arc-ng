@@ -18,7 +18,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`data-table`**: search, filters, sorting, pages, hidden columns, and actions for one or many rows.
 - **`model-picker`**: a menu to choose an AI model, grouped by maker.
 
+### Brand colour for marketing blocks
+- **Tokens**: `--brand`, `--brand-foreground` and `--brand-text`, a blue that only marketing blocks use. `--brand-hover` and `--brand-soft` follow it. The app blocks stay neutral.
+- **Scenes**: `scene-sky` draws clouds by day and a night sky in dark mode, and `scene-world` a glowing horizon in it. `scene-lit` marks the plan you recommend. CSS only, from your brand colour.
+- **Buttons**: `raised-brand` and `raised-ink` are lit from above and go down when pressed.
+- **Type**: `text-section` and `text-banner` follow the width of the block.
+
 ### Website
+- Three new Pro blocks to try, for the pages that sell: feature comparison, FAQ section, and CTA with footer.
 - A fourth whole app: AI Agent Workspace, with a chat, agent runs, approvals and checkpoints.
 - Four new Pro blocks to try: audit log, billing overview, notifications inbox and permissions matrix.
 

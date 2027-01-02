@@ -22,7 +22,23 @@ export function resolveToken(tokens, name) {
   const value = tokens[name];
   if (value === undefined) throw new Error(`tokens.css has no --${name}.`);
   const alias = /^var\(--([\w-]+)\)$/.exec(value);
-  return alias ? resolveToken(tokens, alias[1]) : value;
+  if (alias) return resolveToken(tokens, alias[1]);
+  const mix = /^color-mix\(in oklab, var\(--([\w-]+)\)(?: (\d+)%)?, (?:var\(--([\w-]+)\)|(white|black))(?: (\d+)%)?\)$/.exec(value);
+  if (!mix) return value;
+  const [, first, firstShare, second, plain, secondShare] = mix;
+  const share = firstShare ? Number(firstShare) / 100 : 1 - Number(secondShare) / 100;
+  return mixColors(resolveToken(tokens, first), second ? resolveToken(tokens, second) : plain === 'white' ? 'oklch(1 0 0)' : 'oklch(0 0 0)', share);
+}
+
+/** What `color-mix(in oklab, first share, second)` gives. */
+function mixColors(first, second, share) {
+  const [x, y] = [first, second].map((value) => {
+    const [lightness, chroma, hue] = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(value).slice(1).map(Number);
+    return [lightness, chroma * Math.cos((hue * Math.PI) / 180), chroma * Math.sin((hue * Math.PI) / 180)];
+  });
+  const [lightness, a, b] = x.map((part, i) => part * share + y[i] * (1 - share));
+  const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  return `oklch(${lightness.toFixed(4)} ${Math.hypot(a, b).toFixed(4)} ${hue.toFixed(2)})`;
 }
 
 function linearRgb(value) {

@@ -12,6 +12,7 @@ import {
   THEME_PRESETS,
   generateThemeCss,
   resolveModeTokens,
+  resolveThemeTokens,
 } from '../themes/theme-presets';
 import { ThemesPage } from './themes';
 
@@ -45,6 +46,24 @@ describe('Brand colour', () => {
         }
       }
     }
+  });
+});
+
+describe('Marketing colour', () => {
+  it('can be read in every theme, and stays blue in Arc Studio', () => {
+    for (const preset of THEME_PRESETS) {
+      for (const brand of [null, ...BRANDS]) {
+        for (const dark of [false, true]) {
+          const config = { ...DEFAULT_THEME_CONFIG, preset: preset.id, brand };
+          const tokens = resolveThemeTokens(config, dark);
+          const { card } = resolveModeTokens(config, dark);
+          const where = `${preset.id} ${brand} ${dark ? 'dark' : 'light'}`;
+          expect(contrast(tokens['--brand-foreground'], tokens['--brand']), where).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(tokens['--brand-text'], card, resolveModeTokens(config, dark).background), where).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+    expect(resolveThemeTokens({ ...DEFAULT_THEME_CONFIG, preset: 'arc', brand: null }, false)['--brand']).toMatch(/ 263\)$/);
   });
 });
 
