@@ -271,6 +271,22 @@ html {
 /* Tabs and code on one line. They scroll sideways where there is no room, without a bar. */
 .site-tabs { scrollbar-width: none; }
 
+/* A long list without a bar. Its ends fade, which shows that there is more. */
+.site-fade-list {
+  scrollbar-width: none;
+  /* A link reached with the keyboard stops before the fade. */
+  scroll-padding-block: 1rem 2.5rem;
+  mask-image: linear-gradient(to bottom, transparent, black 1rem, black calc(100% - 2.5rem), transparent);
+}
+
+/* The docs sidebar of wide screens, or the button that brings it back. index.html knows which one before the first paint. */
+.site-docs-sidebar,
+.site-docs-rail { display: none; }
+@media (width >= 64rem) {
+  :root:not([data-docs-sidebar='hidden']) .site-docs-sidebar { display: flex; }
+  :root[data-docs-sidebar='hidden'] .site-docs-rail { display: block; }
+}
+
 /* At least 3:1 on the page in both themes. */
 .site-logo-mark { color: var(--site-red); }
 

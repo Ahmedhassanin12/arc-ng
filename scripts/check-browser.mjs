@@ -276,23 +276,30 @@ const COMPARE = (first, last, dark) => `(async () => {
 })()`;
 
 /** Compares the page without its app, which is what a visitor sees first, with the page when the app has started. */
-async function checkRefresh(tab, address, { path, dark, saved }) {
+async function checkRefresh(tab, address, { path, dark, saved, hidden }) {
   const name = path || 'home';
   const picture = async () => (await tab.call('Page.captureScreenshot', { format: 'png' })).data;
   const { identifier } = await tab.call('Page.addScriptToEvaluateOnNewDocument', {
     source: `localStorage.setItem('arc-ng-theme', '${dark ? 'dark' : 'light'}'); ${
       saved ? `localStorage.setItem('arc-ng-theme-customizer', '${JSON.stringify({ ...SAVED_THEME, dark: !dark })}')` : `localStorage.removeItem('arc-ng-theme-customizer')`
-    };`,
+    }; ${hidden ? `localStorage.setItem('arc-ng-docs-sidebar', 'hidden')` : `localStorage.removeItem('arc-ng-docs-sidebar')`};`,
   });
   await tab.call('Network.setBlockedURLs', { urls: ['*.js'] });
   await tab.open(`${address}/${path}`);
   await tab.evaluate(SETTLE);
   const first = await picture();
+  // The sidebar is too quiet for the pictures, so its place is measured.
+  const sidebar = `document.querySelector('.site-docs-sidebar')?.getBoundingClientRect().width ?? null`;
+  const firstWidth = await tab.evaluate(sidebar);
   await tab.call('Network.setBlockedURLs', { urls: [] });
   await tab.open(`${address}/${path}`);
   await tab.evaluate(`(async () => { for (let i = 0; i < 100 && !document.querySelector('[ng-version]'); i++) await new Promise((r) => setTimeout(r, 50)); await new Promise((r) => setTimeout(r, 700)); })()`);
   const share = await tab.evaluate(COMPARE(first, await picture(), dark));
+  const lastWidth = await tab.evaluate(sidebar);
   await tab.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  if (hidden ? firstWidth !== 0 || lastWidth !== 0 : firstWidth !== lastWidth) {
+    return [{ name, view: dark ? 'dark-1280' : 'light-1280', kind: 'flash on refresh', text: `The docs sidebar is ${firstWidth}px wide first and then ${lastWidth}px${hidden ? ', but it was hidden' : ''}.`, nodes: [] }];
+  }
   if (share < 0.5) return [];
   const text = `${Math.round(share)}% of the screen is ${dark ? 'light first and then dark' : 'dark first and then light'}${saved ? ', with a saved theme' : ''}.`;
   return [{ name, view: dark ? 'dark-1280' : 'light-1280', kind: 'flash on refresh', text, nodes: [] }];
@@ -355,7 +362,7 @@ async function main() {
   };
   const refreshes = only
     ? []
-    : [true, false].flatMap((dark) => [...REFRESHED.map((path) => ({ path: path && `${path}/`, dark })), { path: 'themes/', dark, saved: true }]);
+    : [true, false].flatMap((dark) => [...REFRESHED.map((path) => ({ path: path && `${path}/`, dark })), { path: 'themes/', dark, saved: true }, { path: 'components/', dark, hidden: true }]);
   const refreshCount = refreshes.length;
   const checkRefreshes = async () => {
     const tab = await openTab(await start());

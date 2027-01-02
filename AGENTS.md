@@ -26,7 +26,7 @@ mode) marks only what is current**: the next action, the selected item, the focu
 quieter neutral. Hues appear only in status and charts, `ai` in AI blocks, and `brand` in marketing blocks. Red always means danger, and never
 fills the area behind text. The website has one exception, its brand red `--site-red` (#c10007): the logo and
 a soft light in two corners of the homepage's first screen and one of the footer (`site-glow`), never on a control. The homepage also shows
-components in brand accents (`site-tone-*`) on stages made of the arc of the logo (`site-arcs`). Links in text have no colour of their own, so always underline them. Links in menus, lists,
+components in brand accents (`site-tone-*`) on stages made of the arc of the logo (`site-arcs`). The docs sidebar marks Pro blocks with a small badge in `--brand` (`app-pro-mark`). Links in text have no colour of their own, so always underline them. Links in menus, lists,
 buttons and cards are not underlined: their shape or place shows that they are links.
 
 ### Marketing blocks
@@ -80,7 +80,7 @@ overrides (dark mode works by swapping tokens).
 - A flash on refresh. The first paint already has the visitor's mode, theme and saved choices. Never show light first and
   then dark, or a default first and then what was saved. The server does not know the visitor, so a prerendered page has no
   `light` or `dark` of its own (`ThemeService.known` is false there): leave the value out, let CSS decide with `.dark`, or
-  set it in the inline script of `index.html`. After changing anything that depends on the mode or on storage, refresh the
+  set it in the inline script of `index.html`, as `data-docs-sidebar` does for a hidden docs sidebar. After changing anything that depends on the mode or on storage, refresh the
   page in dark mode with a saved choice. `npm run check:browser` looks for this too.
 - Rows of identical rounded cards. Group related items in one panel with dividers. (Only the
   website's galleries of components and blocks may frame each preview.)

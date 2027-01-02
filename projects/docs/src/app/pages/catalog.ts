@@ -81,18 +81,17 @@ const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
   providers: [provideIcons({ lucideSearch })],
   template: `
     <div>
-      <div class="pt-10 pb-24">
+      <div class="pt-8 pb-24">
         <header>
           <h1 class="text-display font-semibold">{{ isComponents() ? 'Components' : 'Blocks' }}</h1>
-          <p class="mt-3 max-w-[60ch] text-base/7 text-muted-foreground">
-            {{ text() }}
-          </p>
+          <p class="mt-2 text-base/7 text-pretty text-muted-foreground">{{ text() }}</p>
         </header>
 
-        <div #start class="mt-6 scroll-mt-26 lg:scroll-mt-14"></div>
-        <div class="top-26 z-20 -mx-1 lg:top-14 grid gap-3 border-b border-border bg-background sm:sticky px-1 py-3">
-          <div class="flex flex-wrap gap-3">
-            <hlm-input-group class="min-w-48 flex-1">
+        <div #start class="mt-3 scroll-mt-26 lg:scroll-mt-14"></div>
+        <div class="top-26 z-20 -mx-1 flex flex-wrap items-center gap-3 bg-background px-1 py-3 sm:sticky lg:top-14">
+          <div class="flex w-full flex-wrap gap-3" [class]="isComponents() ? 'xl:order-last xl:w-64' : ''">
+            <!-- Filled instead of outlined, like the tray of categories beside it. -->
+            <hlm-input-group class="h-10 min-w-48 flex-1 rounded-full border-transparent bg-muted ps-1 hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_4%)]">
               <input
                 hlmInputGroupInput
                 type="search"
@@ -104,15 +103,17 @@ const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
               <hlm-input-group-addon><ng-icon name="lucideSearch" aria-hidden="true" /></hlm-input-group-addon>
             </hlm-input-group>
             @if (!isComponents()) {
-              <arc-segmented [options]="tiers" [value]="tier()" (valueChange)="chooseTier($event)" label="Price" />
+              <arc-segmented
+                class="min-h-10 rounded-full! border-2! border-transparent! bg-muted! *:rounded-full!"
+                [options]="tiers" [value]="tier()" (valueChange)="chooseTier($event)" label="Price" />
             }
           </div>
-          <div class="-mx-1 flex gap-1 overflow-x-auto p-1 [scrollbar-width:none]" role="group" aria-label="Category">
+          <div class="flex max-w-full min-w-0 gap-0.5 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] xl:me-auto" role="group" aria-label="Category">
             @for (option of categories(); track option.name) {
               <button
                 type="button"
-                class="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium outline-none transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
-                [class]="category() === option.name ? 'bg-accent' : 'text-muted-foreground hover:text-foreground'"
+                class="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-medium outline-none transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring active:bg-accent pointer-coarse:h-11"
+                [class]="category() === option.name ? 'bg-accent' : 'text-muted-foreground hover:bg-hover hover:text-foreground'"
                 [attr.aria-pressed]="category() === option.name"
                 (click)="chooseCategory(option.name)"
               >
@@ -127,12 +128,14 @@ const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
         <div class="min-h-dvh">
           @if (matches().length) {
             <!-- One grid without group headings: small groups would leave holes in it. -->
-            <ul class="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2" [class.xl:grid-cols-3]="isComponents()">
+            <ul class="mt-2 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               @for (item of matches(); track item.name) {
-                <li class="group relative min-w-0">
+                <li
+                  class="group/card relative flex min-w-0 flex-col rounded-xl border border-border bg-card p-1 text-card-foreground shadow-panel transition-colors duration-(--duration-fast) ease-standard hover:bg-[color-mix(in_oklch,var(--card),var(--foreground)_4%)] active:bg-accent"
+                >
                   @if (isComponents()) {
                     <app-fit-stage
-                      class="aspect-4/3 transition-colors duration-(--duration-fast) group-hover:border-input"
+                      class="aspect-3/2"
                       [space]="tall.has(item.name) ? 12 : 24"
                     >
                       @defer (on viewport; hydrate on viewport) {
@@ -143,9 +146,9 @@ const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
                     </app-fit-stage>
                   } @else {
                     <app-fit-stage
-                      class="aspect-4/3 transition-colors duration-(--duration-fast) group-hover:border-input"
+                      class="aspect-4/3"
                       [width]="widthOf(item.name)"
-                      [space]="20"
+                      [space]="12"
                     >
                       @defer (on viewport; hydrate on viewport) {
                         <app-block-preview [slug]="item.name" />
@@ -154,20 +157,23 @@ const BLOCK_WIDTHS: Readonly<Record<string, number>> = {
                       }
                     </app-fit-stage>
                   }
-                  <h2 class="mt-3 flex items-center justify-between gap-2 text-base font-medium">
-                    <!-- The whole cell opens the page. -->
-                    <a
-                      [routerLink]="path(item)"
-                      class="rounded-lg outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-4 focus-visible:after:ring-offset-background"
-                      >{{ item.title }}</a
-                    >
-                    @if (isComponents()) {
-                      <span class="text-sm font-normal text-muted-foreground">{{ item.category }}</span>
-                    } @else {
-                      <app-tier-badge [tier]="item.tier" />
-                    }
-                  </h2>
-                  <p class="mt-0.5 text-sm/6 text-muted-foreground">{{ item.summary }}</p>
+                  <div class="px-3 pt-3 pb-2.5">
+                    <h2 class="flex items-center justify-between gap-2 text-base font-medium">
+                      <!-- The whole card opens the page. -->
+                      <a
+                        [routerLink]="path(item)"
+                        class="truncate outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background"
+                        >{{ item.title }}</a
+                      >
+                      @if (isComponents()) {
+                        <span class="shrink-0 text-sm font-normal text-muted-foreground">{{ item.category }}</span>
+                      } @else {
+                        <app-tier-badge [tier]="item.tier" />
+                      }
+                    </h2>
+                    <!-- One line, so that all cards of a row are as high. Its page has the whole text. -->
+                    <p class="mt-0.5 truncate text-sm/6 text-muted-foreground">{{ item.summary }}</p>
+                  </div>
                 </li>
               }
             </ul>
