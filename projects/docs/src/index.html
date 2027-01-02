@@ -21,6 +21,8 @@
       try { mode = localStorage.getItem('arc-ng-theme'); } catch (e) {}
       var dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', dark);
+      // The docs sidebar stays hidden when the visitor hid it. DocsLayout saves the choice.
+      try { if (localStorage.getItem('arc-ng-docs-sidebar') === 'hidden') document.documentElement.dataset.docsSidebar = 'hidden'; } catch (e) {}
       // A theme from /themes that the visitor uses on the whole website. ThemeCustomizerService saves it.
       try {
         var site = JSON.parse(localStorage.getItem('arc-ng-site-theme'));

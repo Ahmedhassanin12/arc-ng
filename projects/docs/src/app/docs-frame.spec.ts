@@ -80,6 +80,25 @@ describe('Docs sidebar', () => {
   });
 });
 
+describe('Hiding the docs sidebar', () => {
+  it('saves the choice, and moves the focus to the button that undoes it', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(DocsLayout);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.append(el);
+    await fixture.whenStable();
+    const button = (name: string) => el.querySelector<HTMLButtonElement>(`[aria-label="${name} sidebar"]`)!;
+    button('Hide').click();
+    expect(document.documentElement.dataset['docsSidebar']).toBe('hidden');
+    expect(localStorage.getItem('arc-ng-docs-sidebar')).toBe('hidden');
+    expect(document.activeElement).toBe(button('Show'));
+    button('Show').click();
+    expect(document.documentElement.dataset['docsSidebar']).toBeUndefined();
+    expect(localStorage.getItem('arc-ng-docs-sidebar')).toBeNull();
+    expect(document.activeElement).toBe(button('Hide'));
+  });
+});
+
 describe('Library drawer on small screens', () => {
   async function open() {
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', children: [] }])] });

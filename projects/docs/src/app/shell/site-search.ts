@@ -16,7 +16,7 @@ import { SearchPalette } from './search-palette';
       type="button"
       hlmBtn
       variant="outline"
-      class="w-9 px-0 text-muted-foreground lg:w-56 lg:justify-start lg:px-3"
+      class="w-9 px-0 text-muted-foreground lg:w-40 lg:justify-start xl:w-56 lg:px-3"
       aria-keyshortcuts="Meta+K Control+K"
       (click)="open.set(true)"
     >

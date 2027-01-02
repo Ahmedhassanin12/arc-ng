@@ -45,7 +45,7 @@ import { ThemeMenu } from './theme-menu';
               [routerLink]="link.path"
               routerLinkActive="text-foreground"
               ariaCurrentWhenActive="page"
-              class="site-nav-link px-2.5 py-2 text-sm font-medium lg:px-3"
+              class="site-nav-link px-2.5 py-2 text-sm font-medium xl:px-3"
               >{{ link.label }}</a
             >
           }
@@ -63,7 +63,7 @@ import { ThemeMenu } from './theme-menu';
           <app-theme-menu />
           <a
             routerLink="/blocks"
-            class="site-btn-cobalt ms-1.5 hidden h-8 items-center rounded-full px-3.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:inline-flex"
+            class="site-btn-cobalt ms-1.5 hidden h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:inline-flex"
           >
             Browse blocks
           </a>

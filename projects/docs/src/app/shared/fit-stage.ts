@@ -20,19 +20,24 @@ import {
   selector: 'app-fit-stage',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'site-stage relative block overflow-hidden rounded-lg border border-border bg-muted',
+    class: 'site-stage relative block overflow-hidden rounded-lg bg-muted',
     inert: '',
     'aria-hidden': 'true',
   },
   template: `
+    <!-- In a card, the picture comes a little closer under the pointer. The frame stays as it is. -->
     <div
-      #content
-      class="site-stage-content absolute start-1/2 top-1/2"
-      [style.--stage-width.rem]="width()"
-      [style.transform]="'translate(-50%, -50%) scale(' + (scale() ?? 1) + ')'"
-      [class.invisible]="scale() === null"
+      class="absolute inset-0 transition-[scale] duration-(--duration-slow) ease-standard motion-safe:group-hover/card:scale-[1.02]"
     >
-      <ng-content />
+      <div
+        #content
+        class="site-stage-content absolute start-1/2 top-1/2"
+        [style.--stage-width.rem]="width()"
+        [style.transform]="'translate(-50%, -50%) scale(' + (scale() ?? 1) + ')'"
+        [class.invisible]="scale() === null"
+      >
+        <ng-content />
+      </div>
     </div>
   `,
 })

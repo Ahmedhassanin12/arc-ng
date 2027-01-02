@@ -3,8 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { HlmInputGroupImports } from '@arc-ng/ui/input-group';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronRight, lucideSearch } from '@ng-icons/lucide';
+import { lucideBookOpen, lucideBox, lucideChevronRight, lucideLayoutGrid, lucideSearch, lucideSparkles } from '@ng-icons/lucide';
 import type { SiteItem } from '../site-content';
+import { ProMark } from '../shared/pro-mark';
 import { groupItems, itemPath, itemsOf } from '../site-data';
 import { GUIDE_LINKS, type NavLink } from './nav-links';
 
@@ -35,16 +36,17 @@ const aiGroups: readonly SidebarGroup[] = [
 
 interface SidebarSection {
   readonly title: string;
+  readonly icon: string;
   readonly path?: string;
   readonly count?: number;
   readonly groups: readonly SidebarGroup[];
 }
 
 const SECTIONS: readonly SidebarSection[] = [
-  { title: 'Guides', groups: [{ title: '', links: GUIDE_LINKS }] },
-  { title: 'Components', path: '/components', count: itemsOf('component').length, groups: toGroups(itemsOf('component')) },
-  { title: 'AI', count: AI.length, groups: aiGroups },
-  { title: 'Blocks', path: '/blocks', count: OTHER_BLOCKS.length, groups: toGroups(OTHER_BLOCKS) },
+  { title: 'Guides', icon: 'lucideBookOpen', groups: [{ title: '', links: GUIDE_LINKS }] },
+  { title: 'Components', icon: 'lucideBox', path: '/components', count: itemsOf('component').length, groups: toGroups(itemsOf('component')) },
+  { title: 'AI', icon: 'lucideSparkles', count: AI.length, groups: aiGroups },
+  { title: 'Blocks', icon: 'lucideLayoutGrid', path: '/blocks', count: OTHER_BLOCKS.length, groups: toGroups(OTHER_BLOCKS) },
 ];
 
 /** Every row of the list: the same shape, and the same colour under the pointer. */
@@ -53,16 +55,21 @@ const ROW =
 const HOVER = 'transition-colors duration-(--duration-fast) hover:bg-hover';
 const HEADER = `${ROW} ${HOVER} cursor-pointer active:bg-accent`;
 
-/** Search and links for every guide, component and block. The parent sets its place and size. */
+/**
+ * Search and links for every guide, component and block. The parent sets its place and size,
+ * and may put a button beside the search.
+ */
 @Component({
   selector: 'app-site-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmInputGroupImports, NgIcon, RouterLink, RouterLinkActive],
-  providers: [provideIcons({ lucideChevronRight, lucideSearch })],
+  imports: [HlmInputGroupImports, NgIcon, ProMark, RouterLink, RouterLinkActive],
+  providers: [provideIcons({ lucideBookOpen, lucideBox, lucideChevronRight, lucideLayoutGrid, lucideSearch, lucideSparkles })],
   host: { class: 'flex-col' },
   template: `
-    <div class="border-b border-border p-3">
-      <hlm-input-group>
+    <div class="flex items-center gap-1 px-3 pt-3 pb-1">
+      <hlm-input-group
+        class="min-w-0 flex-1 rounded-full border-transparent bg-muted ps-1 hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_4%)]"
+      >
         <input
           hlmInputGroupInput
           type="search"
@@ -76,16 +83,17 @@ const HEADER = `${ROW} ${HOVER} cursor-pointer active:bg-accent`;
         />
         <hlm-input-group-addon><ng-icon name="lucideSearch" aria-hidden="true" /></hlm-input-group-addon>
       </hlm-input-group>
+      <ng-content />
     </div>
 
     <nav
       #list
       aria-label="Documentation"
-      class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 text-sm [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
+      class="site-fade-list relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-4 pb-10 text-sm"
     >
       @for (section of sections(); track section.title) {
         @let sectionOpen = isOpen(section.title);
-        <div class="not-first:mt-2 not-first:border-t border-border not-first:pt-2">
+        <div class="not-first:mt-4">
           <h2 class="flex items-center rounded-md font-semibold" [class]="section.path ? (isCurrent(section.path) ? 'bg-accent' : hover) : ''">
             @if (section.path) {
               <a
@@ -93,17 +101,19 @@ const HEADER = `${ROW} ${HOVER} cursor-pointer active:bg-accent`;
                 routerLinkActive
                 [routerLinkActiveOptions]="{ exact: true }"
                 ariaCurrentWhenActive="page"
-                [class]="row + ' flex-1 justify-between'"
+                [class]="row + ' flex-1'"
               >
-                {{ section.title }}
+                <ng-icon [name]="section.icon" class="icon-4 icon-muted-foreground" aria-hidden="true" />
+                <span class="flex-1 text-start">{{ section.title }}</span>
                 <span class="font-normal text-muted-foreground">{{ section.count }}</span>
               </a>
               <button type="button" [class]="row + ' cursor-pointer justify-center pointer-coarse:min-w-11'" [attr.aria-label]="section.title + ' list'" [attr.aria-expanded]="sectionOpen" (click)="toggle(section.title)">
                 <ng-icon name="lucideChevronRight" class="icon-4 icon-muted-foreground transition-transform duration-(--duration-fast) ease-standard" [class]="sectionOpen ? 'rotate-90' : 'rtl:rotate-180'" aria-hidden="true" />
               </button>
             } @else {
-              <button type="button" [class]="header + ' w-full justify-between'" [attr.aria-expanded]="sectionOpen" (click)="toggle(section.title)">
-                {{ section.title }}
+              <button type="button" [class]="header + ' w-full'" [attr.aria-expanded]="sectionOpen" (click)="toggle(section.title)">
+                <ng-icon [name]="section.icon" class="icon-4 icon-muted-foreground" aria-hidden="true" />
+                <span class="flex-1 text-start">{{ section.title }}</span>
                 <span class="flex items-center gap-2 font-normal text-muted-foreground">
                   {{ section.count }}
                   <ng-icon name="lucideChevronRight" class="icon-4 icon-muted-foreground transition-transform duration-(--duration-fast) ease-standard" [class]="sectionOpen ? 'rotate-90' : 'rtl:rotate-180'" aria-hidden="true" />
@@ -112,11 +122,12 @@ const HEADER = `${ROW} ${HOVER} cursor-pointer active:bg-accent`;
             }
           </h2>
           <!-- Closed lists stay in the page, so search engines still find every link. -->
-          <div class="grid gap-3 pt-2" [class.hidden]="!sectionOpen">
+          <div class="grid gap-3 pt-1" [class.hidden]="!sectionOpen">
           @for (group of section.groups; track group.title) {
             <div>
               @if (group.title) {
-                <h3 class="px-2 pb-1 text-muted-foreground">{{ group.title }}</h3>
+                <!-- Like a tree: between the icon of the section and the links of the group. -->
+                <h3 class="py-1 ps-5 pe-2 font-medium">{{ group.title }}</h3>
               }
               <ul>
                 @for (link of group.links; track link.path) {
@@ -126,11 +137,11 @@ const HEADER = `${ROW} ${HOVER} cursor-pointer active:bg-accent`;
                       routerLinkActive="bg-accent font-medium"
                       [routerLinkActiveOptions]="{ exact: true }"
                       ariaCurrentWhenActive="page"
-                      [class]="header + ' justify-between'"
+                      [class]="header + ' justify-between ps-8 text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground'"
                     >
                       {{ link.label }}
                       @if (link.pro) {
-                        <span class="text-xs font-normal text-muted-foreground">Pro</span>
+                        <app-pro-mark />
                       }
                     </a>
                   </li>
@@ -214,7 +225,7 @@ export class SiteSidebar {
   }
 
   /** Scrolls only the list, and only when the current page is out of sight. */
-  private revealCurrent(): void {
+  revealCurrent(): void {
     afterNextRender(
       () => {
         const list = this.list().nativeElement;
